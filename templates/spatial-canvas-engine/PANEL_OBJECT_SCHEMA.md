@@ -87,6 +87,8 @@
 | `preset` | enum | 否 | overview / comparison / process / metrics / media-gallery / timeline / technical-diagram / exploded-view |
 | `title` | string | 是 | 可读标题 |
 | `sceneId` | string | 否 | 关联已注册场景对象 |
+| `chapter` | number | 否 | 章节进入动画所属章节索引 |
+| `description` | string | 否 | 面板说明 |
 | `transform` | object | 是 | 世界位置、旋转、缩放 |
 | `size` | object | group 可省略 | 面板宽、高、深 |
 | `layout` | object | 否 | 子对象排列方式 |
@@ -116,6 +118,11 @@
 | `align` | enum | start / center / end / stretch |
 | `justify` | enum | start / center / end / space-between |
 | `areas` | array | split 布局区域定义 |
+| `position` | number[] | 子组件局部坐标 `[x,z]` 或 `[x,y,z]` |
+| `width` / `depth` | number | 子组件尺寸覆盖 |
+| `itemWidth` / `itemDepth` | number | 自动布局的默认单元尺寸 |
+| `span` | number | 网格跨列数 |
+| `order` | number | 自动布局顺序 |
 
 ### 3.4 Component Object
 
@@ -154,7 +161,7 @@
 ```
 
 组件 `kind` 首批允许：
-`heading`, `text`, `callout`, `annotation`, `badge`, `legend`, `image`, `video-frame`, `media-card`, `document-card`, `code-window`, `prompt-card`, `table`, `matrix`, `metric-card`, `chart`, `progress`, `waveform`, `timeline-node`, `step-card`, `input-output`, `status-node`, `geometry`, `device`, `character`, `document-stack`, `assembly-part`.
+`heading`, `text`, `callout`, `annotation`, `badge`, `legend`, `image`, `video-frame`, `media-card`, `document-card`, `code-window`, `prompt-card`, `table`, `matrix`, `metric-card`, `chart`, `progress`, `waveform`, `timeline-node`, `step-card`, `input-output`, `status-node`, `geometry`, `device`, `character`, `document-stack`, `assembly-part`, `connector`, `arrow`, `branch-hub`, `particle-flow`, `data-stream`, `cross-reference`.
 
 ### 3.5 Nested Group / Panel
 
@@ -163,7 +170,7 @@
 - `kind: 'group'`：逻辑分组，可继续包含 children。
 - `kind: 'panel-ref'`：引用另一个独立 Panel Object 的 ID。
 
-引用使用 `panelId`，不得复制一份独立对象后造成 ID 冲突。循环引用必须由校验器拒绝。
+引用使用 `panelId`，不得复制一份独立对象后造成 ID 冲突。当前运行时会校验目标面板是否存在，但 `panel-ref` 的嵌套挂载与循环引用检测仍未完成。
 
 ### 3.6 Motion
 
@@ -190,7 +197,7 @@
 预设：
 `fade-in`, `rise`, `slide`, `scale-in`, `stagger`, `stack-reveal`, `fan-out`, `draw-line`, `particle-flow`, `node-sequence`, `split-apart`, `assemble`, `explode`, `chart-grow`, `number-count`, `wave-pulse`, `scan-highlight`。
 
-`duration` 与 `delay` 单位为毫秒。未知预设不得静默伪装成已实现效果；运行时应记录未注册预设并跳过该效果。
+`duration` 与 `delay` 单位为毫秒。当前主引擎已实现 `rise`、`fade-in`、`slide`、`scale-in`、`stagger`、`stack-reveal`、`draw-line`、`particle-flow`；其他预设仅保留在数据契约中，运行时会给出未实现诊断，不会伪装成已播放。
 
 ## 4. 内容对象如何引用面板
 
@@ -285,3 +292,14 @@ const PANEL_OBJECTS = [
 - rise / fade-in / stagger / draw-line / particle-flow / number-count 的基础播放。
 
 timeline、waveform、code-window、复杂图表、GLB/GLTF、完整关键帧编辑器属于后续阶段。Schema 中出现字段不等于当前引擎已经实现对应渲染能力。
+
+
+## 8. V8.5.0 主引擎运行时说明
+
+`panel-object-engine.js` 提供配置校验、布局计算、组件注册表、面板渲染和统一动画控制。主页面通过 `sceneId` 将新面板挂载到已有场景锚点，组件对象随后注册到既有 `sceneObjects`，复用现有点击拾取、说明面板和相机聚焦。
+
+当前示例配置版本为 `1.1.0`，包含两个面板对象：
+- `panel-audio-summary`：三个步骤卡、两条连接线。
+- `panel-model-media`：两个媒体卡、一个标签。
+
+**重要：** Schema 允许的组件类型和动画预设范围大于当前实际渲染范围。图片、视频、代码、图表、波形、GLTF、嵌套 panel-ref 和高级动画仍需独立实现。完整实现状态见 `PANEL_OBJECT_ENGINE.md`。

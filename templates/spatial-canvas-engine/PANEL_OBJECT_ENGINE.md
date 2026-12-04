@@ -1,29 +1,35 @@
-# Spatial Canvas Engine · V8.5.0 Panel Runtime
+# Spatial Canvas Engine · V8.5.1 Panel Runtime
 
-**Status:** Integrated into the main V8.4.0 scene runtime as an additive layer  
+**Status:** Integrated panel runtime with five reusable templates and specialized component renderers  
 **Config version:** 1.1.0  
-**Runtime file:** `panel-object-engine.js`
+**Compatibility baseline:** V8.4.0
 
 ## 1. Runtime architecture
 
-The existing scene engine remains responsible for the Three.js scene, camera, chapter navigation, content-object tree, relation graph and legacy scene objects. V8.5 adds a panel-object layer without replacing those systems.
+The V8.4.0 scene engine remains responsible for the Three.js scene, camera, chapter navigation, content-object tree, relation graph and legacy scene objects. V8.5.1 adds reusable panel templates and component renderers without replacing those systems.
 
 ```text
 courseware-data.js
   ├── contentObjects
-  │     └── panelIds ──────────────┐
-  ├── panelObjects                │
-  │     ├── Panel Object           │
-  │     │     ├── Component        │
-  │     │     ├── Component        │
-  │     │     └── Group            │
-  │     └── Motion Clips           │
+  │     └── panelIds
+  ├── panelObjects
+  │     ├── Panel Object
+  │     ├── Component Objects
+  │     └── Motion Clips
   └── relationGraph / relationLayouts
-                                │
-index.html                      │
-  ├── existing V8.4 scene        │
-  ├── existing sceneObjects      │
-  └── SpatialPanelEngine.mount ◀─┘
+
+panel-template-registry.js
+  ├── five semantic templates
+  ├── default size / layout / style
+  └── createPanelFromPreset()
+
+panel-component-renderers.js
+  └── specialized CanvasTexture renderers
+
+index.html
+  ├── existing V8.4 scene and navigation
+  ├── existing sceneObjects
+  └── SpatialPanelEngine.mount()
         ├── Config Validator
         ├── Layout Engine
         ├── Component Registry
@@ -35,10 +41,12 @@ Load order in `index.html`:
 
 1. Three.js r160
 2. `courseware-data.js`
-3. `panel-object-engine.js`
-4. Existing V8.4 scene bootstrap
+3. `panel-template-registry.js`
+4. `panel-component-renderers.js`
+5. `panel-object-engine.js`
+6. Existing V8.4 scene bootstrap
 
-A panel with `sceneId` attaches to the matching existing `sceneObjects[sceneId].group`. This allows panels to enrich existing spatial areas without recreating or replacing their base geometry.
+A panel with `sceneId` attaches to the matching existing `sceneObjects[sceneId].group`. Panels without an anchor are created as standalone scene roots.
 
 ## 2. Data responsibilities
 
@@ -52,15 +60,56 @@ A panel with `sceneId` attaches to the matching existing `sceneObjects[sceneId].
 | `relationGraph` | Semantic object relationships |
 | `relationLayouts` | Three-dimensional paths and relationship presentation |
 
-Panel composition is not automatically added to the left navigation. Navigation remains explicitly defined by `contentObjects`.
+Panel composition does not automatically become left-navigation structure. Navigation remains explicitly defined by `contentObjects`.
 
-## 3. Runtime modules
+## 3. Panel template registry
 
-### Config Validator
+`panel-template-registry.js` exposes `window.SpatialPanelTemplates`. The main runtime forwards the factory and template list through `window.SpatialPanelEngine`.
 
-Checks panel IDs and component IDs for uniqueness, validates panel types, layout modes, component kinds and motion preset names, and checks every `panelIds` reference. Runtime mounting additionally checks whether a referenced `sceneId` exists.
+Five implemented templates:
 
-### Layout Engine
+| Preset | Default composition |
+|---|---|
+| `overview` | Heading, summary, up to three metrics and tags |
+| `comparison` | Two to four comparison cards and a conclusion callout |
+| `process` | Up to six numbered steps and generated connector paths |
+| `metrics` | Up to three metrics, a bar/line chart, progress and insight |
+| `media-gallery` | Up to six media items in a two-column grid |
+
+Example:
+
+```js
+const panel = SpatialPanelEngine.createPanelFromPreset('comparison', {
+  id: 'model-comparison',
+  title: '模型能力对比',
+  items: [
+    { id: 'a', label: '模型 A', value: '92', unit: '分', metrics: ['速度 · 高'] },
+    { id: 'b', label: '模型 B', value: '88', unit: '分', metrics: ['稳定性 · 高'] }
+  ],
+  conclusion: '根据目标任务选择合适方案。'
+});
+```
+
+The factory returns plain data. It does not create Three.js objects or mutate the scene. See `PANEL_TEMPLATES.md` for all options and generated component structures.
+
+## 4. Component registry and renderers
+
+The runtime registers custom renderers from `window.SpatialPanelRenderers`. V8.5.1 includes specialized CanvasTexture rendering for:
+
+- Heading, text, callout, badge and annotation.
+- Metric and comparison cards.
+- Code windows and prompt cards.
+- Table and matrix.
+- Bar and line charts.
+- Waveforms and progress bars.
+- Image, video-frame, media and document cards.
+- Numbered step cards and timeline nodes.
+
+Media components accept `content.src`, `content.imageUrl` or `content.thumbnail`. Image loading is asynchronous. If loading fails or cross-origin restrictions prevent drawing, the local placeholder remains.
+
+`video-frame` is a static thumbnail/frame presentation, not a video player. Geometry, device, character, document-stack and assembly-part remain generic card placeholders; dedicated GLB/GLTF rendering is not included.
+
+## 5. Layout engine
 
 Current layout modes:
 
@@ -71,28 +120,13 @@ Current layout modes:
 - `flow`: wrap components into rows.
 - `timeline`: arrange components along a horizontal axis.
 
-Component layout supports `position`, `width`, `depth`, `span` and `order`. A position can be `[x,z]` or `[x,y,z]`, relative to the panel anchor.
+Component layout supports `position`, `width`, `depth`, `span` and `order`. Position can be `[x,z]` or `[x,y,z]`, relative to the panel anchor.
 
-### Component Registry
+Template defaults are merged by `resolvePanelPreset(panel)`. Explicit values in courseware data take precedence over defaults.
 
-The registry provides a shared rendering entry point and allows custom renderers to be registered. The first runtime pass uses a reusable card renderer for common content kinds and a dedicated path renderer for connectors.
+## 6. Motion controller
 
-Current visual kinds include heading, text, callout, annotation, badge, legend, image, media-card, document-card, code-window, prompt-card, table, matrix, metric-card, chart, progress, waveform, timeline-node, step-card, input-output, status-node and spatial-object placeholders.
-
-The presence of a kind in the schema does not mean it already has a specialized renderer. Specialized media, chart, waveform, GLTF and geometry renderers remain future work.
-
-### Panel Renderer
-
-- Attaches panels to existing scene anchors through `sceneId`.
-- Can create a basic standalone panel container when no anchor is supplied.
-- Creates component meshes and text textures from plain data.
-- Registers rendered components in the existing `sceneObjects` map.
-- Makes components selectable and focusable through the existing pointer and camera system.
-- Uses the existing inspector to show component title, description, panel name and component ID.
-
-### Motion Controller
-
-The first runtime pass implements:
+Implemented motion presets:
 
 - `rise`
 - `fade-in`
@@ -103,13 +137,26 @@ The first runtime pass implements:
 - `draw-line`
 - `particle-flow`
 
-Other schema presets remain reserved and produce a diagnostic warning rather than pretending to play. Motion clips support `auto` and `chapter-enter` triggers in this pass. The controller exposes play, update, pause, resume and reset. It respects `prefers-reduced-motion` by completing matching clips immediately.
+Motion clips support `auto` and `chapter-enter` triggers in this pass. The controller exposes play, update, pause, resume and reset. It respects `prefers-reduced-motion` by completing matching clips immediately.
 
-## 4. Public API
+Other schema presets such as `fan-out`, `number-count`, `chart-grow`, `wave-pulse` and `scan-highlight` remain reserved and are not claimed as implemented.
 
-The runtime is available as `window.SpatialPanelEngine`.
+## 7. Public API
 
 ```js
+const presets = SpatialPanelEngine.getPanelPresets();
+
+const panel = SpatialPanelEngine.createPanelFromPreset('process', {
+  id: 'audio-processing',
+  title: '音频处理流程',
+  steps: [
+    { title: '输入', description: '接收音频数据' },
+    { title: '分析', description: '提取特征' },
+    { title: '识别', description: '生成文本结果' },
+    { title: '输出', description: '返回识别内容' }
+  ]
+});
+
 const validation = SpatialPanelEngine.validateConfig(coursewareConfig);
 
 const runtime = SpatialPanelEngine.mount({
@@ -125,17 +172,15 @@ const runtime = SpatialPanelEngine.mount({
 
 runtime.play('chapter-enter', { chapter: 0 });
 runtime.update(performance.now());
-
-runtime.pause();
-runtime.resume();
-runtime.reset();
-
 runtime.getPanels();
 runtime.getObject('panel-audio-input');
 runtime.getDiagnostics();
+runtime.pause();
+runtime.resume();
+runtime.reset();
 ```
 
-The integrated page exposes these helpers through `window.SpatialCanvasV8`:
+The integrated page also exposes:
 
 - `getPanelObjects()`
 - `getPanelObjectDiagnostics()`
@@ -143,32 +188,22 @@ The integrated page exposes these helpers through `window.SpatialCanvasV8`:
 - `pausePanelMotion()`
 - `resumePanelMotion()`
 
-## 5. Integrated sample data
+## 8. Compatibility and limitations
 
-The current courseware sample uses config version 1.1.0 and integrates two panels:
+- V8.4.0 courseware without `panelObjects` continues through the legacy loading path.
+- Existing content navigation, relation graph, chapter camera movement and the three fixed camera views remain in place.
+- The current main courseware sample still contains two panel instances; all five templates are available through the factory API for new pages.
+- Nested groups render child components. `panel-ref` is validated but nested-panel rendering is deferred.
+- The renderer uses 2D CanvasTexture surfaces on 3D cards; it is not yet a full 3D asset pipeline.
+- Real video playback, GLB/GLTF models, advanced exploded-view geometry and several advanced motion presets remain future work.
+- Full visual browser acceptance across all three camera views and responsive sizes remains outstanding.
 
-| Content Object | Panel | Composition |
-|---|---|---|
-| 音频输入链路 | `panel-audio-summary` | Three step cards and two animated connectors |
-| 模型资料展示 | `panel-model-media` | Two media cards and one badge |
+## 9. Validation performed
 
-The panels attach to the existing `audioPanel` and `galleryPanel` scene anchors. Existing sound-source, barrier, LLM, Claude and Gemini scene objects remain in place.
+- JavaScript syntax checked for `index.html` inline script and all four local data/template/renderer/runtime modules.
+- JSON Schema parses successfully.
+- Five template factories generate panel data that passes configuration validation with no errors or warnings.
+- Mocked runtime mount of all five templates confirms five panel roots, 23 rendered components and 26 motion clips.
+- Existing main courseware configuration remains compatible and its two panel anchors are retained.
 
-## 6. Compatibility and limitations
-
-- V8.4.0 courseware without `panelObjects` continues through the existing loader.
-- Existing content navigation, three camera presets, pan, zoom and relation playback remain owned by the legacy scene engine.
-- The current sample demonstrates two panel objects, not all eight semantic presets.
-- Nested groups can render child components; `panel-ref` is validated but its nested-panel rendering is deferred.
-- Component kinds currently share a generic visual card renderer except connectors. Dedicated image, video, code, chart, waveform and 3D asset renderers are not included yet.
-- `fan-out`, `number-count`, `chart-grow`, `wave-pulse`, `scan-highlight` and other reserved presets are not implemented in this pass.
-- The engine remains a viewing and presentation runtime, not a scene editor.
-
-## 7. Validation performed
-
-- JavaScript syntax checked for `index.html`, `courseware-data.js` and `panel-object-engine.js`.
-- JSON Schema parsed successfully.
-- Panel config validation returned no errors or warnings.
-- Both panel anchors and content-object `panelIds` references were checked against the current courseware data.
-
-A full visual browser test is still required for final rendering and interaction acceptance.
+A full real-browser visual and interaction test is still required before the pull request is marked ready for review.

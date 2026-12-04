@@ -2,7 +2,7 @@
 
 **Schema:** `panel-object.schema.json`（文档定义）  
 **Schema version:** 1  
-**Target engine:** V8.5.0  
+**Target engine:** V8.5.1  
 **Compatibility baseline:** V8.4.0
 
 本文定义 `panelObjects` 的数据字段和验证约束。它是课件配置的数据契约，不是可视化编辑器规格。
@@ -161,7 +161,7 @@
 ```
 
 组件 `kind` 首批允许：
-`heading`, `text`, `callout`, `annotation`, `badge`, `legend`, `image`, `video-frame`, `media-card`, `document-card`, `code-window`, `prompt-card`, `table`, `matrix`, `metric-card`, `chart`, `progress`, `waveform`, `timeline-node`, `step-card`, `input-output`, `status-node`, `geometry`, `device`, `character`, `document-stack`, `assembly-part`, `connector`, `arrow`, `branch-hub`, `particle-flow`, `data-stream`, `cross-reference`.
+`heading`, `text`, `callout`, `annotation`, `badge`, `legend`, `image`, `video-frame`, `media-card`, `document-card`, `code-window`, `prompt-card`, `table`, `matrix`, `metric-card`, `chart`, `progress`, `waveform`, `timeline-node`, `step-card`, `input-output`, `status-node`, `geometry`, `device`, `character`, `document-stack`, `assembly-part`, `comparison-card`, `connector`, `arrow`, `branch-hub`, `particle-flow`, `data-stream`, `cross-reference`.
 
 ### 3.5 Nested Group / Panel
 
@@ -303,3 +303,32 @@ timeline、waveform、code-window、复杂图表、GLB/GLTF、完整关键帧编
 - `panel-model-media`：两个媒体卡、一个标签。
 
 **重要：** Schema 允许的组件类型和动画预设范围大于当前实际渲染范围。图片、视频、代码、图表、波形、GLTF、嵌套 panel-ref 和高级动画仍需独立实现。完整实现状态见 `PANEL_OBJECT_ENGINE.md`。
+
+
+## 9. V8.5.1 模板工厂与专业组件字段
+
+模板注册由 `panel-template-registry.js` 提供，主引擎通过 `SpatialPanelEngine.createPanelFromPreset(preset, options)` 暴露数据工厂。
+
+当前可直接创建的模板：
+- `overview`
+- `comparison`
+- `process`
+- `metrics`
+- `media-gallery`
+
+工厂返回普通 JSON 数据，不创建 Three.js 对象。可以将返回值加入 `panelObjects`，再由父级 `contentObjects[].panelIds` 引用。
+
+组件内容字段包括：
+- 代码：`code`、`prompt`、`language`
+- 表格：`headers`、`rows`
+- 图表：`chartType`（bar / line）、`data`、`values`、`labels`
+- 波形：`samples`
+- 指标：`value`、`unit`、`trend`、`status`、`metrics`
+- 媒体：`src`、`imageUrl`、`thumbnail`、`alt`、`caption`、`mediaType`、`duration`
+- 时间线：`date`、`time`
+
+渲染能力边界：
+- `image`、`media-card` 和 `video-frame` 可加载静态图片；`video-frame` 不播放视频。
+- `chart` 目前只实现 bar / line 两种图形。
+- `geometry`、`device`、`character`、`document-stack` 和 `assembly-part` 仍使用通用卡片渲染。
+- 专用 GLB / GLTF 模型渲染与嵌套 `panel-ref` 挂载尚未实现。

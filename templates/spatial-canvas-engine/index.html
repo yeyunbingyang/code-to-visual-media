@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Spatial Canvas Engine · V8.2.0</title>
+<title>Spatial Canvas Engine · V8.3.0</title>
 <style>
 :root{
   --ink:#1c3034;--muted:#718589;--teal:#218f80;--teal2:#43b5a3;
@@ -150,6 +150,22 @@ button{font:inherit;cursor:pointer}
 .relation-endpoint strong{font-size:10px;color:#405b59;line-height:1.35}
 .relation-direction{padding:5px 0;text-align:center;color:#218f80;font-size:9px;font-weight:850}
 .relation-semantics{display:flex;justify-content:space-between;gap:8px;margin-top:8px;padding-top:7px;border-top:1px solid #edf1ef;color:#788b85;font-size:8px}
+.relation-playback{margin-top:10px;padding:10px;border:1px solid #dce9e2;border-radius:9px;background:linear-gradient(145deg,#f8fbf9,#edf5f1)}
+.relation-playback[hidden],.object-relations[hidden]{display:none}
+.relation-playback-head{display:grid;gap:4px}
+.relation-playback-head>span{font:8px ui-monospace,monospace;letter-spacing:.08em;color:#218f80}
+.relation-playback-head>strong{font-size:10px;line-height:1.45;color:#334b49}
+.relation-playback p{margin:6px 0 9px;color:#72837e;font-size:9px;line-height:1.55}
+.relation-playback-controls{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:5px}
+.relation-playback-controls button{border:1px solid #dce7e2;border-radius:7px;background:#fff;color:#637771;padding:7px 5px;font-size:8px;font-weight:800;cursor:pointer}
+.relation-playback-controls button.primary{background:#218f80;border-color:#218f80;color:#fff}
+.object-relations{margin-top:10px;padding:10px;border:1px solid #dce7e2;border-radius:9px;background:#fff}
+.object-relations-list{display:grid;gap:5px;margin-top:8px}
+.object-relation-link{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 7px;width:100%;padding:7px 8px;border:1px solid #e5ece8;border-radius:7px;background:#f8faf9;color:#536a65;text-align:left;cursor:pointer}
+.object-relation-link:hover{border-color:#a9d5c8;background:#eef7f2}
+.object-relation-link .relation-tag{grid-row:span 2;display:grid;place-items:center;min-width:34px;height:23px;padding:0 5px;border-radius:5px;background:#e6f0eb;color:#287f72;font:8px ui-monospace,monospace}
+.object-relation-link strong{font-size:9px;line-height:1.35}
+.object-relation-link small{font-size:8px;color:#8a9993;line-height:1.35}
 .relation-legend{margin-top:10px;padding:9px;border:1px solid #d9e6e1;border-radius:8px;background:rgba(255,255,255,.78)}
 .relation-legend[hidden]{display:none}
 .relation-legend-title{margin-bottom:7px;color:#7c8f89;font:800 7px ui-monospace,monospace;letter-spacing:.1em}
@@ -302,7 +318,7 @@ body[data-nav-layout="both"] .view-bar{bottom:18px}
     <div class="brand-mark">S</div>
     <div>
       <div class="brand-name">SPATIAL CANVAS ENGINE</div>
-      <div class="brand-sub">V8.2.0 · CONTENT OBJECTS + RELATION MAP</div>
+      <div class="brand-sub">V8.3.0 · CONTENT OBJECTS + RELATION MAP</div>
     </div>
   </div>
   <div class="top-divider"></div>
@@ -371,6 +387,22 @@ body[data-nav-layout="both"] .view-bar{bottom:18px}
         <span id="relationKind">SERIAL · 顺序流程</span>
         <span id="relationLineStyle">实线 + 箭头</span>
       </div>
+      <div class="relation-playback" id="relationPlayback" hidden>
+        <div class="relation-playback-head">
+          <span id="relationStepCount">STEP 00 / 00</span>
+          <strong id="relationStepTitle">准备开始关系讲解</strong>
+        </div>
+        <p id="relationStepNarrative">播放讲解后，将沿着关系线逐步展示对象之间的连接。</p>
+        <div class="relation-playback-controls">
+          <button id="relationStepPrev" type="button">上一步</button>
+          <button id="relationPlayToggle" class="primary" type="button">播放讲解</button>
+          <button id="relationStepNext" type="button">下一步</button>
+        </div>
+      </div>
+    </div>
+    <div class="object-relations" id="objectRelations" hidden>
+      <div class="relation-legend-title">CONNECTED OBJECTS / 当前对象的关联</div>
+      <div class="object-relations-list" id="objectRelationsList"></div>
     </div>
     <div class="relation-legend" id="relationLegend" hidden>
       <div class="relation-legend-title">LINE SEMANTICS / 连线图例</div>
@@ -763,23 +795,66 @@ function init(){
 
   // ---------- CONTENT OBJECT RELATION VISUALS ----------
   const relationVisuals={};
+  const relationEdgeVisuals={};
+  let selectedRelationEdgeId=null;
+  let highlightedRelationEdgeIds=new Set();
+  let activeRelationEndpoints=null;
+  let relationPlaybackIndex=-1;
+  let relationPlaybackTimer=null;
+  let relationPlaybackRunning=false;
+
+  // Semantic source of truth: visual paths and teaching steps bind to these edge IDs.
+  const RELATION_GRAPH={
+    serial:[
+      {id:'serial-speaker-barrier',relationId:'serial',source:'speaker',target:'barrier',label:'声音输入 → 信号阻断',explanation:'先定位声音输入组件，再沿主流程到达信号阻断组件。箭头表示这条链路具有明确的先后方向。'},
+      {id:'serial-barrier-llm',relationId:'serial',source:'barrier',target:'llm',label:'信号阻断 → LLM 模型',explanation:'第二段连接从阻断节点指向模型入口，说明上游阻断会影响下游模型是否能够接收音频。'}
+    ],
+    branch:[
+      {id:'branch-audio-speaker',relationId:'branch',source:'audioPanel',target:'speaker',label:'父级 → 声音输入',explanation:'父级音频输入链路向声音输入组件展开第一个子对象分支。'},
+      {id:'branch-audio-barrier',relationId:'branch',source:'audioPanel',target:'barrier',label:'父级 → 信号阻断',explanation:'同一个父级对象继续展开信号阻断组件，展示第二个组成部分。'},
+      {id:'branch-audio-llm',relationId:'branch',source:'audioPanel',target:'llm',label:'父级 → LLM 模型',explanation:'第三条分支指向 LLM 模型组件。多个子对象共同组成一个完整的特殊课件讲解页。'}
+    ],
+    parallel:[
+      {id:'parallel-gallery-claude',relationId:'parallel',source:'galleryPanel',target:'claudePedestal',label:'展示区域 → Claude 卡片',explanation:'资料展示区域包含 Claude 卡片。它拥有独立的底座、图片内容和展开状态。'},
+      {id:'parallel-gallery-gemini',relationId:'parallel',source:'galleryPanel',target:'geminiPedestal',label:'展示区域 → Gemini 卡片',explanation:'同一个展示区域还包含 Gemini 卡片。两个卡片是同级对象，可以分别展开和讲解。'}
+    ],
+    dependency:[
+      {id:'dependency-audio-llm',relationId:'dependency',source:'audioPanel',target:'llm',label:'问题面板 ┄ LLM 能力边界',explanation:'问题知识面板与 LLM 能力说明之间存在解释和依赖关系。虚线不表示实际的数据传输。'}
+    ],
+    cross:[
+      {id:'cross-speaker-claude',relationId:'cross',source:'speaker',target:'claudePedestal',label:'声音输入 ↗ Claude 资料',explanation:'声音输入组件跨越父级内容对象，关联到 Claude 资料卡片，形成跨区域知识引用。'},
+      {id:'cross-barrier-gemini',relationId:'cross',source:'barrier',target:'geminiPedestal',label:'信号阻断 ↗ Gemini 资料',explanation:'信号阻断组件关联到 Gemini 资料卡片，展示另一条跨对象引用路径。'}
+    ]
+  };
   function addRelationHub(parent,position,color){
     const hub=new THREE.Mesh(new THREE.SphereGeometry(.13,18,14),
       new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.22,roughness:.38}));
     hub.position.set(position[0],position[1],position[2]);parent.add(hub);return hub;
   }
-  function addRelationPath(parent,points,color,label,labelPosition,dashed=false,directed=true){
+  function addRelationPath(parent,points,color,label,labelPosition,dashed=false,directed=true,edgeMeta=null){
     const vectors=points.map(point=>new THREE.Vector3(point[0],point[1],point[2]));
     const curve=new THREE.CatmullRomCurve3(vectors);
     const sampled=curve.getPoints(42);
+    let visual=null;
     if(dashed){
-      const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(sampled),
+      visual=new THREE.Line(new THREE.BufferGeometry().setFromPoints(sampled),
         new THREE.LineDashedMaterial({color,dashSize:.25,gapSize:.15,transparent:true,opacity:.92}));
-      line.computeLineDistances();parent.add(line);
+      visual.computeLineDistances();parent.add(visual);
     }else{
-      const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,42,.027,8,false),
+      visual=new THREE.Mesh(new THREE.TubeGeometry(curve,42,.027,8,false),
         new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.13,roughness:.42}));
-      parent.add(tube);
+      parent.add(visual);
+    }
+    if(edgeMeta){
+      // Invisible but raycastable tube turns the thin visual path into a reliable click target.
+      const hitArea=new THREE.Mesh(
+        new THREE.TubeGeometry(curve,42,.145,8,false),
+        new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,colorWrite:false,side:THREE.DoubleSide})
+      );
+      hitArea.userData.pick={type:'relation',id:edgeMeta.id,edgeId:edgeMeta.id,relationId:edgeMeta.relationId,title:edgeMeta.label};
+      hitArea.renderOrder=30;
+      parent.add(hitArea);
+      relationEdgeVisuals[edgeMeta.id]={meta:edgeMeta,visual,baseColor:color};
     }
     if(directed){
       const tip=sampled[sampled.length-1],direction=curve.getTangent(1).normalize();
@@ -794,31 +869,31 @@ function init(){
   }
   function createRelationVisuals(){
     const serial=new THREE.Group();serial.visible=false;scene.add(serial);
-    addRelationPath(serial,[[-5.5,.95,.25],[-4.2,2.05,.25],[-2.0,2.05,.25],[-.5,1.2,.25],[.05,1.1,.25]],0x218f80,'01 输入 → 阻断',[-2.55,2.82,.25]);
-    addRelationPath(serial,[[.05,1.1,.25],[1.2,2.2,.25],[2.7,2.2,.25],[3.6,1.25,.25],[4.1,.9,.25]],0x218f80,'02 阻断 → 模型',[1.55,2.98,.25]);
+    addRelationPath(serial,[[-5.5,.95,.25],[-4.2,2.05,.25],[-2.0,2.05,.25],[-.5,1.2,.25],[.05,1.1,.25]],0x218f80,'01 输入 → 阻断',[-2.55,2.82,.25],false,true,RELATION_GRAPH.serial[0]);
+    addRelationPath(serial,[[.05,1.1,.25],[1.2,2.2,.25],[2.7,2.2,.25],[3.6,1.25,.25],[4.1,.9,.25]],0x218f80,'02 阻断 → 模型',[1.55,2.98,.25],false,true,RELATION_GRAPH.serial[1]);
     relationVisuals.serial=serial;
 
     const branch=new THREE.Group();branch.visible=false;scene.add(branch);
     const branchHub=[-1.55,2.82,-1.45];addRelationHub(branch,branchHub,0x7469a4);
-    addRelationPath(branch,[branchHub,[-3.1,2.55,-1.1],[-4.4,2.0,-.45],[-5.5,.95,.25]],0x7469a4,'声音输入组件',[-4.0,2.95,-1.0]);
-    addRelationPath(branch,[branchHub,[-.7,2.7,-.65],[-.2,2.45,-.1],[.05,1.1,.25]],0x7469a4,'信号阻断组件',[-.1,3.0,-.7]);
-    addRelationPath(branch,[branchHub,[.3,2.8,-1.1],[2.5,2.5,-.5],[4.1,.9,.25]],0x7469a4,'LLM 模型组件',[2.4,3.05,-.9]);
+    addRelationPath(branch,[branchHub,[-3.1,2.55,-1.1],[-4.4,2.0,-.45],[-5.5,.95,.25]],0x7469a4,'声音输入组件',[-4.0,2.95,-1.0],false,true,RELATION_GRAPH.branch[0]);
+    addRelationPath(branch,[branchHub,[-.7,2.7,-.65],[-.2,2.45,-.1],[.05,1.1,.25]],0x7469a4,'信号阻断组件',[-.1,3.0,-.7],false,true,RELATION_GRAPH.branch[1]);
+    addRelationPath(branch,[branchHub,[.3,2.8,-1.1],[2.5,2.5,-.5],[4.1,.9,.25]],0x7469a4,'LLM 模型组件',[2.4,3.05,-.9],false,true,RELATION_GRAPH.branch[2]);
     branch.add(makeSprite('父对象 → 多个子对象',[-1.55,3.48,-1.45],{w:3.5,h:.44,fontSize:46,color:'#5d568a'}));
     relationVisuals.branch=branch;
 
     const parallel=new THREE.Group();parallel.visible=false;scene.add(parallel);
-    addRelationPath(parallel,[[8.2,1.25,-.8],[8.55,1.65,-.1],[9.25,2.0,.55]],0x3b82a1,'并行路径 A · Claude',[9.0,2.85,-.35]);
-    addRelationPath(parallel,[[11.95,1.25,-.8],[12.35,1.65,-.1],[13.0,2.0,.55]],0x3b82a1,'并行路径 B · Gemini',[13.0,2.85,-.35]);
+    addRelationPath(parallel,[[8.2,1.25,-.8],[8.55,1.65,-.1],[9.25,2.0,.55]],0x3b82a1,'并行路径 A · Claude',[9.0,2.85,-.35],false,true,RELATION_GRAPH.parallel[0]);
+    addRelationPath(parallel,[[11.95,1.25,-.8],[12.35,1.65,-.1],[13.0,2.0,.55]],0x3b82a1,'并行路径 B · Gemini',[13.0,2.85,-.35],false,true,RELATION_GRAPH.parallel[1]);
     parallel.add(makeSprite('并联 · 同级对象独立展示',[11.1,3.65,-1.35],{w:4.0,h:.44,fontSize:44,color:'#346d86'}));
     relationVisuals.parallel=parallel;
 
     const dependency=new THREE.Group();dependency.visible=false;scene.add(dependency);
-    addRelationPath(dependency,[[-1.55,.45,1.6],[-.1,1.75,1.6],[2.0,1.9,1.6],[4.1,1.0,.25]],0x9b7b45,'虚线 · 说明 / 依赖',[1.25,2.9,1.6],true,false);
+    addRelationPath(dependency,[[-1.55,.45,1.6],[-.1,1.75,1.6],[2.0,1.9,1.6],[4.1,1.0,.25]],0x9b7b45,'虚线 · 说明 / 依赖',[1.25,2.9,1.6],true,false,RELATION_GRAPH.dependency[0]);
     relationVisuals.dependency=dependency;
 
     const cross=new THREE.Group();cross.visible=false;scene.add(cross);
-    addRelationPath(cross,[[-5.5,.95,.25],[-2.1,2.65,1.6],[4.0,2.75,1.5],[9.25,2.0,.55]],0x8a6da8,'跨父对象引用',[2.0,3.2,1.65],true,false);
-    addRelationPath(cross,[[.05,1.1,.25],[2.8,2.95,-.6],[8.0,2.95,-.6],[13.0,2.0,.55]],0xd16b55,'交叉关联',[8.0,3.45,-.55],true,false);
+    addRelationPath(cross,[[-5.5,.95,.25],[-2.1,2.65,1.6],[4.0,2.75,1.5],[9.25,2.0,.55]],0x8a6da8,'跨父对象引用',[2.0,3.2,1.65],true,false,RELATION_GRAPH.cross[0]);
+    addRelationPath(cross,[[.05,1.1,.25],[2.8,2.95,-.6],[8.0,2.95,-.6],[13.0,2.0,.55]],0xd16b55,'交叉关联',[8.0,3.45,-.55],true,false,RELATION_GRAPH.cross[1]);
     relationVisuals.cross=cross;
   }
   createRelationVisuals();
@@ -1178,23 +1253,27 @@ function init(){
     else if(child&&child.relation)type='内容对象组合 · 连线示例';
     else if(child)type='子对象 · 组件讲解';
     else if(parent.kind==='relations')type='关系集合 · 组合方式库';
+    if(activeRelationExample||selectedRelationEdgeId)type='内容对象关系 · 连线讲解';
     document.getElementById('contentType').textContent=type;
     const points=(node.points&&node.points.length?node.points:(node.children||[]).map(item=>item.label+'：'+item.desc));
     document.getElementById('contentPoints').innerHTML=points.map((item,index)=>
       '<li><span>'+String(index+1).padStart(2,'0')+'</span><div>'+item+'</div></li>'
     ).join('');
     document.getElementById('relationLegend').hidden=parent.kind!=='relations';
-    const relationId=child&&child.relation?child.relation:(parent.kind==='relations'?activeRelationExample:null);
+    const selectedEdge=selectedRelationEdgeId?findRelationEdge(selectedRelationEdgeId):null;
+    const relationId=selectedEdge?selectedEdge.relationId:(child&&child.relation?child.relation:activeRelationExample);
     const relation=relationId?RELATION_EXAMPLES[relationId]:null;
     const inspector=document.getElementById('relationInspector');
     inspector.hidden=!relation;
+    document.getElementById('relationPlayback').hidden=!relation;
     if(relation){
-      document.getElementById('relationSource').textContent=relation.source;
-      document.getElementById('relationTarget').textContent=relation.target;
-      document.getElementById('relationDirection').textContent=relation.direction;
+      document.getElementById('relationSource').textContent=selectedEdge?getSceneObjectLabel(selectedEdge.source):relation.source;
+      document.getElementById('relationTarget').textContent=selectedEdge?getSceneObjectLabel(selectedEdge.target):relation.target;
+      document.getElementById('relationDirection').textContent=selectedEdge?'→ '+relation.label:relation.direction;
       document.getElementById('relationKind').textContent=relation.kind;
       document.getElementById('relationLineStyle').textContent=relation.lineStyle;
     }
+    updateRelationPlaybackUI();
     const parentIndex=CONTENT_OBJECTS.findIndex(item=>item.id===parent.id);
     document.getElementById('chapterCount').textContent=String(parentIndex+1).padStart(2,'0')+' / '+String(CONTENT_OBJECTS.length).padStart(2,'0');
   }
@@ -1244,16 +1323,197 @@ function init(){
     document.querySelectorAll('[data-toggle-parent]').forEach(item=>item.setAttribute('aria-expanded',String(expandedContentParents.has(item.dataset.toggleParent))));
   }
 
-  function setRelationExample(id){
+  function allRelationEdges(){return Object.keys(RELATION_GRAPH).flatMap(key=>RELATION_GRAPH[key]);}
+  function findRelationEdge(id){return allRelationEdges().find(edge=>edge.id===id)||null;}
+  function getSceneObjectLabel(id){
+    for(const parent of CONTENT_OBJECTS){
+      const child=parent.children.find(item=>item.sceneId===id);
+      if(child)return child.label;
+    }
+    return id;
+  }
+  function updateRelationEdgeAppearance(){
+    Object.entries(relationEdgeVisuals).forEach(([id,entry])=>{
+      const active=selectedRelationEdgeId===id||highlightedRelationEdgeIds.has(id);
+      const material=entry.visual.material;
+      const color=active?0xe0a34f:entry.baseColor;
+      if(material.color)material.color.setHex(color);
+      if(material.emissive)material.emissive.setHex(color);
+      if(material.emissiveIntensity!==undefined)material.emissiveIntensity=active?.62:.13;
+      if(material.opacity!==undefined&&material.transparent)material.opacity=active?1:.92;
+    });
+  }
+  function setRelationEndpointHelpers(sourceId,targetId){
+    const source=sceneObjects[sourceId],target=sceneObjects[targetId];
+    if(!source||!target)return;
+    activeRelationEndpoints={source:sourceId,target:targetId};
+    relationSourceHelper.setFromObject(source.group);
+    relationTargetHelper.setFromObject(target.group);
+    relationSourceHelper.visible=true;
+    relationTargetHelper.visible=true;
+  }
+  function clearRelationEndpointHelpers(){
+    activeRelationEndpoints=null;
+    relationSourceHelper.visible=false;
+    relationTargetHelper.visible=false;
+  }
+  function highlightRelationsForObject(id){
+    const edges=allRelationEdges().filter(edge=>edge.source===id||edge.target===id);
+    const visibleRelations=new Set(edges.map(edge=>edge.relationId));
+    Object.keys(relationVisuals).forEach(key=>relationVisuals[key].visible=visibleRelations.has(key));
+    highlightedRelationEdgeIds=new Set(edges.map(edge=>edge.id));
+    selectedRelationEdgeId=null;
+    clearRelationEndpointHelpers();
+    updateRelationEdgeAppearance();
+  }
+  function updateObjectRelations(id){
+    const panel=document.getElementById('objectRelations');
+    const list=document.getElementById('objectRelationsList');
+    if(!panel||!list)return;
+    const edges=allRelationEdges().filter(edge=>edge.source===id||edge.target===id);
+    panel.hidden=edges.length===0;
+    list.innerHTML=edges.map(edge=>{
+      const otherId=edge.source===id?edge.target:edge.source;
+      return '<button class="object-relation-link" type="button" data-relation-edge="'+edge.id+'">'+
+        '<span class="relation-tag">'+edge.relationId.toUpperCase()+'</span>'+
+        '<strong>'+getSceneObjectLabel(otherId)+'</strong>'+
+        '<small>'+edge.label+'</small></button>';
+    }).join('');
+  }
+  function syncContentSelectionForSceneObject(id){
+    for(const parent of CONTENT_OBJECTS){
+      const child=parent.children.find(item=>item.sceneId===id);
+      if(!child)continue;
+      const sameNode=activeContentParent===parent.id&&activeContentChild===child.id;
+      activeContentParent=parent.id;
+      activeContentChild=child.id;
+      if(!sameNode)activeContentBranch=null;
+      expandedContentParents.add(parent.id);
+      renderBottomContentNav();
+      updateNavigationActive();
+      return;
+    }
+  }
+  function setRelationExample(id,keepPlayback=false){
+    if(!keepPlayback){
+      pauseRelationPlayback();
+      relationPlaybackIndex=-1;
+    }
     activeRelationExample=id&&RELATION_EXAMPLES[id]?id:null;
+    selectedRelationEdgeId=null;
+    highlightedRelationEdgeIds=new Set();
     Object.keys(relationVisuals).forEach(key=>relationVisuals[key].visible=key===activeRelationExample);
+    clearRelationEndpointHelpers();
+    updateRelationEdgeAppearance();
+    updateContentExplainer();
+  }
+  function focusRelationEdge(id,push=true){
+    const edge=findRelationEdge(id);
+    if(!edge)return;
+    const a=objectBounds(edge.source),b=objectBounds(edge.target);
+    if(!a||!b)return;
+    const target=a.center.clone().add(b.center).multiplyScalar(.5);
+    const span=a.center.distanceTo(b.center);
+    const mode=cameraState.mode||'ground';
+    const elevation=VIEW_ELEVATION[mode]??45;
+    const fov=VIEW_FOV[mode]??38;
+    const distance=THREE.MathUtils.clamp(Math.max(VIEW_BASE_DISTANCE[mode]*.62,span*1.35+7),8,68);
+    const up=mode==='bird'?[0,0,-1]:[0,1,0];
+    const pose=poseFromOrbit(target,0,elevation,distance,fov,up);
+    pose.mode=mode;
+    moveCamera(finalizePose(pose),850,mode,push);
+  }
+  function selectRelationEdge(id,focus=false,fromPlayback=false){
+    const edge=findRelationEdge(id);
+    if(!edge)return;
+    setRelationExample(edge.relationId,fromPlayback);
+    selectObject(edge.source,true);
+    activeRelationExample=edge.relationId;
+    selectedRelationEdgeId=edge.id;
+    highlightedRelationEdgeIds=new Set([edge.id]);
+    Object.keys(relationVisuals).forEach(key=>relationVisuals[key].visible=key===edge.relationId);
+    setRelationEndpointHelpers(edge.source,edge.target);
+    updateRelationEdgeAppearance();
+    updateContentExplainer();
+    if(focus)focusRelationEdge(edge.id,!fromPlayback);
+    if(!fromPlayback)showToast('已选择关系：'+edge.label);
+  }
+  function updateRelationPlaybackUI(){
+    const edges=RELATION_GRAPH[activeRelationExample]||[];
+    const count=document.getElementById('relationStepCount');
+    const title=document.getElementById('relationStepTitle');
+    const narrative=document.getElementById('relationStepNarrative');
+    const toggle=document.getElementById('relationPlayToggle');
+    if(!count||!title||!narrative||!toggle)return;
+    const index=relationPlaybackIndex;
+    count.textContent=index<0?'STEP 00 / '+String(edges.length).padStart(2,'0'):'STEP '+String(index+1).padStart(2,'0')+' / '+String(edges.length).padStart(2,'0');
+    if(index<0){
+      title.textContent='准备开始关系讲解';
+      narrative.textContent='播放讲解后，将沿着关系线逐步展示对象之间的连接。也可以使用“下一步”逐条查看。';
+    }else{
+      const edge=edges[index];
+      title.textContent=edge.label;
+      narrative.textContent=edge.explanation;
+    }
+    toggle.textContent=relationPlaybackRunning?'暂停讲解':'播放讲解';
+  }
+  function renderRelationPlaybackStep(index,focus=true){
+    const edges=RELATION_GRAPH[activeRelationExample]||[];
+    if(!edges.length)return;
+    relationPlaybackIndex=Math.max(0,Math.min(edges.length-1,index));
+    const edge=edges[relationPlaybackIndex];
+    selectRelationEdge(edge.id,focus,true);
+    updateRelationPlaybackUI();
+  }
+  function pauseRelationPlayback(){
+    if(relationPlaybackTimer!==null){
+      clearInterval(relationPlaybackTimer);
+      relationPlaybackTimer=null;
+    }
+    relationPlaybackRunning=false;
+    updateRelationPlaybackUI();
+  }
+  function startRelationPlayback(){
+    if(!activeRelationExample)setRelationExample('serial');
+    const edges=RELATION_GRAPH[activeRelationExample]||[];
+    if(!edges.length)return;
+    if(relationPlaybackIndex>=edges.length-1)relationPlaybackIndex=-1;
+    if(relationPlaybackIndex<0)renderRelationPlaybackStep(0,true);
+    if(relationPlaybackTimer!==null)clearInterval(relationPlaybackTimer);
+    relationPlaybackRunning=true;
+    updateRelationPlaybackUI();
+    relationPlaybackTimer=setInterval(()=>{
+      if(relationPlaybackIndex>=edges.length-1){
+        pauseRelationPlayback();
+        return;
+      }
+      renderRelationPlaybackStep(relationPlaybackIndex+1,true);
+    },2600);
+  }
+  function stepRelationPlayback(delta){
+    if(!activeRelationExample)setRelationExample('serial');
+    const edges=RELATION_GRAPH[activeRelationExample]||[];
+    if(!edges.length)return;
+    pauseRelationPlayback();
+    const next=relationPlaybackIndex<0?(delta>=0?0:edges.length-1):Math.max(0,Math.min(edges.length-1,relationPlaybackIndex+delta));
+    renderRelationPlaybackStep(next,true);
+  }
+  function resetRelationPlayback(){
+    pauseRelationPlayback();
+    relationPlaybackIndex=-1;
+    selectedRelationEdgeId=null;
+    highlightedRelationEdgeIds=new Set();
+    clearRelationEndpointHelpers();
+    updateRelationEdgeAppearance();
+    updateRelationPlaybackUI();
   }
 
   function focusContentRelation(id){
     const relation=RELATION_EXAMPLES[id];
     if(!relation)return;
     setRelationExample(id);
-    if(relation.focus&&sceneObjects[relation.focus])selectObject(relation.focus);
+    if(relation.focus&&sceneObjects[relation.focus])selectObject(relation.focus,true);
+    setRelationExample(id);
     const target=new THREE.Vector3(relation.target[0],relation.target[1],relation.target[2]);
     const pose=poseFromOrbit(target,0,45,relation.distance,38);
     pose.mode='ground';
@@ -1399,10 +1659,22 @@ function init(){
   selectionHelper.material.transparent=true;selectionHelper.material.opacity=.88;
   selectionHelper.material.depthTest=true;selectionHelper.material.depthWrite=false;
   selectionHelper.renderOrder=5;scene.add(selectionHelper);
-  function selectObject(id){
+  const relationSourceHelper=new THREE.BoxHelper(sceneObjects.audioPanel.group,0x218f80);
+  relationSourceHelper.material.transparent=true;relationSourceHelper.material.opacity=.95;
+  relationSourceHelper.material.depthWrite=false;relationSourceHelper.visible=false;scene.add(relationSourceHelper);
+  const relationTargetHelper=new THREE.BoxHelper(sceneObjects.llm.group,0xe0a34f);
+  relationTargetHelper.material.transparent=true;relationTargetHelper.material.opacity=.95;
+  relationTargetHelper.material.depthWrite=false;relationTargetHelper.visible=false;scene.add(relationTargetHelper);
+  function selectObject(id,preserveRelation=false){
     if(!sceneObjects[id])return;
+    if(!preserveRelation){
+      pauseRelationPlayback();
+      setRelationExample(null);
+      highlightRelationsForObject(id);
+    }
     selectedId=id;
     const obj=sceneObjects[id];
+    if(!preserveRelation)syncContentSelectionForSceneObject(id);
     const objectChapter={audioPanel:0,speaker:0,barrier:1,llm:2,galleryPanel:3,claudePedestal:3,geminiPedestal:3}[id];
     if(objectChapter!==undefined && activeChapter!==objectChapter){
       activeChapter=objectChapter;
@@ -1422,6 +1694,8 @@ function init(){
     document.getElementById('selectionName').textContent=pickTitle[0];
     document.getElementById('selectionDesc').textContent=pickTitle[1];
     selectionHelper.setFromObject(obj.group);selectionHelper.visible=true;
+    updateObjectRelations(id);
+    updateContentExplainer();
   }
   function toggleCard(item){
     item.revealed=!item.revealed;
@@ -1476,7 +1750,11 @@ function init(){
     if(transition)transition=null;
   });
   canvas.addEventListener('pointermove',e=>{
-    if(!pointerState)return;
+    if(!pointerState){
+      const hovered=pickAt(e.clientX,e.clientY);
+      canvas.style.cursor=hovered?'pointer':'grab';
+      return;
+    }
     const dx=e.clientX-pointerState.lastX,dy=e.clientY-pointerState.lastY;
     if(Math.abs(e.clientX-pointerState.x)+Math.abs(e.clientY-pointerState.y)>4)pointerState.moved=true;
     if(pointerState.moved)panCameraByPixels(dx,dy);
@@ -1490,6 +1768,12 @@ function init(){
       if(picked){
         const now=performance.now();
         const isDouble=lastPick===picked.id && now-lastClick<380;
+        if(picked.type==='relation'){
+          selectRelationEdge(picked.edgeId,isDouble,false);
+          lastClick=isDouble?0:now;
+          lastPick=isDouble?null:picked.id;
+          return;
+        }
         selectObject(picked.id);
         if(isDouble){
           if(picked.type==='pedestal'){
@@ -1553,6 +1837,15 @@ function init(){
     const target=e.target.closest('[data-content-child],[data-content-branch]');
     if(target)activateContentNavigationTarget(target);
   });
+  document.getElementById('objectRelations').addEventListener('click',e=>{
+    const target=e.target.closest('[data-relation-edge]');
+    if(target)selectRelationEdge(target.dataset.relationEdge,true,false);
+  });
+  document.getElementById('relationStepPrev').addEventListener('click',()=>stepRelationPlayback(-1));
+  document.getElementById('relationStepNext').addEventListener('click',()=>stepRelationPlayback(1));
+  document.getElementById('relationPlayToggle').addEventListener('click',()=>{
+    if(relationPlaybackRunning)pauseRelationPlayback();else startRelationPlayback();
+  });
   document.getElementById('prevChapter').addEventListener('click',()=>goToChapter(activeChapter-1,'page'));
   document.getElementById('nextChapter').addEventListener('click',()=>goToChapter(activeChapter+1,'page'));
   window.addEventListener('keydown',e=>{
@@ -1609,6 +1902,11 @@ function init(){
     animateCamera(performance.now());
     animateCards(dt);
     if(selectionHelper.visible && selectedId && sceneObjects[selectedId])selectionHelper.setFromObject(sceneObjects[selectedId].group);
+    if(activeRelationEndpoints){
+      const source=sceneObjects[activeRelationEndpoints.source],target=sceneObjects[activeRelationEndpoints.target];
+      if(source)relationSourceHelper.setFromObject(source.group);
+      if(target)relationTargetHelper.setFromObject(target.group);
+    }
     renderer.render(scene,camera);
   }
   render();
@@ -1637,7 +1935,13 @@ function init(){
     selectContentParent,
     selectContentChild,
     selectContentBranch,
-    setRelationExample
+    setRelationExample,
+    selectRelationEdge,
+    startRelationPlayback,
+    pauseRelationPlayback,
+    stepRelationPlayback,
+    getRelationGraph:()=>RELATION_GRAPH,
+    getSelectedRelationEdge:()=>selectedRelationEdgeId
   };
   setRelationExample(null);
   renderContentNavigation();
@@ -1645,7 +1949,7 @@ function init(){
   setStoryMode('browse');
   setNavigationLayout('both');
   loading.style.display='none';
-  showToast('V8.2.0 内容对象树与组合关系示例已就绪');
+  showToast('V8.3.0 内容对象树与组合关系示例已就绪');
 }
 })();
 </script>

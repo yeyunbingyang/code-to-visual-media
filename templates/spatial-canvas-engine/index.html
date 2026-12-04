@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Spatial Canvas Engine · V8.1.1</title>
+<title>Spatial Canvas Engine · V8.2.0</title>
 <style>
 :root{
   --ink:#1c3034;--muted:#718589;--teal:#218f80;--teal2:#43b5a3;
@@ -142,6 +142,14 @@ button{font:inherit;cursor:pointer}
 .content-detail-list{display:grid;gap:5px;margin:9px 0 0;padding:0;list-style:none}
 .content-detail-list li{display:flex;align-items:flex-start;gap:6px;color:#52676a;font-size:8px;line-height:1.5}
 .content-detail-list li span{width:15px;height:15px;flex:0 0 15px;display:grid;place-items:center;border-radius:5px;background:#dfeee7;color:#267f72;font:8px ui-monospace,monospace}
+.relation-inspector{margin-top:10px;padding:10px;border:1px solid #dbe6e1;border-radius:9px;background:#fff}
+.relation-inspector[hidden]{display:none}
+.relation-legend-title{font:8px ui-monospace,monospace;letter-spacing:.08em;color:#82918c}
+.relation-endpoint{display:grid;gap:3px;margin-top:8px;padding:8px 9px;border-radius:7px;background:#f4f8f6}
+.endpoint-label{font:7px ui-monospace,monospace;letter-spacing:.08em;color:#8b9a94}
+.relation-endpoint strong{font-size:10px;color:#405b59;line-height:1.35}
+.relation-direction{padding:5px 0;text-align:center;color:#218f80;font-size:9px;font-weight:850}
+.relation-semantics{display:flex;justify-content:space-between;gap:8px;margin-top:8px;padding-top:7px;border-top:1px solid #edf1ef;color:#788b85;font-size:8px}
 .relation-legend{margin-top:10px;padding:9px;border:1px solid #d9e6e1;border-radius:8px;background:rgba(255,255,255,.78)}
 .relation-legend[hidden]{display:none}
 .relation-legend-title{margin-bottom:7px;color:#7c8f89;font:800 7px ui-monospace,monospace;letter-spacing:.1em}
@@ -294,7 +302,7 @@ body[data-nav-layout="both"] .view-bar{bottom:18px}
     <div class="brand-mark">S</div>
     <div>
       <div class="brand-name">SPATIAL CANVAS ENGINE</div>
-      <div class="brand-sub">V8.1.1 · CONTENT OBJECTS + RELATION MAP</div>
+      <div class="brand-sub">V8.2.0 · CONTENT OBJECTS + RELATION MAP</div>
     </div>
   </div>
   <div class="top-divider"></div>
@@ -348,6 +356,22 @@ body[data-nav-layout="both"] .view-bar{bottom:18px}
     <p id="contentDescription">以声音输入、信号阻断和模型能力边界组成的特殊课件讲解页。</p>
     <span class="content-type" id="contentType">父级内容对象 · 特殊课件页</span>
     <ol class="content-detail-list" id="contentPoints"></ol>
+    <div class="relation-inspector" id="relationInspector" hidden>
+      <div class="relation-legend-title">RELATION INSPECTOR / 关系端点</div>
+      <div class="relation-endpoint">
+        <span class="endpoint-label">SOURCE / 起点</span>
+        <strong id="relationSource">声音输入组件</strong>
+      </div>
+      <div class="relation-direction" id="relationDirection">→ 单向连接</div>
+      <div class="relation-endpoint">
+        <span class="endpoint-label">TARGET / 终点</span>
+        <strong id="relationTarget">信号阻断组件</strong>
+      </div>
+      <div class="relation-semantics">
+        <span id="relationKind">SERIAL · 顺序流程</span>
+        <span id="relationLineStyle">实线 + 箭头</span>
+      </div>
+    </div>
     <div class="relation-legend" id="relationLegend" hidden>
       <div class="relation-legend-title">LINE SEMANTICS / 连线图例</div>
       <div class="relation-legend-grid">
@@ -1047,11 +1071,11 @@ function init(){
   const expandedContentChildren=new Set(['speaker']);
 
   const RELATION_EXAMPLES={
-    serial:{id:'serial',label:'串联组合',meta:'SEQUENTIAL / A → B → C',desc:'多个内容对象按照先后顺序连接，前一个对象的输出进入下一个对象。适合解释流程、步骤和因果链。',focus:'speaker',target:[-.3,1.2,.25],distance:18,points:['声音输入 → 信号阻断 → LLM 模型，形成单一路径。','实线与箭头共同表达方向和先后顺序。','适合流程讲解、处理管线和阶段递进。']},
-    branch:{id:'branch',label:'分支组合',meta:'ONE-TO-MANY / PARENT → CHILDREN',desc:'一个父级内容对象向多个子对象分支展开。父级负责总览，子对象分别承担不同知识点或组件说明。',focus:'audioPanel',target:[-.8,1.15,.1],distance:20,points:['一个父对象作为分支起点。','每条分支指向一个独立子对象或组件。','适合概念拆解、模块组成和多分支知识讲解。']},
-    parallel:{id:'parallel',label:'并联组合',meta:'PARALLEL / MULTIPLE OBJECTS',desc:'多个同级内容对象并列展示，各自拥有独立内容与讲解入口。它们不必按顺序依次经过。',focus:'galleryPanel',target:[11.1,1.2,.4],distance:18,points:['Claude 与 Gemini 作为同级子对象并列展示。','每条路径独立指向自己的内容卡片。','适合方案对比、多模型展示和并行模块说明。']},
-    dependency:{id:'dependency',label:'依赖关联',meta:'DEPENDENCY / DASHED LINK',desc:'使用虚线表达说明、引用或依赖关系。它与顺序流程不同，不代表对象之间一定发生数据传递。',focus:'llm',target:[1.1,1.0,.2],distance:20,points:['知识面板与模型对象之间建立说明关联。','虚线用于区别主流程的实线连接。','适合补充说明、引用、约束和依赖关系。']},
-    cross:{id:'cross',label:'交叉关联',meta:'CROSS-LINK / MANY-TO-MANY',desc:'不同内容对象之间建立跨层级的交叉引用。它可以连接非相邻对象，但需要通过颜色、线型和标签避免关系混淆。',focus:'llm',target:[3.4,1.1,.2],distance:22,points:['连接跨区域、跨父对象的内容节点。','使用虚线或不同颜色区分交叉引用。','适合知识关联、概念映射和多对象引用。']}
+    serial:{id:'serial',label:'串联组合',meta:'SEQUENTIAL / A → B → C',source:'声音输入组件',target:'信号阻断组件 → LLM 模型组件',direction:'→ 单向顺序传递',kind:'SERIAL · 顺序流程',lineStyle:'实线 + 方向箭头',desc:'多个内容对象按照先后顺序连接，前一个对象的输出进入下一个对象。适合解释流程、步骤和因果链。',focus:'speaker',target:[-.3,1.2,.25],distance:18,points:['声音输入 → 信号阻断 → LLM 模型，形成单一路径。','实线与箭头共同表达方向和先后顺序。','适合流程讲解、处理管线和阶段递进。']},
+    branch:{id:'branch',label:'分支组合',meta:'ONE-TO-MANY / PARENT → CHILDREN',source:'音频输入链路（父级）',target:'声音输入 / 信号阻断 / LLM 模型',direction:'↗ 一对多分支',kind:'BRANCH · 父子组成',lineStyle:'分叉实线 + 箭头',desc:'一个父级内容对象向多个子对象分支展开。父级负责总览，子对象分别承担不同知识点或组件说明。',focus:'audioPanel',target:[-.8,1.15,.1],distance:20,points:['一个父对象作为分支起点。','每条分支指向一个独立子对象或组件。','适合概念拆解、模块组成和多分支知识讲解。']},
+    parallel:{id:'parallel',label:'并联组合',meta:'PARALLEL / MULTIPLE OBJECTS',source:'模型资料展示（父级）',target:'Claude 图片卡片 / Gemini 图片卡片',direction:'⇉ 多条独立并行路径',kind:'PARALLEL · 同级并列',lineStyle:'独立实线 + 箭头',desc:'多个同级内容对象并列展示，各自拥有独立内容与讲解入口。它们不必按顺序依次经过。',focus:'galleryPanel',target:[11.1,1.2,.4],distance:18,points:['Claude 与 Gemini 作为同级子对象并列展示。','每条路径独立指向自己的内容卡片。','适合方案对比、多模型展示和并行模块说明。']},
+    dependency:{id:'dependency',label:'依赖关联',meta:'DEPENDENCY / DASHED LINK',source:'问题知识面板',target:'LLM 模型能力说明',direction:'┄ 非流程型关联',kind:'DEPENDENCY · 说明依赖',lineStyle:'虚线 + 关系标签',desc:'使用虚线表达说明、引用或依赖关系。它与顺序流程不同，不代表对象之间一定发生数据传递。',focus:'llm',target:[1.1,1.0,.2],distance:20,points:['知识面板与模型对象之间建立说明关联。','虚线用于区别主流程的实线连接。','适合补充说明、引用、约束和依赖关系。']},
+    cross:{id:'cross',label:'交叉关联',meta:'CROSS-LINK / MANY-TO-MANY',source:'音频输入链路',target:'模型资料展示及其子对象',direction:'⤢ 跨父级引用',kind:'CROSS-LINK · 交叉引用',lineStyle:'跨区域虚线 + 标签',desc:'不同内容对象之间建立跨层级的交叉引用。它可以连接非相邻对象，但需要通过颜色、线型和标签避免关系混淆。',focus:'llm',target:[3.4,1.1,.2],distance:22,points:['连接跨区域、跨父对象的内容节点。','使用虚线或不同颜色区分交叉引用。','适合知识关联、概念映射和多对象引用。']}
   };
 
   const CONTENT_OBJECTS=[
@@ -1160,6 +1184,17 @@ function init(){
       '<li><span>'+String(index+1).padStart(2,'0')+'</span><div>'+item+'</div></li>'
     ).join('');
     document.getElementById('relationLegend').hidden=parent.kind!=='relations';
+    const relationId=child&&child.relation?child.relation:(parent.kind==='relations'?activeRelationExample:null);
+    const relation=relationId?RELATION_EXAMPLES[relationId]:null;
+    const inspector=document.getElementById('relationInspector');
+    inspector.hidden=!relation;
+    if(relation){
+      document.getElementById('relationSource').textContent=relation.source;
+      document.getElementById('relationTarget').textContent=relation.target;
+      document.getElementById('relationDirection').textContent=relation.direction;
+      document.getElementById('relationKind').textContent=relation.kind;
+      document.getElementById('relationLineStyle').textContent=relation.lineStyle;
+    }
     const parentIndex=CONTENT_OBJECTS.findIndex(item=>item.id===parent.id);
     document.getElementById('chapterCount').textContent=String(parentIndex+1).padStart(2,'0')+' / '+String(CONTENT_OBJECTS.length).padStart(2,'0');
   }
@@ -1610,7 +1645,7 @@ function init(){
   setStoryMode('browse');
   setNavigationLayout('both');
   loading.style.display='none';
-  showToast('V8.1.1 内容对象树与组合关系示例已就绪');
+  showToast('V8.2.0 内容对象树与组合关系示例已就绪');
 }
 })();
 </script>

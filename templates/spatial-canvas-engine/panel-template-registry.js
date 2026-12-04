@@ -1,4 +1,4 @@
-/* Spatial Canvas Engine · V8.5.1 Panel Template Registry
+/* Spatial Canvas Engine · V8.5.2 Panel Template Registry
  * Pure-data panel templates. This module does not create or edit scene objects.
  */
 (function (global) {

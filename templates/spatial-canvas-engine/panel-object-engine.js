@@ -6,6 +6,7 @@
   'use strict';
 
   const PANEL_TYPES = new Set(['ground', 'vertical', 'floating', 'stack', 'split', 'grid', 'group']);
+  const PANEL_PRESETS = new Set(['overview','comparison','process','metrics','media-gallery','timeline','technical-diagram','exploded-view']);
   const LAYOUT_MODES = new Set(['absolute', 'stack', 'split', 'grid', 'flow', 'timeline']);
   const COMPONENT_KINDS = new Set([
     'heading','text','callout','annotation','badge','legend','image','video-frame',
@@ -46,11 +47,14 @@
       panels.set(panel.id, panel);
       if (!PANEL_TYPES.has(panel.type)) errors.push('Unsupported panel type: ' + panel.id + ' / ' + panel.type);
       if (!panel.title) errors.push('Panel title missing: ' + panel.id);
-      if (panel.transform && panel.transform.position && !isFiniteVector(panel.transform.position, 3)) {
-        errors.push('Panel transform.position must be a finite vec3: ' + panel.id);
+      if (panel.preset && !PANEL_PRESETS.has(panel.preset)) errors.push('Unsupported panel preset: ' + panel.id + ' / ' + panel.preset);
+      if (panel.transform) {
+        ['position','rotation','scale'].forEach(function (key) {
+          if (panel.transform[key] && !isFiniteVector(panel.transform[key], 3)) errors.push('Panel transform.' + key + ' must be a finite vec3: ' + panel.id);
+        });
       }
-      if (panel.size && (!Number.isFinite(panel.size.width) || !Number.isFinite(panel.size.depth) || panel.size.width <= 0 || panel.size.depth <= 0)) {
-        errors.push('Panel size.width/depth must be positive: ' + panel.id);
+      if (panel.size && (!Number.isFinite(panel.size.width) || !Number.isFinite(panel.size.depth) || panel.size.width <= 0 || panel.size.depth <= 0 || (panel.size.height !== undefined && (!Number.isFinite(panel.size.height) || panel.size.height <= 0)))) {
+        errors.push('Panel size dimensions must be positive: ' + panel.id);
       }
       if (panel.layout && panel.layout.mode && !LAYOUT_MODES.has(panel.layout.mode)) errors.push('Unsupported layout mode: ' + panel.id);
       [].concat(panel.motion && panel.motion.enter || [], panel.motion && panel.motion.emphasis || [], panel.motion && panel.motion.exit || []).forEach(function (clip) {
@@ -70,11 +74,11 @@
       } else if (!COMPONENT_KINDS.has(node.kind)) {
         errors.push('Unsupported component kind: ' + node.id + ' / ' + node.kind);
       }
-      if (node.layout && node.layout.position && ![2,3].includes(node.layout.position.length)) {
-        errors.push('Component layout.position must be [x,z] or [x,y,z]: ' + node.id);
+      if (node.layout && node.layout.position && (!Array.isArray(node.layout.position) || ![2,3].includes(node.layout.position.length) || !node.layout.position.every(Number.isFinite))) {
+        errors.push('Component layout.position must be [x,z] or [x,y,z] with finite numbers: ' + node.id);
       }
-      if (node.layout && node.layout.position && !node.layout.position.every(Number.isFinite)) {
-        errors.push('Component layout.position must contain finite numbers: ' + node.id);
+      if (node.layout && ((node.layout.width !== undefined && (!Number.isFinite(node.layout.width) || node.layout.width <= 0)) || (node.layout.depth !== undefined && (!Number.isFinite(node.layout.depth) || node.layout.depth <= 0)))) {
+        errors.push('Component layout width/depth must be positive: ' + node.id);
       }
       const clips = [].concat(node.motion && node.motion.enter || [], node.motion && node.motion.emphasis || [], node.motion && node.motion.exit || []);
       clips.forEach(function (clip) {
@@ -198,7 +202,7 @@
     return { calculate };
   }
 
-  function createMotionController() {
+  function createMotionController(THREE) {
     const clips = [];
     const reducedMotion = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
     let paused = false, pauseAt = 0;
@@ -368,7 +372,7 @@
     const errors = validation.errors.slice();
     const metadata = new Map(), roots = [], components = [];
     const layoutEngine = createLayoutEngine();
-    const motion = createMotionController();
+    const motion = createMotionController(THREE);
     const componentRegistry = createComponentRegistry();
     const baseY = 0.285;
 
@@ -390,7 +394,7 @@
         const size = panel.size || { width: 8, height: 0.16, depth: 5 };
         if (panel.type !== 'group') {
           const geometry = panel.type === 'vertical' ?
-            new THREE.BoxGeometry(size.width, size.depth, size.height || 0.16) :
+            new THREE.BoxGeometry(size.width, size.height || 4, size.depth || 0.16) :
             new THREE.BoxGeometry(size.width, size.height || 0.16, size.depth);
           const material = new THREE.MeshStandardMaterial({
             color: (panel.style && panel.style.background) || 0xf4f7f5,
@@ -444,6 +448,10 @@
         const info = { id: node.id, title, description, kind: node.kind, panelId: panel.id, panelTitle: panel.title, chapter: panel.chapter };
         metadata.set(node.id, info);
         if (node.kind !== 'group') {
+          if (sceneObjects[node.id]) {
+            errors.push('Component ID collides with an existing scene object: ' + node.id);
+            return;
+          }
           group.userData.pick = { type: 'panel-component', id: node.id, title, desc: description };
           group.traverse(function (object) { if (object.isMesh) object.userData.pick = group.userData.pick; });
           group.updateMatrixWorld(true);
@@ -475,10 +483,15 @@
 
     if (errors.length) warnings.push.apply(warnings, errors);
     function getObject(id) { return metadata.get(id) || null; }
+    function countComponents(nodes) {
+      return (nodes || []).reduce(function (total, node) {
+        return total + (node.kind === 'group' ? countComponents(node.children) : 1);
+      }, 0);
+    }
     function getPanels() {
       return (config.panelObjects || []).map(function (panel) {
         return { id: panel.id, title: panel.title, preset: panel.preset, type: panel.type, chapter: panel.chapter,
-          componentCount: (panel.children || []).length, sceneId: panel.sceneId || null };
+          componentCount: countComponents(panel.children), sceneId: panel.sceneId || null };
       });
     }
     function getDiagnostics() {

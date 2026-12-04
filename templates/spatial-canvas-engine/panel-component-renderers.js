@@ -224,6 +224,48 @@
     wrapText(ctx, c.description || '', 48, 365, 850, 32, 2);
   }
 
+  function renderAssemblyPart(context) {
+    const THREE = context.THREE, node = context.node, content = node.content || {}, style = node.style || {};
+    const fallback = [Math.max(0.35, context.size.width * 0.72), 0.52, Math.max(0.35, context.size.depth * 0.72)];
+    const dimensions = Array.isArray(content.dimensions) && content.dimensions.length === 3 ? content.dimensions : fallback;
+    const width = Math.max(0.08, Number(dimensions[0]) || fallback[0]);
+    const height = Math.max(0.08, Number(dimensions[1]) || fallback[1]);
+    const depth = Math.max(0.08, Number(dimensions[2]) || fallback[2]);
+    const shape = content.shape || 'box';
+    let geometry;
+    if (shape === 'cylinder') geometry = new THREE.CylinderGeometry(width / 2, width / 2, height, 32);
+    else if (shape === 'sphere') geometry = new THREE.SphereGeometry(Math.max(width, height, depth) / 2, 24, 18);
+    else if (shape === 'cone') geometry = new THREE.ConeGeometry(width / 2, height, 32);
+    else if (shape === 'torus') geometry = new THREE.TorusGeometry(width / 2, Math.max(0.04, height / 2), 14, 36);
+    else geometry = new THREE.BoxGeometry(width, height, depth);
+
+    const color = content.color || style.color || style.accent || '#218F80';
+    const material = new THREE.MeshStandardMaterial({
+      color: color,
+      roughness: Number.isFinite(content.roughness) ? content.roughness : 0.42,
+      metalness: Number.isFinite(content.metalness) ? content.metalness : 0.28
+    });
+    const group = new THREE.Group();
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+    if (THREE.EdgesGeometry && THREE.LineSegments && THREE.LineBasicMaterial) {
+      const edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(geometry),
+        new THREE.LineBasicMaterial({ color: style.edgeColor || 0x173B35, transparent: true, opacity: 0.42 })
+      );
+      group.add(edges);
+    }
+    if (Array.isArray(content.explodeOffset) && content.explodeOffset.length === 3) {
+      group.userData.explodeOffset = new THREE.Vector3(content.explodeOffset[0], content.explodeOffset[1], content.explodeOffset[2]);
+    }
+    group.userData.isAssemblyPart = true;
+    group.userData.assemblyShape = shape;
+    group.userData.assemblyLabel = node.title || node.id;
+    return group;
+  }
+
   function renderCanvasComponent(context) {
     const THREE = context.THREE, node = context.node, size = context.size;
     const style = node.style || {}, content = node.content || {}, kind = node.kind;
@@ -344,8 +386,10 @@
     'document-stack','assembly-part'
   ].forEach(function (kind) { renderers[kind] = renderCanvasComponent; });
 
+  renderers['assembly-part'] = renderAssemblyPart;
+
   global.SpatialPanelRenderers = {
-    version: '8.5.1',
+    version: '8.5.2',
     renderers: renderers,
     render: renderCanvasComponent,
     kinds: function () { return Object.keys(renderers); }

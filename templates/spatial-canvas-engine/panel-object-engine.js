@@ -21,7 +21,8 @@
     'draw-line','particle-flow','node-sequence','split-apart','assemble','explode',
     'chart-grow','number-count','wave-pulse','scan-highlight'
   ]);
-  const IMPLEMENTED_MOTION_PRESETS = new Set(['fade-in','rise','slide','scale-in','stagger','stack-reveal','draw-line','particle-flow']);
+  const IMPLEMENTED_MOTION_PRESETS = new Set(['fade-in','rise','slide','scale-in','stagger','stack-reveal','draw-line','particle-flow','explode','assemble']);
+  const MAX_PANEL_REF_DEPTH = 8;
 
   function isFiniteVector(value, length) {
     return Array.isArray(value) && value.length === length && value.every(Number.isFinite);
@@ -95,6 +96,41 @@
     allNodes.forEach(function (node) {
       if (node.kind === 'panel-ref' && !panels.has(node.panelId)) errors.push('panel-ref ' + node.id + ' references missing panel: ' + node.panelId);
     });
+    const referenceGraph = new Map();
+    function collectPanelReferences(nodes, output) {
+      (nodes || []).forEach(function (node) {
+        if (!node || typeof node !== 'object') return;
+        if (node.kind === 'panel-ref' && node.panelId) output.push(node.panelId);
+        if (node.kind === 'group') collectPanelReferences(node.children, output);
+      });
+    }
+    config.panelObjects.forEach(function (panel) {
+      const refs = [];
+      collectPanelReferences(panel.children, refs);
+      referenceGraph.set(panel.id, refs);
+    });
+    const visiting = new Set(), visited = new Set(), reportedCycles = new Set();
+    function visitPanel(panelId, path) {
+      if (visiting.has(panelId)) {
+        const start = path.indexOf(panelId);
+        const cycle = path.slice(start).concat(panelId);
+        const key = cycle.join(' -> ');
+        if (!reportedCycles.has(key)) { reportedCycles.add(key); errors.push('Cyclic panel reference detected: ' + key); }
+        return;
+      }
+      if (visited.has(panelId)) return;
+      if (path.length >= MAX_PANEL_REF_DEPTH) {
+        errors.push('Panel reference nesting exceeds maximum depth ' + MAX_PANEL_REF_DEPTH + ': ' + path.concat(panelId).join(' -> '));
+        return;
+      }
+      visiting.add(panelId);
+      (referenceGraph.get(panelId) || []).forEach(function (targetId) {
+        if (panels.has(targetId)) visitPanel(targetId, path.concat(panelId));
+      });
+      visiting.delete(panelId);
+      visited.add(panelId);
+    }
+    panels.forEach(function (panel, panelId) { visitPanel(panelId, []); });
     return { valid: errors.length === 0, errors, warnings };
   }
 
@@ -176,7 +212,7 @@
       const width = panelSize.width || 12, depth = panelSize.depth || 6;
       const padding = Number.isFinite(layout && layout.padding) ? layout.padding : 0.42;
       const gap = Number.isFinite(layout && layout.gap) ? layout.gap : 0.24;
-      const visible = (children || []).filter(function (node) { return node.kind !== 'connector' && node.kind !== 'arrow' && node.kind !== 'panel-ref'; });
+      const visible = (children || []).filter(function (node) { return !['connector','arrow','data-stream','particle-flow','cross-reference'].includes(node.kind); });
       const columns = Math.max(1, layout && layout.columns || (mode === 'split' ? 2 : mode === 'stack' ? 1 : Math.min(3, visible.length || 1)));
       const rows = Math.max(1, Math.ceil(visible.length / columns));
       const cellWidth = (width - padding * 2 - gap * (columns - 1)) / columns;
@@ -207,17 +243,31 @@
     const clips = [];
     const reducedMotion = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
     let paused = false, pauseAt = 0;
+
+    function setAssemblyTargets(entry, exploded) {
+      (entry.targets || []).forEach(function (target) {
+        target.object.position.copy(exploded ? target.explodedPosition : target.assembledPosition);
+      });
+    }
     function finish(entry) {
-      entry.object.position.copy(entry.toPosition);
-      entry.object.scale.copy(entry.toScale);
-      if (entry.preset === 'fade-in') setGroupOpacity(entry.object, 1);
-      if (entry.preset === 'draw-line' && entry.line) entry.line.geometry.setDrawRange(0, entry.line.geometry.attributes.position.count);
-      if (entry.preset === 'particle-flow' && entry.particle) entry.particle.visible = false;
+      if (entry.preset === 'explode' || entry.preset === 'assemble') {
+        setAssemblyTargets(entry, entry.preset === 'explode');
+      } else {
+        entry.object.position.copy(entry.toPosition);
+        entry.object.scale.copy(entry.toScale);
+        if (entry.preset === 'fade-in') setGroupOpacity(entry.object, 1);
+        if (entry.preset === 'draw-line' && entry.line) entry.line.geometry.setDrawRange(0, entry.line.geometry.attributes.position.count);
+        if (entry.preset === 'particle-flow' && entry.particle) entry.particle.visible = false;
+      }
       entry.active = false;
     }
     function initialState(entry) {
       const object = entry.object, base = entry.toPosition;
-      if (entry.preset === 'rise' || entry.preset === 'stagger' || entry.preset === 'stack-reveal' || entry.preset === 'slide') {
+      if (entry.preset === 'explode') {
+        setAssemblyTargets(entry, false);
+      } else if (entry.preset === 'assemble') {
+        // The assemble action starts from the exploded state when it is played.
+      } else if (entry.preset === 'rise' || entry.preset === 'stagger' || entry.preset === 'stack-reveal' || entry.preset === 'slide') {
         object.position.copy(base); object.position.y -= entry.preset === 'slide' ? 0.28 : 0.48;
       } else if (entry.preset === 'scale-in' || entry.preset === 'fan-out') {
         object.position.copy(base); object.scale.setScalar(0.84);
@@ -229,6 +279,19 @@
         entry.particle.visible = false;
       }
     }
+    function collectAssemblyTargets(object) {
+      return (object.children || []).filter(function (child) {
+        return child.userData && child.userData.isAssemblyPart;
+      }).map(function (part) {
+        const assembled = part.position.clone();
+        const offset = part.userData.explodeOffset || new THREE.Vector3(
+          (assembled.x < 0 ? -1 : assembled.x > 0 ? 1 : 0) * 0.85,
+          0.9 + Math.abs(assembled.y) * 0.12,
+          (assembled.z < 0 ? -1 : assembled.z > 0 ? 1 : 0) * 0.85
+        );
+        return { object: part, assembledPosition: assembled, explodedPosition: assembled.clone().add(offset) };
+      });
+    }
     function register(object, clip, panel, order, line, particle) {
       const preset = clip.preset;
       if (!MOTION_PRESETS.has(preset)) return;
@@ -239,11 +302,16 @@
         delay: Math.max(0, clip.delay || 0),
         toPosition: object.position.clone(),
         toScale: object.scale.clone(),
+        targets: preset === 'explode' || preset === 'assemble' ? collectAssemblyTargets(object) : [],
         start: 0, active: false
       };
+      if ((preset === 'explode' || preset === 'assemble') && !entry.targets.length) {
+        warningsNoop();
+      }
       clips.push(entry);
       initialState(entry);
     }
+    function warningsNoop() {}
     function ease(value, name) {
       if (name === 'linear') return value;
       if (name === 'ease-in') return value * value;
@@ -258,12 +326,16 @@
       clips.forEach(function (entry) {
         if (entry.trigger !== trigger && !(trigger === 'chapter-enter' && entry.trigger === 'auto')) return;
         if (ctx.chapter !== undefined && entry.panel.chapter !== undefined && entry.panel.chapter !== ctx.chapter) return;
+        if (ctx.panelId && entry.panel.id !== ctx.panelId) return;
+        if (entry.preset === 'explode' || entry.preset === 'assemble') {
+          setAssemblyTargets(entry, entry.preset === 'assemble');
+        }
         if (reducedMotion.matches) {
           finish(entry);
         } else {
           entry.active = true;
           entry.start = now + entry.delay + (entry.preset === 'stagger' || entry.preset === 'stack-reveal' ? entry.order * 130 : 0);
-          initialState(entry);
+          if (entry.preset !== 'assemble') initialState(entry);
         }
         started += 1;
       });
@@ -277,7 +349,13 @@
         const raw = Math.min(1, Math.max(0, (now - entry.start) / entry.duration));
         const t = ease(raw, entry.clip.easing);
         const object = entry.object;
-        if (entry.preset === 'rise' || entry.preset === 'stagger' || entry.preset === 'stack-reveal' || entry.preset === 'slide') {
+        if (entry.preset === 'explode' || entry.preset === 'assemble') {
+          (entry.targets || []).forEach(function (target) {
+            const from = entry.preset === 'explode' ? target.assembledPosition : target.explodedPosition;
+            const to = entry.preset === 'explode' ? target.explodedPosition : target.assembledPosition;
+            target.object.position.lerpVectors(from, to, t);
+          });
+        } else if (entry.preset === 'rise' || entry.preset === 'stagger' || entry.preset === 'stack-reveal' || entry.preset === 'slide') {
           const from = entry.toPosition.clone(); from.y -= entry.preset === 'slide' ? 0.28 : 0.48;
           object.position.lerpVectors(from, entry.toPosition, t);
         } else if (entry.preset === 'scale-in' || entry.preset === 'fan-out') {
@@ -309,7 +387,11 @@
       paused = false;
     }
     function reset() {
-      clips.forEach(function (entry) { entry.active = false; initialState(entry); });
+      clips.forEach(function (entry) {
+        entry.active = false;
+        if (entry.preset === 'explode') setAssemblyTargets(entry, false);
+        else if (entry.preset !== 'assemble') initialState(entry);
+      });
     }
     return { register, play, update, pause, resume, reset, getClipCount: function () { return clips.length; } };
   }
@@ -370,6 +452,7 @@
     const panelList = (config.panelObjects || []).map(function (panel) {
       return global.SpatialPanelTemplates ? global.SpatialPanelTemplates.resolvePanelPreset(panel) : panel;
     });
+    const panelById = new Map(panelList.map(function (panel) { return [panel.id, panel]; }));
     const sceneObjects = options.sceneObjects || {};
     const registerSceneObject = options.registerSceneObject || function () {};
     const validation = validateConfig(config);
@@ -413,20 +496,75 @@
       return { root, anchor };
     }
 
-    function renderNodes(panel, parent, nodes, layout, panelSize, depth) {
+    function renderNodes(panel, parent, nodes, layout, panelSize, depth, instancePath, refStack) {
       const positions = layoutEngine.calculate(nodes, panelSize, layout || {});
-      const visualNodes = (nodes || []).filter(function (node) { return node.kind !== 'connector' && node.kind !== 'arrow' && node.kind !== 'panel-ref'; });
+      const path = instancePath || panel.id;
+      const stack = refStack || [panel.id];
       let order = 0;
       (nodes || []).forEach(function (node) {
+        const renderId = path === panel.id ? node.id : path + '::' + node.id;
         if (node.kind === 'panel-ref') {
-          warnings.push('Panel reference is validated but deferred to the next nested-panel pass: ' + node.id);
+          const targetPanel = panelById.get(node.panelId);
+          if (!targetPanel) { warnings.push('Nested panel reference target is missing: ' + node.id + ' -> ' + node.panelId); return; }
+          if (stack.includes(targetPanel.id)) { warnings.push('Nested panel reference cycle skipped at runtime: ' + stack.concat(targetPanel.id).join(' -> ')); return; }
+          if (stack.length >= MAX_PANEL_REF_DEPTH) { warnings.push('Nested panel reference depth limit reached at: ' + renderId); return; }
+          const position = positions.get(node.id) || { x: 0, z: 0, width: 3, depth: 2 };
+          const nestedSize = Object.assign({}, targetPanel.size || { width: 8, height: 0.12, depth: 5 }, node.size || {});
+          if (node.layout && node.layout.width) nestedSize.width = node.layout.width;
+          if (node.layout && node.layout.depth) nestedSize.depth = node.layout.depth;
+          const nestedRoot = new THREE.Group();
+          nestedRoot.name = 'NestedPanelRef:' + renderId + ' -> ' + targetPanel.id;
+          const pos = getNodePosition(node, position, baseY + depth * 0.015);
+          nestedRoot.position.set(pos[0], pos[1], pos[2]);
+          if (node.transform && node.transform.rotation) nestedRoot.rotation.set(node.transform.rotation[0], node.transform.rotation[1], node.transform.rotation[2]);
+          if (node.transform && node.transform.scale) nestedRoot.scale.set(node.transform.scale[0], node.transform.scale[1], node.transform.scale[2]);
+          parent.add(nestedRoot);
+
+          const nestedStyle = Object.assign({}, targetPanel.style || {}, node.style || {});
+          if (targetPanel.type !== 'group') {
+            const board = new THREE.Mesh(
+              new THREE.BoxGeometry(nestedSize.width, nestedSize.height || 0.08, nestedSize.depth),
+              new THREE.MeshStandardMaterial({
+                color: nestedStyle.background || 0xf4f7f5,
+                roughness: nestedStyle.surface === 'metal' ? 0.35 : 0.78,
+                metalness: nestedStyle.surface === 'metal' ? 0.18 : 0.02,
+                transparent: Number.isFinite(nestedStyle.opacity),
+                opacity: Number.isFinite(nestedStyle.opacity) ? nestedStyle.opacity : 1
+              })
+            );
+            board.position.y = 0;
+            board.castShadow = true; board.receiveShadow = true;
+            nestedRoot.add(board);
+          }
+          const refTitle = node.title || targetPanel.title;
+          nestedRoot.userData.pick = { type: 'panel-reference', id: renderId, title: refTitle, desc: targetPanel.description || '' };
+          const refInfo = { id: renderId, sourceId: node.id, title: refTitle, description: targetPanel.description || '', kind: 'panel-ref', panelId: targetPanel.id, panelTitle: targetPanel.title, chapter: targetPanel.chapter === undefined ? panel.chapter : targetPanel.chapter, instancePath: path };
+          metadata.set(renderId, refInfo);
+          if (sceneObjects[renderId]) errors.push('Nested panel reference ID collides with an existing scene object: ' + renderId);
+          else {
+            nestedRoot.updateMatrixWorld(true);
+            const center = new THREE.Vector3(); nestedRoot.getWorldPosition(center);
+            registerSceneObject(renderId, { group: nestedRoot, center, type: 'ground', panelObject: true, panelReference: true });
+            components.push(nestedRoot);
+          }
+          const nestedPanel = Object.assign({}, targetPanel, {
+            chapter: targetPanel.chapter === undefined ? panel.chapter : targetPanel.chapter,
+            style: nestedStyle
+          });
+          const clips = [].concat(node.motion && node.motion.enter || [], node.motion && node.motion.emphasis || [], node.motion && node.motion.exit || []);
+          clips.forEach(function (clip) { motion.register(nestedRoot, clip, panel, order, null, null); });
+          renderNodes(nestedPanel, nestedRoot, targetPanel.children || [], node.layout && node.layout.childLayout || targetPanel.layout || { mode: 'grid', columns: 2 }, nestedSize, depth + 1, renderId, stack.concat(targetPanel.id));
+          order += 1;
           return;
         }
+
         if (node.kind === 'connector' || node.kind === 'arrow' || node.kind === 'data-stream' || node.kind === 'particle-flow' || node.kind === 'cross-reference') {
           const line = renderConnector({ THREE, node, warnings });
           if (!line) return;
+          line.name = 'PanelConnector:' + renderId;
+          line.userData.panelObjectId = renderId;
           parent.add(line);
-          const clips = [].concat(node.motion && node.motion.enter || []);
+          const clips = [].concat(node.motion && node.motion.enter || [], node.motion && node.motion.emphasis || [], node.motion && node.motion.exit || []);
           clips.forEach(function (clip) {
             const particle = clip.preset === 'particle-flow' ? new THREE.Mesh(
               new THREE.SphereGeometry(0.075, 12, 10),
@@ -435,8 +573,10 @@
             if (particle) { parent.add(particle); particle.visible = false; }
             motion.register(parent, clip, panel, order, line, particle);
           });
+          order += 1;
           return;
         }
+
         const position = positions.get(node.id) || { x: 0, z: 0, width: 2.5, depth: 1.2 };
         const width = node.layout && node.layout.width || position.width;
         const depthSize = node.layout && node.layout.depth || position.depth;
@@ -445,58 +585,79 @@
         });
         const pos = getNodePosition(node, position, baseY + depth * 0.015);
         group.position.set(pos[0], pos[1], pos[2]);
-        group.name = 'PanelComponent:' + node.id;
-        group.userData.panelObjectId = node.id;
+        if (node.transform && node.transform.rotation) group.rotation.set(node.transform.rotation[0], node.transform.rotation[1], node.transform.rotation[2]);
+        if (node.transform && node.transform.scale) group.scale.set(node.transform.scale[0], node.transform.scale[1], node.transform.scale[2]);
+        group.name = (node.kind === 'group' ? 'PanelComponentGroup:' : 'PanelComponent:') + renderId;
+        group.userData.panelObjectId = renderId;
+        if (node.kind === 'assembly-part') {
+          group.userData.isAssemblyPart = true;
+          group.userData.assembledPosition = group.position.clone();
+        }
         parent.add(group);
+
         const title = node.title || (node.content && node.content.title) || node.kind;
         const description = node.description || (node.content && node.content.description) || (node.content && node.content.text) || '';
-        const info = { id: node.id, title, description, kind: node.kind, panelId: panel.id, panelTitle: panel.title, chapter: panel.chapter };
-        metadata.set(node.id, info);
-        if (node.kind !== 'group') {
-          if (sceneObjects[node.id]) {
-            errors.push('Component ID collides with an existing scene object: ' + node.id);
-            return;
+        const info = { id: renderId, sourceId: node.id, title, description, kind: node.kind, panelId: panel.id, panelTitle: panel.title, chapter: panel.chapter, instancePath: path };
+        metadata.set(renderId, info);
+        if (sceneObjects[renderId]) {
+          errors.push('Component ID collides with an existing scene object: ' + renderId);
+        } else {
+          group.userData.pick = { type: node.kind === 'group' ? 'panel-component-group' : 'panel-component', id: renderId, title, desc: description };
+          if (node.kind !== 'group') {
+            group.traverse(function (object) { if (object.isMesh) object.userData.pick = group.userData.pick; });
           }
-          group.userData.pick = { type: 'panel-component', id: node.id, title, desc: description };
-          group.traverse(function (object) { if (object.isMesh) object.userData.pick = group.userData.pick; });
           group.updateMatrixWorld(true);
           const center = new THREE.Vector3(); group.getWorldPosition(center);
-          registerSceneObject(node.id, { group, center, type: 'ground', panelObject: true });
+          registerSceneObject(renderId, { group, center, type: 'ground', panelObject: true, componentKind: node.kind });
           components.push(group);
         }
-        const clips = [].concat(node.motion && node.motion.enter || [], panel.motion && panel.motion.enter && (!node.motion || !node.motion.enter) ? panel.motion.enter : []);
-        clips.forEach(function (clip) { motion.register(group, clip, panel, order, null, null); });
+
         if (node.kind === 'group') {
           const nestedSize = {
             width: node.layout && node.layout.width || width,
             depth: node.layout && node.layout.depth || depthSize
           };
-          renderNodes(panel, group, node.children || [], node.layout || { mode: 'stack', columns: 1 }, nestedSize, depth + 1);
+          renderNodes(panel, group, node.children || [], node.layout || { mode: 'stack', columns: 1 }, nestedSize, depth + 1, renderId, stack);
         }
+
+        const clips = [].concat(
+          node.motion && node.motion.enter || [],
+          node.motion && node.motion.emphasis || [],
+          node.motion && node.motion.exit || [],
+          (!node.motion || !node.motion.enter) && panel.motion && panel.motion.enter || []
+        );
+        clips.forEach(function (clip) { motion.register(group, clip, panel, order, null, null); });
         order += 1;
       });
     }
 
+    const referencedPanelIds = new Set();
     panelList.forEach(function (panel) {
+      const refs = [];
+      collectNodes(panel.children, refs);
+      refs.forEach(function (node) { if (node.kind === 'panel-ref' && node.panelId) referencedPanelIds.add(node.panelId); });
+    });
+    panelList.forEach(function (panel) {
+      if (referencedPanelIds.has(panel.id) && panel.standalone !== true) return;
       const anchor = panel.sceneId && sceneObjects[panel.sceneId];
       if (panel.sceneId && !anchor) { errors.push('Panel anchor sceneId does not exist: ' + panel.id + ' -> ' + panel.sceneId); return; }
       const created = makePanelRoot(panel);
       roots.push(created.root);
       const size = panel.size || { width: 12, height: 0.16, depth: 6 };
-      renderNodes(panel, created.root, panel.children || [], panel.layout || { mode: 'grid', columns: 3 }, size, 0);
+      renderNodes(panel, created.root, panel.children || [], panel.layout || { mode: 'grid', columns: 3 }, size, 0, panel.id, [panel.id]);
     });
 
     if (errors.length) warnings.push.apply(warnings, errors);
     function getObject(id) { return metadata.get(id) || null; }
     function countComponents(nodes) {
       return (nodes || []).reduce(function (total, node) {
-        return total + (node.kind === 'group' ? countComponents(node.children) : 1);
+        return total + 1 + (node.kind === 'group' ? countComponents(node.children) : 0);
       }, 0);
     }
     function getPanels() {
       return panelList.map(function (panel) {
         return { id: panel.id, title: panel.title, preset: panel.preset, type: panel.type, chapter: panel.chapter,
-          componentCount: countComponents(panel.children), sceneId: panel.sceneId || null };
+          componentCount: countComponents(panel.children), sceneId: panel.sceneId || null, embedded: referencedPanelIds.has(panel.id) && panel.standalone !== true };
       });
     }
     function getDiagnostics() {
@@ -524,7 +685,7 @@
   }
 
   global.SpatialPanelEngine = {
-    version: '8.5.1',
+    version: '8.5.2',
     validateConfig,
     mount,
     createLayoutEngine,

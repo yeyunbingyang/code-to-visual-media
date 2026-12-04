@@ -1,0 +1,584 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yeyunbingyang/code-to-visual-media/blob/main/templates/spatial-canvas-engine/panel-object.schema.json",
+  "title": "Spatial Canvas Engine Panel Object Configuration",
+  "description": "V8.5.0 panel-object data contract. Legacy V8.4.0 courseware may omit panelObjects and continue through the legacy loader.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "configVersion": {
+      "type": "string"
+    },
+    "panelObjects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/panelObject"
+      }
+    }
+  },
+  "required": [
+    "panelObjects"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+    },
+    "vec3": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "transform": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "$ref": "#/$defs/vec3"
+        },
+        "rotation": {
+          "$ref": "#/$defs/vec3"
+        },
+        "scale": {
+          "$ref": "#/$defs/vec3"
+        }
+      },
+      "required": [
+        "position"
+      ],
+      "additionalProperties": false
+    },
+    "size": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "depth": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "depth"
+      ],
+      "additionalProperties": false
+    },
+    "layout": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "absolute",
+            "stack",
+            "split",
+            "grid",
+            "flow",
+            "timeline"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "horizontal",
+            "vertical",
+            "depth"
+          ]
+        },
+        "columns": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0
+        },
+        "align": {
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ]
+        },
+        "justify": {
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "space-between"
+          ]
+        },
+        "areas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "additionalProperties": false
+    },
+    "style": {
+      "type": "object",
+      "properties": {
+        "surface": {
+          "enum": [
+            "matte",
+            "glass",
+            "metal",
+            "paper",
+            "emissive"
+          ]
+        },
+        "background": {
+          "type": "string"
+        },
+        "border": {
+          "type": "string"
+        },
+        "accent": {
+          "type": "string"
+        },
+        "textColor": {
+          "type": "string"
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "content": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "value": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "unit": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "assetId": {
+          "type": "string"
+        },
+        "src": {
+          "type": "string"
+        },
+        "alt": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array"
+        }
+      },
+      "additionalProperties": true
+    },
+    "interaction": {
+      "type": "object",
+      "properties": {
+        "selectable": {
+          "type": "boolean"
+        },
+        "focusable": {
+          "type": "boolean"
+        },
+        "revealable": {
+          "type": "boolean"
+        },
+        "hoverable": {
+          "type": "boolean"
+        },
+        "steps": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "motionPreset": {
+      "enum": [
+        "fade-in",
+        "rise",
+        "slide",
+        "scale-in",
+        "stagger",
+        "stack-reveal",
+        "fan-out",
+        "draw-line",
+        "particle-flow",
+        "node-sequence",
+        "split-apart",
+        "assemble",
+        "explode",
+        "chart-grow",
+        "number-count",
+        "wave-pulse",
+        "scan-highlight"
+      ]
+    },
+    "motionTrigger": {
+      "enum": [
+        "auto",
+        "click",
+        "chapter-enter",
+        "chapter-step",
+        "relation-step",
+        "hover",
+        "playback-time"
+      ]
+    },
+    "motionClip": {
+      "type": "object",
+      "properties": {
+        "preset": {
+          "$ref": "#/$defs/motionPreset"
+        },
+        "trigger": {
+          "$ref": "#/$defs/motionTrigger"
+        },
+        "duration": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "delay": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "easing": {
+          "enum": [
+            "linear",
+            "ease-in",
+            "ease-out",
+            "ease-in-out",
+            "back-out"
+          ]
+        },
+        "target": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "preset",
+        "trigger"
+      ],
+      "additionalProperties": false
+    },
+    "motion": {
+      "type": "object",
+      "properties": {
+        "enter": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/motionClip"
+          }
+        },
+        "emphasis": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/motionClip"
+          }
+        },
+        "exit": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/motionClip"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "panelObject": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "enum": [
+            "ground",
+            "vertical",
+            "floating",
+            "stack",
+            "split",
+            "grid",
+            "group"
+          ]
+        },
+        "preset": {
+          "enum": [
+            "overview",
+            "comparison",
+            "process",
+            "metrics",
+            "media-gallery",
+            "timeline",
+            "technical-diagram",
+            "exploded-view"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sceneId": {
+          "$ref": "#/$defs/id"
+        },
+        "transform": {
+          "$ref": "#/$defs/transform"
+        },
+        "size": {
+          "$ref": "#/$defs/size"
+        },
+        "layout": {
+          "$ref": "#/$defs/layout"
+        },
+        "style": {
+          "$ref": "#/$defs/style"
+        },
+        "content": {
+          "$ref": "#/$defs/content"
+        },
+        "interaction": {
+          "$ref": "#/$defs/interaction"
+        },
+        "motion": {
+          "$ref": "#/$defs/motion"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/compositionNode"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "title",
+        "transform",
+        "children"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {}
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "ground",
+                  "vertical",
+                  "floating",
+                  "stack",
+                  "split",
+                  "grid"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "size"
+            ]
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "componentKinds": {
+      "enum": [
+        "heading",
+        "text",
+        "callout",
+        "annotation",
+        "badge",
+        "legend",
+        "image",
+        "video-frame",
+        "media-card",
+        "document-card",
+        "code-window",
+        "prompt-card",
+        "table",
+        "matrix",
+        "metric-card",
+        "chart",
+        "progress",
+        "waveform",
+        "timeline-node",
+        "step-card",
+        "input-output",
+        "status-node",
+        "geometry",
+        "device",
+        "character",
+        "document-stack",
+        "assembly-part"
+      ]
+    },
+    "componentNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "$ref": "#/$defs/componentKinds"
+        },
+        "title": {
+          "type": "string"
+        },
+        "content": {
+          "$ref": "#/$defs/content"
+        },
+        "layout": {
+          "$ref": "#/$defs/layout"
+        },
+        "style": {
+          "$ref": "#/$defs/style"
+        },
+        "interaction": {
+          "$ref": "#/$defs/interaction"
+        },
+        "motion": {
+          "$ref": "#/$defs/motion"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "groupNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "group"
+        },
+        "title": {
+          "type": "string"
+        },
+        "layout": {
+          "$ref": "#/$defs/layout"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/compositionNode"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "panelRefNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "panel-ref"
+        },
+        "panelId": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string"
+        },
+        "layout": {
+          "$ref": "#/$defs/layout"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "panelId"
+      ],
+      "additionalProperties": false
+    },
+    "compositionNode": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/componentNode"
+        },
+        {
+          "$ref": "#/$defs/groupNode"
+        },
+        {
+          "$ref": "#/$defs/panelRefNode"
+        }
+      ]
+    }
+  }
+}

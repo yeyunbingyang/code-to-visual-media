@@ -861,14 +861,14 @@ global.SPATIAL_COURSEWARE_CONFIG={
         data: opts.chartData || [42, 58, 51, 76, 68, 92],
         labels: opts.chartLabels || [],
         caption: opts.chartCaption || '示意数据'
-      }, 0, -1.55, 8.2, 2.1, 'fade-in', 380));
+      }, 0, -1.55, 6.2, 2.1, 'fade-in', 380));
       children.push(node('progress', 'progress', '完成进度', {
         value: Number.isFinite(opts.progress) ? opts.progress : 76,
         unit: '%', description: '阶段完成情况'
-      }, -4.45, -1.55, 3.3, 1.05, 'rise', 500));
+      }, -4.6, -1.55, 2.8, 1.05, 'rise', 500));
       children.push(node('insight', 'callout', '数据解读', {
         text: opts.insight || '结合关键指标与趋势，说明当前结果。'
-      }, 4.45, -1.55, 3.3, 1.05, 'fade-in', 560));
+      }, 4.6, -1.55, 2.8, 1.05, 'fade-in', 560));
     } else if (!Array.isArray(opts.children) && preset === 'media-gallery') {
       const items = opts.items || [
         { id: 'a', title: '案例资料 A', description: '图片、视频帧或外部案例', kind: 'image' },

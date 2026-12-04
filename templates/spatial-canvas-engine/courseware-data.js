@@ -155,9 +155,9 @@ const PANEL_OBJECTS=[
     style:{surface:'matte',background:'#FFFFFF',accent:'#218F80'},
     interaction:{selectable:true,focusable:true},
     children:[
-      {id:'panel-audio-input',kind:'step-card',title:'01 · 声音输入',description:'声源产生声音，声波从输入端向外传播。',content:{text:'输入来源 / 声波传播'},layout:{position:[-4.65,0,2.55],width:3.45,depth:1.28},style:{accent:'#218F80'},motion:{enter:[{preset:'rise',trigger:'chapter-enter',duration:620,delay:0,easing:'ease-out'}]}},
-      {id:'panel-audio-block',kind:'step-card',title:'02 · 信号阻断',description:'当前示例中，音频信号无法沿这条路径进入文本模型。',content:{text:'阻断节点 / 输入受限'},layout:{position:[-.55,0,2.55],width:3.45,depth:1.28},style:{accent:'#C76C61'},motion:{enter:[{preset:'rise',trigger:'chapter-enter',duration:620,delay:180,easing:'ease-out'}]}},
-      {id:'panel-audio-llm',kind:'step-card',title:'03 · LLM 能力边界',description:'观察文本输入与音频输入之间的能力边界。',content:{text:'模型输入 / 能力说明'},layout:{position:[3.55,0,2.55],width:3.45,depth:1.28},style:{accent:'#7469A4'},motion:{enter:[{preset:'rise',trigger:'chapter-enter',duration:620,delay:360,easing:'ease-out'}]}},
+      {id:'panel-audio-input',kind:'step-card',title:'01 · 声音输入',description:'声源产生声音，声波从输入端向外传播。',content:{text:'输入来源 / 声波传播'},layout:{position:[-4.65,.285,2.55],width:3.45,depth:1.28},style:{accent:'#218F80'},motion:{enter:[{preset:'rise',trigger:'chapter-enter',duration:620,delay:0,easing:'ease-out'}]}},
+      {id:'panel-audio-block',kind:'step-card',title:'02 · 信号阻断',description:'当前示例中，音频信号无法沿这条路径进入文本模型。',content:{text:'阻断节点 / 输入受限'},layout:{position:[-.55,.285,2.55],width:3.45,depth:1.28},style:{accent:'#C76C61'},motion:{enter:[{preset:'rise',trigger:'chapter-enter',duration:620,delay:180,easing:'ease-out'}]}},
+      {id:'panel-audio-llm',kind:'step-card',title:'03 · LLM 能力边界',description:'观察文本输入与音频输入之间的能力边界。',content:{text:'模型输入 / 能力说明'},layout:{position:[3.55,.285,2.55],width:3.45,depth:1.28},style:{accent:'#7469A4'},motion:{enter:[{preset:'rise',trigger:'chapter-enter',duration:620,delay:360,easing:'ease-out'}]}},
       {id:'panel-audio-flow-line-1',kind:'connector',content:{points:[[-2.9,.43,2.55],[-2.72,.43,2.55],[-2.55,.43,2.55],[-2.38,.43,2.55]]},style:{color:0x218F80},motion:{enter:[{preset:'draw-line',trigger:'chapter-enter',duration:520,delay:540,easing:'ease-out'}]}},
       {id:'panel-audio-flow-line-2',kind:'connector',content:{points:[[1.2,.43,2.55],[1.38,.43,2.55],[1.55,.43,2.55],[1.72,.43,2.55]]},style:{color:0x218F80},motion:{enter:[{preset:'draw-line',trigger:'chapter-enter',duration:520,delay:700,easing:'ease-out'}]}}
     ]
@@ -171,9 +171,9 @@ const PANEL_OBJECTS=[
     style:{surface:'matte',background:'#FFFFFF',accent:'#7469A4'},
     interaction:{selectable:true,focusable:true,revealable:true},
     children:[
-      {id:'panel-gallery-claude',kind:'media-card',title:'CLAUDE · 资料卡',description:'独立媒体对象，可作为一个子对象单独定位和讲解。',content:{text:'图片资料 / 案例展示'},layout:{position:[-2.05,0,2.55],width:3.05,depth:1.35},style:{accent:'#268E7D'},motion:{enter:[{preset:'scale-in',trigger:'chapter-enter',duration:680,delay:0,easing:'back-out'}]}},
-      {id:'panel-gallery-gemini',kind:'media-card',title:'GEMINI · 资料卡',description:'与 Claude 卡片并列，属于同一父级内容对象下的同级面板组件。',content:{text:'图片资料 / 并列展示'},layout:{position:[2.05,0,2.55],width:3.05,depth:1.35},style:{accent:'#7469A4'},motion:{enter:[{preset:'scale-in',trigger:'chapter-enter',duration:680,delay:220,easing:'back-out'}]}},
-      {id:'panel-gallery-caption',kind:'badge',title:'并列组合',description:'两个媒体卡片由同一个资料展示父对象组织。',content:{text:'PARALLEL · 同级对象'},layout:{position:[0,0,1.05],width:2.8,depth:.72},style:{accent:'#3B82A1'},motion:{enter:[{preset:'fade-in',trigger:'chapter-enter',duration:500,delay:420,easing:'ease-out'}]}}
+      {id:'panel-gallery-claude',kind:'media-card',title:'CLAUDE · 资料卡',description:'独立媒体对象，可作为一个子对象单独定位和讲解。',content:{text:'图片资料 / 案例展示'},layout:{position:[-2.05,.285,2.55],width:3.05,depth:1.35},style:{accent:'#268E7D'},motion:{enter:[{preset:'scale-in',trigger:'chapter-enter',duration:680,delay:0,easing:'back-out'}]}},
+      {id:'panel-gallery-gemini',kind:'media-card',title:'GEMINI · 资料卡',description:'与 Claude 卡片并列，属于同一父级内容对象下的同级面板组件。',content:{text:'图片资料 / 并列展示'},layout:{position:[2.05,.285,2.55],width:3.05,depth:1.35},style:{accent:'#7469A4'},motion:{enter:[{preset:'scale-in',trigger:'chapter-enter',duration:680,delay:220,easing:'back-out'}]}},
+      {id:'panel-gallery-caption',kind:'badge',title:'并列组合',description:'两个媒体卡片由同一个资料展示父对象组织。',content:{text:'PARALLEL · 同级对象'},layout:{position:[0,.285,1.05],width:2.8,depth:.72},style:{accent:'#3B82A1'},motion:{enter:[{preset:'fade-in',trigger:'chapter-enter',duration:500,delay:420,easing:'ease-out'}]}}
     ]
   }
 ];

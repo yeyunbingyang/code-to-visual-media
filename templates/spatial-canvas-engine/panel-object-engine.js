@@ -324,6 +324,9 @@
         if (ctx.chapter !== undefined && entry.panel.chapter !== undefined && entry.panel.chapter !== ctx.chapter) return;
         if (ctx.panelId && entry.panel.id !== ctx.panelId) return;
         if (entry.preset === 'explode' || entry.preset === 'assemble') {
+          clips.forEach(function (other) {
+            if (other !== entry && other.object === entry.object && (other.preset === 'explode' || other.preset === 'assemble')) other.active = false;
+          });
           setAssemblyTargets(entry, entry.preset === 'assemble');
         }
         if (reducedMotion.matches) {

@@ -347,7 +347,7 @@ V8.5.0 采用增量扩展：
 **维护规则：** 新增面板或组件时，同时更新本文件、`PANEL_OBJECT_SCHEMA.md` 和示范场景；已实现与规划中的能力必须明确区分。
 
 
-## 13. V8.5.0 当前引擎实现状态
+## 13. V8.5.2 当前引擎实现状态
 
 本节区分“数据契约已定义”与“主引擎已经实现”，避免将 Schema 中的全部类型误认为已经具备专用渲染能力。
 
@@ -355,35 +355,35 @@ V8.5.0 采用增量扩展：
 |---|---|---|
 | `panelObjects` 配置加载 | 已实现 | 由 `panel-object-engine.js` 挂载到主引擎 |
 | `contentObjects.panelIds` | 已实现 | 启动校验引用；不改变导航树 |
-| 既有场景锚点 `sceneId` | 已实现 | 面板组件挂载到既有音频 / 媒体面板 |
-| 组件注册表 | 已实现 | 支持注册自定义渲染器；当前通用组件使用共享卡片渲染 |
+| 既有场景锚点 `sceneId` | 已实现 | 面板组件挂载到既有场景对象 |
+| 组件注册表 | 已实现 | 专用 CanvasTexture 与 assembly-part 3D 渲染器 |
 | 布局计算 | 已实现基础版 | absolute、grid、split、stack、flow、timeline |
-| 组件选择与聚焦 | 已实现 | 复用既有 sceneObjects、对象拾取与镜头聚焦 |
-| 入场动画 | 已实现基础版 | rise、fade-in、slide、scale-in、stagger、stack-reveal |
-| 连接线动画 | 已实现基础版 | draw-line、particle-flow |
-| 媒体 / 图表 / GLTF 专用渲染 | 未实现 | 目前仍使用通用卡片占位渲染 |
-| panel-ref 嵌套面板渲染 | 未实现 | 引用校验已有，实际嵌套挂载待后续完成 |
-| 五种语义面板专用模板 | 未完整实现 | 独立概念页有五类展示；主引擎仍使用通用组合渲染 |
+| 组件 / 分组 / 面板选择 | 已实现 | 根面板、嵌套引用、group 和组件注册到 sceneObjects |
+| 六种语义面板模板 | 已实现 | overview、comparison、process、metrics、media-gallery、exploded-view |
+| 嵌套 panel-ref | 已实现 | 实例挂载、命名空间 ID、循环检测、八层深度保护 |
+| 3D assembly-part | 已实现基础版 | box、cylinder、sphere、cone、torus |
+| Explode / assemble | 已实现 | 对直接子级 assembly-part 执行可逆 Transform 插值 |
+| GLB / GLTF 专用模型 | 未实现 | 仍需独立 3D 资产加载器 |
 
-### 当前接入的数据
+### 当前主课件数据
 
 - `panel-audio-summary`：挂载在 `audioPanel`，由三个步骤卡和两条连接线组成。
 - `panel-model-media`：挂载在 `galleryPanel`，由两个媒体卡和一个标签组成。
+- V8.5.2 额外提供独立的嵌套装配演示页，不改变原课件的教学内容。
 
 ### 当前验收边界
 
-当前已验证配置结构、数据引用、脚本语法和运行时初始化接口；仍需在真实浏览器中检查 Three.js 实际渲染、点击选择、镜头聚焦、动画时序及不同屏幕尺寸。尚未满足“一个父级至少三个面板、一个面板至少四种不同组件”的完整综合验收目标。
-
+当前已完成模块语法检查、模板工厂校验、嵌套引用模拟挂载、循环引用拒绝，以及拆解 / 组合坐标往返测试。真实浏览器中的三视角视觉、鼠标拾取、响应式尺寸和完整交互仍需验收。
 
 ## 14. V8.5.2 模板与专业组件实现状态
 
-V8.5.2 将五种语义面板模板和组件渲染器作为独立模块接入主引擎：
+V8.5.2 将模板工厂、专业组件渲染器、嵌套面板实例和装配动画作为独立模块接入主引擎：
 
 | 模块 | 文件 | 职责 |
 |---|---|---|
-| Panel Template Registry | `panel-template-registry.js` | 模板默认值、模板列表、数据工厂 |
-| Specialized Component Renderers | `panel-component-renderers.js` | 专业组件的 CanvasTexture 视觉渲染 |
-| Panel Object Runtime | `panel-object-engine.js` | 配置校验、布局、注册、场景挂载和动画 |
+| Panel Template Registry | `panel-template-registry.js` | 六种模板默认值、列表和数据工厂 |
+| Specialized Component Renderers | `panel-component-renderers.js` | CanvasTexture 组件和 3D assembly-part |
+| Panel Object Runtime | `panel-object-engine.js` | 配置校验、嵌套实例、布局、选择和动画 |
 
 ### 六种模板
 
@@ -392,23 +392,25 @@ V8.5.2 将五种语义面板模板和组件渲染器作为独立模块接入主�
 - `process`：步骤卡片与自动生成的连接路径。
 - `metrics`：指标卡、柱状 / 折线图、进度和结论。
 - `media-gallery`：图片、视频帧、媒体卡和文档卡。
-- `exploded-view`：装配分组、真实 3D 基础几何零件、拆解与重新组合动画。
+- `exploded-view`：装配分组、基础 3D 零件、拆解与重新组合动画。
 
 ### 专业组件渲染范围
 
-已实现独立视觉渲染：heading、text、callout、badge、metric-card、comparison-card、code-window、prompt-card、table、matrix、chart、waveform、progress、image、video-frame、media-card、document-card、timeline-node、step-card；assembly-part 使用独立的 Three.js 基础几何渲染。
+已实现独立视觉渲染：heading、text、callout、badge、metric-card、comparison-card、code-window、prompt-card、table、matrix、chart、waveform、progress、image、video-frame、media-card、document-card、timeline-node、step-card；assembly-part 使用 Three.js 基础几何。
 
 说明：
 - 图片通过 `content.src`、`content.imageUrl` 或 `content.thumbnail` 加载；失败时保留占位图。
 - `video-frame` 是静态视频帧 / 缩略图展示，不是视频播放器。
 - 图表目前支持 bar 和 line。
-- geometry、device、character、document-stack、assembly-part 仍是通用卡片占位，并非专用 3D 模型渲染。
+- geometry、device、character、document-stack 仍使用通用卡片占位。
+- assembly-part 是基础几何渲染，不是 GLB / GLTF 模型。
 
 ### 自动化验证结果
 
-- 六种模板工厂均可生成数据对象。
-- 五种生成对象通过面板配置校验。
-- 模拟挂载五个面板：5 个面板根节点、23 个组件、26 个动画片段。
+- 六种模板工厂可生成数据对象。
+- 嵌套 panel-ref 创建命名空间实例，引用目标不重复挂载为根面板。
+- 循环引用校验拒绝 `panel-a → panel-b → panel-a`。
+- Explode / assemble 模拟测试确认零件从装配位置移动到拆解位置并返回原位置。
 - 真实浏览器中的三视角视觉验收仍待完成。
 
 

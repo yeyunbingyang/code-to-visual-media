@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/yeyunbingyang/code-to-visual-media/blob/main/templates/spatial-canvas-engine/panel-object.schema.json",
   "title": "Spatial Canvas Engine Panel Object Configuration",
-  "description": "V8.5.0 panel-object data contract. Legacy V8.4.0 courseware may omit panelObjects and continue through the legacy loader.",
+  "description": "V8.5.1 panel-object data contract with five reusable panel templates and specialized component renderers. Legacy V8.4.0 courseware may omit panelObjects and continue through the legacy loader.",
   "type": "object",
   "properties": {
     "schemaVersion": {
@@ -284,6 +284,86 @@
         },
         "items": {
           "type": "array"
+        },
+        "code": {
+          "type": "string"
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "headers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array"
+          }
+        },
+        "data": {
+          "type": "array",
+          "items": {}
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "chartType": {
+          "enum": [
+            "bar",
+            "line"
+          ]
+        },
+        "samples": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "date": {
+          "type": "string"
+        },
+        "time": {
+          "type": "string"
+        },
+        "trend": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "metrics": {
+          "type": "array",
+          "items": {}
+        },
+        "imageUrl": {
+          "type": "string"
+        },
+        "thumbnail": {
+          "type": "string"
+        },
+        "mediaType": {
+          "type": "string"
+        },
+        "duration": {
+          "type": "string"
+        },
+        "eyebrow": {
+          "type": "string"
         }
       },
       "additionalProperties": true
@@ -554,7 +634,8 @@
         "branch-hub",
         "particle-flow",
         "data-stream",
-        "cross-reference"
+        "cross-reference",
+        "comparison-card"
       ]
     },
     "componentNode": {

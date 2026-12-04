@@ -101,7 +101,7 @@
 ### 3.2 Transform
 
 位置、旋转、缩放均使用三元素数组：
-- `position`：世界坐标 [x, y, z]。
+- `position`：三元素坐标 [x, y, z]。指定 `sceneId` 时表示相对场景锚点的局部位置；未指定 `sceneId` 时表示世界位置。
 - `rotation`：弧度 [x, y, z]。
 - `scale`：缩放 [x, y, z]，缺省为 [1, 1, 1]。
 

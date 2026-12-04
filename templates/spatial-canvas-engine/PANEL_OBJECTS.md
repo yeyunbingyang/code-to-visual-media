@@ -1,6 +1,6 @@
 # Spatial Canvas Engine · Panel Object System
 
-**目标版本：** V8.5.1  
+**目标版本：** V8.5.2  
 **模块：** Panel Object System / Composition System  
 **适用范围：** `templates/spatial-canvas-engine/`  
 **基线：** V8.4.0
@@ -301,7 +301,7 @@ V8.5.0 采用增量扩展：
 - [x] 定义稳定 ID 与对象类型。
 - [x] 定义 panel / component / group 的数据结构。
 - [ ] 支持 ground、vertical、floating、split、grid、stack、group 容器。
-- [x] 支持 overview、comparison、process、metrics、media-gallery 五种模板及数据工厂。
+- [x] 支持 overview、comparison、process、metrics、media-gallery 六种模板及数据工厂。
 - [x] 支持一个面板内组合多个组件。
 - [x] 内容对象可通过 `panelIds` 引用多个面板。
 - [x] 三视角、平移、缩放、导航和观看优先原则保持 V8.4.0 原样。
@@ -375,9 +375,9 @@ V8.5.0 采用增量扩展：
 当前已验证配置结构、数据引用、脚本语法和运行时初始化接口；仍需在真实浏览器中检查 Three.js 实际渲染、点击选择、镜头聚焦、动画时序及不同屏幕尺寸。尚未满足“一个父级至少三个面板、一个面板至少四种不同组件”的完整综合验收目标。
 
 
-## 14. V8.5.1 模板与专业组件实现状态
+## 14. V8.5.2 模板与专业组件实现状态
 
-V8.5.1 将五种语义面板模板和组件渲染器作为独立模块接入主引擎：
+V8.5.2 将五种语义面板模板和组件渲染器作为独立模块接入主引擎：
 
 | 模块 | 文件 | 职责 |
 |---|---|---|
@@ -385,17 +385,18 @@ V8.5.1 将五种语义面板模板和组件渲染器作为独立模块接入主�
 | Specialized Component Renderers | `panel-component-renderers.js` | 专业组件的 CanvasTexture 视觉渲染 |
 | Panel Object Runtime | `panel-object-engine.js` | 配置校验、布局、注册、场景挂载和动画 |
 
-### 五种模板
+### 六种模板
 
 - `overview`：标题、摘要、重点标签、指标卡。
 - `comparison`：两至四个对比卡片和结论提示。
 - `process`：步骤卡片与自动生成的连接路径。
 - `metrics`：指标卡、柱状 / 折线图、进度和结论。
 - `media-gallery`：图片、视频帧、媒体卡和文档卡。
+- `exploded-view`：装配分组、真实 3D 基础几何零件、拆解与重新组合动画。
 
 ### 专业组件渲染范围
 
-已实现独立视觉渲染：heading、text、callout、badge、metric-card、comparison-card、code-window、prompt-card、table、matrix、chart、waveform、progress、image、video-frame、media-card、document-card、timeline-node、step-card。
+已实现独立视觉渲染：heading、text、callout、badge、metric-card、comparison-card、code-window、prompt-card、table、matrix、chart、waveform、progress、image、video-frame、media-card、document-card、timeline-node、step-card；assembly-part 使用独立的 Three.js 基础几何渲染。
 
 说明：
 - 图片通过 `content.src`、`content.imageUrl` 或 `content.thumbnail` 加载；失败时保留占位图。
@@ -405,7 +406,41 @@ V8.5.1 将五种语义面板模板和组件渲染器作为独立模块接入主�
 
 ### 自动化验证结果
 
-- 五种模板工厂均可生成数据对象。
+- 六种模板工厂均可生成数据对象。
 - 五种生成对象通过面板配置校验。
 - 模拟挂载五个面板：5 个面板根节点、23 个组件、26 个动画片段。
 - 真实浏览器中的三视角视觉验收仍待完成。
+
+
+## 15. V8.5.2 深层对象与装配拆解
+
+### 嵌套面板
+
+`panel-ref` 将一个 panel definition 实例化到父面板内部。引用节点支持：
+- `panelId`：目标面板 ID。
+- `layout.position`：父面板局部位置。
+- `layout.width / depth` 与 `size`：实例尺寸覆盖。
+- `style`：覆盖目标面板表面风格。
+- `transform`：额外局部偏移、旋转和缩放。
+- `motion`：引用容器自身的动画。
+
+被引用的面板默认不再单独作为场景根节点渲染；设置 `standalone: true` 可保留独立实例。运行时使用 `parent-ref-id::child-id` 的实例路径命名，避免复用时 ID 冲突。
+
+验证器检测缺失引用、循环引用和最大八层嵌套深度。运行时也保留递归保护。
+
+### 装配对象
+
+`assembly-part` 是专用 3D 零件组件，支持：
+- `content.shape`：box / cylinder / sphere / cone / torus。
+- `content.dimensions`：宽、高、深。
+- `layout.position`：装配状态下的局部位置。
+- `content.explodeOffset`：拆解偏移。
+- `content.color`、`metalness`、`roughness`：材质外观。
+
+装配分组的直接子级可以使用：
+- `explode` + trigger `explode`：分离到拆解位置。
+- `assemble` + trigger `assemble`：恢复装配位置。
+
+该动画通过局部 Transform 插值实现，不包含碰撞、物理约束、机械关节或齿轮联动。嵌套装配组需要分别配置动画。
+
+详细数据结构和运行示例见 `NESTED_ASSEMBLY.md`。

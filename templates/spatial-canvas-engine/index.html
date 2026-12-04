@@ -754,12 +754,14 @@ function init(){
   makeSprite('音效声波',[speakerLayout.position[0]+speakerLayout.labelOffset[0],speakerLayout.position[1]+speakerLayout.labelOffset[1],speakerLayout.position[2]+speakerLayout.labelOffset[2]],{w:2.1,h:.42,fontSize:60,color:'#263c3e'});
   addPick(speakerGroup,'module','speaker','音效声波模块','白色实体模块，包含顶部声波指示器与向外传播的弧形声波。');
 
-  const waveGroup=new THREE.Group();scene.add(waveGroup);
+  const waveGroup=new THREE.Group();
+  waveGroup.position.set(speakerLayout.position[0]+1.55,0,speakerLayout.position[2]);
+  scene.add(waveGroup);
   [0.72,1.12,1.52].forEach((r,i)=>{
     const pts=[];
     for(let j=0;j<=48;j++){
       const t=-1.18+(2.36*j/48);
-      pts.push(new THREE.Vector3(-3.95+r*Math.cos(t),.34,.25+r*Math.sin(t)));
+      pts.push(new THREE.Vector3(r*Math.cos(t),.34,r*Math.sin(t)));
     }
     const curve=new THREE.CatmullRomCurve3(pts);
     const wave=new THREE.Mesh(new THREE.TubeGeometry(curve,56,.025,8,false),

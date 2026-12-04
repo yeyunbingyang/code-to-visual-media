@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spatial Canvas Engine · Panel Object System Preview</title>
+<style>
+:root{--ink:#18312f;--muted:#647a75;--line:#d5e0dc;--panel:rgba(250,253,251,.92);--accent:#168878;--accent2:#7469a4;--shadow:0 18px 50px rgba(22,48,44,.13)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:#e8f0ed}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.topbar{position:fixed;z-index:5;left:18px;right:18px;top:14px;height:58px;border:1px solid rgba(185,205,197,.9);border-radius:15px;background:rgba(250,253,251,.88);backdrop-filter:blur(16px);box-shadow:var(--shadow);display:flex;align-items:center;padding:0 16px;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;min-width:250px}.brand-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,#173c38,#218f80);display:grid;place-items:center;color:white;font-weight:800;font-size:14px;box-shadow:0 5px 14px #16887844}.brand strong{font-size:13px;letter-spacing:.02em}.brand small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.top-actions{display:flex;align-items:center;gap:7px;margin-left:auto}.btn{border:1px solid #cbd9d3;background:#fff;color:#294540;border-radius:9px;padding:8px 11px;font-size:11px;font-weight:650;cursor:pointer;transition:.2s}.btn:hover{border-color:#168878;transform:translateY(-1px);box-shadow:0 5px 14px #16887822}.btn.active,.btn.primary{background:#176f64;color:#fff;border-color:#176f64}.btn.icon{min-width:34px;padding:8px}.top-status{font-size:10px;color:#58736c;display:flex;align-items:center;gap:7px;padding:0 10px}.dot{width:7px;height:7px;border-radius:50%;background:#1aa184;box-shadow:0 0 0 4px #1aa18420}
+.sidebar,.inspector{position:fixed;z-index:4;top:88px;bottom:76px;width:246px;border:1px solid rgba(185,205,197,.88);border-radius:15px;background:var(--panel);backdrop-filter:blur(15px);box-shadow:var(--shadow);overflow:auto}.sidebar{left:18px;padding:14px}.inspector{right:18px;width:270px;padding:15px}
+.section-kicker{font-size:9px;letter-spacing:.13em;font-weight:800;color:#82958f;margin:4px 0 10px}.tree-root{padding:11px;border-radius:10px;background:#eaf2ee;border:1px solid #d5e2dc;margin-bottom:12px}.tree-root strong{font-size:12px;display:block}.tree-root small{display:block;font-size:10px;color:var(--muted);margin-top:4px;line-height:1.45}
+.nav-item{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid transparent;background:transparent;padding:9px;border-radius:9px;margin:3px 0;cursor:pointer;color:var(--ink);transition:.18s}.nav-item:hover{background:#f1f6f3;border-color:#dce8e2}.nav-item.active{background:#e2f2ed;border-color:#a8d5c8}.nav-icon{width:28px;height:28px;flex:none;border-radius:8px;display:grid;place-items:center;background:#fff;border:1px solid #dce7e2;color:#247f71;font-size:12px;font-weight:800}.nav-item strong{font-size:11px;display:block}.nav-item small{font-size:9px;color:var(--muted);display:block;margin-top:3px}
+.panel-title{font-size:15px;font-weight:800;margin:3px 0 6px}.panel-sub{font-size:10px;line-height:1.55;color:var(--muted);margin:0 0 13px}.type-chip{display:inline-flex;align-items:center;border-radius:6px;padding:4px 7px;background:#e5f2ed;color:#247568;font-size:9px;font-weight:800;letter-spacing:.04em;margin-bottom:9px}
+.detail-block{border-top:1px solid #e1e9e5;padding-top:12px;margin-top:12px}.detail-block h4{font-size:10px;letter-spacing:.08em;color:#82958f;margin:0 0 8px}.detail-block p{font-size:10px;line-height:1.65;color:#536b64;margin:0}.detail-list{list-style:none;padding:0;margin:0}.detail-list li{font-size:10px;color:#526a63;padding:6px 0;border-bottom:1px dashed #e2eae6;display:flex;gap:7px}.detail-list li:before{content:"";width:5px;height:5px;flex:none;margin-top:4px;border-radius:2px;background:#1b9581}
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}.stat{padding:9px;background:#f1f6f3;border:1px solid #e1eae5;border-radius:9px}.stat strong{display:block;font-size:16px}.stat small{font-size:9px;color:var(--muted)}
+.bottom-nav{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:6px;padding:7px;border-radius:13px;border:1px solid rgba(185,205,197,.9);background:rgba(250,253,251,.91);backdrop-filter:blur(16px);box-shadow:var(--shadow);max-width:calc(100vw - 36px);overflow:auto}.bottom-nav button{white-space:nowrap;border:0;background:transparent;border-radius:8px;padding:8px 11px;color:#58716a;font-size:10px;font-weight:650;cursor:pointer}.bottom-nav button.active{background:#176f64;color:#fff}
+.hint{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:72px;padding:7px 11px;border-radius:8px;background:rgba(250,253,251,.78);border:1px solid #d7e2dd;color:#657d75;font-size:9px;backdrop-filter:blur(10px);white-space:nowrap}
+.canvas-label{position:fixed;z-index:2;top:88px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.12em;color:#607a72;background:#f8fcfaad;border:1px solid #d7e2dd;border-radius:20px;padding:6px 10px;pointer-events:none}
+.toast{position:fixed;z-index:8;left:50%;top:82px;transform:translate(-50%,-8px);padding:8px 13px;border-radius:9px;background:#183b36;color:white;font-size:10px;opacity:0;pointer-events:none;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){.sidebar{width:205px}.inspector{width:220px}.brand{min-width:unset}.brand small,.top-status{display:none}.topbar{left:9px;right:9px}.sidebar{left:9px}.inspector{right:9px}}
+@media(max-width:650px){.sidebar{top:auto;bottom:70px;left:8px;width:175px;max-height:38vh}.inspector{display:none}.topbar{height:52px;padding:0 9px;gap:7px}.brand strong{font-size:11px}.brand-mark{width:27px;height:27px}.top-actions .btn{font-size:9px;padding:7px}.canvas-label{top:72px}.hint{display:none}.bottom-nav{bottom:8px}.bottom-nav button{padding:7px 8px;font-size:9px}}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">SC</div><div><strong>SPATIAL CANVAS ENGINE</strong><small>V8.5 · PANEL OBJECT SYSTEM PREVIEW</small></div></div>
+  <div class="top-status"><span class="dot"></span> COMPOSITE SCENE · VIEW MODE</div>
+  <div class="top-actions">
+    <button class="btn view-btn" data-view="front">平视</button>
+    <button class="btn view-btn active" data-view="ground">地面</button>
+    <button class="btn view-btn" data-view="bird">鸟瞰</button>
+    <button class="btn primary" id="playBtn">播放组合动画</button>
+    <button class="btn" id="resetBtn">重置</button>
+  </div>
+</header>
+<aside class="sidebar">
+  <div class="section-kicker">CONTENT OBJECT · 父级内容对象</div>
+  <div class="tree-root"><strong>AI 模型评估工作台</strong><small>一个父级内容对象 · 五种面板模板 · 多组件组合</small></div>
+  <div class="section-kicker">PANEL OBJECTS · 面板对象</div>
+  <div id="panelNav"></div>
+  <div class="detail-block"><h4>COMPOSITION</h4><p>容器决定空间形态，布局决定子对象排列，组件决定内容语义。面板内部结构不自动变成左侧导航层级。</p></div>
+</aside>
+<aside class="inspector">
+  <div class="section-kicker">OBJECT INSPECTOR · 对象说明</div>
+  <div id="inspectorContent"></div>
+</aside>
+<div class="canvas-label">SPATIAL STAGE · PAN / ZOOM / THREE FIXED VIEWS</div>
+<div class="hint">鼠标拖动：平移空间　·　滚轮：缩放　·　单击面板：选择　·　双击面板：聚焦</div>
+<nav class="bottom-nav" id="bottomNav"></nav>
+<div class="toast" id="toast"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const canvas=document.getElementById('scene');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xe8f0ed);
+scene.fog=new THREE.Fog(0xe8f0ed,48,105);
+const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,220);
+camera.up.set(0,1,0);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8ea69d,2.0));
+const keyLight=new THREE.DirectionalLight(0xffffff,2.5);
+keyLight.position.set(-18,28,20);keyLight.castShadow=true;keyLight.shadow.mapSize.set(2048,2048);keyLight.shadow.camera.left=-42;keyLight.shadow.camera.right=42;keyLight.shadow.camera.top=42;keyLight.shadow.camera.bottom=-42;scene.add(keyLight);
+const fillLight=new THREE.DirectionalLight(0xb9d9d2,.8);fillLight.position.set(20,14,-18);scene.add(fillLight);
+
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(130,130),new THREE.MeshStandardMaterial({color:0xf4f7f5,roughness:.92}));
+floor.rotation.x=-Math.PI/2;floor.position.y=-.045;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(130,130,0x8ca9a1,0xcbd9d3);grid.position.y=.005;grid.material.transparent=true;grid.material.opacity=.38;grid.material.depthWrite=false;scene.add(grid);
+const majorGrid=new THREE.GridHelper(130,26,0x6f9990,0xd7e1dc);majorGrid.position.y=.008;majorGrid.material.transparent=true;majorGrid.material.opacity=.28;majorGrid.material.depthWrite=false;scene.add(majorGrid);
+
+const palette={ink:'#183b36',muted:'#647c74',green:'#218f80',purple:'#7469a4',blue:'#4c86a2',orange:'#c27b45',red:'#c76c61'};
+function roundedRect(ctx,x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.stroke()}}
+function textureFrom(draw,w=1024,h=640){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');draw(ctx,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t}
+function panelTexture(title,subtitle,accent,tag){
+ return textureFrom((c,w,h)=>{
+  c.fillStyle='#f8fbf9';c.fillRect(0,0,w,h);c.fillStyle=accent;c.fillRect(0,0,16,h);
+  c.fillStyle='#7b9088';c.font='700 24px Arial';c.fillText(tag.toUpperCase(),54,64);
+  c.fillStyle='#193b36';c.font='700 46px Arial';c.fillText(title,54,132);
+  c.fillStyle='#627a72';c.font='24px Arial';c.fillText(subtitle,54,178);
+  c.strokeStyle='#dce7e1';c.lineWidth=2;c.beginPath();c.moveTo(54,208);c.lineTo(w-48,208);c.stroke();
+  for(let i=0;i<4;i++){c.fillStyle=i===0?accent:'#e5eee9';roundedRect(c,54+i*220,242,188,16,8,c.fillStyle)}
+  c.fillStyle='#a2b4ac';c.font='20px Arial';c.fillText('PANEL OBJECT  /  COMPOSABLE CONTENT',54,h-38);
+ },1024,640)
+}
+function cardTexture(title,value,caption,accent,kind='metric'){
+ return textureFrom((c,w,h)=>{
+  c.fillStyle='#ffffff';c.fillRect(0,0,w,h);c.fillStyle=accent;c.fillRect(0,0,12,h);
+  c.fillStyle='#70857d';c.font='700 23px Arial';c.fillText(title.toUpperCase(),42,58);
+  c.fillStyle='#183b36';c.font='700 58px Arial';c.fillText(value,42,152);
+  c.fillStyle='#6c8179';c.font='22px Arial';c.fillText(caption,42,202);
+  if(kind==='bar'){for(let i=0;i<5;i++){c.fillStyle=i<4?accent:'#e8efeb';roundedRect(c,42+i*58,258,38,70-i*8,7,c.fillStyle)}}
+  if(kind==='step'){c.beginPath();c.arc(74,282,27,0,Math.PI*2);c.fillStyle=accent;c.fill();c.fillStyle='#fff';c.font='700 25px Arial';c.fillText('→',58,291)}
+  if(kind==='image'){roundedRect(c,42,245,w-84,130,14,'#e8efeb');c.fillStyle=accent;c.beginPath();c.arc(w/2,305,36,0,Math.PI*2);c.fill();c.fillStyle='#fff';c.font='700 30px Arial';c.fillText('✦',w/2-12,316)}
+ },512,420)
+}
+function makePlane(texture,w,h){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:texture,roughness:.8,side:THREE.DoubleSide}));return m}
+function addCard(parent,x,y,z,w,h,title,value,caption,accent,kind='metric'){
+ const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);
+ const back=new THREE.Mesh(new THREE.BoxGeometry(w,h,.13),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.72}));back.castShadow=true;back.receiveShadow=true;g.add(back);
+ const face=makePlane(cardTexture(title,value,caption,accent,kind),w-.12,h-.12);face.position.z=.071;g.add(face);
+ const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,.13)),new THREE.LineBasicMaterial({color:0xb9cbc3}));g.add(edge);
+ g.userData.pickable=true;return g;
+}
+function addTitlePlaque(parent,z,w,title,subtitle,accent){
+ const plaque=new THREE.Group();plaque.position.set(0,1.82,z);parent.add(plaque);
+ const back=new THREE.Mesh(new THREE.BoxGeometry(w,.95,.16),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.72}));back.castShadow=true;plaque.add(back);
+ const tex=textureFrom((c,W,H)=>{c.fillStyle='#f9fcfa';c.fillRect(0,0,W,H);c.fillStyle=accent;c.fillRect(0,0,14,H);c.fillStyle='#789087';c.font='700 21px Arial';c.fillText('PANEL OBJECT SYSTEM',40,38);c.fillStyle='#173b35';c.font='700 37px Arial';c.fillText(title,40,91);c.fillStyle='#6b8178';c.font='20px Arial';c.fillText(subtitle,40,126)},1024,160);
+ const face=makePlane(tex,w-.14,.85);face.position.z=.09;plaque.add(face);return plaque;
+}
+const panelDefs=[
+ {id:'overview',label:'总览面板',tag:'OVERVIEW',type:'ground + overview',title:'AI 模型评估总览',subtitle:'能力范围 · 测试目标 · 核心结论',description:'父级内容对象的开场面板，集中呈现主题、摘要和重点信息。一个总览面板由标题、说明、状态标签和重点卡片组成。',components:['Heading · 标题','Text Block · 摘要','Badge · 演示状态','Callout · 核心结论'],position:[-10,-6],accent:palette.green,focusDistance:17},
+ {id:'comparison',label:'对比面板',tag:'COMPARISON',type:'split',title:'模型能力对比',subtitle:'Model A / Model B · 并列指标',description:'双栏对比容器。左右两组内容拥有独立标题、指标和说明，适合模型、方案或产品之间的差异讲解。',components:['Split Layout · 双栏','Metric Card · 指标卡','Annotation · 差异标记','Connector · 对比关系'],position:[0,-6],accent:palette.purple,focusDistance:17},
+ {id:'process',label:'流程面板',tag:'PROCESS',type:'ground + flow',title:'评估处理流程',subtitle:'输入 → 测试 → 评分 → 结论',description:'以步骤节点和方向连接线表达有顺序的处理过程。可将节点高亮、连线绘制和镜头聚焦组织为一个讲解序列。',components:['Step Card · 步骤卡','Arrow · 方向箭头','Connector · 流程连接','Status Node · 状态节点'],position:[10,-6],accent:palette.blue,focusDistance:17},
+ {id:'metrics',label:'指标面板',tag:'METRICS',type:'grid',title:'评估指标示意',subtitle:'响应时间 · 准确率 · 成本 · 稳定性',description:'网格布局中的指标卡和柱形数据示意。数字滚动和柱形增长适合用于讲解指标变化。此处数值为演示数据，并非真实测评。',components:['Metric Card · 数值卡','Chart · 柱形图','Progress · 进度条','Legend · 图例'],position:[-5,5],accent:palette.orange,focusDistance:17},
+ {id:'media',label:'媒体资料面板',tag:'MEDIA GALLERY',type:'stack + gallery',title:'媒体与资料展览',subtitle:'截图 · 案例 · 参考资料',description:'多张竖直资料卡片组成的媒体展览。卡片可独立选择、聚焦、展开，也可作为一个父级资料组进行讲解。',components:['Media Card · 媒体卡','Image Frame · 图片框','Document Card · 文档卡','Reveal · 展开展示'],position:[7,5],accent:palette.red,focusDistance:17}
+];
+const panelObjects=[];
+const pickables=[];
+const sceneRoot=new THREE.Group();scene.add(sceneRoot);
+function createPanel(def){
+ const root=new THREE.Group();root.position.set(def.position[0],0,def.position[1]);root.userData.panelId=def.id;sceneRoot.add(root);
+ const boardMat=new THREE.MeshStandardMaterial({color:0xf8fbf9,roughness:.86,metalness:.02});
+ const board=new THREE.Mesh(new THREE.BoxGeometry(def.id==='media'?8.8:9.1,.22,5.7),boardMat);board.position.y=.12;board.receiveShadow=true;board.castShadow=true;root.add(board);
+ const top=makePlane(panelTexture(def.title,def.subtitle,def.accent,def.tag),8.95,5.55);top.rotation.x=-Math.PI/2;top.position.y=.238;root.add(top);
+ const outline=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(def.id==='media'?8.8:9.1,.22,5.7)),new THREE.LineBasicMaterial({color:0xa8beb4,transparent:true,opacity:.85}));outline.position.y=.12;root.add(outline);
+ const content=new THREE.Group();root.add(content);
+ addTitlePlaque(content,-2.05,6.4,def.title,def.subtitle,def.accent);
+ if(def.id==='overview'){
+  addCard(content,-2.45,.95,.65,2.0,1.45,'SCOPE','04','核心评估维度',def.accent);
+  addCard(content,0,.95,.65,2.0,1.45,'MODELS','02','参与对比对象',palette.purple);
+  addCard(content,2.45,.95,.65,2.0,1.45,'STATUS','READY','演示场景',palette.blue);
+ }else if(def.id==='comparison'){
+  addCard(content,-2.15,1.0,.55,2.5,1.55,'MODEL A','92 / 100','示意综合评分',def.accent);
+  addCard(content,2.15,1.0,.55,2.5,1.55,'MODEL B','88 / 100','示意综合评分',palette.purple);
+ }else if(def.id==='process'){
+  const xs=[-3.1,-1.05,1.05,3.1],labels=[['INPUT','01','数据输入'],['TEST','02','执行测试'],['SCORE','03','生成评分'],['RESULT','04','输出结论']];
+  labels.forEach((a,i)=>addCard(content,xs[i],.95,.55,1.65,1.35,a[0],a[1],a[2],i===3?palette.orange:def.accent,'step'));
+  for(let i=0;i<3;i++){const points=[new THREE.Vector3(xs[i]+.88,1.0,.62),new THREE.Vector3(xs[i+1]-.88,1.0,.62)];const geo=new THREE.BufferGeometry().setFromPoints(points);const line=new THREE.Line(geo,new THREE.LineDashedMaterial({color:def.accent,dashSize:.12,gapSize:.08,linewidth:2}));line.computeLineDistances();content.add(line);line.userData.connector=true}
+ }else if(def.id==='metrics'){
+  addCard(content,-3,1.0,.55,1.65,1.45,'LATENCY','1.24s','响应时间',def.accent,'bar');
+  addCard(content,-1,1.0,.55,1.65,1.45,'ACCURACY','94%','准确率',palette.blue,'bar');
+  addCard(content,1,1.0,.55,1.65,1.45,'COST','$0.08','单次成本',palette.orange,'bar');
+  addCard(content,3,1.0,.55,1.65,1.45,'STABILITY','98%','稳定性',palette.purple,'bar');
+ }else if(def.id==='media'){
+  addCard(content,-2.5,1.05,.8,1.8,2.0,'CASE 01','01','案例截图',def.accent,'image');
+  addCard(content,0,1.05,.8,1.8,2.0,'CASE 02','02','演示画面',palette.blue,'image');
+  addCard(content,2.5,1.05,.8,1.8,2.0,'DOC 03','PDF','参考资料',palette.purple,'image');
+ }
+ const item={...def,root,content,board,outline,revealed:true};panelObjects.push(item);
+ root.traverse(o=>{if(o.isMesh||o.isLineSegments){o.userData.panelId=def.id;if(o.isMesh)pickables.push(o)}});
+ return item;
+}
+panelDefs.forEach(createPanel);
+
+const nav=document.getElementById('panelNav'),bottom=document.getElementById('bottomNav');
+for(const p of panelObjects){
+ const b=document.createElement('button');b.className='nav-item';b.dataset.id=p.id;b.innerHTML='<span class="nav-icon">'+p.tag.slice(0,1)+'</span><span><strong>'+p.label+'</strong><small>'+p.type+'</small></span>';b.addEventListener('click',()=>selectPanel(p.id,true));nav.appendChild(b);
+ const q=document.createElement('button');q.textContent=p.label;q.dataset.id=p.id;q.addEventListener('click',()=>selectPanel(p.id,true));bottom.appendChild(q);
+}
+let selectedId='overview';
+function renderInspector(p){
+ const el=document.getElementById('inspectorContent');
+ el.innerHTML='<span class="type-chip">'+p.tag+' · '+p.type+'</span><div class="panel-title">'+p.label+'</div><p class="panel-sub">'+p.description+'</p><div class="detail-block"><h4>COMPONENT TREE · 组成组件</h4><ul class="detail-list">'+p.components.map(x=>'<li>'+x+'</li>').join('')+'</ul></div><div class="detail-block"><h4>OBJECT MODEL · 对象职责</h4><p>面板对象：'+p.id+'<br>容器类型：'+p.type+'<br>空间锚点：['+p.position.join(', ')+']<br>预设：'+p.tag.toLowerCase()+'</p></div><div class="stat-row"><div class="stat"><strong>'+p.components.length+'</strong><small>组件类型</small></div><div class="stat"><strong>3</strong><small>固定视角</small></div></div>';
+}
+function selectPanel(id,focus=false){
+ const p=panelObjects.find(x=>x.id===id);if(!p)return;selectedId=id;
+ panelObjects.forEach(x=>{const active=x.id===id;x.outline.material.color.set(active?0x168878:0xa8beb4);x.outline.material.opacity=active?1:.72;x.board.material.emissive.setHex(active?0x0a2821:0x000000);x.board.material.emissiveIntensity=active?.16:0});
+ document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.id===id));
+ document.querySelectorAll('.bottom-nav button').forEach(x=>x.classList.toggle('active',x.dataset.id===id));
+ renderInspector(p);if(focus)focusPanel(p);
+}
+let viewMode='ground',target=new THREE.Vector3(0,0,0),distance=35,desiredTarget=target.clone(),desiredDistance=distance,desiredElevation=45,currentElevation=45;
+const azimuth=.12;
+function cameraPosition(t,e,d){const r=THREE.MathUtils.degToRad(e);return new THREE.Vector3(t.x+Math.sin(azimuth)*Math.cos(r)*d,t.y+Math.sin(r)*d,t.z+Math.cos(azimuth)*Math.cos(r)*d)}
+function updateCamera(){const pos=cameraPosition(target,currentElevation,distance);camera.position.copy(pos);camera.up.set(0,1,0);if(currentElevation>84)camera.up.set(0,0,-1);camera.lookAt(target)}
+function setView(mode){viewMode=mode;desiredElevation=mode==='front'?8:mode==='bird'?88:45;document.querySelectorAll('.view-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===mode));}
+document.querySelectorAll('.view-btn').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+function focusPanel(p){desiredTarget.set(p.position[0],.3,p.position[1]);desiredDistance=p.focusDistance;setView('ground')}
+function resetCamera(){desiredTarget.set(0,.2,0);desiredDistance=35;setView('ground');selectPanel('overview',false)}
+document.getElementById('resetBtn').addEventListener('click',resetCamera);
+
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),groundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+function pointOnGround(e){const rect=canvas.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=new THREE.Vector3();return raycaster.ray.intersectPlane(groundPlane,hit)?hit:null}
+let dragging=false,dragMoved=false,lastGround=null,downX=0,downY=0;
+canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;dragging=true;dragMoved=false;downX=e.clientX;downY=e.clientY;lastGround=pointOnGround(e);canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!dragging)return;if(Math.hypot(e.clientX-downX,e.clientY-downY)>4)dragMoved=true;const now=pointOnGround(e);if(now&&lastGround&&dragMoved){const dx=lastGround.x-now.x,dz=lastGround.z-now.z;desiredTarget.x+=dx;desiredTarget.z+=dz;}lastGround=now});
+canvas.addEventListener('pointerup',e=>{dragging=false;lastGround=null});
+canvas.addEventListener('wheel',e=>{e.preventDefault();desiredDistance=THREE.MathUtils.clamp(desiredDistance+e.deltaY*.018,13,68)},{passive:false});
+canvas.addEventListener('dblclick',e=>{const hit=pickPanel(e);if(hit)selectPanel(hit,true)});
+function pickPanel(e){const rect=canvas.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(pickables,false);if(!hits.length)return null;let o=hits[0].object;while(o&&!o.userData.panelId)o=o.parent;return o?.userData.panelId||null}
+canvas.addEventListener('click',e=>{if(dragMoved)return;const id=pickPanel(e);if(id)selectPanel(id,false)});
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1900)}
+
+let tweens=[],sequenceRunning=false,sequenceIndex=0;
+function tweenY(obj,to,duration,delay=0){const from=obj.position.y;const start=performance.now()+delay;tweens.push({obj,from,to,start,duration,done:false})}
+function playSequence(){
+ tweens=[];sequenceRunning=true;sequenceIndex=0;
+ panelObjects.forEach((p,i)=>{p.content.position.y=-.82;tweenY(p.content,0,760,i*440)});
+ toast('组合动画已开始：面板依次进入场景');
+}
+document.getElementById('playBtn').addEventListener('click',playSequence);
+function updateTweens(now){
+ tweens=tweens.filter(t=>{if(now<t.start)return true;const k=THREE.MathUtils.clamp((now-t.start)/t.duration,0,1);const eased=1-Math.pow(1-k,3);t.obj.position.y=t.from+(t.to-t.from)*eased;if(k>=1)return false;return true});
+ if(sequenceRunning&&tweens.length===0){sequenceRunning=false;toast('五种面板组合展示完成')}
+}
+let lastTime=performance.now();
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min((now-lastTime)/1000,.05);lastTime=now;
+ target.lerp(desiredTarget,.075);distance+=(desiredDistance-distance)*.075;currentElevation+=(desiredElevation-currentElevation)*.075;
+ updateCamera();updateTweens(now);
+ renderer.render(scene,camera);
+}
+selectPanel('overview',false);
+playSequence();
+requestAnimationFrame(animate);
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+addEventListener('resize',resize);
+</script>
+</body>
+</html>

@@ -1,74 +1,90 @@
 # Spatial Canvas Engine
 
-**Current engine baseline:** V8.4.0  
-**Next system specification:** V8.5.0 · Panel Object System  
-**Type:** Data-driven interactive spatial teaching / visual storytelling template  
+**Current engine:** V8.5.0 · Panel Object System integrated  
+**Compatibility baseline:** V8.4.0  
+**Config version:** 1.1.0  
 **Runtime:** HTML + CSS + JavaScript + Three.js
 
-V8.4.0 separates courseware content and layout data from the rendering engine. Chapters, content-object hierarchy, relationship graph, relation paths, camera start pose and registered scene anchors are maintained in `courseware-data.js`.
+Spatial Canvas Engine is a data-driven spatial teaching and visual storytelling template. It separates courseware content, navigation hierarchy, panel composition, scene objects, semantic relationships and motion configuration.
 
-The V8.5.0 work introduces a reusable panel-object model: content pages reference spatial panels; panels contain reusable components and nested groups; composition layouts and motion presets are described as data. The current demo is an isolated preview of the proposed system and does not replace the V8.4.0 production template.
+V8.5.0 adds a reusable panel-object runtime to the existing V8.4.0 engine. The integration is additive: existing content-object navigation, relation graph, chapter camera movement and the three fixed camera views remain in place.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `index.html` | V8.4.0 Three.js renderer, camera, navigation, interaction and animation engine |
-| `courseware-data.js` | V8.4.0 courseware metadata, chapters, content objects, relations and layout |
-| `COURSEWARE_SCHEMA.md` | V8.4.0 configuration schema and editing guide |
-| `FUNCTIONS.md` | Current template product and functional specification |
-| `PANEL_OBJECTS.md` | V8.5.0 panel object taxonomy, composition, interaction and motion specification |
-| `PANEL_OBJECT_SCHEMA.md` | V8.5.0 panel object data contract and examples |\n| `panel-object.schema.json` | Machine-readable JSON Schema for V8.5.0 panel configuration |
-| `panel-object-demo.html` | Standalone composite panel-object preview |
+| `index.html` | Main viewer, Three.js scene, navigation, camera, selection and V8.5 runtime integration |
+| `courseware-data.js` | Courseware metadata, chapters, content objects, panel objects, relations and layout |
+| `panel-object-engine.js` | Panel validator, layout engine, component registry, panel renderer and motion controller |
+| `panel-object.schema.json` | Machine-readable JSON Schema for panel configuration |
+| `PANEL_OBJECTS.md` | Panel taxonomy, component kinds, composition, interaction and motion specification |
+| `PANEL_OBJECT_SCHEMA.md` | Panel data contract and configuration examples |
+| `PANEL_OBJECT_ENGINE.md` | Runtime architecture, API, implementation status and limitations |
+| `COURSEWARE_SCHEMA.md` | Existing V8.4 courseware schema and editing guide |
+| `FUNCTIONS.md` | Template product and functional specification |
+| `panel-object-demo.html` | Standalone panel composition concept preview |
 | `start.bat` | Windows local preview launcher |
 
 ## Preview
 
-### Current V8.4.0 template
+### Integrated V8.5.0 engine
 
-Double-click `start.bat`. The script starts a local Python HTTP server on port 8769 and opens the browser.
-
-Manual start:
+Double-click `start.bat`, or run:
 
 ```bat
 py -m http.server 8769 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8769/`. Keep `index.html` and `courseware-data.js` in the same directory.
+Open `http://127.0.0.1:8769/`.
 
-### V8.5.0 panel-object concept preview
+Keep `index.html`, `courseware-data.js` and `panel-object-engine.js` in the same directory. Three.js r160 is loaded from a CDN, so the first launch requires network access.
 
-Serve this directory with a local HTTP server and open:
+### Standalone panel concept
 
-```text
-http://127.0.0.1:8769/panel-object-demo.html
-```
+Open `http://127.0.0.1:8769/panel-object-demo.html` to view the separate five-preset concept demonstration.
 
-The preview demonstrates five panel presets: overview, comparison, process, metrics and media gallery. It includes panel selection, object inspection, sequential reveal animation, three fixed camera views, pan and zoom.
+## V8.5.0 integrated sample
 
-The demo loads Three.js r160 from jsDelivr, so the first launch requires network access.
+The main courseware currently integrates two panel objects:
 
-## V8.5.0 object model
+- **音频输入链路** — three step cards and two animated connector paths, attached to the existing audio knowledge panel.
+- **模型资料展示** — two media cards and a badge, attached to the existing media gallery panel.
+
+Panel components are registered into the existing scene-object selection and focus system. Selecting a component updates the current inspector with its title, description, parent panel and component ID.
+
+## Object model
 
 - **Content Object:** a special teaching page and navigation parent.
 - **Panel Object:** a spatial content container with transform, size, layout and style.
-- **Component Object:** reusable content inside a panel, such as heading, image, metric or step card.
+- **Component Object:** reusable content inside a panel.
 - **Scene Object:** the actual Three.js object registered for rendering, selection and focus.
 - **Relation Edge:** semantic relationship between objects.
-- **Motion Clip:** a reusable animated behavior with a trigger and timing.
+- **Motion Clip:** reusable animated behavior with a trigger and timing.
 
-A content object may reference multiple panels. A panel may contain multiple components or nested groups. Panel-internal composition does not automatically become navigation hierarchy; navigation remains explicitly defined by `contentObjects`.
+A content object may reference multiple panels through `panelIds`. A panel may contain multiple components or nested groups. Panel-internal composition does not automatically become navigation hierarchy; navigation remains explicitly defined by `contentObjects`.
 
-## Current V8.4.0 capabilities
+## Preserved V8.4 capabilities
 
-- Three fixed camera views: front, ground 45°, and bird's-eye.
+- Three fixed camera views: 平视、地面（约 45°）、鸟瞰。
 - Mouse drag pan and wheel zoom; no free orbit.
 - Parent content objects, child components and sub-object branches.
-- Relationship graph with serial, branch, parallel, dependency and cross-link examples.
-- Camera focus, chapter navigation, card reveal, sound-wave pulse and relation playback.
+- Relation graph with serial, branch, parallel, dependency and cross-link examples.
+- Chapter navigation, object focus, card reveal, sound-wave animation and relation playback.
 
-## V8.5.0 implementation boundary
+## Implementation boundary
 
-The panel-object documentation and preview define the next data model and interaction direction. They do not claim that the production engine already supports every schema field or preset. Initial implementation should focus on panel containers, reusable components, five panel presets and a shared motion registry.
+The integrated runtime currently includes:
 
-See `PANEL_OBJECTS.md` for the product specification, `PANEL_OBJECT_SCHEMA.md` for the data contract, and `panel-object.schema.json` for machine validation.
+- Panel config validation and content-object `panelIds` validation.
+- Existing scene-anchor attachment through `sceneId`.
+- Shared component registry and reusable card renderer.
+- Absolute, grid, split, stack, flow and timeline layout calculations.
+- Selectable and focusable panel components.
+- `rise`, `fade-in`, `slide`, `scale-in`, `stagger`, `stack-reveal`, `draw-line` and `particle-flow` motion.
+- Pause, resume, reset and reduced-motion handling.
+
+Schema support is broader than the current renderer. Dedicated image/video, code, chart, waveform, GLTF, advanced panel-ref rendering and the remaining motion presets are future work. See `PANEL_OBJECT_ENGINE.md` for exact implementation status.
+
+## Compatibility
+
+V8.4.0 courseware without a `panelObjects` array continues to use the original loading and rendering path. The existing `contentObjects`, `relationGraph` and `relationLayouts` are not replaced.

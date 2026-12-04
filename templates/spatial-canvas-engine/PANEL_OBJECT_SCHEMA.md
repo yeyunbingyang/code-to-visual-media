@@ -2,7 +2,7 @@
 
 **Schema:** `panel-object.schema.json`（文档定义）  
 **Schema version:** 1  
-**Target engine:** V8.5.1  
+**Target engine:** V8.5.2  
 **Compatibility baseline:** V8.4.0
 
 本文定义 `panelObjects` 的数据字段和验证约束。它是课件配置的数据契约，不是可视化编辑器规格。
@@ -14,7 +14,7 @@
 ```js
 {
   schemaVersion: 1,
-  configVersion: '1.1.0',
+  configVersion: '1.2.0',
   meta: {},
   initialState: {},
   camera: {},
@@ -305,7 +305,7 @@ timeline、waveform、code-window、复杂图表、GLB/GLTF、完整关键帧编
 **重要：** Schema 允许的组件类型和动画预设范围大于当前实际渲染范围。图片、视频、代码、图表、波形、GLTF、嵌套 panel-ref 和高级动画仍需独立实现。完整实现状态见 `PANEL_OBJECT_ENGINE.md`。
 
 
-## 9. V8.5.1 模板工厂与专业组件字段
+## 9. V8.5.2 模板工厂与专业组件字段
 
 模板注册由 `panel-template-registry.js` 提供，主引擎通过 `SpatialPanelEngine.createPanelFromPreset(preset, options)` 暴露数据工厂。
 
@@ -315,6 +315,7 @@ timeline、waveform、code-window、复杂图表、GLB/GLTF、完整关键帧编
 - `process`
 - `metrics`
 - `media-gallery`
+- `exploded-view`
 
 工厂返回普通 JSON 数据，不创建 Three.js 对象。可以将返回值加入 `panelObjects`，再由父级 `contentObjects[].panelIds` 引用。
 
@@ -332,3 +333,39 @@ timeline、waveform、code-window、复杂图表、GLB/GLTF、完整关键帧编
 - `chart` 目前只实现 bar / line 两种图形。
 - `geometry`、`device`、`character`、`document-stack` 和 `assembly-part` 仍使用通用卡片渲染。
 - 专用 GLB / GLTF 模型渲染与嵌套 `panel-ref` 挂载尚未实现。
+
+
+## 10. V8.5.2 嵌套面板与装配字段
+
+### Panel definition
+
+- `standalone: boolean`：面板被其他面板引用时，是否仍作为独立场景根节点渲染。默认不独立渲染。
+
+### panel-ref node
+
+`panel-ref` 可引用其他 panel definition，除 `id`、`kind`、`panelId`、`title`、`layout` 外，还支持：
+- `transform`：局部位置偏移、旋转和缩放。
+- `size`：实例宽、高、深覆盖。
+- `style`：嵌套面板表面样式覆盖。
+- `motion`：引用容器自身的动画。
+- `interaction`、`description`：交互元数据与说明。
+
+运行时将实例 ID 命名为 `ref-node-id::child-node-id`，同一面板定义可多处复用。引用图必须无环，最大嵌套深度为 8。
+
+### group node
+
+`group` 除 `id`、`kind`、`layout`、`children` 外，支持 `motion`、`style`、`interaction`、`description` 和 `transform`。
+
+### assembly-part content
+
+- `shape`：box / cylinder / sphere / cone / torus。
+- `dimensions`：三维尺寸 [width, height, depth]。
+- `explodeOffset`：拆解时的局部位移 [dx, dy, dz]。
+- `color`：零件颜色。
+- `metalness`、`roughness`：材质参数，范围 0–1。
+
+### Motion
+
+`motionPreset` 中的 `explode` 与 `assemble` 已由 V8.5.2 运行时实现。对应触发器新增 `explode` 和 `assemble`。两者必须绑定到包含直接子级 assembly-part 的 group 节点。
+
+该能力为 Transform 插值，不代表物理模拟或 GLB / GLTF 模型动画。

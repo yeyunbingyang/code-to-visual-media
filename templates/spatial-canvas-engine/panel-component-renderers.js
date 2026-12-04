@@ -1,4 +1,4 @@
-/* Spatial Canvas Engine · V8.5.1 Specialized Component Renderers
+/* Spatial Canvas Engine · V8.5.2 Specialized Component Renderers
  * Renders semantic component kinds into reusable Three.js card objects.
  */
 (function (global) {

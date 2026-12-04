@@ -641,6 +641,16 @@
       if (panel.sceneId && !anchor) { errors.push('Panel anchor sceneId does not exist: ' + panel.id + ' -> ' + panel.sceneId); return; }
       const created = makePanelRoot(panel);
       roots.push(created.root);
+      const panelInfo = { id: panel.id, sourceId: panel.id, title: panel.title, description: panel.description || '', kind: 'panel', panelId: panel.id, panelTitle: panel.title, chapter: panel.chapter };
+      metadata.set(panel.id, panelInfo);
+      if (sceneObjects[panel.id]) {
+        errors.push('Panel ID collides with an existing scene object: ' + panel.id);
+      } else {
+        created.root.userData.pick = { type: 'panel-object', id: panel.id, title: panel.title, desc: panel.description || '' };
+        created.root.updateMatrixWorld(true);
+        const panelCenter = new THREE.Vector3(); created.root.getWorldPosition(panelCenter);
+        registerSceneObject(panel.id, { group: created.root, center: panelCenter, type: 'ground', panelObject: true, panelRoot: true });
+      }
       const size = panel.size || { width: 12, height: 0.16, depth: 6 };
       renderNodes(panel, created.root, panel.children || [], panel.layout || { mode: 'grid', columns: 3 }, size, 0, panel.id, [panel.id]);
     });

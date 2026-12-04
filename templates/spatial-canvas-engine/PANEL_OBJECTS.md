@@ -291,26 +291,26 @@ V8.5.0 采用增量扩展：
 1. 不删除现有 `contentObjects`、`relationGraph`、`relationLayouts`。
 2. 新增 `panelObjects`，让内容对象通过 `panelIds` 引用一个或多个面板。
 3. 现有场景对象可通过 `sceneId` 引用；不强制所有组件立即迁移。
-4. 首批实现只覆盖已定义的基础组件和五种示范面板，不声称已经具备通用组件编辑器。
+4. 当前 V8.5.0 已将 panelObjects 接入主引擎，并以现有音频输入页和模型资料页验证锚点挂载、组件渲染与动画播放；五种语义面板的完整专用渲染仍属于后续工作。
 5. 后续逐步把重复的场景构建逻辑迁移到面板注册与渲染层。
 
 ## 11. 实施阶段与验收
 
 ### P0 · 对象规范与基础面板
-- [ ] 定义稳定 ID 与对象类型。
-- [ ] 定义 panel / component / group 的数据结构。
+- [x] 定义稳定 ID 与对象类型。
+- [x] 定义 panel / component / group 的数据结构。
 - [ ] 支持 ground、vertical、floating、split、grid、stack、group 容器。
 - [ ] 支持 overview、comparison、process、metrics、media-gallery 模板。
-- [ ] 支持一个面板内嵌套多个组件。
-- [ ] 内容对象可引用多个面板。
-- [ ] 三视角、平移、缩放、导航和观看优先原则不回退。
+- [x] 支持一个面板内组合多个组件。
+- [x] 内容对象可通过 `panelIds` 引用多个面板。
+- [x] 三视角、平移、缩放、导航和观看优先原则保持 V8.4.0 原样。
 
 ### P1 · 动画与关系
-- [ ] 建立统一 Motion Preset 注册表。
-- [ ] 支持 stagger、stack-reveal、fan-out、draw-line、particle-flow。
-- [ ] 支持面板级与组件级触发。
-- [ ] 支持减少动态效果。
-- [ ] 关系端点仍可反向查询和逐步讲解。
+- [x] 建立统一 Motion Preset 注册表。
+- [x] 支持 `stagger`、`stack-reveal`、`draw-line`、`particle-flow`；`fan-out` 暂未实现。
+- [x] 支持面板级默认动画与组件级动画配置，并由章节进入触发。
+- [x] 支持减少动态效果（`prefers-reduced-motion`）。
+- [x] 保留现有关系端点查询和逐步讲解能力。
 
 ### P2 · 专业内容对象
 - [ ] code-window / prompt-card。
@@ -344,3 +344,31 @@ V8.5.0 采用增量扩展：
 | Motion Sequence | 多个动画按顺序或并行组成的讲解序列 |
 
 **维护规则：** 新增面板或组件时，同时更新本文件、`PANEL_OBJECT_SCHEMA.md` 和示范场景；已实现与规划中的能力必须明确区分。
+
+
+## 13. V8.5.0 当前引擎实现状态
+
+本节区分“数据契约已定义”与“主引擎已经实现”，避免将 Schema 中的全部类型误认为已经具备专用渲染能力。
+
+| 能力 | 当前状态 | 说明 |
+|---|---|---|
+| `panelObjects` 配置加载 | 已实现 | 由 `panel-object-engine.js` 挂载到主引擎 |
+| `contentObjects.panelIds` | 已实现 | 启动校验引用；不改变导航树 |
+| 既有场景锚点 `sceneId` | 已实现 | 面板组件挂载到既有音频 / 媒体面板 |
+| 组件注册表 | 已实现 | 支持注册自定义渲染器；当前通用组件使用共享卡片渲染 |
+| 布局计算 | 已实现基础版 | absolute、grid、split、stack、flow、timeline |
+| 组件选择与聚焦 | 已实现 | 复用既有 sceneObjects、对象拾取与镜头聚焦 |
+| 入场动画 | 已实现基础版 | rise、fade-in、slide、scale-in、stagger、stack-reveal |
+| 连接线动画 | 已实现基础版 | draw-line、particle-flow |
+| 媒体 / 图表 / GLTF 专用渲染 | 未实现 | 目前仍使用通用卡片占位渲染 |
+| panel-ref 嵌套面板渲染 | 未实现 | 引用校验已有，实际嵌套挂载待后续完成 |
+| 五种语义面板专用模板 | 未完整实现 | 独立概念页有五类展示；主引擎仍使用通用组合渲染 |
+
+### 当前接入的数据
+
+- `panel-audio-summary`：挂载在 `audioPanel`，由三个步骤卡和两条连接线组成。
+- `panel-model-media`：挂载在 `galleryPanel`，由两个媒体卡和一个标签组成。
+
+### 当前验收边界
+
+当前已验证配置结构、数据引用、脚本语法和运行时初始化接口；仍需在真实浏览器中检查 Three.js 实际渲染、点击选择、镜头聚焦、动画时序及不同屏幕尺寸。尚未满足“一个父级至少三个面板、一个面板至少四种不同组件”的完整综合验收目标。

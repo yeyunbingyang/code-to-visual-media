@@ -16,7 +16,7 @@ const RELATION_EXAMPLES={
   };
 const CONTENT_OBJECTS=[
     {
-      id:'audio-flow',icon:'01',label:'音频输入链路',meta:'SPECIAL COURSEWARE PAGE',kind:'page',focus:'audioPanel',chapter:0,
+      id:'audio-flow',icon:'01',label:'音频输入链路',meta:'SPECIAL COURSEWARE PAGE',kind:'page',focus:'audioPanel',chapter:0,panelIds:['panel-audio-summary'],
       desc:'以“声音输入为什么无法进入 LLM”为主题的特殊课件讲解页。页面由知识面板、声音组件、信号阻断组件和模型组件共同组成。',
       points:['父级对象：音频输入链路，负责呈现完整问题与讲解路径。','子对象：声音输入、信号阻断、LLM 模型和问题知识面板。','分支对象：声源、波形、信号接口、模型输入与能力边界。','讲解顺序：先看整体，再进入组件，最后查看组件内部的子对象分支。'],
       children:[
@@ -42,7 +42,7 @@ const CONTENT_OBJECTS=[
       ]
     },
     {
-      id:'model-gallery',icon:'02',label:'模型资料展示',meta:'SPECIAL COURSEWARE PAGE',kind:'page',focus:'galleryPanel',chapter:3,
+      id:'model-gallery',icon:'02',label:'模型资料展示',meta:'SPECIAL COURSEWARE PAGE',kind:'page',focus:'galleryPanel',chapter:3,panelIds:['panel-model-media'],
       desc:'由资料展示面板、Claude 图片卡片和 Gemini 图片卡片组成的并列展示课件页，用于说明多个内容对象如何共享一个父级展示区域。',
       points:['父级对象：模型资料展示。','子对象：资料展示区、Claude 卡片和 Gemini 卡片。','分支：卡片容器、图片内容、模型标识和展开状态。','多个同级对象可以独立选择，也可以作为并联组合示例。'],
       children:[
@@ -145,10 +145,42 @@ const RELATION_LAYOUTS={
   ]}
 };
 const COURSEWARE_CAMERA={initial:{target:[2.8,.25,.1],azimuth:0,elevation:45,distance:27,fov:38,mode:'ground'}};
+const PANEL_OBJECTS=[
+  {
+    id:'panel-audio-summary',type:'ground',preset:'process',title:'音频输入链路 · 组件总览',
+    sceneId:'audioPanel',chapter:0,
+    transform:{position:[0,0,0],rotation:[0,0,0],scale:[1,1,1]},
+    size:{width:15.4,height:.16,depth:8.2},
+    layout:{mode:'absolute',padding:.45,gap:.25,itemWidth:3.5,itemDepth:1.35},
+    style:{surface:'matte',background:'#FFFFFF',accent:'#218F80'},
+    interaction:{selectable:true,focusable:true},
+    children:[
+      {id:'panel-audio-input',kind:'step-card',title:'01 · 声音输入',description:'声源产生声音，声波从输入端向外传播。',content:{text:'输入来源 / 声波传播'},layout:{position:[-4.65,0,2.55],width:3.45,depth:1.28},style:{accent:'#218F80'},motion:{enter:[{preset:'rise',trigger:'chapter-enter',duration:620,delay:0,easing:'ease-out'}]}},
+      {id:'panel-audio-block',kind:'step-card',title:'02 · 信号阻断',description:'当前示例中，音频信号无法沿这条路径进入文本模型。',content:{text:'阻断节点 / 输入受限'},layout:{position:[-.55,0,2.55],width:3.45,depth:1.28},style:{accent:'#C76C61'},motion:{enter:[{preset:'rise',trigger:'chapter-enter',duration:620,delay:180,easing:'ease-out'}]}},
+      {id:'panel-audio-llm',kind:'step-card',title:'03 · LLM 能力边界',description:'观察文本输入与音频输入之间的能力边界。',content:{text:'模型输入 / 能力说明'},layout:{position:[3.55,0,2.55],width:3.45,depth:1.28},style:{accent:'#7469A4'},motion:{enter:[{preset:'rise',trigger:'chapter-enter',duration:620,delay:360,easing:'ease-out'}]}},
+      {id:'panel-audio-flow-line-1',kind:'connector',content:{points:[[-2.9,.43,2.55],[-2.72,.43,2.55],[-2.55,.43,2.55],[-2.38,.43,2.55]]},style:{color:0x218F80},motion:{enter:[{preset:'draw-line',trigger:'chapter-enter',duration:520,delay:540,easing:'ease-out'}]}},
+      {id:'panel-audio-flow-line-2',kind:'connector',content:{points:[[1.2,.43,2.55],[1.38,.43,2.55],[1.55,.43,2.55],[1.72,.43,2.55]]},style:{color:0x218F80},motion:{enter:[{preset:'draw-line',trigger:'chapter-enter',duration:520,delay:700,easing:'ease-out'}]}}
+    ]
+  },
+  {
+    id:'panel-model-media',type:'ground',preset:'media-gallery',title:'模型资料展示 · 媒体面板',
+    sceneId:'galleryPanel',chapter:3,
+    transform:{position:[0,0,0],rotation:[0,0,0],scale:[1,1,1]},
+    size:{width:8.9,height:.16,depth:8.2},
+    layout:{mode:'split',columns:2,padding:.55,gap:.3,itemWidth:3.25,itemDepth:1.35},
+    style:{surface:'matte',background:'#FFFFFF',accent:'#7469A4'},
+    interaction:{selectable:true,focusable:true,revealable:true},
+    children:[
+      {id:'panel-gallery-claude',kind:'media-card',title:'CLAUDE · 资料卡',description:'独立媒体对象，可作为一个子对象单独定位和讲解。',content:{text:'图片资料 / 案例展示'},layout:{position:[-2.05,0,2.55],width:3.05,depth:1.35},style:{accent:'#268E7D'},motion:{enter:[{preset:'scale-in',trigger:'chapter-enter',duration:680,delay:0,easing:'back-out'}]}},
+      {id:'panel-gallery-gemini',kind:'media-card',title:'GEMINI · 资料卡',description:'与 Claude 卡片并列，属于同一父级内容对象下的同级面板组件。',content:{text:'图片资料 / 并列展示'},layout:{position:[2.05,0,2.55],width:3.05,depth:1.35},style:{accent:'#7469A4'},motion:{enter:[{preset:'scale-in',trigger:'chapter-enter',duration:680,delay:220,easing:'back-out'}]}},
+      {id:'panel-gallery-caption',kind:'badge',title:'并列组合',description:'两个媒体卡片由同一个资料展示父对象组织。',content:{text:'PARALLEL · 同级对象'},layout:{position:[0,0,1.05],width:2.8,depth:.72},style:{accent:'#3B82A1'},motion:{enter:[{preset:'fade-in',trigger:'chapter-enter',duration:500,delay:420,easing:'ease-out'}]}}
+    ]
+  }
+];
 global.SPATIAL_COURSEWARE_CONFIG={
- schemaVersion:1,configVersion:'1.0.0',
+ schemaVersion:1,configVersion:'1.1.0',
  meta:{id:'audio-input-and-model-capabilities',title:'音频输入与模型能力边界',description:'以音频输入、信号阻断、LLM 能力边界和模型资料展示为例的空间课件。',language:'zh-CN'},
  initialState:{activeChapter:0,storyMode:'browse',activeContentParent:'audio-flow',activeContentChild:null,activeContentBranch:null,activeRelationExample:null,expandedContentParents:['audio-flow'],expandedContentChildren:['speaker']},
- camera:COURSEWARE_CAMERA,layout:COURSEWARE_LAYOUT,chapters:STORY_CHAPTERS,relationExamples:RELATION_EXAMPLES,contentObjects:CONTENT_OBJECTS,relationGraph:RELATION_GRAPH,relationLayouts:RELATION_LAYOUTS
+ camera:COURSEWARE_CAMERA,layout:COURSEWARE_LAYOUT,chapters:STORY_CHAPTERS,relationExamples:RELATION_EXAMPLES,contentObjects:CONTENT_OBJECTS,panelObjects:PANEL_OBJECTS,relationGraph:RELATION_GRAPH,relationLayouts:RELATION_LAYOUTS
 };
 })(window);

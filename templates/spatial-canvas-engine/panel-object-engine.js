@@ -13,7 +13,7 @@
     'media-card','document-card','code-window','prompt-card','table','matrix',
     'metric-card','chart','progress','waveform','timeline-node','step-card',
     'input-output','status-node','geometry','device','character','document-stack',
-    'assembly-part','connector','arrow','branch-hub','particle-flow','data-stream',
+    'assembly-part','comparison-card','connector','arrow','branch-hub','particle-flow','data-stream',
     'cross-reference'
   ]);
   const MOTION_PRESETS = new Set([
@@ -175,6 +175,7 @@
       if (!PANEL_TYPES.has(panel.type)) errors.push('Unsupported panel type: ' + panel.id + ' / ' + panel.type);
       if (!panel.title) errors.push('Panel title missing: ' + panel.id);
       if (panel.preset && !PANEL_PRESETS.has(panel.preset)) errors.push('Unsupported panel preset: ' + panel.id + ' / ' + panel.preset);
+      else if (panel.preset && !IMPLEMENTED_PANEL_PRESETS.has(panel.preset)) warnings.push('Panel preset is reserved for a later renderer pass: ' + panel.id + ' / ' + panel.preset);
       if (panel.transform) {
         ['position','rotation','scale'].forEach(function (key) {
           if (panel.transform[key] && !isFiniteVector(panel.transform[key], 3)) errors.push('Panel transform.' + key + ' must be a finite vec3: ' + panel.id);
@@ -292,7 +293,7 @@
     ctx.fillStyle='#17252B';roundRect(ctx,18,18,924,404,20);ctx.fill();
     ctx.fillStyle='#E8F1EE';ctx.font='700 24px "Segoe UI","Microsoft YaHei",sans-serif';
     ctx.fillText(String(content.language||'CODE').toUpperCase()+'  /  '+String(node.title||'代码片段'),48,62,840);
-    ['#E46B64','#E5B85C','#55B89B'].forEach(function(color,index){ctx.fillStyle=color;ctx.beginPath();ctx.arc(62+index*25,100,6,0,Math.PI*2);ctx.fill();}
+    ['#E46B64','#E5B85C','#55B89B'].forEach(function(color,index){ctx.fillStyle=color;ctx.beginPath();ctx.arc(62+index*25,100,6,0,Math.PI*2);ctx.fill();});
     ctx.font='22px Consolas,"Courier New",monospace';
     lines.slice(0,10).forEach(function(line,index){ctx.fillStyle='#83C9B6';ctx.fillText(String(index+1).padStart(2,'0'),48,145+index*27,36);ctx.fillStyle=index%3===0?'#E6C37A':'#D7E6E1';ctx.fillText(line,100,145+index*27,790);});
   }

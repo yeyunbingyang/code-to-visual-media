@@ -17,6 +17,28 @@
       "items": {
         "$ref": "#/$defs/panelObject"
       }
+    },
+    "contentObjects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "panelIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": true
+      }
     }
   },
   "required": [
@@ -143,6 +165,50 @@
           "items": {
             "type": "string"
           }
+        },
+        "position": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/vec3"
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "depth": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "itemWidth": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "itemDepth": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "span": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
         }
       },
       "required": [
@@ -397,6 +463,13 @@
           "items": {
             "$ref": "#/$defs/compositionNode"
           }
+        },
+        "chapter": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "description": {
+          "type": "string"
         }
       },
       "required": [
@@ -475,7 +548,13 @@
         "device",
         "character",
         "document-stack",
-        "assembly-part"
+        "assembly-part",
+        "connector",
+        "arrow",
+        "branch-hub",
+        "particle-flow",
+        "data-stream",
+        "cross-reference"
       ]
     },
     "componentNode": {
@@ -504,6 +583,12 @@
         },
         "motion": {
           "$ref": "#/$defs/motion"
+        },
+        "description": {
+          "type": "string"
+        },
+        "sceneId": {
+          "$ref": "#/$defs/id"
         }
       },
       "required": [

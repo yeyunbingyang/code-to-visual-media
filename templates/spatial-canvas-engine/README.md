@@ -43,6 +43,10 @@ Keep `index.html`, `courseware-data.js` and `panel-object-engine.js` in the same
 
 Open `http://127.0.0.1:8769/panel-object-demo.html` to view the separate five-preset concept demonstration.
 
+### Single-file integrated preview
+
+Open `v8.5-integrated-preview.html` to preview the integrated V8.5.0 engine without needing the two local JavaScript data/runtime files. The file embeds `courseware-data.js` and `panel-object-engine.js`; Three.js is still loaded from the CDN.
+
 ## V8.5.0 integrated sample
 
 The main courseware currently integrates two panel objects:

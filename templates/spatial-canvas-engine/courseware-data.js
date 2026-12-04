@@ -115,11 +115,12 @@ const COURSEWARE_LAYOUT = {
   }
 };
 const RELATION_LAYOUTS={
-  serial:{paths:[
+  serial:{motion:{mode:'sequential'},paths:[
     {edgeId:'serial-speaker-barrier',points:[[-5.5,.95,.25],[-4.2,2.05,.25],[-2,2.05,.25],[-.5,1.2,.25],[.05,1.1,.25]],color:0x218f80,label:'01 输入 → 阻断',labelPosition:[-2.55,2.82,.25],directed:true},
     {edgeId:'serial-barrier-llm',points:[[.05,1.1,.25],[1.2,2.2,.25],[2.7,2.2,.25],[3.6,1.25,.25],[4.1,.9,.25]],color:0x218f80,label:'02 阻断 → 模型',labelPosition:[1.55,2.98,.25],directed:true}
   ]},
   branch:{
+    motion:{mode:'simultaneous'},
     hub:{position:[-1.55,2.82,-1.45],color:0x7469a4},
     paths:[
       {edgeId:'branch-audio-speaker',points:[[-1.55,2.82,-1.45],[-3.1,2.55,-1.1],[-4.4,2,-.45],[-5.5,.95,.25]],color:0x7469a4,label:'声音输入组件',labelPosition:[-4,2.95,-1],directed:true},

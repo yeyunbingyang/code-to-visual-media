@@ -50,3 +50,14 @@ V8.4.0 is data-driven for the current registered scene components; it is not yet
 - Network access on first load because Three.js r160 is loaded from jsDelivr CDN.
 
 See `COURSEWARE_SCHEMA.md` for configuration fields and `FUNCTIONS.md` for the complete functional specification.
+
+## 空间动效与预览
+
+| 组件 | 触发方式 | 动画行为 |
+| --- | --- | --- |
+| 图片底座 | 点击底座展开，再次点击收回 | 图片沿插槽升起，两层衬卡依次错开角度，收回时重新叠合 |
+| 关系路径 | 在对象树中选择关系示例 | 实线与虚线沿配置的路径展开，有向边的粒子沿曲线从起点移至终点 |
+| 关系讲解 | 选择一条边并播放讲解 | 当前边高亮，粒子沿该边移动，镜头聚焦对应端点 |
+| 章节镜头 | 在章节讲解模式切换章节 | 镜头沿平滑路径移至章节指定视角，图片章节同时展开卡片 |
+
+在 `index.html` 的 `motion` 中可调整卡片展开速度、连线绘制时长、粒子运行周期和章节镜头时长。路径与组件位置仍由 `courseware-data.js` 定义。系统启用“减少动态效果”时，镜头、卡片和连线直接进入目标状态，方向箭头保留。

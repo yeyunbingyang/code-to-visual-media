@@ -298,11 +298,11 @@ timeline、waveform、code-window、复杂图表、GLB/GLTF、完整关键帧编
 
 `panel-object-engine.js` 提供配置校验、布局计算、组件注册表、面板渲染和统一动画控制。主页面通过 `sceneId` 将新面板挂载到已有场景锚点，组件对象随后注册到既有 `sceneObjects`，复用现有点击拾取、说明面板和相机聚焦。
 
-当前示例配置版本为 `1.1.0`，包含两个面板对象：
+当前示例配置版本为 `1.2.0`，包含两个面板对象：
 - `panel-audio-summary`：三个步骤卡、两条连接线。
 - `panel-model-media`：两个媒体卡、一个标签。
 
-**重要：** Schema 允许的组件类型和动画预设范围大于当前实际渲染范围。图片、视频、代码、图表、波形、GLTF、嵌套 panel-ref 和高级动画仍需独立实现。完整实现状态见 `PANEL_OBJECT_ENGINE.md`。
+**重要：** Schema 允许的类型范围大于当前专用渲染范围。GLB / GLTF、真实视频播放、物理约束和高级机械动画仍未实现。完整实现状态见 `PANEL_OBJECT_ENGINE.md`。
 
 
 ## 9. V8.5.2 模板工厂与专业组件字段
@@ -331,8 +331,9 @@ timeline、waveform、code-window、复杂图表、GLB/GLTF、完整关键帧编
 渲染能力边界：
 - `image`、`media-card` 和 `video-frame` 可加载静态图片；`video-frame` 不播放视频。
 - `chart` 目前只实现 bar / line 两种图形。
-- `geometry`、`device`、`character`、`document-stack` 和 `assembly-part` 仍使用通用卡片渲染。
-- 专用 GLB / GLTF 模型渲染与嵌套 `panel-ref` 挂载尚未实现。
+- `geometry`、`device`、`character`、`document-stack` 仍使用通用卡片渲染。
+- `assembly-part` 支持 box、cylinder、sphere、cone、torus 五种基础几何。
+- 嵌套 `panel-ref` 已实现实例挂载和循环引用检测；GLB / GLTF 仍未实现。
 
 
 ## 10. V8.5.2 嵌套面板与装配字段

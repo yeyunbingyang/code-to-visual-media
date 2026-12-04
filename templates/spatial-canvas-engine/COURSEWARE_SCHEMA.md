@@ -1,0 +1,131 @@
+# Spatial Canvas Engine · Courseware Config Schema
+
+**Schema version:** 1  
+**Engine version:** V8.4.0  
+**Config file:** `courseware-data.js`
+
+配置文件描述课件内容、对象关系、镜头和已注册对象的空间布局；Three.js 渲染、对象拾取、动画和 UI 仍由 `index.html` 引擎负责。
+
+## 1. 顶层结构
+
+```js
+window.SPATIAL_COURSEWARE_CONFIG = {
+  schemaVersion: 1,
+  configVersion: '1.0.0',
+  meta: { id, title, description, language },
+  initialState: { activeChapter, storyMode, activeContentParent, activeContentChild, activeContentBranch, activeRelationExample, expandedContentParents, expandedContentChildren },
+  camera: { initial: { target, azimuth, elevation, distance, fov, mode } },
+  layout: { panels, chapterAxis, modules, signalPath, cards },
+  chapters: [],
+  relationExamples: {},
+  contentObjects: [],
+  relationGraph: {},
+  relationLayouts: {}
+};
+```
+
+## 2. 章节 chapters
+
+```js
+{
+  part: 'PART 01 / INTRO',
+  title: '章节标题',
+  body: '章节讲解文字',
+  focus: 'audioPanel',
+  target: [-1.55, 0.25, 0.35],
+  view: 'ground',
+  distance: 24,
+  fov: 38
+}
+```
+
+`focus` 必须引用已注册场景对象；`target` 是世界坐标 `[x, y, z]`；`view` 使用 `front`、`ground` 或 `bird`。
+
+## 3. 内容对象 contentObjects
+
+层级固定为：父级内容对象 → 子对象组件 → 子对象分支。
+
+```js
+{
+  id: 'parent-id',
+  label: '父级标题',
+  kind: 'page',
+  focus: 'audioPanel',
+  desc: '父级说明',
+  points: ['讲解要点'],
+  children: [{
+    id: 'child-id',
+    sceneId: 'speaker',
+    label: '子对象标题',
+    desc: '子对象说明',
+    points: ['组件要点'],
+    branches: [{
+      id: 'branch-id',
+      sceneId: 'speaker',
+      label: '分支标题',
+      desc: '分支说明',
+      points: ['分支要点']
+    }]
+  }]
+}
+```
+
+- `id` 是导航标识，必须唯一。
+- `sceneId` 连接到引擎中已经注册的三维场景对象。
+- 当前 `sceneId` 不能自动生成任意新组件；新增组件仍需扩展引擎。
+
+## 4. 关系图 relationGraph
+
+```js
+serial: [{
+  id: 'edge-a-b',
+  relationId: 'serial',
+  source: 'speaker',
+  target: 'barrier',
+  label: '声音输入 → 信号阻断',
+  explanation: '这条关系的讲解文字'
+}]
+```
+
+`source` 与 `target` 必须是已注册场景对象 ID；每条边必须有唯一 `id`。
+
+## 5. 关系布局 relationLayouts
+
+关系语义与空间路径分离：
+
+```js
+serial: {
+  paths: [{
+    edgeId: 'edge-a-b',
+    points: [[-5.5, .95, .25], [-2, 2.05, .25], [.05, 1.1, .25]],
+    color: 0x218f80,
+    label: '输入 → 阻断',
+    labelPosition: [-2.5, 2.8, .25],
+    dashed: false,
+    directed: true
+  }]
+}
+```
+
+`edgeId` 引用关系图边；`points` 至少两个三维坐标；`dashed` 控制虚线；`directed` 控制箭头；`hub` 和 `annotations` 用于分支汇聚点及辅助文字。
+
+## 6. 空间布局 layout
+
+- `panels`：水平面板的位置、宽度、深度和标题。
+- `chapterAxis`：章节轴起止位置、节点和标签。
+- `modules`：声音输入、阻断、LLM 模块的位置与聚焦中心。
+- `signalPath`：模块间信号线的位置偏移。
+- `cards`：图片卡片底座位置、名称、标签和强调色。
+
+调整对象位置时，也需要检查 `relationLayouts.*.paths` 的控制点，避免连线停留在旧位置。
+
+## 7. 启动校验
+
+引擎启动时检查 Schema 版本、内容对象 ID、章节 focus、关系边端点、关系路径 edgeId 和路径坐标。配置错误会显示在启动页面。
+
+## 8. 当前边界
+
+- 新增任意 3D 几何组件仍需在引擎中编写构建逻辑。
+- GLB / GLTF 导入、材质编辑、骨骼动画和通用组件注册中心尚未实现。
+- 图片资源仍由当前示例引擎代码提供，尚未迁移为独立资源清单。
+- 关系路径坐标需要在配置中维护，当前没有自动避障或自动布线。

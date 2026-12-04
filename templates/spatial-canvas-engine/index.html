@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Spatial Canvas Engine · V8.4.0</title>
+<title>Spatial Canvas Engine · V8.5.2</title>
 <style>
 :root{
   --ink:#1c3034;--muted:#718589;--teal:#218f80;--teal2:#43b5a3;
@@ -336,7 +336,7 @@ body[data-ground-theme=dark] .topbar{background:rgba(24,42,49,.68)}
     <div class="brand-mark">S</div>
     <div>
       <div class="brand-name">SPATIAL CANVAS ENGINE</div>
-      <div class="brand-sub">V8.4.0 · CONTENT OBJECTS + RELATION MAP</div>
+      <div class="brand-sub">V8.5.2 · NESTED PANELS + EXPLODED ASSEMBLY</div>
     </div>
   </div>
   <div class="top-divider"></div>
@@ -496,6 +496,9 @@ if(!window.THREE){
 }
 </script>
 <script src="./courseware-data.js"></script>
+<script src="./panel-template-registry.js"></script>
+<script src="./panel-component-renderers.js"></script>
+<script src="./panel-object-engine.js"></script>
 <script>
 (() => {
 'use strict';
@@ -535,7 +538,10 @@ function validateCoursewareConfig(config){
  if(config.initialState?.activeContentParent&&!config.contentObjects.some(x=>x.id===config.initialState.activeContentParent))errors.push('初始父级对象不存在');
  return errors;
 }
-const COURSEWARE_CONFIG_ERRORS=validateCoursewareConfig(COURSEWARE_CONFIG);
+const PANEL_OBJECT_VALIDATION = window.SpatialPanelEngine
+  ? window.SpatialPanelEngine.validateConfig(COURSEWARE_CONFIG)
+  : {valid:!((COURSEWARE_CONFIG.panelObjects||[]).length),errors:(COURSEWARE_CONFIG.panelObjects||[]).length?['面板对象运行时 panel-object-engine.js 未能加载']:[],warnings:[]};
+const COURSEWARE_CONFIG_ERRORS=validateCoursewareConfig(COURSEWARE_CONFIG).concat(PANEL_OBJECT_VALIDATION.errors||[]);
 if(COURSEWARE_CONFIG_ERRORS.length){
  loading.innerHTML='<div class="loading-card"><h2>课件配置校验失败</h2><p id="coursewareConfigError"></p></div>';
  document.getElementById('coursewareConfigError').textContent=COURSEWARE_CONFIG_ERRORS.join('；');
@@ -913,6 +919,12 @@ function init(){
     geminiPedestal:{group:geminiPedestal.g,center:new THREE.Vector3(...geminiLayout.center),type:'card'}
   };
 
+  // V8.5.2: panel objects attach to existing V8.4 scene anchors; no legacy scene object is replaced.
+  const panelObjectRuntime = window.SpatialPanelEngine ? window.SpatialPanelEngine.mount({
+    THREE, scene, renderer, config:COURSEWARE_CONFIG, sceneObjects,
+    registerSceneObject:(id,record)=>{sceneObjects[id]=record;}
+  }) : null;
+  if(panelObjectRuntime) panelObjectRuntime.play('chapter-enter',{chapter:INITIAL_STATE.activeChapter||0});
 
   // ---------- CONTENT OBJECT RELATION VISUALS ----------
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -1665,6 +1677,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     activeChapter=next;
     const chapter=STORY_CHAPTERS[next];
     updateChapterUI();
+    if(panelObjectRuntime) panelObjectRuntime.play('chapter-enter',{chapter:next});
     if(chapter.focus==='claudePedestal'){
       claudePedestal.revealed=true;
     }
@@ -1701,11 +1714,14 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     }
     selectedId=id;
     const obj=sceneObjects[id];
+    const panelObjectInfo=panelObjectRuntime?panelObjectRuntime.getObject(id):null;
     if(!preserveRelation)syncContentSelectionForSceneObject(id);
     const objectChapter={audioPanel:0,speaker:0,barrier:1,llm:2,galleryPanel:3,claudePedestal:3,geminiPedestal:3}[id];
-    if(objectChapter!==undefined && activeChapter!==objectChapter){
-      activeChapter=objectChapter;
+    const targetChapter=objectChapter!==undefined?objectChapter:(panelObjectInfo?panelObjectInfo.chapter:undefined);
+    if(targetChapter!==undefined && targetChapter!==activeChapter){
+      activeChapter=targetChapter;
       updateChapterUI();
+      if(panelObjectRuntime)panelObjectRuntime.play('chapter-enter',{chapter:targetChapter});
     }
     updateNavigationActive();
     const pickTitle={
@@ -1717,12 +1733,26 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       llm:['LLM 模块','黑色实体模块，具有顶面、侧面和真实空间投影。'],
       claudePedestal:['Claude 图片底座','点击白色实体底座，图片卡片从插槽向上升起。'],
       geminiPedestal:['Gemini 图片底座','点击白色实体底座，图片卡片从插槽向上升起。']
-    }[id]||['空间对象','三维场景对象'];
+    }[id]||(panelObjectInfo?[panelObjectInfo.title,panelObjectInfo.description||'面板内部可复用组件。']:['空间对象','三维场景对象']);
     document.getElementById('selectionName').textContent=pickTitle[0];
     document.getElementById('selectionDesc').textContent=pickTitle[1];
     selectionHelper.setFromObject(obj.group);selectionHelper.visible=true;
     updateObjectRelations(id);
     updateContentExplainer();
+    if(panelObjectInfo){
+      document.getElementById('contentPath').textContent=panelObjectInfo.panelTitle;
+      document.getElementById('contentTitle').textContent=panelObjectInfo.title;
+      document.getElementById('contentDescription').textContent=panelObjectInfo.description||'面板内部可复用组件。';
+      document.getElementById('contentType').textContent='面板组件 · '+panelObjectInfo.kind;
+      const panelPoints=[
+        '所属面板：'+panelObjectInfo.panelTitle,
+        '组件类型：'+panelObjectInfo.kind,
+        '组件 ID：'+panelObjectInfo.id
+      ];
+      document.getElementById('contentPoints').innerHTML=panelPoints.map((item,index)=>
+        '<li><span>'+String(index+1).padStart(2,'0')+'</span><div>'+item+'</div></li>'
+      ).join('');
+    }
   }
   function toggleCard(item){
     item.revealed=!item.revealed;
@@ -1964,6 +1994,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     animateCamera(performance.now());
     animateCards(dt);
     animateConnections(performance.now());
+    if(panelObjectRuntime)panelObjectRuntime.update(performance.now());
     if(selectionHelper.visible && selectedId && sceneObjects[selectedId])selectionHelper.setFromObject(sceneObjects[selectedId].group);
     if(activeRelationEndpoints){
       const source=sceneObjects[activeRelationEndpoints.source],target=sceneObjects[activeRelationEndpoints.target];
@@ -2005,6 +2036,11 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     stepRelationPlayback,
     getRelationGraph:()=>RELATION_GRAPH,
     getSelectedRelationEdge:()=>selectedRelationEdgeId,
+    getPanelObjects:()=>panelObjectRuntime?panelObjectRuntime.getPanels():[],
+    getPanelObjectDiagnostics:()=>panelObjectRuntime?panelObjectRuntime.getDiagnostics():PANEL_OBJECT_VALIDATION,
+    playPanelMotion:(trigger='click',context={})=>panelObjectRuntime?panelObjectRuntime.play(trigger,context):0,
+    pausePanelMotion:()=>panelObjectRuntime&&panelObjectRuntime.pause(),
+    resumePanelMotion:()=>panelObjectRuntime&&panelObjectRuntime.resume(),
     getCoursewareMeta:()=>({...COURSEWARE_CONFIG.meta}),
     getCoursewareConfigVersion:()=>COURSEWARE_CONFIG.configVersion,
     getCoursewareValidation:()=>({valid:COURSEWARE_CONFIG_ERRORS.length===0,errors:[...COURSEWARE_CONFIG_ERRORS]})
@@ -2016,7 +2052,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   setStoryMode('browse');
   setNavigationLayout('both');
   loading.style.display='none';
-  showToast('V8.4.0 数据驱动空间课件已就绪');
+  showToast('V8.5.2 嵌套对象与拆解引擎已就绪');
 }
 })();
 </script>

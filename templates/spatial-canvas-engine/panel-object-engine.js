@@ -200,7 +200,16 @@
 
   function createMotionController() {
     const clips = [];
+    const reducedMotion = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
     let paused = false, pauseAt = 0;
+    function finish(entry) {
+      entry.object.position.copy(entry.toPosition);
+      entry.object.scale.copy(entry.toScale);
+      if (entry.preset === 'fade-in') setGroupOpacity(entry.object, 1);
+      if (entry.preset === 'draw-line' && entry.line) entry.line.geometry.setDrawRange(0, entry.line.geometry.attributes.position.count);
+      if (entry.preset === 'particle-flow' && entry.particle) entry.particle.visible = false;
+      entry.active = false;
+    }
     function initialState(entry) {
       const object = entry.object, base = entry.toPosition;
       if (entry.preset === 'rise' || entry.preset === 'stagger' || entry.preset === 'stack-reveal' || entry.preset === 'slide') {
@@ -244,9 +253,13 @@
       clips.forEach(function (entry) {
         if (entry.trigger !== trigger && !(trigger === 'chapter-enter' && entry.trigger === 'auto')) return;
         if (ctx.chapter !== undefined && entry.panel.chapter !== undefined && entry.panel.chapter !== ctx.chapter) return;
-        entry.active = true;
-        entry.start = now + entry.delay + (entry.preset === 'stagger' || entry.preset === 'stack-reveal' ? entry.order * 130 : 0);
-        initialState(entry);
+        if (reducedMotion.matches) {
+          finish(entry);
+        } else {
+          entry.active = true;
+          entry.start = now + entry.delay + (entry.preset === 'stagger' || entry.preset === 'stack-reveal' ? entry.order * 130 : 0);
+          initialState(entry);
+        }
         started += 1;
       });
       paused = false;

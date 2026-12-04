@@ -1,6 +1,6 @@
 # Spatial Canvas Engine · Panel Object System
 
-**目标版本：** V8.5.0  
+**目标版本：** V8.5.1  
 **模块：** Panel Object System / Composition System  
 **适用范围：** `templates/spatial-canvas-engine/`  
 **基线：** V8.4.0

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Spatial Canvas Engine · V8.5.1</title>
+<title>Spatial Canvas Engine · V8.5.2</title>
 <style>
 :root{
   --ink:#1c3034;--muted:#718589;--teal:#218f80;--teal2:#43b5a3;
@@ -336,7 +336,7 @@ body[data-ground-theme=dark] .topbar{background:rgba(24,42,49,.68)}
     <div class="brand-mark">S</div>
     <div>
       <div class="brand-name">SPATIAL CANVAS ENGINE</div>
-      <div class="brand-sub">V8.5.1 · PANEL TEMPLATES + SPECIALIZED COMPONENTS</div>
+      <div class="brand-sub">V8.5.2 · NESTED PANELS + EXPLODED ASSEMBLY</div>
     </div>
   </div>
   <div class="top-divider"></div>
@@ -496,7 +496,7 @@ if(!window.THREE){
 }
 </script>
 <script>
-/* Embedded courseware-data.js · V8.5.1 */
+/* Embedded courseware-data.js · V8.5.2 */
 /* Spatial Canvas Engine · Courseware Data | Schema v1 */
 (function(global){
 'use strict';
@@ -677,7 +677,7 @@ const PANEL_OBJECTS=[
   }
 ];
 global.SPATIAL_COURSEWARE_CONFIG={
- schemaVersion:1,configVersion:'1.1.0',
+ schemaVersion:1,configVersion:'1.2.0',
  meta:{id:'audio-input-and-model-capabilities',title:'音频输入与模型能力边界',description:'以音频输入、信号阻断、LLM 能力边界和模型资料展示为例的空间课件。',language:'zh-CN'},
  initialState:{activeChapter:0,storyMode:'browse',activeContentParent:'audio-flow',activeContentChild:null,activeContentBranch:null,activeRelationExample:null,expandedContentParents:['audio-flow'],expandedContentChildren:['speaker']},
  camera:COURSEWARE_CAMERA,layout:COURSEWARE_LAYOUT,chapters:STORY_CHAPTERS,relationExamples:RELATION_EXAMPLES,contentObjects:CONTENT_OBJECTS,panelObjects:PANEL_OBJECTS,relationGraph:RELATION_GRAPH,relationLayouts:RELATION_LAYOUTS
@@ -686,8 +686,8 @@ global.SPATIAL_COURSEWARE_CONFIG={
 
 </script>
 <script>
-/* Embedded panel-template-registry.js · V8.5.1 */
-/* Spatial Canvas Engine · V8.5.1 Panel Template Registry
+/* Embedded panel-template-registry.js · V8.5.2 */
+/* Spatial Canvas Engine · V8.5.2 Panel Template Registry
  * Pure-data panel templates. This module does not create or edit scene objects.
  */
 (function (global) {
@@ -733,6 +733,14 @@ global.SPATIAL_COURSEWARE_CONFIG={
       layout: { mode: 'grid', columns: 2, padding: 0.5, gap: 0.32 },
       style: { surface: 'paper', background: '#FFFFFF', accent: '#7469A4' },
       componentKinds: ['image', 'video-frame', 'media-card', 'document-card']
+    },
+    'exploded-view': {
+      label: '装配拆解',
+      description: '真实 3D 零件、层级装配与拆解 / 复位动画',
+      size: { width: 14, height: 0.16, depth: 9 },
+      layout: { mode: 'absolute', columns: 1, padding: 0.5, gap: 0.3 },
+      style: { surface: 'matte', background: '#F5F8F6', accent: '#C18B45' },
+      componentKinds: ['group', 'assembly-part', 'connector', 'callout']
     }
   };
 
@@ -887,6 +895,52 @@ global.SPATIAL_COURSEWARE_CONFIG={
           duration: item.duration || ''
         }, col === 0 ? -2.85 : 2.85, row === 0 ? 1.45 : -1.35, 5.0, 2.15, 'scale-in', index * 130));
       });
+    } else if (!Array.isArray(opts.children) && preset === 'exploded-view') {
+      const parts = opts.parts || [
+        { id: 'housing', title: '主壳体', shape: 'box', dimensions: [3.6, 0.62, 2.35], position: [0, 0.48, 0], explodeOffset: [0, -0.18, 0], color: '#718C83' },
+        { id: 'top-cover', title: '顶部盖板', shape: 'box', dimensions: [3.35, 0.18, 2.12], position: [0, 0.91, 0], explodeOffset: [0, 1.15, 0], color: '#B7C9C1' },
+        { id: 'rotor', title: '转子组件', shape: 'cylinder', dimensions: [1.08, 0.72, 1.08], position: [0, 1.35, 0], explodeOffset: [0, 1.55, 0], color: '#C18B45' },
+        { id: 'input-shaft', title: '输入轴', shape: 'cylinder', dimensions: [0.38, 1.05, 0.38], position: [-1.82, 0.7, 0], explodeOffset: [-1.35, 0.22, 0], color: '#7A9CA4' },
+        { id: 'output-shaft', title: '输出轴', shape: 'cylinder', dimensions: [0.38, 1.05, 0.38], position: [1.82, 0.7, 0], explodeOffset: [1.35, 0.22, 0], color: '#7A9CA4' },
+        { id: 'left-bearing', title: '左轴承座', shape: 'box', dimensions: [0.62, 0.56, 0.72], position: [-1.28, 0.66, 0], explodeOffset: [-0.85, -0.08, 1.0], color: '#8C8AAE' },
+        { id: 'right-bearing', title: '右轴承座', shape: 'box', dimensions: [0.62, 0.56, 0.72], position: [1.28, 0.66, 0], explodeOffset: [0.85, -0.08, 1.0], color: '#8C8AAE' }
+      ];
+      const assemblyParts = parts.map(function (part, index) {
+        const position = part.position || [0, 0.5, 0];
+        const dimensions = part.dimensions || [1, 0.5, 1];
+        return {
+          id: id + '-part-' + (part.id || index + 1),
+          kind: 'assembly-part',
+          title: part.title || ('装配零件 ' + (index + 1)),
+          content: {
+            shape: part.shape || 'box',
+            dimensions: dimensions,
+            explodeOffset: part.explodeOffset || [0, 0.8 + index * 0.12, 0],
+            color: part.color || accent,
+            metalness: part.metalness === undefined ? 0.28 : part.metalness,
+            roughness: part.roughness === undefined ? 0.42 : part.roughness
+          },
+          layout: { position: position, width: dimensions[0], depth: dimensions[2] },
+          style: { accent: part.color || accent, edgeColor: '#29443D' },
+          motion: { enter: [] }
+        };
+      });
+      children = [{
+        id: id + '-assembly-root',
+        kind: 'group',
+        title: opts.assemblyTitle || '完整装配体',
+        layout: { mode: 'absolute', position: [0, componentY, 0], width: 11.5, depth: 7.2 },
+        motion: {
+          enter: [{ preset: 'explode', trigger: 'explode', duration: opts.duration || 1250, delay: 0, easing: 'ease-in-out' }],
+          emphasis: [{ preset: 'assemble', trigger: 'assemble', duration: opts.duration || 1050, delay: 0, easing: 'ease-in-out' }]
+        },
+        children: assemblyParts
+      }];
+      if (opts.showCaption !== false) {
+        children.push(node('assembly-caption', 'callout', '装配关系', {
+          text: opts.conclusion || '零件按照空间位置组成完整对象；拆解用于观察组成关系，组合用于恢复装配状态。'
+        }, 0, -3.65, 10.2, 0.72, 'fade-in', 420));
+      }
     }
 
     const panel = {
@@ -909,7 +963,7 @@ global.SPATIAL_COURSEWARE_CONFIG={
   }
 
   global.SpatialPanelTemplates = {
-    version: '8.5.1',
+    version: '8.5.2',
     definitions: DEFINITIONS,
     createPanelFromPreset: createPanelFromPreset,
     resolvePanelPreset: resolvePanelPreset,
@@ -924,8 +978,8 @@ global.SPATIAL_COURSEWARE_CONFIG={
 
 </script>
 <script>
-/* Embedded panel-component-renderers.js · V8.5.1 */
-/* Spatial Canvas Engine · V8.5.1 Specialized Component Renderers
+/* Embedded panel-component-renderers.js · V8.5.2 */
+/* Spatial Canvas Engine · V8.5.2 Specialized Component Renderers
  * Renders semantic component kinds into reusable Three.js card objects.
  */
 (function (global) {
@@ -1151,6 +1205,48 @@ global.SPATIAL_COURSEWARE_CONFIG={
     wrapText(ctx, c.description || '', 48, 365, 850, 32, 2);
   }
 
+  function renderAssemblyPart(context) {
+    const THREE = context.THREE, node = context.node, content = node.content || {}, style = node.style || {};
+    const fallback = [Math.max(0.35, context.size.width * 0.72), 0.52, Math.max(0.35, context.size.depth * 0.72)];
+    const dimensions = Array.isArray(content.dimensions) && content.dimensions.length === 3 ? content.dimensions : fallback;
+    const width = Math.max(0.08, Number(dimensions[0]) || fallback[0]);
+    const height = Math.max(0.08, Number(dimensions[1]) || fallback[1]);
+    const depth = Math.max(0.08, Number(dimensions[2]) || fallback[2]);
+    const shape = content.shape || 'box';
+    let geometry;
+    if (shape === 'cylinder') geometry = new THREE.CylinderGeometry(width / 2, width / 2, height, 32);
+    else if (shape === 'sphere') geometry = new THREE.SphereGeometry(Math.max(width, height, depth) / 2, 24, 18);
+    else if (shape === 'cone') geometry = new THREE.ConeGeometry(width / 2, height, 32);
+    else if (shape === 'torus') geometry = new THREE.TorusGeometry(width / 2, Math.max(0.04, height / 2), 14, 36);
+    else geometry = new THREE.BoxGeometry(width, height, depth);
+
+    const color = content.color || style.color || style.accent || '#218F80';
+    const material = new THREE.MeshStandardMaterial({
+      color: color,
+      roughness: Number.isFinite(content.roughness) ? content.roughness : 0.42,
+      metalness: Number.isFinite(content.metalness) ? content.metalness : 0.28
+    });
+    const group = new THREE.Group();
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+    if (THREE.EdgesGeometry && THREE.LineSegments && THREE.LineBasicMaterial) {
+      const edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(geometry),
+        new THREE.LineBasicMaterial({ color: style.edgeColor || 0x173B35, transparent: true, opacity: 0.42 })
+      );
+      group.add(edges);
+    }
+    if (Array.isArray(content.explodeOffset) && content.explodeOffset.length === 3) {
+      group.userData.explodeOffset = new THREE.Vector3(content.explodeOffset[0], content.explodeOffset[1], content.explodeOffset[2]);
+    }
+    group.userData.isAssemblyPart = true;
+    group.userData.assemblyShape = shape;
+    group.userData.assemblyLabel = node.title || node.id;
+    return group;
+  }
+
   function renderCanvasComponent(context) {
     const THREE = context.THREE, node = context.node, size = context.size;
     const style = node.style || {}, content = node.content || {}, kind = node.kind;
@@ -1271,8 +1367,10 @@ global.SPATIAL_COURSEWARE_CONFIG={
     'document-stack','assembly-part'
   ].forEach(function (kind) { renderers[kind] = renderCanvasComponent; });
 
+  renderers['assembly-part'] = renderAssemblyPart;
+
   global.SpatialPanelRenderers = {
-    version: '8.5.1',
+    version: '8.5.2',
     renderers: renderers,
     render: renderCanvasComponent,
     kinds: function () { return Object.keys(renderers); }
@@ -1281,8 +1379,8 @@ global.SPATIAL_COURSEWARE_CONFIG={
 
 </script>
 <script>
-/* Embedded panel-object-engine.js · V8.5.1 */
-/* Spatial Canvas Engine · V8.5 Panel Object Runtime
+/* Embedded panel-object-engine.js · V8.5.2 */
+/* Spatial Canvas Engine · V8.5.2 Nested Panel & Assembly Runtime
  * Data-driven panel composition, component registry, layout and motion.
  * This runtime is additive: V8.4 scene objects remain the source of truth.
  */
@@ -1305,7 +1403,8 @@ global.SPATIAL_COURSEWARE_CONFIG={
     'draw-line','particle-flow','node-sequence','split-apart','assemble','explode',
     'chart-grow','number-count','wave-pulse','scan-highlight'
   ]);
-  const IMPLEMENTED_MOTION_PRESETS = new Set(['fade-in','rise','slide','scale-in','stagger','stack-reveal','draw-line','particle-flow']);
+  const IMPLEMENTED_MOTION_PRESETS = new Set(['fade-in','rise','slide','scale-in','stagger','stack-reveal','draw-line','particle-flow','explode','assemble']);
+  const MAX_PANEL_REF_DEPTH = 8;
 
   function isFiniteVector(value, length) {
     return Array.isArray(value) && value.length === length && value.every(Number.isFinite);
@@ -1379,6 +1478,41 @@ global.SPATIAL_COURSEWARE_CONFIG={
     allNodes.forEach(function (node) {
       if (node.kind === 'panel-ref' && !panels.has(node.panelId)) errors.push('panel-ref ' + node.id + ' references missing panel: ' + node.panelId);
     });
+    const referenceGraph = new Map();
+    function collectPanelReferences(nodes, output) {
+      (nodes || []).forEach(function (node) {
+        if (!node || typeof node !== 'object') return;
+        if (node.kind === 'panel-ref' && node.panelId) output.push(node.panelId);
+        if (node.kind === 'group') collectPanelReferences(node.children, output);
+      });
+    }
+    config.panelObjects.forEach(function (panel) {
+      const refs = [];
+      collectPanelReferences(panel.children, refs);
+      referenceGraph.set(panel.id, refs);
+    });
+    const visiting = new Set(), visited = new Set(), reportedCycles = new Set();
+    function visitPanel(panelId, path) {
+      if (visiting.has(panelId)) {
+        const start = path.indexOf(panelId);
+        const cycle = path.slice(start).concat(panelId);
+        const key = cycle.join(' -> ');
+        if (!reportedCycles.has(key)) { reportedCycles.add(key); errors.push('Cyclic panel reference detected: ' + key); }
+        return;
+      }
+      if (visited.has(panelId)) return;
+      if (path.length >= MAX_PANEL_REF_DEPTH) {
+        errors.push('Panel reference nesting exceeds maximum depth ' + MAX_PANEL_REF_DEPTH + ': ' + path.concat(panelId).join(' -> '));
+        return;
+      }
+      visiting.add(panelId);
+      (referenceGraph.get(panelId) || []).forEach(function (targetId) {
+        if (panels.has(targetId)) visitPanel(targetId, path.concat(panelId));
+      });
+      visiting.delete(panelId);
+      visited.add(panelId);
+    }
+    panels.forEach(function (panel, panelId) { visitPanel(panelId, []); });
     return { valid: errors.length === 0, errors, warnings };
   }
 
@@ -1460,7 +1594,7 @@ global.SPATIAL_COURSEWARE_CONFIG={
       const width = panelSize.width || 12, depth = panelSize.depth || 6;
       const padding = Number.isFinite(layout && layout.padding) ? layout.padding : 0.42;
       const gap = Number.isFinite(layout && layout.gap) ? layout.gap : 0.24;
-      const visible = (children || []).filter(function (node) { return node.kind !== 'connector' && node.kind !== 'arrow' && node.kind !== 'panel-ref'; });
+      const visible = (children || []).filter(function (node) { return !['connector','arrow','data-stream','particle-flow','cross-reference'].includes(node.kind); });
       const columns = Math.max(1, layout && layout.columns || (mode === 'split' ? 2 : mode === 'stack' ? 1 : Math.min(3, visible.length || 1)));
       const rows = Math.max(1, Math.ceil(visible.length / columns));
       const cellWidth = (width - padding * 2 - gap * (columns - 1)) / columns;
@@ -1491,17 +1625,31 @@ global.SPATIAL_COURSEWARE_CONFIG={
     const clips = [];
     const reducedMotion = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
     let paused = false, pauseAt = 0;
+
+    function setAssemblyTargets(entry, exploded) {
+      (entry.targets || []).forEach(function (target) {
+        target.object.position.copy(exploded ? target.explodedPosition : target.assembledPosition);
+      });
+    }
     function finish(entry) {
-      entry.object.position.copy(entry.toPosition);
-      entry.object.scale.copy(entry.toScale);
-      if (entry.preset === 'fade-in') setGroupOpacity(entry.object, 1);
-      if (entry.preset === 'draw-line' && entry.line) entry.line.geometry.setDrawRange(0, entry.line.geometry.attributes.position.count);
-      if (entry.preset === 'particle-flow' && entry.particle) entry.particle.visible = false;
+      if (entry.preset === 'explode' || entry.preset === 'assemble') {
+        setAssemblyTargets(entry, entry.preset === 'explode');
+      } else {
+        entry.object.position.copy(entry.toPosition);
+        entry.object.scale.copy(entry.toScale);
+        if (entry.preset === 'fade-in') setGroupOpacity(entry.object, 1);
+        if (entry.preset === 'draw-line' && entry.line) entry.line.geometry.setDrawRange(0, entry.line.geometry.attributes.position.count);
+        if (entry.preset === 'particle-flow' && entry.particle) entry.particle.visible = false;
+      }
       entry.active = false;
     }
     function initialState(entry) {
       const object = entry.object, base = entry.toPosition;
-      if (entry.preset === 'rise' || entry.preset === 'stagger' || entry.preset === 'stack-reveal' || entry.preset === 'slide') {
+      if (entry.preset === 'explode') {
+        setAssemblyTargets(entry, false);
+      } else if (entry.preset === 'assemble') {
+        // The assemble action starts from the exploded state when it is played.
+      } else if (entry.preset === 'rise' || entry.preset === 'stagger' || entry.preset === 'stack-reveal' || entry.preset === 'slide') {
         object.position.copy(base); object.position.y -= entry.preset === 'slide' ? 0.28 : 0.48;
       } else if (entry.preset === 'scale-in' || entry.preset === 'fan-out') {
         object.position.copy(base); object.scale.setScalar(0.84);
@@ -1513,6 +1661,19 @@ global.SPATIAL_COURSEWARE_CONFIG={
         entry.particle.visible = false;
       }
     }
+    function collectAssemblyTargets(object) {
+      return (object.children || []).filter(function (child) {
+        return child.userData && child.userData.isAssemblyPart;
+      }).map(function (part) {
+        const assembled = part.userData && part.userData.assembledPosition ? part.userData.assembledPosition.clone() : part.position.clone();
+        const offset = part.userData.explodeOffset || new THREE.Vector3(
+          (assembled.x < 0 ? -1 : assembled.x > 0 ? 1 : 0) * 0.85,
+          0.9 + Math.abs(assembled.y) * 0.12,
+          (assembled.z < 0 ? -1 : assembled.z > 0 ? 1 : 0) * 0.85
+        );
+        return { object: part, assembledPosition: assembled, explodedPosition: assembled.clone().add(offset) };
+      });
+    }
     function register(object, clip, panel, order, line, particle) {
       const preset = clip.preset;
       if (!MOTION_PRESETS.has(preset)) return;
@@ -1523,6 +1684,7 @@ global.SPATIAL_COURSEWARE_CONFIG={
         delay: Math.max(0, clip.delay || 0),
         toPosition: object.position.clone(),
         toScale: object.scale.clone(),
+        targets: preset === 'explode' || preset === 'assemble' ? collectAssemblyTargets(object) : [],
         start: 0, active: false
       };
       clips.push(entry);
@@ -1542,12 +1704,16 @@ global.SPATIAL_COURSEWARE_CONFIG={
       clips.forEach(function (entry) {
         if (entry.trigger !== trigger && !(trigger === 'chapter-enter' && entry.trigger === 'auto')) return;
         if (ctx.chapter !== undefined && entry.panel.chapter !== undefined && entry.panel.chapter !== ctx.chapter) return;
+        if (ctx.panelId && entry.panel.id !== ctx.panelId) return;
+        if (entry.preset === 'explode' || entry.preset === 'assemble') {
+          setAssemblyTargets(entry, entry.preset === 'assemble');
+        }
         if (reducedMotion.matches) {
           finish(entry);
         } else {
           entry.active = true;
           entry.start = now + entry.delay + (entry.preset === 'stagger' || entry.preset === 'stack-reveal' ? entry.order * 130 : 0);
-          initialState(entry);
+          if (entry.preset !== 'assemble') initialState(entry);
         }
         started += 1;
       });
@@ -1561,7 +1727,13 @@ global.SPATIAL_COURSEWARE_CONFIG={
         const raw = Math.min(1, Math.max(0, (now - entry.start) / entry.duration));
         const t = ease(raw, entry.clip.easing);
         const object = entry.object;
-        if (entry.preset === 'rise' || entry.preset === 'stagger' || entry.preset === 'stack-reveal' || entry.preset === 'slide') {
+        if (entry.preset === 'explode' || entry.preset === 'assemble') {
+          (entry.targets || []).forEach(function (target) {
+            const from = entry.preset === 'explode' ? target.assembledPosition : target.explodedPosition;
+            const to = entry.preset === 'explode' ? target.explodedPosition : target.assembledPosition;
+            target.object.position.lerpVectors(from, to, t);
+          });
+        } else if (entry.preset === 'rise' || entry.preset === 'stagger' || entry.preset === 'stack-reveal' || entry.preset === 'slide') {
           const from = entry.toPosition.clone(); from.y -= entry.preset === 'slide' ? 0.28 : 0.48;
           object.position.lerpVectors(from, entry.toPosition, t);
         } else if (entry.preset === 'scale-in' || entry.preset === 'fan-out') {
@@ -1593,7 +1765,11 @@ global.SPATIAL_COURSEWARE_CONFIG={
       paused = false;
     }
     function reset() {
-      clips.forEach(function (entry) { entry.active = false; initialState(entry); });
+      clips.forEach(function (entry) {
+        entry.active = false;
+        if (entry.preset === 'explode') setAssemblyTargets(entry, false);
+        else if (entry.preset !== 'assemble') initialState(entry);
+      });
     }
     return { register, play, update, pause, resume, reset, getClipCount: function () { return clips.length; } };
   }
@@ -1654,6 +1830,7 @@ global.SPATIAL_COURSEWARE_CONFIG={
     const panelList = (config.panelObjects || []).map(function (panel) {
       return global.SpatialPanelTemplates ? global.SpatialPanelTemplates.resolvePanelPreset(panel) : panel;
     });
+    const panelById = new Map(panelList.map(function (panel) { return [panel.id, panel]; }));
     const sceneObjects = options.sceneObjects || {};
     const registerSceneObject = options.registerSceneObject || function () {};
     const validation = validateConfig(config);
@@ -1697,20 +1874,76 @@ global.SPATIAL_COURSEWARE_CONFIG={
       return { root, anchor };
     }
 
-    function renderNodes(panel, parent, nodes, layout, panelSize, depth) {
+    function renderNodes(panel, parent, nodes, layout, panelSize, depth, instancePath, refStack) {
       const positions = layoutEngine.calculate(nodes, panelSize, layout || {});
-      const visualNodes = (nodes || []).filter(function (node) { return node.kind !== 'connector' && node.kind !== 'arrow' && node.kind !== 'panel-ref'; });
+      const path = instancePath || panel.id;
+      const stack = refStack || [panel.id];
       let order = 0;
       (nodes || []).forEach(function (node) {
+        const renderId = path === panel.id ? node.id : path + '::' + node.id;
         if (node.kind === 'panel-ref') {
-          warnings.push('Panel reference is validated but deferred to the next nested-panel pass: ' + node.id);
+          const targetPanel = panelById.get(node.panelId);
+          if (!targetPanel) { warnings.push('Nested panel reference target is missing: ' + node.id + ' -> ' + node.panelId); return; }
+          if (stack.includes(targetPanel.id)) { warnings.push('Nested panel reference cycle skipped at runtime: ' + stack.concat(targetPanel.id).join(' -> ')); return; }
+          if (stack.length >= MAX_PANEL_REF_DEPTH) { warnings.push('Nested panel reference depth limit reached at: ' + renderId); return; }
+          const position = positions.get(node.id) || { x: 0, z: 0, width: 3, depth: 2 };
+          const nestedSize = Object.assign({}, targetPanel.size || { width: 8, height: 0.12, depth: 5 }, node.size || {});
+          if (node.layout && node.layout.width) nestedSize.width = node.layout.width;
+          if (node.layout && node.layout.depth) nestedSize.depth = node.layout.depth;
+          const nestedRoot = new THREE.Group();
+          nestedRoot.name = 'NestedPanelRef:' + renderId + ' -> ' + targetPanel.id;
+          const pos = getNodePosition(node, position, baseY + depth * 0.015);
+          nestedRoot.position.set(pos[0], pos[1], pos[2]);
+          if (node.transform && node.transform.position) nestedRoot.position.add(new THREE.Vector3(node.transform.position[0], node.transform.position[1], node.transform.position[2]));
+          if (node.transform && node.transform.rotation) nestedRoot.rotation.set(node.transform.rotation[0], node.transform.rotation[1], node.transform.rotation[2]);
+          if (node.transform && node.transform.scale) nestedRoot.scale.set(node.transform.scale[0], node.transform.scale[1], node.transform.scale[2]);
+          parent.add(nestedRoot);
+
+          const nestedStyle = Object.assign({}, targetPanel.style || {}, node.style || {});
+          if (targetPanel.type !== 'group') {
+            const board = new THREE.Mesh(
+              new THREE.BoxGeometry(nestedSize.width, nestedSize.height || 0.08, nestedSize.depth),
+              new THREE.MeshStandardMaterial({
+                color: nestedStyle.background || 0xf4f7f5,
+                roughness: nestedStyle.surface === 'metal' ? 0.35 : 0.78,
+                metalness: nestedStyle.surface === 'metal' ? 0.18 : 0.02,
+                transparent: Number.isFinite(nestedStyle.opacity),
+                opacity: Number.isFinite(nestedStyle.opacity) ? nestedStyle.opacity : 1
+              })
+            );
+            board.position.y = 0;
+            board.castShadow = true; board.receiveShadow = true;
+            nestedRoot.add(board);
+          }
+          const refTitle = node.title || targetPanel.title;
+          nestedRoot.userData.pick = { type: 'panel-reference', id: renderId, title: refTitle, desc: targetPanel.description || '' };
+          const refInfo = { id: renderId, sourceId: node.id, title: refTitle, description: targetPanel.description || '', kind: 'panel-ref', panelId: targetPanel.id, panelTitle: targetPanel.title, chapter: targetPanel.chapter === undefined ? panel.chapter : targetPanel.chapter, instancePath: path };
+          metadata.set(renderId, refInfo);
+          if (sceneObjects[renderId]) errors.push('Nested panel reference ID collides with an existing scene object: ' + renderId);
+          else {
+            nestedRoot.updateMatrixWorld(true);
+            const center = new THREE.Vector3(); nestedRoot.getWorldPosition(center);
+            registerSceneObject(renderId, { group: nestedRoot, center, type: 'ground', panelObject: true, panelReference: true });
+            components.push(nestedRoot);
+          }
+          const nestedPanel = Object.assign({}, targetPanel, {
+            chapter: targetPanel.chapter === undefined ? panel.chapter : targetPanel.chapter,
+            style: nestedStyle
+          });
+          const clips = [].concat(node.motion && node.motion.enter || [], node.motion && node.motion.emphasis || [], node.motion && node.motion.exit || []);
+          clips.forEach(function (clip) { motion.register(nestedRoot, clip, panel, order, null, null); });
+          renderNodes(nestedPanel, nestedRoot, targetPanel.children || [], targetPanel.layout || { mode: 'grid', columns: 2 }, nestedSize, depth + 1, renderId, stack.concat(targetPanel.id));
+          order += 1;
           return;
         }
+
         if (node.kind === 'connector' || node.kind === 'arrow' || node.kind === 'data-stream' || node.kind === 'particle-flow' || node.kind === 'cross-reference') {
           const line = renderConnector({ THREE, node, warnings });
           if (!line) return;
+          line.name = 'PanelConnector:' + renderId;
+          line.userData.panelObjectId = renderId;
           parent.add(line);
-          const clips = [].concat(node.motion && node.motion.enter || []);
+          const clips = [].concat(node.motion && node.motion.enter || [], node.motion && node.motion.emphasis || [], node.motion && node.motion.exit || []);
           clips.forEach(function (clip) {
             const particle = clip.preset === 'particle-flow' ? new THREE.Mesh(
               new THREE.SphereGeometry(0.075, 12, 10),
@@ -1719,8 +1952,10 @@ global.SPATIAL_COURSEWARE_CONFIG={
             if (particle) { parent.add(particle); particle.visible = false; }
             motion.register(parent, clip, panel, order, line, particle);
           });
+          order += 1;
           return;
         }
+
         const position = positions.get(node.id) || { x: 0, z: 0, width: 2.5, depth: 1.2 };
         const width = node.layout && node.layout.width || position.width;
         const depthSize = node.layout && node.layout.depth || position.depth;
@@ -1729,58 +1964,90 @@ global.SPATIAL_COURSEWARE_CONFIG={
         });
         const pos = getNodePosition(node, position, baseY + depth * 0.015);
         group.position.set(pos[0], pos[1], pos[2]);
-        group.name = 'PanelComponent:' + node.id;
-        group.userData.panelObjectId = node.id;
+        if (node.transform && node.transform.position) group.position.add(new THREE.Vector3(node.transform.position[0], node.transform.position[1], node.transform.position[2]));
+        if (node.transform && node.transform.rotation) group.rotation.set(node.transform.rotation[0], node.transform.rotation[1], node.transform.rotation[2]);
+        if (node.transform && node.transform.scale) group.scale.set(node.transform.scale[0], node.transform.scale[1], node.transform.scale[2]);
+        group.name = (node.kind === 'group' ? 'PanelComponentGroup:' : 'PanelComponent:') + renderId;
+        group.userData.panelObjectId = renderId;
+        if (node.kind === 'assembly-part') {
+          group.userData.isAssemblyPart = true;
+          group.userData.assembledPosition = group.position.clone();
+        }
         parent.add(group);
+
         const title = node.title || (node.content && node.content.title) || node.kind;
         const description = node.description || (node.content && node.content.description) || (node.content && node.content.text) || '';
-        const info = { id: node.id, title, description, kind: node.kind, panelId: panel.id, panelTitle: panel.title, chapter: panel.chapter };
-        metadata.set(node.id, info);
-        if (node.kind !== 'group') {
-          if (sceneObjects[node.id]) {
-            errors.push('Component ID collides with an existing scene object: ' + node.id);
-            return;
+        const info = { id: renderId, sourceId: node.id, title, description, kind: node.kind, panelId: panel.id, panelTitle: panel.title, chapter: panel.chapter, instancePath: path };
+        metadata.set(renderId, info);
+        if (sceneObjects[renderId]) {
+          errors.push('Component ID collides with an existing scene object: ' + renderId);
+        } else {
+          group.userData.pick = { type: node.kind === 'group' ? 'panel-component-group' : 'panel-component', id: renderId, title, desc: description };
+          if (node.kind !== 'group') {
+            group.traverse(function (object) { if (object.isMesh) object.userData.pick = group.userData.pick; });
           }
-          group.userData.pick = { type: 'panel-component', id: node.id, title, desc: description };
-          group.traverse(function (object) { if (object.isMesh) object.userData.pick = group.userData.pick; });
           group.updateMatrixWorld(true);
           const center = new THREE.Vector3(); group.getWorldPosition(center);
-          registerSceneObject(node.id, { group, center, type: 'ground', panelObject: true });
+          registerSceneObject(renderId, { group, center, type: 'ground', panelObject: true, componentKind: node.kind });
           components.push(group);
         }
-        const clips = [].concat(node.motion && node.motion.enter || [], panel.motion && panel.motion.enter && (!node.motion || !node.motion.enter) ? panel.motion.enter : []);
-        clips.forEach(function (clip) { motion.register(group, clip, panel, order, null, null); });
+
         if (node.kind === 'group') {
           const nestedSize = {
             width: node.layout && node.layout.width || width,
             depth: node.layout && node.layout.depth || depthSize
           };
-          renderNodes(panel, group, node.children || [], node.layout || { mode: 'stack', columns: 1 }, nestedSize, depth + 1);
+          renderNodes(panel, group, node.children || [], node.layout || { mode: 'stack', columns: 1 }, nestedSize, depth + 1, renderId, stack);
         }
+
+        const clips = [].concat(
+          node.motion && node.motion.enter || [],
+          node.motion && node.motion.emphasis || [],
+          node.motion && node.motion.exit || [],
+          (!node.motion || !node.motion.enter) && panel.motion && panel.motion.enter || []
+        );
+        clips.forEach(function (clip) { motion.register(group, clip, panel, order, null, null); });
         order += 1;
       });
     }
 
+    const referencedPanelIds = new Set();
     panelList.forEach(function (panel) {
+      const refs = [];
+      collectNodes(panel.children, refs);
+      refs.forEach(function (node) { if (node.kind === 'panel-ref' && node.panelId) referencedPanelIds.add(node.panelId); });
+    });
+    panelList.forEach(function (panel) {
+      if (referencedPanelIds.has(panel.id) && panel.standalone !== true) return;
       const anchor = panel.sceneId && sceneObjects[panel.sceneId];
       if (panel.sceneId && !anchor) { errors.push('Panel anchor sceneId does not exist: ' + panel.id + ' -> ' + panel.sceneId); return; }
       const created = makePanelRoot(panel);
       roots.push(created.root);
+      const panelInfo = { id: panel.id, sourceId: panel.id, title: panel.title, description: panel.description || '', kind: 'panel', panelId: panel.id, panelTitle: panel.title, chapter: panel.chapter };
+      metadata.set(panel.id, panelInfo);
+      if (sceneObjects[panel.id]) {
+        errors.push('Panel ID collides with an existing scene object: ' + panel.id);
+      } else {
+        created.root.userData.pick = { type: 'panel-object', id: panel.id, title: panel.title, desc: panel.description || '' };
+        created.root.updateMatrixWorld(true);
+        const panelCenter = new THREE.Vector3(); created.root.getWorldPosition(panelCenter);
+        registerSceneObject(panel.id, { group: created.root, center: panelCenter, type: 'ground', panelObject: true, panelRoot: true });
+      }
       const size = panel.size || { width: 12, height: 0.16, depth: 6 };
-      renderNodes(panel, created.root, panel.children || [], panel.layout || { mode: 'grid', columns: 3 }, size, 0);
+      renderNodes(panel, created.root, panel.children || [], panel.layout || { mode: 'grid', columns: 3 }, size, 0, panel.id, [panel.id]);
     });
 
     if (errors.length) warnings.push.apply(warnings, errors);
     function getObject(id) { return metadata.get(id) || null; }
     function countComponents(nodes) {
       return (nodes || []).reduce(function (total, node) {
-        return total + (node.kind === 'group' ? countComponents(node.children) : 1);
+        return total + 1 + (node.kind === 'group' ? countComponents(node.children) : 0);
       }, 0);
     }
     function getPanels() {
       return panelList.map(function (panel) {
         return { id: panel.id, title: panel.title, preset: panel.preset, type: panel.type, chapter: panel.chapter,
-          componentCount: countComponents(panel.children), sceneId: panel.sceneId || null };
+          componentCount: countComponents(panel.children), sceneId: panel.sceneId || null, embedded: referencedPanelIds.has(panel.id) && panel.standalone !== true };
       });
     }
     function getDiagnostics() {
@@ -1808,7 +2075,7 @@ global.SPATIAL_COURSEWARE_CONFIG={
   }
 
   global.SpatialPanelEngine = {
-    version: '8.5.1',
+    version: '8.5.2',
     validateConfig,
     mount,
     createLayoutEngine,
@@ -2242,7 +2509,7 @@ function init(){
     geminiPedestal:{group:geminiPedestal.g,center:new THREE.Vector3(...geminiLayout.center),type:'card'}
   };
 
-  // V8.5.0: panel objects attach to existing V8.4 scene anchors; no legacy scene object is replaced.
+  // V8.5.2: panel objects attach to existing V8.4 scene anchors; no legacy scene object is replaced.
   const panelObjectRuntime = window.SpatialPanelEngine ? window.SpatialPanelEngine.mount({
     THREE, scene, renderer, config:COURSEWARE_CONFIG, sceneObjects,
     registerSceneObject:(id,record)=>{sceneObjects[id]=record;}
@@ -3375,7 +3642,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   setStoryMode('browse');
   setNavigationLayout('both');
   loading.style.display='none';
-  showToast('V8.5.0 面板对象引擎已就绪');
+  showToast('V8.5.2 嵌套对象与拆解引擎已就绪');
 }
 })();
 </script>

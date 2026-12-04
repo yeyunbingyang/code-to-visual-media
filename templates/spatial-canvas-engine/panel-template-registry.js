@@ -44,6 +44,14 @@
       layout: { mode: 'grid', columns: 2, padding: 0.5, gap: 0.32 },
       style: { surface: 'paper', background: '#FFFFFF', accent: '#7469A4' },
       componentKinds: ['image', 'video-frame', 'media-card', 'document-card']
+    },
+    'exploded-view': {
+      label: '装配拆解',
+      description: '真实 3D 零件、层级装配与拆解 / 复位动画',
+      size: { width: 14, height: 0.16, depth: 9 },
+      layout: { mode: 'absolute', columns: 1, padding: 0.5, gap: 0.3 },
+      style: { surface: 'matte', background: '#F5F8F6', accent: '#C18B45' },
+      componentKinds: ['group', 'assembly-part', 'connector', 'callout']
     }
   };
 
@@ -198,6 +206,51 @@
           duration: item.duration || ''
         }, col === 0 ? -2.85 : 2.85, row === 0 ? 1.45 : -1.35, 5.0, 2.15, 'scale-in', index * 130));
       });
+    } else if (!Array.isArray(opts.children) && preset === 'exploded-view') {
+      const parts = opts.parts || [
+        { id: 'housing', title: '主壳体', shape: 'box', dimensions: [3.6, 0.62, 2.35], position: [0, 0.48, 0], explodeOffset: [0, -0.18, 0], color: '#718C83' },
+        { id: 'top-cover', title: '顶部盖板', shape: 'box', dimensions: [3.35, 0.18, 2.12], position: [0, 0.91, 0], explodeOffset: [0, 1.15, 0], color: '#B7C9C1' },
+        { id: 'rotor', title: '转子组件', shape: 'cylinder', dimensions: [1.08, 0.72, 1.08], position: [0, 1.35, 0], explodeOffset: [0, 1.55, 0], color: '#C18B45' },
+        { id: 'input-shaft', title: '输入轴', shape: 'cylinder', dimensions: [0.38, 1.05, 0.38], position: [-1.82, 0.7, 0], explodeOffset: [-1.35, 0.22, 0], color: '#7A9CA4' },
+        { id: 'output-shaft', title: '输出轴', shape: 'cylinder', dimensions: [0.38, 1.05, 0.38], position: [1.82, 0.7, 0], explodeOffset: [1.35, 0.22, 0], color: '#7A9CA4' },
+        { id: 'left-bearing', title: '左轴承座', shape: 'box', dimensions: [0.62, 0.56, 0.72], position: [-1.28, 0.66, 0], explodeOffset: [-0.85, -0.08, 1.0], color: '#8C8AAE' },
+        { id: 'right-bearing', title: '右轴承座', shape: 'box', dimensions: [0.62, 0.56, 0.72], position: [1.28, 0.66, 0], explodeOffset: [0.85, -0.08, 1.0], color: '#8C8AAE' }
+      ];
+      const assemblyParts = parts.map(function (part, index) {
+        const position = part.position || [0, 0.5, 0];
+        const dimensions = part.dimensions || [1, 0.5, 1];
+        return {
+          id: id + '-part-' + (part.id || index + 1),
+          kind: 'assembly-part',
+          title: part.title || ('装配零件 ' + (index + 1)),
+          content: {
+            shape: part.shape || 'box',
+            dimensions: dimensions,
+            explodeOffset: part.explodeOffset || [0, 0.8 + index * 0.12, 0],
+            color: part.color || accent,
+            metalness: part.metalness === undefined ? 0.28 : part.metalness,
+            roughness: part.roughness === undefined ? 0.42 : part.roughness
+          },
+          layout: { position: position, width: dimensions[0], depth: dimensions[2] },
+          style: { accent: part.color || accent, edgeColor: '#29443D' }
+        };
+      });
+      children = [{
+        id: id + '-assembly-root',
+        kind: 'group',
+        title: opts.assemblyTitle || '完整装配体',
+        layout: { mode: 'absolute', position: [0, componentY, 0], width: 11.5, depth: 7.2 },
+        motion: {
+          enter: [{ preset: 'explode', trigger: 'explode', duration: opts.duration || 1250, delay: 0, easing: 'ease-in-out' }],
+          emphasis: [{ preset: 'assemble', trigger: 'assemble', duration: opts.duration || 1050, delay: 0, easing: 'ease-in-out' }]
+        },
+        children: assemblyParts
+      }];
+      if (opts.showCaption !== false) {
+        children.push(node('assembly-caption', 'callout', '装配关系', {
+          text: opts.conclusion || '零件按照空间位置组成完整对象；拆解用于观察组成关系，组合用于恢复装配状态。'
+        }, 0, -3.65, 10.2, 0.72, 'fade-in', 420));
+      }
     }
 
     const panel = {
@@ -220,7 +273,7 @@
   }
 
   global.SpatialPanelTemplates = {
-    version: '8.5.1',
+    version: '8.5.2',
     definitions: DEFINITIONS,
     createPanelFromPreset: createPanelFromPreset,
     resolvePanelPreset: resolvePanelPreset,

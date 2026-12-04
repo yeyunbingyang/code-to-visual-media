@@ -1,4 +1,4 @@
-/* Spatial Canvas Engine · V8.5 Panel Object Runtime
+/* Spatial Canvas Engine · V8.5.2 Nested Panel & Assembly Runtime
  * Data-driven panel composition, component registry, layout and motion.
  * This runtime is additive: V8.4 scene objects remain the source of truth.
  */
@@ -305,13 +305,9 @@
         targets: preset === 'explode' || preset === 'assemble' ? collectAssemblyTargets(object) : [],
         start: 0, active: false
       };
-      if ((preset === 'explode' || preset === 'assemble') && !entry.targets.length) {
-        warningsNoop();
-      }
       clips.push(entry);
       initialState(entry);
     }
-    function warningsNoop() {}
     function ease(value, name) {
       if (name === 'linear') return value;
       if (name === 'ease-in') return value * value;
@@ -516,6 +512,7 @@
           nestedRoot.name = 'NestedPanelRef:' + renderId + ' -> ' + targetPanel.id;
           const pos = getNodePosition(node, position, baseY + depth * 0.015);
           nestedRoot.position.set(pos[0], pos[1], pos[2]);
+          if (node.transform && node.transform.position) nestedRoot.position.add(new THREE.Vector3(node.transform.position[0], node.transform.position[1], node.transform.position[2]));
           if (node.transform && node.transform.rotation) nestedRoot.rotation.set(node.transform.rotation[0], node.transform.rotation[1], node.transform.rotation[2]);
           if (node.transform && node.transform.scale) nestedRoot.scale.set(node.transform.scale[0], node.transform.scale[1], node.transform.scale[2]);
           parent.add(nestedRoot);
@@ -553,7 +550,7 @@
           });
           const clips = [].concat(node.motion && node.motion.enter || [], node.motion && node.motion.emphasis || [], node.motion && node.motion.exit || []);
           clips.forEach(function (clip) { motion.register(nestedRoot, clip, panel, order, null, null); });
-          renderNodes(nestedPanel, nestedRoot, targetPanel.children || [], node.layout && node.layout.childLayout || targetPanel.layout || { mode: 'grid', columns: 2 }, nestedSize, depth + 1, renderId, stack.concat(targetPanel.id));
+          renderNodes(nestedPanel, nestedRoot, targetPanel.children || [], targetPanel.layout || { mode: 'grid', columns: 2 }, nestedSize, depth + 1, renderId, stack.concat(targetPanel.id));
           order += 1;
           return;
         }
@@ -585,6 +582,7 @@
         });
         const pos = getNodePosition(node, position, baseY + depth * 0.015);
         group.position.set(pos[0], pos[1], pos[2]);
+        if (node.transform && node.transform.position) group.position.add(new THREE.Vector3(node.transform.position[0], node.transform.position[1], node.transform.position[2]));
         if (node.transform && node.transform.rotation) group.rotation.set(node.transform.rotation[0], node.transform.rotation[1], node.transform.rotation[2]);
         if (node.transform && node.transform.scale) group.scale.set(node.transform.scale[0], node.transform.scale[1], node.transform.scale[2]);
         group.name = (node.kind === 'group' ? 'PanelComponentGroup:' : 'PanelComponent:') + renderId;

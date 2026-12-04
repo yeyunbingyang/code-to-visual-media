@@ -107,6 +107,7 @@ Content Object（特殊课件讲解页）
 - `prompt-card`：Prompt 展示。
 - `table`：表格。
 - `matrix`：矩阵或特征表。
+- `comparison-card`：并列对象的指标、状态和差异摘要。
 
 **数据**
 - `metric-card`：数值指标。
@@ -300,7 +301,7 @@ V8.5.0 采用增量扩展：
 - [x] 定义稳定 ID 与对象类型。
 - [x] 定义 panel / component / group 的数据结构。
 - [ ] 支持 ground、vertical、floating、split、grid、stack、group 容器。
-- [ ] 支持 overview、comparison、process、metrics、media-gallery 模板。
+- [x] 支持 overview、comparison、process、metrics、media-gallery 五种模板及数据工厂。
 - [x] 支持一个面板内组合多个组件。
 - [x] 内容对象可通过 `panelIds` 引用多个面板。
 - [x] 三视角、平移、缩放、导航和观看优先原则保持 V8.4.0 原样。
@@ -313,9 +314,9 @@ V8.5.0 采用增量扩展：
 - [x] 保留现有关系端点查询和逐步讲解能力。
 
 ### P2 · 专业内容对象
-- [ ] code-window / prompt-card。
-- [ ] chart / waveform / timeline。
-- [ ] document-stack / exploded-view。
+- [x] code-window / prompt-card 专用 2D CanvasTexture 渲染。
+- [x] chart（bar / line）/ waveform / timeline-node 专用 2D 渲染。
+- [ ] document-stack / exploded-view 专用渲染。
 - [ ] GLB / GLTF 与模型动画评估。
 
 ### 验收标准
@@ -372,3 +373,39 @@ V8.5.0 采用增量扩展：
 ### 当前验收边界
 
 当前已验证配置结构、数据引用、脚本语法和运行时初始化接口；仍需在真实浏览器中检查 Three.js 实际渲染、点击选择、镜头聚焦、动画时序及不同屏幕尺寸。尚未满足“一个父级至少三个面板、一个面板至少四种不同组件”的完整综合验收目标。
+
+
+## 14. V8.5.1 模板与专业组件实现状态
+
+V8.5.1 将五种语义面板模板和组件渲染器作为独立模块接入主引擎：
+
+| 模块 | 文件 | 职责 |
+|---|---|---|
+| Panel Template Registry | `panel-template-registry.js` | 模板默认值、模板列表、数据工厂 |
+| Specialized Component Renderers | `panel-component-renderers.js` | 专业组件的 CanvasTexture 视觉渲染 |
+| Panel Object Runtime | `panel-object-engine.js` | 配置校验、布局、注册、场景挂载和动画 |
+
+### 五种模板
+
+- `overview`：标题、摘要、重点标签、指标卡。
+- `comparison`：两至四个对比卡片和结论提示。
+- `process`：步骤卡片与自动生成的连接路径。
+- `metrics`：指标卡、柱状 / 折线图、进度和结论。
+- `media-gallery`：图片、视频帧、媒体卡和文档卡。
+
+### 专业组件渲染范围
+
+已实现独立视觉渲染：heading、text、callout、badge、metric-card、comparison-card、code-window、prompt-card、table、matrix、chart、waveform、progress、image、video-frame、media-card、document-card、timeline-node、step-card。
+
+说明：
+- 图片通过 `content.src`、`content.imageUrl` 或 `content.thumbnail` 加载；失败时保留占位图。
+- `video-frame` 是静态视频帧 / 缩略图展示，不是视频播放器。
+- 图表目前支持 bar 和 line。
+- geometry、device、character、document-stack、assembly-part 仍是通用卡片占位，并非专用 3D 模型渲染。
+
+### 自动化验证结果
+
+- 五种模板工厂均可生成数据对象。
+- 五种生成对象通过面板配置校验。
+- 模拟挂载五个面板：5 个面板根节点、23 个组件、26 个动画片段。
+- 真实浏览器中的三视角视觉验收仍待完成。

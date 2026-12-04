@@ -1,33 +1,31 @@
-# Spatial Canvas Engine · V8.5.1 Panel Template Catalog
+# Spatial Canvas Engine · V8.5.2 Panel Template Catalog
 
 **Runtime module:** `panel-template-registry.js`  
 **Public API:** `window.SpatialPanelTemplates` and `SpatialPanelEngine.createPanelFromPreset()`  
-**Template count:** 5 implemented templates
+**Template count:** 6 implemented templates
 
-This catalog defines reusable semantic panel compositions. A template is not a new scene renderer: it supplies default size, layout, style tokens and a data-to-component factory. The existing Panel Object Runtime renders the returned plain data.
+Templates provide semantic panel composition, default size, layout and style tokens. The factory returns plain JSON-compatible data; the Panel Object Runtime creates Three.js objects.
 
 ## 1. Template catalog
 
-| Preset | Purpose | Default layout | Default size (W × D) |
-|---|---|---|---:|
-| `overview` | Open a topic and explain its scope | absolute, 2 columns | 12 × 6 |
-| `comparison` | Compare two or more alternatives | split, 2 columns | 13 × 6.4 |
-| `process` | Explain ordered steps and flow direction | absolute, 4-column composition | 14 × 5 |
-| `metrics` | Present key values and trends | absolute, 3-column composition | 14 × 7 |
-| `media-gallery` | Arrange images, frames and documents | grid, 2 columns | 12 × 7 |
+| Preset | Purpose | Default layout |
+|---|---|---|
+| `overview` | Introduce a topic and summarize its scope | Absolute, two-column composition |
+| `comparison` | Compare two or more alternatives | Split, two columns |
+| `process` | Explain ordered steps and flow direction | Absolute, four-column composition |
+| `metrics` | Present key values and trends | Absolute, three-column composition |
+| `media-gallery` | Arrange images, frames and documents | Grid, two columns |
+| `exploded-view` | Present a 3D assembly and reversible part separation | Absolute, assembly group |
 
 ### Overview · 主题总览
 
 Generated composition:
-- Heading with an optional eyebrow label.
+- Heading with optional eyebrow.
 - Summary text.
 - Up to three metric cards.
-- One key-tag badge.
+- Key-tag badge.
 
-Options:
-- `title`, `description`, `summary`, `eyebrow`
-- `metrics: [{ label, value, unit, description, trend }]`
-- `tags: string[]`
+Options: `title`, `description`, `summary`, `eyebrow`, `metrics: [{ label, value, unit, description, trend }]`, `tags: string[]`.
 
 ### Comparison · 并列对比
 
@@ -35,23 +33,16 @@ Generated composition:
 - Two to four comparison cards.
 - One conclusion callout.
 
-Options:
-- `items: [{ id, label, value, unit, description, metrics, status, highlight }]`
-- `conclusion`
-
-The comparison renderer supports a headline value, unit, descriptive text and up to three short comparison tags per card.
+Options: `items: [{ id, label, value, unit, description, metrics, status, highlight }]`, `conclusion`.
 
 ### Process · 流程讲解
 
 Generated composition:
-- One step card per supplied step (up to six).
+- Up to six numbered step cards.
 - Directional connector paths between adjacent steps.
-- Staggered step entry and line-drawing animation.
+- Staggered entry and line-drawing motion.
 
-Options:
-- `steps: [{ title, description, text, status }]`
-
-Connector geometry is generated from the step positions. It is a visual path inside the panel; semantic relationships remain the responsibility of `relationGraph`.
+Options: `steps: [{ title, description, text, status }]`.
 
 ### Metrics · 数据指标
 
@@ -61,25 +52,81 @@ Generated composition:
 - One progress card.
 - One insight callout.
 
-Options:
-- `metrics: [{ label, value, unit, description, trend }]`
-- `chartType: 'bar' | 'line'`
-- `chartData: number[] | [{ label, value }]`
-- `chartLabels: string[]`
-- `chartTitle`, `chartCaption`, `progress`, `insight`
-
-Chart data is illustrative unless the courseware supplies measured values. The renderer does not infer or calculate missing business metrics.
+Options: `metrics`, `chartType: 'bar' | 'line'`, `chartData: number[] | [{ label, value }]`, `chartLabels`, `chartTitle`, `chartCaption`, `progress`, `insight`.
 
 ### Media Gallery · 媒体展览
 
 Generated composition:
 - Up to six media cards in a two-column grid.
-- Each item can use an image, video-frame, media-card or document-card renderer.
+- Each item can use `image`, `video-frame`, `media-card` or `document-card`.
+
+Options: `items: [{ id, kind, title, description, text, src, imageUrl, alt, caption, mediaType, duration }]`.
+
+`video-frame` is a static frame/thumbnail presentation, not a video player. Remote images may fail due to network or cross-origin restrictions; a placeholder is retained.
+
+### Exploded View · 装配拆解
+
+Generated composition:
+- One assembly group.
+- A list of primitive 3D `assembly-part` nodes.
+- Per-part assembled positions and explode offsets.
+- Reversible `explode` and `assemble` motion clips on the group.
 
 Options:
-- `items: [{ id, kind, title, description, text, src, imageUrl, alt, caption, mediaType, duration }]`
+- `assemblyTitle`: group title.
+- `parts: [{ id, title, shape, dimensions, position, explodeOffset, color, metalness, roughness }]`.
+- `duration`: animation duration in milliseconds.
+- `showCaption`: whether to add an explanatory callout.
+- `conclusion`: optional callout text.
 
-`video-frame` displays a static frame or thumbnail. It does not play video. Images are loaded asynchronously from `src` / `imageUrl` / `thumbnail`; if loading fails, the placeholder remains visible.
+Supported shapes:
+- `box`
+- `cylinder`
+- `sphere`
+- `cone`
+- `torus`
+
+Each part uses:
+- `dimensions: [width, height, depth]`
+- `position: [x, y, z]`
+- `explodeOffset: [dx, dy, dz]`
+
+Offsets are local to the containing assembly group. If an offset is omitted, the runtime calculates an outward offset from the part's position.
+
+Example:
+
+```js
+const panel = SpatialPanelEngine.createPanelFromPreset('exploded-view', {
+  id: 'drive-module',
+  title: '驱动子系统',
+  parts: [
+    {
+      id: 'housing',
+      title: '主壳体',
+      shape: 'box',
+      dimensions: [3.6, 0.62, 2.35],
+      position: [0, 0.48, 0],
+      explodeOffset: [0, -0.18, 0],
+      color: '#718C83'
+    },
+    {
+      id: 'rotor',
+      title: '转子组件',
+      shape: 'cylinder',
+      dimensions: [1.08, 0.72, 1.08],
+      position: [0, 1.35, 0],
+      explodeOffset: [0, 1.55, 0],
+      color: '#C18B45'
+    }
+  ]
+});
+```
+
+The generated assembly group includes:
+- `motion.enter`: `explode`, trigger `explode`.
+- `motion.emphasis`: `assemble`, trigger `assemble`.
+
+The factory does not create a physics-based assembly. It defines rest transforms and presentation offsets.
 
 ## 2. Public API
 
@@ -87,11 +134,10 @@ Options:
 
 ```js
 SpatialPanelEngine.getPanelPresets();
-// or
 SpatialPanelTemplates.getPresets();
 ```
 
-Each record includes `id`, `label`, `description`, `componentKinds` and `implemented`.
+Each record contains `id`, `label`, `description`, `componentKinds` and `implemented`.
 
 ### Create a panel
 
@@ -109,65 +155,21 @@ const panel = SpatialPanelEngine.createPanelFromPreset('process', {
 });
 ```
 
-The result is a plain object. Add it to `SPATIAL_COURSEWARE_CONFIG.panelObjects` and reference it from the parent content object:
-
-```js
-contentObjects: [{
-  id: 'audio-processing-page',
-  label: '音频处理',
-  panelIds: ['audio-processing']
-}]
-```
-
 ### Override defaults
 
-The factory merges caller values over template defaults. Supported top-level overrides include:
-
-- `type`, `title`, `description`, `sceneId`, `chapter`
+The factory merges caller values over template defaults. Supported overrides include:
+- `type`, `title`, `description`, `sceneId`, `chapter`, `standalone`
 - `transform`, `size`, `layout`, `style`
 - `interaction`, `motion`
 - `children`: provide a complete custom component tree instead of generated children
 
-For a panel already stored in courseware data, the runtime calls `resolvePanelPreset(panel)` to fill missing size, layout and style values without replacing explicit values.
-
-## 3. Component renderer catalog
-
-The renderer module is loaded before `panel-object-engine.js` and registers specialized CanvasTexture renderers.
-
-| Component kind | Rendering behavior |
-|---|---|
-| `heading` | Large section title and eyebrow |
-| `text` | Wrapped explanatory text |
-| `callout` | Accent rail and emphasized explanation |
-| `badge` | Filled label / category chip |
-| `metric-card` | Large value, unit and supporting text |
-| `comparison-card` | Comparison value, description and tags |
-| `code-window` / `prompt-card` | Dark code/prompt surface with line numbers |
-| `table` / `matrix` | Header and cell grid |
-| `chart` | Bar or line chart |
-| `waveform` | Sample-based or illustrative waveform |
-| `progress` | Percentage and progress bar |
-| `image` / `media-card` / `video-frame` | Media frame with optional remote image |
-| `timeline-node` | Timeline marker, date and explanation |
-| `step-card` | Numbered step and description |
-
-Other registered kinds currently use the shared fallback card renderer. In particular, `geometry`, `device`, `character`, `document-stack` and `assembly-part` do not yet load dedicated 3D assets.
-
-## 4. Data and safety boundaries
+## 3. Template and renderer boundaries
 
 - Template factories generate data only; they do not access or mutate the Three.js scene.
-- All generated IDs are prefixed with the panel ID. Give each panel a unique ID.
-- Template defaults can be overridden by explicit panel configuration.
-- Connectors are visual paths; they do not replace semantic relation records.
+- Every panel and component ID must be unique in the source configuration.
+- A panel referenced by another panel is embedded by default; set `standalone: true` to also render it as an independent root.
+- `assembly-part` uses primitive Three.js geometry. GLB/GLTF import and mechanical joints are not included.
+- Explode / assemble motion targets direct child assembly parts of the group carrying the motion clip.
+- Nested assembly groups should own their own explode / assemble clips.
 - Chart and metric values are displayed as supplied. Sample defaults are illustrative.
-- Remote images may fail due to network or cross-origin restrictions; a local placeholder is retained.
-- A video frame is not a video player.
 - The viewer remains presentation-first: no object dragging, text editing or free camera orbit is added.
-
-## 5. Acceptance coverage in V8.5.1
-
-- Five template factories create plain panel data.
-- Generated panels pass the panel configuration validator.
-- A smoke mount of all five templates produces five panel roots, 23 selectable components and 26 motion clips.
-- The main courseware continues to use its existing two panel objects; template examples are available through the factory API for reuse in additional content pages.
-- Real-browser visual acceptance across all three camera presets and responsive sizes remains outstanding.

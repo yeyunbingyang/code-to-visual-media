@@ -1,22 +1,30 @@
 # Spatial Canvas Engine
 
-**Version:** V8.4.0  
+**Current engine baseline:** V8.4.0  
+**Next system specification:** V8.5.0 · Panel Object System  
 **Type:** Data-driven interactive spatial teaching / visual storytelling template  
 **Runtime:** HTML + CSS + JavaScript + Three.js
 
 V8.4.0 separates courseware content and layout data from the rendering engine. Chapters, content-object hierarchy, relationship graph, relation paths, camera start pose and registered scene anchors are maintained in `courseware-data.js`.
 
+The V8.5.0 work introduces a reusable panel-object model: content pages reference spatial panels; panels contain reusable components and nested groups; composition layouts and motion presets are described as data. The current demo is an isolated preview of the proposed system and does not replace the V8.4.0 production template.
+
 ## Files
 
 | File | Purpose |
 |---|---|
-| `index.html` | Three.js renderer, camera, navigation, interaction and animation engine |
-| `courseware-data.js` | Courseware metadata, chapters, content objects, relations and layout |
-| `COURSEWARE_SCHEMA.md` | Configuration schema and editing guide |
-| `FUNCTIONS.md` | Full product and functional specification |
+| `index.html` | V8.4.0 Three.js renderer, camera, navigation, interaction and animation engine |
+| `courseware-data.js` | V8.4.0 courseware metadata, chapters, content objects, relations and layout |
+| `COURSEWARE_SCHEMA.md` | V8.4.0 configuration schema and editing guide |
+| `FUNCTIONS.md` | Current template product and functional specification |
+| `PANEL_OBJECTS.md` | V8.5.0 panel object taxonomy, composition, interaction and motion specification |
+| `PANEL_OBJECT_SCHEMA.md` | V8.5.0 panel object data contract and examples |
+| `panel-object-demo.html` | Standalone composite panel-object preview |
 | `start.bat` | Windows local preview launcher |
 
-## Preview on Windows
+## Preview
+
+### Current V8.4.0 template
 
 Double-click `start.bat`. The script starts a local Python HTTP server on port 8769 and opens the browser.
 
@@ -28,36 +36,39 @@ py -m http.server 8769 --bind 127.0.0.1
 
 Open `http://127.0.0.1:8769/`. Keep `index.html` and `courseware-data.js` in the same directory.
 
-## Configurable
+### V8.5.0 panel-object concept preview
 
-- Courseware metadata and initial navigation state.
-- Chapter titles, teaching text, order, focus target and camera settings.
+Serve this directory with a local HTTP server and open:
+
+```text
+http://127.0.0.1:8769/panel-object-demo.html
+```
+
+The preview demonstrates five panel presets: overview, comparison, process, metrics and media gallery. It includes panel selection, object inspection, sequential reveal animation, three fixed camera views, pan and zoom.
+
+The demo loads Three.js r160 from jsDelivr, so the first launch requires network access.
+
+## V8.5.0 object model
+
+- **Content Object:** a special teaching page and navigation parent.
+- **Panel Object:** a spatial content container with transform, size, layout and style.
+- **Component Object:** reusable content inside a panel, such as heading, image, metric or step card.
+- **Scene Object:** the actual Three.js object registered for rendering, selection and focus.
+- **Relation Edge:** semantic relationship between objects.
+- **Motion Clip:** a reusable animated behavior with a trigger and timing.
+
+A content object may reference multiple panels. A panel may contain multiple components or nested groups. Panel-internal composition does not automatically become navigation hierarchy; navigation remains explicitly defined by `contentObjects`.
+
+## Current V8.4.0 capabilities
+
+- Three fixed camera views: front, ground 45°, and bird's-eye.
+- Mouse drag pan and wheel zoom; no free orbit.
 - Parent content objects, child components and sub-object branches.
-- Relationship types, semantic edges, endpoints and teaching explanations.
-- Relation path coordinates, labels, line styles, arrowheads and hubs.
-- Initial camera pose and registered panels, modules, cards and chapter axis layout.
+- Relationship graph with serial, branch, parallel, dependency and cross-link examples.
+- Camera focus, chapter navigation, card reveal, sound-wave pulse and relation playback.
 
-## Engine responsibilities
+## V8.5.0 implementation boundary
 
-Three.js scene construction, registered component geometry, materials, lighting, raycasting, camera transitions, selection, animation loops and UI behavior remain in `index.html`.
+The panel-object documentation and preview define the next data model and interaction direction. They do not claim that the production engine already supports every schema field or preset. Initial implementation should focus on panel containers, reusable components, five panel presets and a shared motion registry.
 
-V8.4.0 is data-driven for the current registered scene components; it is not yet a generic 3D scene editor or a GLB/GLTF asset manager.
-
-## Requirements
-
-- A modern browser with WebGL support.
-- Python launcher (`py`) for the Windows preview script.
-- Network access on first load because Three.js r160 is loaded from jsDelivr CDN.
-
-See `COURSEWARE_SCHEMA.md` for configuration fields and `FUNCTIONS.md` for the complete functional specification.
-
-## 空间动效与预览
-
-| 组件 | 触发方式 | 动画行为 |
-| --- | --- | --- |
-| 图片底座 | 点击底座展开，再次点击收回 | 图片沿插槽升起，两层衬卡依次错开角度，收回时重新叠合 |
-| 关系路径 | 在对象树中选择关系示例 | 实线与虚线沿配置的路径展开，有向边的粒子沿曲线从起点移至终点 |
-| 关系讲解 | 选择一条边并播放讲解 | 当前边高亮，粒子沿该边移动，镜头聚焦对应端点 |
-| 章节镜头 | 在章节讲解模式切换章节 | 镜头沿平滑路径移至章节指定视角，图片章节同时展开卡片 |
-
-在 `index.html` 的 `motion` 中可调整卡片展开速度、连线绘制时长、粒子运行周期和章节镜头时长。路径与组件位置仍由 `courseware-data.js` 定义。系统启用“减少动态效果”时，镜头、卡片和连线直接进入目标状态，方向箭头保留。
+See `PANEL_OBJECTS.md` for the product specification and `PANEL_OBJECT_SCHEMA.md` for the data contract.

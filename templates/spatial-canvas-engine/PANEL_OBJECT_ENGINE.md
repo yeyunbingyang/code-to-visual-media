@@ -196,6 +196,8 @@ runtime.play('assemble');
 runtime.reset();
 ```
 
+If the opposite action is triggered before the current animation completes, the active clip for that assembly group is cancelled and the new action takes control.
+
 The animation uses transform interpolation. It does not calculate collisions, mechanical constraints, joints, gears or physics. Only direct child `assembly-part` groups of the group carrying the clip are collected; nested assembly groups should carry their own clips.
 
 The runtime honors `prefers-reduced-motion` by completing the requested transform immediately.

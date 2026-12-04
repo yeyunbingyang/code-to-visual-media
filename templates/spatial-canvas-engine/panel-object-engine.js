@@ -20,6 +20,7 @@
     'draw-line','particle-flow','node-sequence','split-apart','assemble','explode',
     'chart-grow','number-count','wave-pulse','scan-highlight'
   ]);
+  const IMPLEMENTED_MOTION_PRESETS = new Set(['fade-in','rise','slide','scale-in','stagger','stack-reveal','draw-line','particle-flow']);
 
   function isFiniteVector(value, length) {
     return Array.isArray(value) && value.length === length && value.every(Number.isFinite);
@@ -52,6 +53,10 @@
         errors.push('Panel size.width/depth must be positive: ' + panel.id);
       }
       if (panel.layout && panel.layout.mode && !LAYOUT_MODES.has(panel.layout.mode)) errors.push('Unsupported layout mode: ' + panel.id);
+      [].concat(panel.motion && panel.motion.enter || [], panel.motion && panel.motion.emphasis || [], panel.motion && panel.motion.exit || []).forEach(function (clip) {
+        if (!MOTION_PRESETS.has(clip.preset)) errors.push('Unknown panel motion preset: ' + clip.preset + ' (' + panel.id + ')');
+        else if (!IMPLEMENTED_MOTION_PRESETS.has(clip.preset)) warnings.push('Panel motion preset is not implemented in this runtime pass: ' + clip.preset + ' (' + panel.id + ')');
+      });
       if (!Array.isArray(panel.children)) errors.push('Panel children must be an array: ' + panel.id);
       collectNodes(panel.children, allNodes);
     });
@@ -73,7 +78,8 @@
       }
       const clips = [].concat(node.motion && node.motion.enter || [], node.motion && node.motion.emphasis || [], node.motion && node.motion.exit || []);
       clips.forEach(function (clip) {
-        if (!MOTION_PRESETS.has(clip.preset)) warnings.push('Motion preset is not registered yet: ' + clip.preset + ' (' + node.id + ')');
+        if (!MOTION_PRESETS.has(clip.preset)) errors.push('Unknown motion preset: ' + clip.preset + ' (' + node.id + ')');
+        else if (!IMPLEMENTED_MOTION_PRESETS.has(clip.preset)) warnings.push('Motion preset is allowed by schema but not implemented in this runtime pass: ' + clip.preset + ' (' + node.id + ')');
       });
     });
     (config.contentObjects || []).forEach(function (contentObject) {
@@ -100,11 +106,12 @@
     ctx.closePath();
   }
   function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
-    const words = String(text || '').split(/\s+/);
+    const source = String(text || '');
+    const tokens = /[\\u4e00-\\u9fff]/.test(source) ? Array.from(source) : source.split(/\\s+/);
     let line = '', lines = [];
-    words.forEach(function (word) {
-      const next = line ? line + ' ' + word : word;
-      if (line && ctx.measureText(next).width > maxWidth) { lines.push(line); line = word; }
+    tokens.forEach(function (token) {
+      const next = line ? (/[\\u4e00-\\u9fff]/.test(source) ? line + token : line + ' ' + token) : token;
+      if (line && ctx.measureText(next).width > maxWidth) { lines.push(line); line = token; }
       else line = next;
     });
     if (line) lines.push(line);

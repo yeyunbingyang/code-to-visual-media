@@ -1,40 +1,20 @@
 # Spatial Canvas Engine
 
-**Current engine:** V8.5.1 · Panel Template System + Specialized Component Renderers  
+**Current engine:** V8.5.2 · Nested Panels + Exploded Assembly  
 **Compatibility baseline:** V8.4.0  
-**Config version:** 1.1.0  
+**Config version:** 1.2.0  
 **Runtime:** HTML + CSS + JavaScript + Three.js
 
-Spatial Canvas Engine is a data-driven spatial teaching and visual storytelling template. It separates courseware content, navigation hierarchy, panel composition, scene objects, semantic relationships and motion configuration.
+Spatial Canvas Engine is a data-driven spatial teaching and visual storytelling template. It separates courseware navigation, content hierarchy, panel composition, semantic relationships, 3D scene objects and motion.
 
-V8.5.1 extends the integrated V8.5.0 panel runtime with five reusable panel templates and dedicated visual renderers for common teaching components. The update is additive: the original content-object navigation, relation graph, chapter flow and three fixed camera views remain in place.
-
-## Files
-
-| File | Purpose |
-|---|---|
-| `index.html` | Main viewer, Three.js scene, navigation, camera, selection and V8.5.1 integration |
-| `courseware-data.js` | Courseware metadata, chapters, content objects, panel objects, relations and layout |
-| `panel-template-registry.js` | Five semantic panel templates, default tokens and data-to-panel factory |
-| `panel-component-renderers.js` | Specialized CanvasTexture renderers for metrics, comparison, code, tables, charts, waveforms and media |
-| `panel-object-engine.js` | Panel validator, layout engine, component registry, panel renderer and motion controller |
-| `panel-object.schema.json` | Machine-readable JSON Schema for panel configuration |
-| `PANEL_OBJECTS.md` | Panel taxonomy, component kinds, composition, interaction and motion specification |
-| `PANEL_OBJECT_SCHEMA.md` | Panel data contract and configuration examples |
-| `PANEL_OBJECT_ENGINE.md` | Runtime architecture, API, implementation status and limitations |
-| `PANEL_TEMPLATES.md` | Five template definitions, generated component structures and API examples |
-| `README.md` | Project entry point and preview instructions |
-| `panel-object-demo.html` | Earlier standalone panel-composition concept reference |
-| `v8.5-integrated-preview.html` | Single-file integrated viewer with data, template registry, renderers and runtime embedded |
-| `start.bat` | Windows local preview launcher |
+V8.5.2 adds reusable nested panel instances, reference-cycle validation, primitive 3D assembly parts and reversible explode / assemble motion. The presentation-first interaction model is retained: three fixed camera presets, drag-to-pan and wheel zoom. It does not introduce free camera orbit or object editing.
 
 ## Preview
 
-### Integrated V8.5.1 engine
+### Main integrated courseware
 
-Open `v8.5-integrated-preview.html` for a single-file preview. It embeds `courseware-data.js`, `panel-template-registry.js`, `panel-component-renderers.js` and `panel-object-engine.js`. Three.js is still loaded from the CDN, so network access is required.
-
-For the maintainable multi-file version, double-click `start.bat`, or run:
+- **Single-file preview:** open `v8.5-integrated-preview.html`. The local data, panel registry, component renderers and panel runtime are embedded. Three.js is loaded from a CDN.
+- **Multi-file viewer:** run `start.bat`, or execute:
 
 ```bat
 py -m http.server 8769 --bind 127.0.0.1
@@ -42,87 +22,122 @@ py -m http.server 8769 --bind 127.0.0.1
 
 Open `http://127.0.0.1:8769/`.
 
-Keep all local JavaScript files in this directory. The main viewer loads the data first, then the template registry, component renderers and panel runtime.
+### V8.5.2 nested assembly demo
 
-### Earlier panel concept
+Open `v8.5.2-nested-assembly-demo.html` through the same local server. It demonstrates:
 
-Open `http://127.0.0.1:8769/panel-object-demo.html` to view the original five-preset visual concept. It is a design reference and is not the acceptance test for the V8.5.1 runtime.
+- Parent panel → nested panel references → component groups → 3D assembly parts.
+- Two reusable nested subassemblies.
+- Explode, assemble and reset controls.
+- Exactly three camera presets: 平视、地面、鸟瞰.
+- Drag-to-pan and wheel zoom.
+- Object hierarchy selection and focus.
 
-## V8.5.1 panel templates
+The demo loads the local template, renderer and engine modules plus Three.js from a CDN. Do not open it using `file://`; use the local HTTP server.
 
-Five reusable templates are registered in `SpatialPanelTemplates`:
+## Files
 
-| Template | Composition | Main component kinds |
-|---|---|---|
-| `overview` | Heading, summary, tags and key metrics | heading, text, badge, metric-card |
-| `comparison` | Two or more comparison subjects and conclusion | comparison-card, table, callout |
-| `process` | Ordered steps and directional connectors | step-card, connector, status-node |
-| `metrics` | Metric cards, chart, progress and insight | metric-card, chart, progress, callout |
-| `media-gallery` | Images, video frames and document cards | image, video-frame, media-card, document-card |
+| File | Purpose |
+|---|---|
+| `index.html` | Main viewer, Three.js scene, navigation, fixed camera views and V8.5.2 runtime integration |
+| `courseware-data.js` | Courseware metadata, chapters, content hierarchy, relations and panel data |
+| `panel-template-registry.js` | Six semantic panel templates and data-to-panel factory |
+| `panel-component-renderers.js` | CanvasTexture renderers and primitive 3D assembly-part renderer |
+| `panel-object-engine.js` | Validation, nested panel resolution, layout, selection registration and motion |
+| `panel-object.schema.json` | Machine-readable JSON Schema |
+| `PANEL_OBJECTS.md` | Panel taxonomy, composition, interaction and motion specification |
+| `PANEL_OBJECT_SCHEMA.md` | Panel data contract and schema examples |
+| `PANEL_OBJECT_ENGINE.md` | Runtime architecture, APIs and implementation status |
+| `PANEL_TEMPLATES.md` | Six reusable template definitions |
+| `NESTED_ASSEMBLY.md` | Nested panel and exploded assembly implementation guide |
+| `v8.5-integrated-preview.html` | Single-file integrated main viewer |
+| `v8.5.2-nested-assembly-demo.html` | Interactive nested assembly demonstration |
+| `panel-object-demo.html` | Earlier panel composition concept reference |
+| `start.bat` | Windows local preview launcher |
 
-Create a panel from a preset:
+## Six panel templates
+
+| Preset | Purpose |
+|---|---|
+| `overview` | Heading, summary, tags and key metrics |
+| `comparison` | Comparison cards and conclusion |
+| `process` | Ordered steps and directional connectors |
+| `metrics` | Metrics, charts, progress and insight |
+| `media-gallery` | Images, video frames and document cards |
+| `exploded-view` | Assembly groups, 3D parts and reversible explode / assemble motion |
+
+Create an assembly panel from data:
 
 ```js
-const panel = SpatialPanelEngine.createPanelFromPreset('comparison', {
-  id: 'model-comparison',
-  title: '模型能力对比',
-  items: [
-    { id: 'model-a', label: '模型 A', value: '92', unit: '分', metrics: ['速度 · 高'] },
-    { id: 'model-b', label: '模型 B', value: '88', unit: '分', metrics: ['稳定性 · 高'] }
-  ],
-  conclusion: '根据目标任务选择合适方案。'
+const assembly = SpatialPanelEngine.createPanelFromPreset('exploded-view', {
+  id: 'drive-module',
+  title: '驱动子系统',
+  parts: [
+    {
+      id: 'housing',
+      title: '主壳体',
+      shape: 'box',
+      dimensions: [3.6, 0.62, 2.35],
+      position: [0, 0.48, 0],
+      explodeOffset: [0, -0.18, 0]
+    },
+    {
+      id: 'rotor',
+      title: '转子',
+      shape: 'cylinder',
+      dimensions: [1.08, 0.72, 1.08],
+      position: [0, 1.35, 0],
+      explodeOffset: [0, 1.55, 0]
+    }
+  ]
 });
 ```
 
-The factory returns plain JSON-compatible panel data. It does not mutate the scene. The normal panel runtime remains responsible for rendering, selection, focus and animation.
+## Nested panel references
 
-## Specialized component renderers
+A parent panel can include a `panel-ref` node pointing to another panel definition. The target panel is instantiated inside the reference node's local position and size. Referenced panels are not rendered again as independent scene roots unless `standalone: true`.
 
-V8.5.1 provides distinct visual treatments for:
+Instance IDs are namespaced, for example:
 
-- **Information:** heading, text, callout, badge and annotation.
-- **Comparison and metrics:** comparison-card, metric-card and progress.
-- **Technical:** code-window, prompt-card, table and matrix.
-- **Data visualization:** bar/line chart and waveform.
-- **Media:** image, video-frame, media-card and document-card.
-- **Teaching sequence:** step-card and timeline-node.
+`drive-module-ref::drive-module-assembly-root::drive-module-part-housing`
 
-Images can use `content.src`, `content.imageUrl` or `content.thumbnail`. If a remote image fails to load or cannot be drawn because of cross-origin restrictions, the renderer retains its local placeholder. `video-frame` is a static frame/thumbnail presentation, not a video player.
+This allows one panel definition to be reused by multiple parents without runtime ID collisions. Cyclic references are rejected during validation. Maximum reference nesting depth is eight.
 
-Geometry, device, character, document-stack and assembly-part are still generic visual placeholders; dedicated GLB/GLTF and 3D asset renderers are not included in this pass.
+See `NESTED_ASSEMBLY.md` for full configuration and runtime details.
 
-## Preserved V8.4 capabilities
+## Reversible assembly motion
 
-- Three fixed camera views: 平视、地面（约 45°）、鸟瞰。
-- Mouse drag pan and wheel zoom; no free orbit.
-- Parent content objects, child components and sub-object branches.
-- Relation graph with serial, branch, parallel, dependency and cross-link examples.
-- Chapter navigation, object focus, card reveal, sound-wave animation and relation playback.
+A group containing direct child `assembly-part` nodes can register:
 
-## Runtime capabilities in V8.5.1
+- `explode` with trigger `explode`
+- `assemble` with trigger `assemble`
 
-- Panel config validation and `contentObjects[].panelIds` validation.
-- Five reusable panel templates with default size, layout and style tokens.
-- Data-to-panel factory: `createPanelFromPreset(preset, options)`.
-- Existing scene-anchor attachment through `sceneId`.
-- Shared component registry with specialized CanvasTexture renderers.
-- Layout calculation: absolute, grid, split, stack, flow and timeline.
-- Component selection, focus and inspector integration.
-- Motion: rise, fade-in, slide, scale-in, stagger, stack-reveal, draw-line and particle-flow.
-- Pause/resume/reset API and reduced-motion handling.
+The runtime stores each part's assembled position and its local `content.explodeOffset`. Explode interpolates from assembled to exploded positions; assemble interpolates in reverse. Parts without an explicit offset receive a calculated outward offset.
 
-## Implementation boundary
+```js
+runtime.play('explode');
+runtime.play('assemble');
+runtime.reset();
+```
 
-The five templates and their data factories are implemented. Dedicated 2D renderers are available for the component kinds listed above. The following remain future work:
+This is a transform-based presentation animation, not a physics simulation or mechanical constraint solver.
 
-- Nested `panel-ref` rendering and cyclic-reference validation.
-- Real video playback and media timeline synchronization.
-- Dedicated GLB/GLTF, character, device and exploded-view rendering.
-- Advanced motion presets such as fan-out, number-count, chart-grow, wave-pulse and scan-highlight.
-- Full visual browser acceptance across all camera views and screen sizes.
+## Preserved capabilities
 
-See `PANEL_OBJECT_ENGINE.md` and `PANEL_TEMPLATES.md` for exact implementation status and API details.
+- Three fixed camera views: 平视、地面（约 45°）、鸟瞰.
+- Drag-to-pan and wheel zoom; no free orbit.
+- Parent / child / branch content navigation.
+- Semantic relation graph and relation layouts.
+- Chapter navigation and panel motion.
+- Existing V8.4.0 courseware without `panelObjects` remains compatible.
 
-## Compatibility
+## Current limitations
 
-V8.4.0 courseware without a `panelObjects` array continues to use the original loading and rendering path. Existing `contentObjects`, `relationGraph`, `relationLayouts`, camera presets, pan, zoom and chapter navigation are not replaced.
+- Assembly parts use primitive Three.js geometry: box, cylinder, sphere, cone and torus.
+- GLB / GLTF import, skeletal animation, mechanical joints and physics constraints are not implemented.
+- Explode / assemble targets are direct child assembly parts of a group; deeply nested assembly groups need their own motion clips.
+- `video-frame` remains a static thumbnail/frame, not a video player.
+- Nested panels are composition instances, not independently editable scene documents.
+- Full real-browser visual acceptance across all three camera presets and responsive sizes remains outstanding.
+
+See `PANEL_OBJECT_ENGINE.md`, `PANEL_TEMPLATES.md` and `NESTED_ASSEMBLY.md` for implementation details.

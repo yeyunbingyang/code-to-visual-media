@@ -18,7 +18,7 @@ The V8.5.0 work introduces a reusable panel-object model: content pages referenc
 | `COURSEWARE_SCHEMA.md` | V8.4.0 configuration schema and editing guide |
 | `FUNCTIONS.md` | Current template product and functional specification |
 | `PANEL_OBJECTS.md` | V8.5.0 panel object taxonomy, composition, interaction and motion specification |
-| `PANEL_OBJECT_SCHEMA.md` | V8.5.0 panel object data contract and examples |
+| `PANEL_OBJECT_SCHEMA.md` | V8.5.0 panel object data contract and examples |\n| `panel-object.schema.json` | Machine-readable JSON Schema for V8.5.0 panel configuration |
 | `panel-object-demo.html` | Standalone composite panel-object preview |
 | `start.bat` | Windows local preview launcher |
 
@@ -71,4 +71,4 @@ A content object may reference multiple panels. A panel may contain multiple com
 
 The panel-object documentation and preview define the next data model and interaction direction. They do not claim that the production engine already supports every schema field or preset. Initial implementation should focus on panel containers, reusable components, five panel presets and a shared motion registry.
 
-See `PANEL_OBJECTS.md` for the product specification and `PANEL_OBJECT_SCHEMA.md` for the data contract.
+See `PANEL_OBJECTS.md` for the product specification, `PANEL_OBJECT_SCHEMA.md` for the data contract, and `panel-object.schema.json` for machine validation.

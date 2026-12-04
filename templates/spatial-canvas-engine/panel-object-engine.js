@@ -283,7 +283,7 @@
       return (object.children || []).filter(function (child) {
         return child.userData && child.userData.isAssemblyPart;
       }).map(function (part) {
-        const assembled = part.position.clone();
+        const assembled = part.userData && part.userData.assembledPosition ? part.userData.assembledPosition.clone() : part.position.clone();
         const offset = part.userData.explodeOffset || new THREE.Vector3(
           (assembled.x < 0 ? -1 : assembled.x > 0 ? 1 : 0) * 0.85,
           0.9 + Math.abs(assembled.y) * 0.12,

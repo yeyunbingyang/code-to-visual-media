@@ -99,3 +99,14 @@
 4. 浏览器访问 `http://127.0.0.1:8769/`。
 
 模板通过 jsDelivr CDN 加载 Three.js，首次预览需要网络连接。详细概念、交互规则、技术结构和当前功能边界见模板功能说明书。
+
+
+### V8.1.0 内容对象组织升级
+
+模板导航已改为三级内容对象结构：父级内容对象（特殊课件讲解页）→ 组件子对象 → 子对象分支。右侧同步展示当前对象讲解，底部导航随层级切换同级入口。
+
+新增对象组合与三维连线示例：串联、分支、并联、依赖关联和交叉关联。
+
+- [内容对象模板](./templates/spatial-canvas-engine/)
+- [交互式 HTML](./templates/spatial-canvas-engine/index.html)
+- [功能说明书](./templates/spatial-canvas-engine/FUNCTIONS.md)

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Spatial Canvas Engine · V8.0-F.1</title>
+<title>Spatial Canvas Engine · V8.1.0</title>
 <style>
 :root{
   --ink:#1c3034;--muted:#718589;--teal:#218f80;--teal2:#43b5a3;
@@ -57,7 +57,7 @@ button{font:inherit;cursor:pointer}
 .object-row:hover,.object-row.active{background:#eaf4f1;color:#1b8175}
 .object-icon{width:23px;height:23px;border-radius:7px;background:#e6eeeb;display:grid;place-items:center;font-size:11px}
 .object-row small{display:block;font-size:8px;color:#8b9996;font-weight:500;margin-top:2px}
-.right-panel{right:18px;top:91px;width:238px;padding:15px}
+.right-panel{right:18px;top:91px;width:250px;max-height:calc(100vh - 112px);overflow:auto;padding:15px;scrollbar-width:thin;scrollbar-color:#c2d4ce transparent}
 .readout{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
 .readout-cell{padding:9px;background:#f0f5f3;border:1px solid #e0e9e5;border-radius:9px}
 .readout-cell span{display:block;font:8px ui-monospace,monospace;letter-spacing:.12em;color:#81928d}
@@ -107,6 +107,45 @@ button{font:inherit;cursor:pointer}
 .nav-object-icon{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border-radius:8px;background:#e8f0ed;color:#397d72;font-size:12px}
 .nav-object-row strong{display:block;font-size:10px;font-weight:800}
 .nav-object-row small{display:block;margin-top:3px;font-size:8px;line-height:1.35;color:#879691;font-weight:500}
+.content-tree{display:grid;gap:8px}
+.content-tree-group{overflow:hidden;border:1px solid #dfe9e5;border-radius:10px;background:rgba(255,255,255,.88)}
+.content-tree-parent-row{display:flex;align-items:stretch;gap:5px;padding:5px}
+.content-tree-parent{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:8px 7px;border:0;border-radius:7px;background:transparent;text-align:left;color:#40575a;cursor:pointer;transition:.16s}
+.content-tree-parent:hover,.content-tree-parent.active{background:#eaf5f1;color:#187b70}
+.content-tree-number{width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;border-radius:7px;background:#e5efeb;color:#287f72;font:800 9px ui-monospace,monospace}
+.content-tree-parent-copy{flex:1;min-width:0}
+.content-tree-parent strong,.content-tree-child strong,.content-tree-branch strong{display:block;font-size:10px;font-weight:850;line-height:1.35}
+.content-tree-parent small,.content-tree-child small,.content-tree-branch small{display:block;margin-top:3px;color:#8a9995;font-size:8px;line-height:1.35;font-weight:500}
+.content-tree-count{flex:0 0 auto;padding:3px 6px;border-radius:10px;background:#f0f5f3;color:#7b8e88;font:8px ui-monospace,monospace}
+.content-tree-toggle{width:25px;flex:0 0 25px;border:1px solid #e0e9e5;border-radius:7px;background:#fff;color:#71847e;font-size:15px;cursor:pointer}
+.content-tree-toggle:hover{border-color:#a8d5ca;color:#187b70}
+.content-tree-children{display:grid;gap:4px;margin:0 7px 8px 18px;padding:2px 0 0 10px;border-left:1px solid #cbdcd5}
+.content-tree-child-wrap{display:grid;gap:3px}
+.content-tree-child{width:100%;display:flex;align-items:center;gap:7px;padding:7px 7px;border:1px solid transparent;border-radius:7px;background:#f7faf8;color:#53696a;text-align:left;cursor:pointer;transition:.16s}
+.content-tree-child:hover,.content-tree-child.active{border-color:#b9ddd2;background:#eaf5f1;color:#187b70}
+.content-tree-child-icon{width:21px;height:21px;flex:0 0 21px;display:grid;place-items:center;border-radius:6px;background:#e7efec;color:#3c8075;font-size:10px}
+.content-tree-child-copy{flex:1;min-width:0}
+.content-tree-branch-list{display:grid;gap:2px;margin:0 0 3px 24px;padding:3px 0 3px 10px;border-left:1px dashed #c8d8d2}
+.content-tree-branch{display:flex;align-items:center;gap:7px;width:100%;padding:5px 6px;border:0;border-radius:6px;background:transparent;color:#71817d;text-align:left;cursor:pointer}
+.content-tree-branch:hover,.content-tree-branch.active{background:#edf6f2;color:#187b70}
+.content-tree-branch-dot{width:6px;height:6px;flex:0 0 6px;border:1.5px solid #9eb9af;border-radius:50%}
+.content-tree-branch.active .content-tree-branch-dot{border-color:#218f80;background:#218f80}
+.content-tree-branch strong{font-size:9px;font-weight:750}
+.content-tree-branch small{font-size:7px;margin-top:1px}
+.content-explainer-card{margin-top:10px;padding:11px;border:1px solid #d7e5df;border-radius:10px;background:linear-gradient(145deg,#f8fbf9,#edf5f1)}
+.content-path{margin-top:7px;color:#718680;font-size:8px;line-height:1.4}
+.content-explainer-card>strong{display:block;margin-top:5px;color:#263e40;font-size:12px;line-height:1.4}
+.content-explainer-card>p{margin:6px 0 8px;color:#718287;font-size:9px;line-height:1.55}
+.content-type{display:inline-block;padding:4px 6px;border:1px solid #d6e6df;border-radius:5px;background:#fff;color:#388477;font-size:8px;font-weight:750}
+.content-detail-list{display:grid;gap:5px;margin:9px 0 0;padding:0;list-style:none}
+.content-detail-list li{display:flex;align-items:flex-start;gap:6px;color:#52676a;font-size:8px;line-height:1.5}
+.content-detail-list li span{width:15px;height:15px;flex:0 0 15px;display:grid;place-items:center;border-radius:5px;background:#dfeee7;color:#267f72;font:8px ui-monospace,monospace}
+.bottom-nav-caption{flex:0 0 auto;color:#8a9995;font:8px ui-monospace,monospace;letter-spacing:.1em}
+.bottom-nav-items.branch-track{padding:0 1px}
+.bottom-content-chip{position:relative;z-index:1;flex:0 0 auto;display:flex;align-items:center;gap:7px;min-height:39px;padding:8px 11px;border:1px solid #e1e9e6;border-radius:9px;background:#fff;color:#53676b;font-size:9px;font-weight:800;white-space:nowrap;cursor:pointer;transition:.18s}
+.bottom-content-chip:hover,.bottom-content-chip.active{border-color:#a8d5ca;background:#eff8f4;color:#187b70}
+.bottom-content-chip .chip-icon{display:grid;place-items:center;width:18px;height:18px;border-radius:5px;background:#e8f0ed;color:#347e72;font-size:10px}
+.bottom-content-chip.branch{font-weight:700;color:#71827e}
 .chapter-panel .chapter-scroll{max-height:min(54vh,430px)}
 .chapter-panel[data-mode="page"] .chapter-scroll{max-height:min(54vh,430px);overflow-y:auto;scroll-snap-type:none}
 .bottom-navigation{position:fixed;z-index:11;left:50%;bottom:16px;transform:translateX(-50%);width:min(760px,calc(100vw - 590px));
@@ -239,13 +278,13 @@ body[data-nav-layout="both"] .view-bar{bottom:18px}
     <div class="brand-mark">S</div>
     <div>
       <div class="brand-name">SPATIAL CANVAS ENGINE</div>
-      <div class="brand-sub">V8.0-F.1 · SPATIAL STORY + NAVIGATION</div>
+      <div class="brand-sub">V8.1.0 · CONTENT OBJECTS + RELATION MAP</div>
     </div>
   </div>
   <div class="top-divider"></div>
-  <div class="story-mode" role="group" aria-label="章节切换模式">
-    <button data-story-mode="scroll" class="active" aria-pressed="true">滚动叙事</button>
-    <button data-story-mode="page" aria-pressed="false">点击翻页</button>
+  <div class="story-mode" role="group" aria-label="讲解播放模式">
+    <button data-story-mode="scroll" class="active" aria-pressed="true">滚动讲解</button>
+    <button data-story-mode="page" aria-pressed="false">逐页讲解</button>
   </div>
   <div class="navigation-layout" role="group" aria-label="导航布局">
     <span class="nav-layout-label">NAV</span>
@@ -263,17 +302,12 @@ body[data-nav-layout="both"] .view-bar{bottom:18px}
 <aside class="panel chapter-panel left-panel" id="chapterPanel" data-mode="scroll">
   <div class="nav-panel-head">
     <div>
-      <div class="panel-kicker">SPATIAL NAVIGATION / INDEX</div>
-      <div class="panel-title">空间导航</div>
+      <div class="panel-kicker">CONTENT OBJECT / HIERARCHY</div>
+      <div class="panel-title">内容对象</div>
     </div>
-    <div class="nav-panel-tools"><span class="nav-panel-count" id="chapterCount">01 / 04</span></div>
+    <div class="nav-panel-tools"><span class="nav-panel-count" id="chapterCount">01 / 03</span></div>
   </div>
-  <div class="panel-desc" id="chapterModeHint">滚动章节列表，镜头跟随进入对应知识空间。</div>
-  <div class="nav-tabs" role="tablist" aria-label="左侧导航分类">
-    <button data-nav-tab="chapters" class="active" role="tab" aria-selected="true">章节</button>
-    <button data-nav-tab="knowledge" role="tab" aria-selected="false">知识</button>
-    <button data-nav-tab="components" role="tab" aria-selected="false">组件</button>
-  </div>
+  <div class="panel-desc" id="chapterModeHint">父级内容对象由多个组件组成；展开子对象可查看更细的讲解分支。</div>
   <div class="nav-content" id="leftNavContent"></div>
 </aside>
 
@@ -287,9 +321,17 @@ body[data-nav-layout="both"] .view-bar{bottom:18px}
     <div class="readout-cell"><span>FIELD OF VIEW</span><b id="fovReadout">38°</b></div>
   </div>
   <div class="selection-card">
-    <div class="eyebrow">CURRENT OBJECT</div>
+    <div class="eyebrow">CURRENT SCENE OBJECT</div>
     <strong id="selectionName">声音输入知识面板</strong>
     <p id="selectionDesc">水平知识面板，与地面网格和章节轴处于同一三维空间。</p>
+  </div>
+  <div class="content-explainer-card">
+    <div class="eyebrow">CONTENT OBJECT / EXPLAINER</div>
+    <div class="content-path" id="contentPath">音频输入链路</div>
+    <strong id="contentTitle">音频输入链路</strong>
+    <p id="contentDescription">以声音输入、信号阻断和模型能力边界组成的特殊课件讲解页。</p>
+    <span class="content-type" id="contentType">父级内容对象 · 特殊课件页</span>
+    <ol class="content-detail-list" id="contentPoints"></ol>
   </div>
   <div class="panel-desc" style="margin-top:11px">拖动平移观察区域，滚轮缩放。仅提供平视、地面和鸟瞰三种固定视角。</div>
 </aside>
@@ -313,12 +355,8 @@ body[data-nav-layout="both"] .view-bar{bottom:18px}
 
 <nav class="bottom-navigation" id="bottomNavigation" aria-label="底部空间导航">
   <div class="bottom-nav-head">
-    <div class="bottom-nav-tabs" role="tablist" aria-label="底部导航分类">
-      <button data-nav-tab="chapters" class="active" role="tab" aria-selected="true">章节</button>
-      <button data-nav-tab="knowledge" role="tab" aria-selected="false">知识</button>
-      <button data-nav-tab="components" role="tab" aria-selected="false">组件</button>
-    </div>
-    <div class="bottom-nav-current" id="bottomNavCurrent">PART 01 · 声音输入与问题</div>
+    <div class="bottom-nav-current" id="bottomNavCurrent">音频输入链路 · 子对象快捷导航</div>
+    <div class="bottom-nav-caption" id="bottomNavCaption">CHILD OBJECTS</div>
   </div>
   <div class="bottom-nav-items" id="bottomNavItems"></div>
 </nav>
@@ -672,6 +710,68 @@ function init(){
     geminiPedestal:{group:geminiPedestal.g,center:new THREE.Vector3(13,2.0,.55),type:'card'}
   };
 
+
+  // ---------- CONTENT OBJECT RELATION VISUALS ----------
+  const relationVisuals={};
+  function addRelationHub(parent,position,color){
+    const hub=new THREE.Mesh(new THREE.SphereGeometry(.13,18,14),
+      new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.22,roughness:.38}));
+    hub.position.set(position[0],position[1],position[2]);parent.add(hub);return hub;
+  }
+  function addRelationPath(parent,points,color,label,labelPosition,dashed=false){
+    const vectors=points.map(point=>new THREE.Vector3(point[0],point[1],point[2]));
+    const curve=new THREE.CatmullRomCurve3(vectors);
+    const sampled=curve.getPoints(42);
+    if(dashed){
+      const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(sampled),
+        new THREE.LineDashedMaterial({color,dashSize:.25,gapSize:.15,transparent:true,opacity:.92}));
+      line.computeLineDistances();parent.add(line);
+    }else{
+      const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,42,.027,8,false),
+        new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.13,roughness:.42}));
+      parent.add(tube);
+    }
+    const tip=sampled[sampled.length-1],direction=curve.getTangent(1).normalize();
+    const arrow=new THREE.Mesh(new THREE.ConeGeometry(.12,.30,14),
+      new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.1,roughness:.4}));
+    arrow.position.copy(tip);arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction);parent.add(arrow);
+    if(label&&labelPosition){
+      const sprite=makeSprite(label,labelPosition,{w:2.9,h:.42,fontSize:44,color:'#315c57',texW:1100,texH:190});
+      parent.add(sprite);
+    }
+  }
+  function createRelationVisuals(){
+    const serial=new THREE.Group();serial.visible=false;scene.add(serial);
+    addRelationPath(serial,[[-4.55,1.45,.25],[-3.35,2.28,.25],[-1.45,2.28,.25],[-.22,1.95,.25]],0x218f80,'01 输入 → 阻断',[-2.55,2.82,.25]);
+    addRelationPath(serial,[[.28,1.95,.25],[1.2,2.48,.25],[2.1,2.48,.25],[2.86,1.68,.25]],0x218f80,'02 阻断 → 模型',[1.55,2.98,.25]);
+    relationVisuals.serial=serial;
+
+    const branch=new THREE.Group();branch.visible=false;scene.add(branch);
+    const branchHub=[-1.55,2.82,-1.45];addRelationHub(branch,branchHub,0x7469a4);
+    addRelationPath(branch,[branchHub,[-3.1,2.55,-1.1],[-4.4,2.0,-.45],[-5.5,1.45,.25]],0x7469a4,'子对象 A',[-4.0,2.95,-1.0]);
+    addRelationPath(branch,[branchHub,[-.7,2.7,-.65],[-.2,2.45,-.1],[.05,2.0,.25]],0x7469a4,'子对象 B',[-.1,3.0,-.7]);
+    addRelationPath(branch,[branchHub,[.3,2.8,-1.1],[2.5,2.5,-.5],[4.1,1.65,.25]],0x7469a4,'子对象 C',[2.4,3.05,-.9]);
+    makeSprite('父对象 → 多个子对象',[-1.55,3.48,-1.45],{w:3.5,h:.44,fontSize:46,color:'#5d568a'});
+    relationVisuals.branch=branch;
+
+    const parallel=new THREE.Group();parallel.visible=false;scene.add(parallel);
+    const parallelHub=[11.05,3.05,-1.35];addRelationHub(parallel,parallelHub,0x3b82a1);
+    addRelationPath(parallel,[parallelHub,[10.2,2.95,-.65],[9.6,2.65,.0],[9.25,2.35,.55]],0x3b82a1,'Claude',[9.0,3.2,-.35]);
+    addRelationPath(parallel,[parallelHub,[12.0,2.95,-.65],[12.7,2.65,.0],[13.0,2.35,.55]],0x3b82a1,'Gemini',[13.1,3.2,-.35]);
+    makeSprite('并联 · 同级对象并行展示',[11.05,3.65,-1.35],{w:4.0,h:.44,fontSize:44,color:'#346d86'});
+    relationVisuals.parallel=parallel;
+
+    const dependency=new THREE.Group();dependency.visible=false;scene.add(dependency);
+    addRelationPath(dependency,[[-1.55,.48,3.65],[-.1,2.15,3.0],[2.0,2.35,2.0],[4.1,1.68,1.15]],0x9b7b45,'虚线 · 说明 / 依赖',[1.25,2.9,2.65],true);
+    relationVisuals.dependency=dependency;
+
+    const cross=new THREE.Group();cross.visible=false;scene.add(cross);
+    addRelationPath(cross,[[-5.5,1.45,.25],[-2.1,2.65,1.6],[4.0,2.75,1.5],[9.25,2.35,.55]],0x8a6da8,'跨父对象引用',[2.0,3.2,1.65],true);
+    addRelationPath(cross,[[.05,2.0,.25],[2.8,2.95,-.6],[8.0,2.95,-.6],[13.0,2.35,.55]],0xd16b55,'交叉关联',[8.0,3.45,-.55],true);
+    relationVisuals.cross=cross;
+  }
+  createRelationVisuals();
+
   // ---------- VIEW CAMERA ----------
   const defaultTarget=new THREE.Vector3(2.8,.25,.1);
   const cameraState={target:defaultTarget.clone(),distance:27,elevation:45,azimuth:0,fov:38,mode:'ground'};
@@ -912,97 +1012,233 @@ function init(){
   let activeChapter=0;
   let storyMode='scroll';
   let chapterScrollSync=false;
-  let activeNavTab='chapters';
-  let navLayout='both';
-  let lastVisibleNavLayout='both';
 
-  const NAV_ITEMS={
-    chapters:STORY_CHAPTERS.map((chapter,index)=>({
-      kind:'chapter',index,label:chapter.title,meta:chapter.part,desc:chapter.body,
-      icon:['01','02','03','04'][index]
-    })),
-    knowledge:[
-      {kind:'object',id:'audioPanel',label:'声音输入知识面板',meta:'GROUND KNOWLEDGE PANEL',desc:'声音输入问题与基础知识内容',icon:'▱',chapter:0},
-      {kind:'object',id:'chapterAxis',label:'章节空间主轴',meta:'SPATIAL CHAPTER AXIS',desc:'沿空间延伸的章节路线与节点',icon:'━',chapter:0},
-      {kind:'object',id:'barrier',label:'音频输入阻断',meta:'SIGNAL BLOCK',desc:'声音信号无法进入当前文本模型',icon:'▰',chapter:1},
-      {kind:'object',id:'llm',label:'LLM 能力边界',meta:'MODEL KNOWLEDGE',desc:'模型输入形式与能力边界',icon:'▣',chapter:2},
-      {kind:'object',id:'galleryPanel',label:'空间资料展示区',meta:'VISUAL KNOWLEDGE',desc:'图片卡片与补充资料展示',icon:'▤',chapter:3}
-    ],
-    components:[
-      {kind:'object',id:'speaker',label:'音效声波模块',meta:'ANIMATED COMPONENT',desc:'声波脉冲与传播动画',icon:'◉',chapter:0},
-      {kind:'object',id:'barrier',label:'阻断方块',meta:'3D GEOMETRY',desc:'红色立体阻断模块',icon:'▰',chapter:1},
-      {kind:'object',id:'llm',label:'LLM 黑盒模块',meta:'3D MODEL BLOCK',desc:'具有顶面、侧面和空间投影的模型组件',icon:'▣',chapter:2},
-      {kind:'object',id:'claudePedestal',label:'Claude 图片卡片',meta:'REVEAL CARD',desc:'点击底座展开垂直图片卡片',icon:'▤',chapter:3},
-      {kind:'object',id:'geminiPedestal',label:'Gemini 图片卡片',meta:'REVEAL CARD',desc:'点击底座展开垂直图片卡片',icon:'▤',chapter:3}
-    ]
+  let activeContentParent='audio-flow';
+  let activeContentChild=null;
+  let activeContentBranch=null;
+  let activeRelationExample=null;
+  const expandedContentParents=new Set(['audio-flow']);
+
+  const RELATION_EXAMPLES={
+    serial:{id:'serial',label:'串联组合',meta:'SEQUENTIAL / A → B → C',desc:'多个内容对象按照先后顺序连接，前一个对象的输出进入下一个对象。适合解释流程、步骤和因果链。',focus:'speaker',target:[-.3,1.2,.25],distance:18,points:['声音输入 → 信号阻断 → LLM 模型，形成单一路径。','实线与箭头共同表达方向和先后顺序。','适合流程讲解、处理管线和阶段递进。']},
+    branch:{id:'branch',label:'分支组合',meta:'ONE-TO-MANY / PARENT → CHILDREN',desc:'一个父级内容对象向多个子对象分支展开。父级负责总览，子对象分别承担不同知识点或组件说明。',focus:'audioPanel',target:[-.8,1.15,.1],distance:20,points:['一个父对象作为分支起点。','每条分支指向一个独立子对象或组件。','适合概念拆解、模块组成和多分支知识讲解。']},
+    parallel:{id:'parallel',label:'并联组合',meta:'PARALLEL / MULTIPLE OBJECTS',desc:'多个同级内容对象并列展示，各自拥有独立内容与讲解入口。它们不必按顺序依次经过。',focus:'galleryPanel',target:[11.1,1.2,.4],distance:18,points:['Claude 与 Gemini 作为同级子对象并列展示。','每条路径独立指向自己的内容卡片。','适合方案对比、多模型展示和并行模块说明。']},
+    dependency:{id:'dependency',label:'依赖关联',meta:'DEPENDENCY / DASHED LINK',desc:'使用虚线表达说明、引用或依赖关系。它与顺序流程不同，不代表对象之间一定发生数据传递。',focus:'llm',target:[1.1,1.0,.2],distance:20,points:['知识面板与模型对象之间建立说明关联。','虚线用于区别主流程的实线连接。','适合补充说明、引用、约束和依赖关系。']},
+    cross:{id:'cross',label:'交叉关联',meta:'CROSS-LINK / MANY-TO-MANY',desc:'不同内容对象之间建立跨层级的交叉引用。它可以连接非相邻对象，但需要通过颜色、线型和标签避免关系混淆。',focus:'llm',target:[3.4,1.1,.2],distance:22,points:['连接跨区域、跨父对象的内容节点。','使用虚线或不同颜色区分交叉引用。','适合知识关联、概念映射和多对象引用。']}
   };
 
-  function renderNavigation(tab=activeNavTab){
-    activeNavTab=tab;
-    document.querySelectorAll('[data-nav-tab]').forEach(button=>{
-      const active=button.dataset.navTab===tab;
-      button.classList.toggle('active',active);
-      button.setAttribute('aria-selected',active?'true':'false');
-    });
+  const CONTENT_OBJECTS=[
+    {
+      id:'audio-flow',icon:'01',label:'音频输入链路',meta:'SPECIAL COURSEWARE PAGE',kind:'page',focus:'audioPanel',chapter:0,
+      desc:'以“声音输入为什么无法进入 LLM”为主题的特殊课件讲解页。页面由知识面板、声音组件、信号阻断组件和模型组件共同组成。',
+      points:['父级对象：音频输入链路，负责呈现完整问题与讲解路径。','子对象：声音输入、信号阻断、LLM 模型和问题知识面板。','分支对象：声源、波形、信号接口、模型输入与能力边界。','讲解顺序：先看整体，再进入组件，最后查看组件内部的子对象分支。'],
+      children:[
+        {id:'speaker',sceneId:'speaker',icon:'◉',label:'声音输入组件',meta:'3D COMPONENT',desc:'由声源实体、顶部声波指示器和多层声波弧线组成，用于解释声音如何产生并向外传播。',points:['声源实体：表达声音从哪里产生。','声波环：用可视化结构标记声源。','声波弧线：持续脉冲，表现传播过程。'],branches:[
+          {id:'speaker-source',label:'声源实体',desc:'白色实体模块是声音输入的起点，顶部结构作为声源标识。',points:['实体负责承载声源位置。','顶部圆环与中心点构成声源标记。'],sceneId:'speaker'},
+          {id:'speaker-wave',label:'声波传播',desc:'多条弧形管线围绕声源展开，通过持续缩放形成声波传播的视觉提示。',points:['多层弧线表达波形层次。','周期缩放表现声波脉冲。'],sceneId:'speaker'},
+          {id:'speaker-signal',label:'输入信号',desc:'从声源出发的输入信号是后续链路的起点，连线方向表示信号准备进入下一处理节点。',points:['输入信号从声源发出。','后续连接到信号处理或阻断节点。'],sceneId:'speaker'}
+        ]},
+        {id:'barrier',sceneId:'barrier',icon:'▰',label:'信号阻断组件',meta:'3D COMPONENT',desc:'红色竖向模块与叉号标识构成阻断组件，说明当前示例中的音频信号无法进入文本模型。',points:['红色几何体：表达阻断节点。','叉号标识：明确表示当前路径被阻断。','底部文字：说明音频无法输入。'],branches:[
+          {id:'barrier-body',label:'阻断实体',desc:'红色竖向几何体作为信号链路中的阻断实体。',points:['使用独立颜色从其他组件中区分。','在空间上放置于声音输入与模型之间。'],sceneId:'barrier'},
+          {id:'barrier-state',label:'阻断状态',desc:'叉号标识表示信号不能继续沿当前路径进入模型。',points:['状态标记用于表达限制。','阻断状态不是一个可继续传输的处理节点。'],sceneId:'barrier'},
+          {id:'barrier-impact',label:'影响范围',desc:'阻断发生在模型入口之前，因此会影响后续模型是否能够接收音频。',points:['影响下游模型输入。','可通过串联关系查看其前后节点。'],sceneId:'barrier'}
+        ]},
+        {id:'llm',sceneId:'llm',icon:'▣',label:'LLM 模型组件',meta:'3D COMPONENT',desc:'黑色立体模块代表文本模型，顶部标识和能力说明用于讲解模型的输入边界。',points:['模型主体：黑色立体几何体。','顶部标签：显示 LLM 标识。','能力说明：展示当前示例中的音频输入限制。'],branches:[
+          {id:'llm-body',label:'模型主体',desc:'黑色立体方块是模型的空间主体，作为输入链路的下游对象。',points:['模型主体承载输入与处理概念。','空间位置用于表达它处于阻断节点之后。'],sceneId:'llm'},
+          {id:'llm-input',label:'输入接口',desc:'输入接口说明模型接收内容的入口类型，当前示例强调文本输入与音频输入之间的差异。',points:['区分文本输入与音频输入。','与前置阻断节点建立流程关系。'],sceneId:'llm'},
+          {id:'llm-limit',label:'能力边界',desc:'能力边界分支解释模型当前无法直接读取声音的限制。',points:['说明模型能力的适用范围。','将输入限制与上游信号阻断联系起来。'],sceneId:'llm'}
+        ]},
+        {id:'audioPanel',sceneId:'audioPanel',icon:'▤',label:'问题知识面板',meta:'GROUND PANEL',desc:'水平知识面板承载主题标题和问题说明，是整个音频输入链路内容对象的总览入口。',points:['主题标题：快速说明课件讲解的问题。','空间面板：为相关 3D 组件提供共同的展示区域。','章节主轴：辅助表达讲解顺序。'],branches:[
+          {id:'audio-problem',label:'问题定义',desc:'明确当前课件要回答的问题：声音输入与文本模型之间存在什么限制。',points:['先定义要解释的问题。','避免在总览页直接堆叠过多细节。'],sceneId:'audioPanel'},
+          {id:'audio-summary',label:'讲解摘要',desc:'将声音输入、信号阻断和模型能力边界汇总为一条可观察的讲解路径。',points:['汇总父对象包含的子对象。','为后续组件分支提供入口。'],sceneId:'audioPanel'}
+        ]}
+      ]
+    },
+    {
+      id:'model-gallery',icon:'02',label:'模型资料展示',meta:'SPECIAL COURSEWARE PAGE',kind:'page',focus:'galleryPanel',chapter:3,
+      desc:'由资料展示面板、Claude 图片卡片和 Gemini 图片卡片组成的并列展示课件页，用于说明多个内容对象如何共享一个父级展示区域。',
+      points:['父级对象：模型资料展示。','子对象：资料展示区、Claude 卡片和 Gemini 卡片。','分支：卡片容器、图片内容、模型标识和展开状态。','多个同级对象可以独立选择，也可以作为并联组合示例。'],
+      children:[
+        {id:'galleryPanel',sceneId:'galleryPanel',icon:'▤',label:'资料展示区域',meta:'GROUND PANEL',desc:'水平面板为多个模型资料对象提供共同的空间容器和展示范围。',points:['统一的展示区域。','容纳多个同级资料卡片。','为并列对象提供共同父级。'],branches:[
+          {id:'gallery-layout',label:'展示区域',desc:'面板定义资料对象的共同展示范围。',points:['多个对象位于同一个展示区域。','父级区域不等于某一个具体资料卡片。'],sceneId:'galleryPanel'},
+          {id:'gallery-group',label:'对象分组',desc:'通过共同的父级内容对象，将多个资料卡片组织为一组。',points:['同一父级下可包含多个子对象。','子对象仍然可以独立定位和讲解。'],sceneId:'galleryPanel'}
+        ]},
+        {id:'claudePedestal',sceneId:'claudePedestal',icon:'▧',label:'Claude 图片卡片',meta:'REVEAL COMPONENT',desc:'Claude 图片卡片由底座和竖直图片平面组成，点击底座可触发展开动画。',points:['底座：提供空间锚点。','图片平面：显示资料图像。','展开动画：从底座位置向上出现。'],branches:[
+          {id:'claude-base',label:'卡片底座',desc:'底座作为卡片组件的空间锚点和点击区域。',points:['底座固定在展示面板上。','点击底座可触发展开。'],sceneId:'claudePedestal'},
+          {id:'claude-image',label:'图片内容',desc:'竖直图片平面承载模型资料图像。',points:['图片内容属于卡片组件的一部分。','卡片可单独选择和聚焦。'],sceneId:'claudePedestal'},
+          {id:'claude-reveal',label:'展开动画',desc:'图片卡片通过缩放与透明度变化，从底座插槽位置向上展开。',points:['由用户点击触发。','再次点击可以收回。'],sceneId:'claudePedestal'}
+        ]},
+        {id:'geminiPedestal',sceneId:'geminiPedestal',icon:'▧',label:'Gemini 图片卡片',meta:'REVEAL COMPONENT',desc:'Gemini 图片卡片与 Claude 卡片共享相同组件结构，但内容对象和交互状态相互独立。',points:['独立的底座与图片内容。','与 Claude 卡片处于同级关系。','可以单独展开、收回和聚焦。'],branches:[
+          {id:'gemini-base',label:'卡片底座',desc:'底座提供卡片的空间锚点和点击区域。',points:['与 Claude 卡片结构一致。','拥有独立的对象 ID。'],sceneId:'geminiPedestal'},
+          {id:'gemini-image',label:'图片内容',desc:'竖直图片平面承载 Gemini 模型资料图像。',points:['内容与 Claude 卡片不同。','在导航中作为同级子对象展示。'],sceneId:'geminiPedestal'},
+          {id:'gemini-reveal',label:'展开动画',desc:'卡片从底座插槽位置向上展开，支持独立控制显示状态。',points:['展开状态独立保存。','再次点击底座可收回。'],sceneId:'geminiPedestal'}
+        ]}
+      ]
+    },
+    {
+      id:'composition-examples',icon:'03',label:'对象组合与连线',meta:'RELATION PATTERN LIBRARY',kind:'relations',focus:'audioPanel',defaultRelation:'serial',
+      desc:'通过三维连线展示不同内容对象之间的组织方式。选择不同关系示例，可切换实际的空间连接线、箭头、标签和对应讲解。',
+      points:['串联组合：A → B → C，表达先后顺序。','分支组合：一个父对象连接多个子对象。','并联组合：多个同级对象并列展示。','依赖关联：虚线表达说明、引用或依赖。','交叉关联：跨区域内容对象之间的引用关系。'],
+      children:[
+        {id:'relation-serial',relation:'serial',icon:'→',label:'串联组合',meta:'A → B → C',desc:RELATION_EXAMPLES.serial.desc,points:RELATION_EXAMPLES.serial.points},
+        {id:'relation-branch',relation:'branch',icon:'⑂',label:'分支组合',meta:'PARENT → CHILDREN',desc:RELATION_EXAMPLES.branch.desc,points:RELATION_EXAMPLES.branch.points},
+        {id:'relation-parallel',relation:'parallel',icon:'Ⅱ',label:'并联组合',meta:'PARALLEL OBJECTS',desc:RELATION_EXAMPLES.parallel.desc,points:RELATION_EXAMPLES.parallel.points},
+        {id:'relation-dependency',relation:'dependency',icon:'┄',label:'依赖关联',meta:'DASHED DEPENDENCY',desc:RELATION_EXAMPLES.dependency.desc,points:RELATION_EXAMPLES.dependency.points},
+        {id:'relation-cross',relation:'cross',icon:'⌘',label:'交叉关联',meta:'CROSS-LINK',desc:RELATION_EXAMPLES.cross.desc,points:RELATION_EXAMPLES.cross.points}
+      ]
+    }
+  ];
 
-    const items=NAV_ITEMS[tab]||NAV_ITEMS.chapters;
-    const left=document.getElementById('leftNavContent');
+  function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||CONTENT_OBJECTS[0];}
+  function findContentChild(parent,id){return parent&&parent.children?parent.children.find(item=>item.id===id):null;}
+  function findContentBranch(child,id){return child&&child.branches?child.branches.find(item=>item.id===id):null;}
+
+  function renderBottomContentNav(){
+    const parent=findContentParent(activeContentParent);
+    const child=findContentChild(parent,activeContentChild);
     const bottom=document.getElementById('bottomNavItems');
-    bottom.classList.toggle('chapter-track',tab==='chapters');
+    const current=document.getElementById('bottomNavCurrent');
+    const caption=document.getElementById('bottomNavCaption');
+    const showBranches=!!(child&&child.branches&&child.branches.length);
+    const entries=showBranches
+      ?child.branches.map(item=>({kind:'branch',id:item.id,icon:'·',label:item.label}))
+      :parent.children.map(item=>({kind:'child',id:item.id,icon:item.icon||'◇',label:item.label}));
+    current.textContent=parent.label+(child?' / '+child.label:'')+(showBranches?' · 子对象分支':' · 子对象快捷导航');
+    caption.textContent=showBranches?'SUB-OBJECT BRANCHES':'CHILD OBJECTS';
+    bottom.classList.toggle('branch-track',showBranches);
+    bottom.innerHTML=entries.map(item=>{
+      const attr=item.kind==='branch'?'data-content-branch':'data-content-child';
+      return '<button class="bottom-content-chip '+(item.kind==='branch'?'branch':'')+'" type="button" '+attr+'="'+item.id+'">'+
+        '<span class="chip-icon">'+item.icon+'</span><span>'+item.label+'</span></button>';
+    }).join('');
+  }
 
-    if(tab==='chapters'){
-      left.innerHTML=`<div class="chapter-scroll" id="chapterScroll">${items.map(item=>`
-        <article class="chapter-card" data-chapter="${item.index}" tabindex="0" role="button" aria-label="跳转到${item.label}">
-          <span class="chapter-state"></span><span class="part">${item.meta}</span>
-          <h3>${item.label}</h3><p>${item.desc}</p>
-        </article>`).join('')}</div>`;
-      bottom.innerHTML=items.map(item=>`
-        <button class="bottom-chapter-item" data-chapter="${item.index}" type="button" aria-label="跳转到${item.label}">
-          <span class="bottom-chapter-dot"></span>
-          <span><strong>${item.label}</strong><small>${item.meta}</small></span>
-        </button>`).join('');
-      const scroller=document.getElementById('chapterScroll');
-      scroller.addEventListener('scroll',()=>{
-        if(storyMode!=='scroll'||chapterScrollSync||navLayout==='bottom'||navLayout==='hidden')return;
-        window.clearTimeout(syncChapterFromScroll.timer);
-        syncChapterFromScroll.timer=window.setTimeout(syncChapterFromScroll,65);
-      },{passive:true});
-      bottom.addEventListener('scroll',()=>{
-        if(storyMode!=='scroll'||chapterScrollSync||navLayout==='left'||navLayout==='hidden')return;
-        window.clearTimeout(syncChapterFromBottomScroll.timer);
-        syncChapterFromBottomScroll.timer=window.setTimeout(syncChapterFromBottomScroll,65);
-      },{passive:true});
-    }else{
-      left.innerHTML=`<div class="nav-object-list">${items.map(item=>`
-        <button class="nav-object-row" type="button" data-select="${item.id}" data-chapter-link="${item.chapter??''}">
-          <span class="nav-object-icon">${item.icon}</span>
-          <span><strong>${item.label}</strong><small>${item.meta} · ${item.desc}</small></span>
-        </button>`).join('')}</div>`;
-      bottom.innerHTML=items.map(item=>`
-        <button class="bottom-nav-chip" type="button" data-select="${item.id}" data-chapter-link="${item.chapter??''}">
-          <span>${item.icon}</span><span>${item.label}</span>
-        </button>`).join('');
-    }
-    const modeHint=document.getElementById('chapterModeHint');
-    if(modeHint){
-      modeHint.textContent=tab==='chapters'
-        ?(storyMode==='scroll'?'滚动章节列表或底部导航，镜头跟随进入对应知识空间。':'点击章节或使用上一章 / 下一章，逐页观看内容。')
-        :'点击条目即可定位对应知识对象或动态组件。';
-    }
-    updateChapterUI();
+  function updateContentExplainer(){
+    const parent=findContentParent(activeContentParent);
+    const child=findContentChild(parent,activeContentChild);
+    const branch=findContentBranch(child,activeContentBranch);
+    const node=branch||child||parent;
+    const path=[parent.label,child?child.label:null,branch?branch.label:null].filter(Boolean).join(' / ');
+    document.getElementById('contentPath').textContent=path;
+    document.getElementById('contentTitle').textContent=node.label;
+    document.getElementById('contentDescription').textContent=node.desc;
+    let type='父级内容对象 · 特殊课件讲解页';
+    if(branch)type='子对象分支 · 细节讲解';
+    else if(child&&child.relation)type='内容对象组合 · 连线示例';
+    else if(child)type='子对象 · 组件讲解';
+    else if(parent.kind==='relations')type='关系集合 · 组合方式库';
+    document.getElementById('contentType').textContent=type;
+    const points=(node.points&&node.points.length?node.points:(node.children||[]).map(item=>item.label+'：'+item.desc));
+    document.getElementById('contentPoints').innerHTML=points.map((item,index)=>
+      '<li><span>'+String(index+1).padStart(2,'0')+'</span><div>'+item+'</div></li>'
+    ).join('');
+    const parentIndex=CONTENT_OBJECTS.findIndex(item=>item.id===parent.id);
+    document.getElementById('chapterCount').textContent=String(parentIndex+1).padStart(2,'0')+' / '+String(CONTENT_OBJECTS.length).padStart(2,'0');
+  }
+
+  function renderContentNavigation(){
+    const left=document.getElementById('leftNavContent');
+    const oldScroll=left.scrollTop;
+    left.innerHTML='<div class="content-tree">'+CONTENT_OBJECTS.map(parent=>{
+      const expanded=expandedContentParents.has(parent.id);
+      const childMarkup=expanded?'<div class="content-tree-children">'+parent.children.map(child=>{
+        const branchMarkup=child.branches&&child.branches.length
+          ?'<div class="content-tree-branch-list">'+child.branches.map(branch=>
+            '<button class="content-tree-branch" type="button" data-content-branch="'+branch.id+'">'+
+              '<span class="content-tree-branch-dot"></span><span><strong>'+branch.label+'</strong><small>子对象分支</small></span></button>'
+          ).join('')+'</div>'
+          :'';
+        return '<div class="content-tree-child-wrap">'+
+          '<button class="content-tree-child" type="button" data-content-child="'+child.id+'">'+
+            '<span class="content-tree-child-icon">'+(child.icon||'◇')+'</span>'+
+            '<span class="content-tree-child-copy"><strong>'+child.label+'</strong><small>'+child.meta+'</small></span>'+
+          '</button>'+branchMarkup+'</div>';
+      }).join('')+'</div>':'';
+      return '<section class="content-tree-group"><div class="content-tree-parent-row">'+
+        '<button class="content-tree-parent" type="button" data-content-parent="'+parent.id+'">'+
+          '<span class="content-tree-number">'+parent.icon+'</span>'+
+          '<span class="content-tree-parent-copy"><strong>'+parent.label+'</strong><small>'+parent.meta+'</small></span>'+
+          '<span class="content-tree-count">'+String(parent.children.length).padStart(2,'0')+'</span></button>'+
+        '<button class="content-tree-toggle" type="button" data-toggle-parent="'+parent.id+'" aria-expanded="'+String(expanded)+'">'+(expanded?'−':'+')+'</button>'+
+        '</div>'+childMarkup+'</section>';
+    }).join('')+'</div>';
+    left.scrollTop=oldScroll;
+    renderBottomContentNav();
     updateNavigationActive();
+    updateContentExplainer();
   }
 
   function updateNavigationActive(){
-    document.querySelectorAll('[data-select]').forEach(item=>{
-      item.classList.toggle('active',item.dataset.select===selectedId);
-    });
-    document.querySelectorAll('[data-chapter]').forEach(item=>{
-      const active=Number(item.dataset.chapter)===activeChapter;
-      item.classList.toggle('active',active);
-      item.setAttribute('aria-current',active?'step':'false');
-    });
+    document.querySelectorAll('[data-content-parent]').forEach(item=>item.classList.toggle('active',item.dataset.contentParent===activeContentParent));
+    document.querySelectorAll('[data-content-child]').forEach(item=>item.classList.toggle('active',item.dataset.contentChild===activeContentChild));
+    document.querySelectorAll('[data-content-branch]').forEach(item=>item.classList.toggle('active',item.dataset.contentBranch===activeContentBranch));
+    document.querySelectorAll('[data-toggle-parent]').forEach(item=>item.setAttribute('aria-expanded',String(expandedContentParents.has(item.dataset.toggleParent))));
   }
+
+  function setRelationExample(id){
+    activeRelationExample=id&&RELATION_EXAMPLES[id]?id:null;
+    Object.keys(relationVisuals).forEach(key=>relationVisuals[key].visible=key===activeRelationExample);
+  }
+
+  function focusContentRelation(id){
+    const relation=RELATION_EXAMPLES[id];
+    if(!relation)return;
+    setRelationExample(id);
+    if(relation.focus&&sceneObjects[relation.focus])selectObject(relation.focus);
+    const target=new THREE.Vector3(relation.target[0],relation.target[1],relation.target[2]);
+    const pose=poseFromOrbit(target,0,45,relation.distance,38);
+    pose.mode='ground';
+    moveCamera(finalizePose(pose),1050,'ground',true);
+  }
+
+  function selectContentParent(id){
+    const parent=findContentParent(id);
+    activeContentParent=parent.id;activeContentChild=null;activeContentBranch=null;
+    expandedContentParents.add(parent.id);
+    if(parent.kind==='relations')focusContentRelation(parent.defaultRelation||'serial');
+    else{setRelationExample(null);if(parent.focus)focusObject(parent.focus,true);}
+    renderContentNavigation();
+  }
+
+  function selectContentChild(id){
+    const parent=CONTENT_OBJECTS.find(item=>item.children.some(child=>child.id===id));
+    if(!parent)return;
+    const child=findContentChild(parent,id);
+    activeContentParent=parent.id;activeContentChild=child.id;activeContentBranch=null;
+    expandedContentParents.add(parent.id);
+    if(child.relation)focusContentRelation(child.relation);
+    else{setRelationExample(null);if(child.sceneId)focusObject(child.sceneId,true);}
+    renderContentNavigation();
+  }
+
+  function selectContentBranch(id){
+    let parent=null,child=null,branch=null;
+    for(const candidate of CONTENT_OBJECTS){
+      for(const childCandidate of candidate.children){
+        const found=findContentBranch(childCandidate,id);
+        if(found){parent=candidate;child=childCandidate;branch=found;break;}
+      }
+      if(branch)break;
+    }
+    if(!parent||!child||!branch)return;
+    activeContentParent=parent.id;activeContentChild=child.id;activeContentBranch=branch.id;
+    expandedContentParents.add(parent.id);
+    setRelationExample(null);
+    if(branch.sceneId||child.sceneId)focusObject(branch.sceneId||child.sceneId,true);
+    renderContentNavigation();
+  }
+
+  function activateContentNavigationTarget(target){
+    if(target.dataset.toggleParent){
+      const id=target.dataset.toggleParent;
+      if(expandedContentParents.has(id))expandedContentParents.delete(id);else expandedContentParents.add(id);
+      renderContentNavigation();return;
+    }
+    if(target.dataset.contentParent){selectContentParent(target.dataset.contentParent);return;}
+    if(target.dataset.contentChild){selectContentChild(target.dataset.contentChild);return;}
+    if(target.dataset.contentBranch)selectContentBranch(target.dataset.contentBranch);
+  }
+
 
   function setNavigationLayout(layout){
     if(!['left','bottom','both','hidden'].includes(layout))return;
@@ -1016,25 +1252,6 @@ function init(){
     });
     document.getElementById('showNavBtn').style.display=layout==='hidden'?'block':'none';
     if(layout==='hidden')showToast('导航已隐藏 · 点击左上角按钮恢复');
-  }
-
-  function activateNavigationTarget(target){
-    if(target.dataset.chapter!==undefined){
-      goToChapter(Number(target.dataset.chapter),'page');
-      return;
-    }
-    const id=target.dataset.select;
-    if(!id||!sceneObjects[id])return;
-    const chapter=target.dataset.chapterLink;
-    if(chapter!==undefined && chapter!==''){
-      activeChapter=Number(chapter);
-      updateChapterUI();
-    }
-    if(id==='claudePedestal'||id==='geminiPedestal'){
-      const item=id==='claudePedestal'?claudePedestal:geminiPedestal;
-      if(!item.revealed){item.revealed=true;item.targetScale=1;}
-    }
-    focusObject(id,true);
   }
 
   function syncChapterFromBottomScroll(){
@@ -1057,7 +1274,6 @@ function init(){
     const chapter=STORY_CHAPTERS[activeChapter];
     const index=String(activeChapter+1).padStart(2,'0');
     const total=String(STORY_CHAPTERS.length).padStart(2,'0');
-    document.getElementById('chapterCount').textContent=`${index} / ${total}`;
     document.getElementById('chapterCounter').textContent=`${index} / ${total}`;
     document.getElementById('chapterTitleSmall').textContent=chapter.title;
     document.getElementById('captionPart').textContent=chapter.part;
@@ -1068,8 +1284,6 @@ function init(){
       card.classList.toggle('active',active);
       card.setAttribute('aria-current',active?'step':'false');
     });
-    const bottomCurrent=document.getElementById('bottomNavCurrent');
-    if(bottomCurrent)bottomCurrent.textContent=`${chapter.part} · ${chapter.title}`;
     document.getElementById('prevChapter').disabled=activeChapter===0;
     document.getElementById('nextChapter').disabled=activeChapter===STORY_CHAPTERS.length-1;
     document.getElementById('prevChapter').style.opacity=activeChapter===0?'.45':'1';
@@ -1091,11 +1305,7 @@ function init(){
       btn.classList.toggle('active',active);
       btn.setAttribute('aria-pressed',active?'true':'false');
     });
-    document.getElementById('chapterModeHint').textContent=activeNavTab!=='chapters'
-      ?'切换到“章节”标签，可使用滚动叙事或点击翻页。'
-      :(mode==='scroll'
-        ?'滚动章节列表或底部导航，镜头跟随进入对应知识空间。'
-        :'点击章节或使用上一章 / 下一章，逐页观看内容。');
+    document.getElementById('chapterModeHint').textContent='内容对象树支持父级内容对象、组件子对象与子对象分支逐层展开。';
     showToast(mode==='scroll'?'已切换为滚动叙事':'已切换为点击翻页');
   }
 
@@ -1292,20 +1502,17 @@ function init(){
   document.querySelectorAll('[data-story-mode]').forEach(btn=>{
     btn.addEventListener('click',()=>setStoryMode(btn.dataset.storyMode));
   });
-  document.querySelectorAll('[data-nav-tab]').forEach(button=>{
-    button.addEventListener('click',()=>renderNavigation(button.dataset.navTab));
-  });
   document.querySelectorAll('[data-nav-layout]').forEach(button=>{
     button.addEventListener('click',()=>setNavigationLayout(button.dataset.navLayout));
   });
   document.getElementById('showNavBtn').addEventListener('click',()=>setNavigationLayout(lastVisibleNavLayout));
   document.getElementById('leftNavContent').addEventListener('click',e=>{
-    const target=e.target.closest('[data-chapter],[data-select]');
-    if(target)activateNavigationTarget(target);
+    const target=e.target.closest('[data-content-parent],[data-content-child],[data-content-branch],[data-toggle-parent]');
+    if(target)activateContentNavigationTarget(target);
   });
   document.getElementById('bottomNavItems').addEventListener('click',e=>{
-    const target=e.target.closest('[data-chapter],[data-select]');
-    if(target)activateNavigationTarget(target);
+    const target=e.target.closest('[data-content-child],[data-content-branch]');
+    if(target)activateContentNavigationTarget(target);
   });
   document.getElementById('prevChapter').addEventListener('click',()=>goToChapter(activeChapter-1,'page'));
   document.getElementById('nextChapter').addEventListener('click',()=>goToChapter(activeChapter+1,'page'));
@@ -1386,14 +1593,20 @@ function init(){
     returnPrevious,
     setStoryMode,
     goToChapter,
-    getActiveChapter:()=>activeChapter
+    getActiveChapter:()=>activeChapter,
+    getContentSelection:()=>({parent:activeContentParent,child:activeContentChild,branch:activeContentBranch,relation:activeRelationExample}),
+    selectContentParent,
+    selectContentChild,
+    selectContentBranch,
+    setRelationExample
   };
-  renderNavigation('chapters');
+  setRelationExample(null);
+  renderContentNavigation();
   updateChapterUI();
   setStoryMode('scroll');
   setNavigationLayout('both');
   loading.style.display='none';
-  showToast('V8.0-F.1 完整导航系统已就绪');
+  showToast('V8.1.0 内容对象树与组合关系示例已就绪');
 }
 })();
 </script>

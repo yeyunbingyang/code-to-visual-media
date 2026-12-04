@@ -1,50 +1,53 @@
 # Spatial Canvas Engine
 
-**Version:** V8.0-F.1  
+**Version:** V8.1.0  
 **Type:** Interactive spatial teaching / visual storytelling template  
 **Runtime:** HTML + CSS + JavaScript + Three.js
 
-Spatial Canvas Engine is a reusable 3D canvas template for interactive lessons, visual explanations, and spatial storytelling. It combines a continuous 3D world with fixed camera views, structured navigation, chapter-based storytelling, reusable scene objects, and click-driven interactions.
+Spatial Canvas Engine is a reusable 3D courseware template. Each Content Object is a special teaching page composed of reusable components. Navigation follows a three-level hierarchy: parent content object → child component → sub-object branch.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `index.html` | Complete interactive HTML prototype |
-| `FUNCTIONS.md` | Full template function manual, concepts, interaction rules, architecture, and implementation boundaries |
-| `start.bat` | Windows local preview launcher |
+| index.html | Complete interactive HTML prototype |
+| FUNCTIONS.md | Full function manual, content-object model, navigation, relation patterns, and implementation boundaries |
+| start.bat | Windows local preview launcher |
 
 ## Preview on Windows
 
-Double-click `start.bat`. The script starts a local Python HTTP server on port `8769` and opens the browser.
+Double-click start.bat. The script starts a local Python HTTP server on port 8769 and opens the browser.
 
 Manual start:
 
-```powershell
-py -m http.server 8769 --bind 127.0.0.1
-```
+    py -m http.server 8769 --bind 127.0.0.1
 
 Then open:
 
-```text
-http://127.0.0.1:8769/
-```
+    http://127.0.0.1:8769/
+
+## Content Object Navigation
+
+- Parent content objects represent complete special courseware pages.
+- Child objects represent the components and content regions that compose a page.
+- Sub-object branches explain the internal structure, state, or knowledge point of a child object.
+- The bottom navigation follows the current hierarchy and offers sibling shortcuts.
+- The right panel explains the selected parent, child, or branch.
+
+## Object Combination Examples
+
+The prototype includes selectable 3D relationship examples:
+
+1. Serial: A → B → C.
+2. Branch: one parent object to multiple child objects.
+3. Parallel: multiple sibling objects shown side by side.
+4. Dependency: dashed links for references or dependencies.
+5. Cross-link: cross-region references between objects.
 
 ## Requirements
 
 - A modern browser with WebGL support.
-- Python launcher (`py`) for the included Windows preview script.
+- Python launcher (py) for the included Windows preview script.
 - Network access on first load because Three.js r160 is loaded from jsDelivr CDN.
 
-## Main Capabilities
-
-- Continuous 3D spatial canvas with ground plane, grid, perspective, and depth cues.
-- Three fixed camera views: Front, Ground (45°), and Bird's-eye.
-- Pan, zoom, object selection, focus, and camera-history return.
-- Chapter, Knowledge, and Components navigation.
-- Left, Bottom, Both, and Hidden navigation layouts.
-- Scroll narrative and click-through chapter navigation.
-- Reusable ground panels, vertical cards, pedestals, 3D geometry, labels, and chapter axis.
-- Camera transitions, sound-wave animation, and expandable image cards.
-
-See [FUNCTIONS.md](./FUNCTIONS.md) for the full conceptual and functional specification, including what is implemented now and what remains a future extension.
+See FUNCTIONS.md for the full product and functional specification, including current implementation boundaries.

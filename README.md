@@ -78,3 +78,24 @@
 - **组件与时间轴。** 同一个「请求命中缓存」解说题目，分别用 Remotion 的参数和 Motion Canvas 的生成器实现，记录修改文案、节奏和画幅所需的改动。
 - **复用与成片检查。** 从 OpenDesign 借鉴品牌规则与模板组织，从 OpenMontage 借鉴制作计划和验收环节。把时长、分辨率、帧率、音轨、字幕和关键帧检查应用于不同引擎的输出。
 - **三维场景。** 用 MCP for Blender 验证可编辑的转台动画，将工程、素材、帧率和渲染设置一起保留，比较预览和成片。
+
+
+---
+
+## 可复用模板：Spatial Canvas Engine
+
+**Spatial Canvas Engine** 是一个基于 Three.js 的交互式三维空间课件与动画叙事模板。它将空间画布、三视角镜头、章节 / 知识 / 组件导航、章节叙事、3D 内容对象和交互动画组合在同一套可复用 HTML 模板中。
+
+- **在线源码入口：** [templates/spatial-canvas-engine](./templates/spatial-canvas-engine/)
+- **功能说明书：** [FUNCTIONS.md](./templates/spatial-canvas-engine/FUNCTIONS.md)
+- **交互式 HTML：** [index.html](./templates/spatial-canvas-engine/index.html)
+- **Windows 启动脚本：** [start.bat](./templates/spatial-canvas-engine/start.bat)
+
+### 本地预览
+
+1. 克隆仓库。
+2. 进入 `templates/spatial-canvas-engine`。
+3. Windows 双击运行 `start.bat`，或在该目录执行 `py -m http.server 8769 --bind 127.0.0.1`。
+4. 浏览器访问 `http://127.0.0.1:8769/`。
+
+模板通过 jsDelivr CDN 加载 Three.js，首次预览需要网络连接。详细概念、交互规则、技术结构和当前功能边界见模板功能说明书。

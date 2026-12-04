@@ -13,7 +13,7 @@
     'media-card','document-card','code-window','prompt-card','table','matrix',
     'metric-card','chart','progress','waveform','timeline-node','step-card',
     'input-output','status-node','geometry','device','character','document-stack',
-    'assembly-part','connector','arrow','branch-hub','particle-flow','data-stream',
+    'assembly-part','comparison-card','connector','arrow','branch-hub','particle-flow','data-stream',
     'cross-reference'
   ]);
   const MOTION_PRESETS = new Set([
@@ -48,6 +48,7 @@
       if (!PANEL_TYPES.has(panel.type)) errors.push('Unsupported panel type: ' + panel.id + ' / ' + panel.type);
       if (!panel.title) errors.push('Panel title missing: ' + panel.id);
       if (panel.preset && !PANEL_PRESETS.has(panel.preset)) errors.push('Unsupported panel preset: ' + panel.id + ' / ' + panel.preset);
+      else if (panel.preset && global.SpatialPanelTemplates && !global.SpatialPanelTemplates.definitions[panel.preset]) warnings.push('Panel preset is reserved for a later renderer pass: ' + panel.id + ' / ' + panel.preset);
       if (panel.transform) {
         ['position','rotation','scale'].forEach(function (key) {
           if (panel.transform[key] && !isFiniteVector(panel.transform[key], 3)) errors.push('Panel transform.' + key + ' must be a finite vec3: ' + panel.id);
@@ -315,11 +316,12 @@
 
   function createComponentRegistry() {
     const registry = new Map();
+    const specialized = global.SpatialPanelRenderers && global.SpatialPanelRenderers.renderers || {};
     function register(kind, renderer) { registry.set(kind, renderer); }
     function get(kind) { return registry.get(kind); }
     COMPONENT_KINDS.forEach(function (kind) {
       if (kind === 'connector' || kind === 'arrow' || kind === 'data-stream' || kind === 'particle-flow' || kind === 'cross-reference') return;
-      register(kind, renderCardComponent);
+      register(kind, specialized[kind] || renderCardComponent);
     });
     return { register, get, kinds: function () { return Array.from(registry.keys()); } };
   }
@@ -365,6 +367,9 @@
   function mount(options) {
     const THREE = options.THREE, scene = options.scene, renderer = options.renderer;
     const config = options.config || {};
+    const panelList = (config.panelObjects || []).map(function (panel) {
+      return global.SpatialPanelTemplates ? global.SpatialPanelTemplates.resolvePanelPreset(panel) : panel;
+    });
     const sceneObjects = options.sceneObjects || {};
     const registerSceneObject = options.registerSceneObject || function () {};
     const validation = validateConfig(config);
@@ -472,7 +477,7 @@
       });
     }
 
-    (config.panelObjects || []).forEach(function (panel) {
+    panelList.forEach(function (panel) {
       const anchor = panel.sceneId && sceneObjects[panel.sceneId];
       if (panel.sceneId && !anchor) { errors.push('Panel anchor sceneId does not exist: ' + panel.id + ' -> ' + panel.sceneId); return; }
       const created = makePanelRoot(panel);
@@ -489,7 +494,7 @@
       }, 0);
     }
     function getPanels() {
-      return (config.panelObjects || []).map(function (panel) {
+      return panelList.map(function (panel) {
         return { id: panel.id, title: panel.title, preset: panel.preset, type: panel.type, chapter: panel.chapter,
           componentCount: countComponents(panel.children), sceneId: panel.sceneId || null };
       });
@@ -513,15 +518,21 @@
     return {
       getObject, getPanels, getDiagnostics, play: motion.play, update: motion.update,
       pause: motion.pause, resume: motion.resume, reset: motion.reset, destroy,
-      getComponentKinds: componentRegistry.kinds, registerComponent: componentRegistry.register
+      getComponentKinds: componentRegistry.kinds, registerComponent: componentRegistry.register,
+      getPanelPresets: function () { return global.SpatialPanelTemplates ? global.SpatialPanelTemplates.getPresets() : []; }
     };
   }
 
   global.SpatialPanelEngine = {
-    version: '8.5.0',
+    version: '8.5.1',
     validateConfig,
     mount,
     createLayoutEngine,
-    createComponentRegistry
+    createComponentRegistry,
+    createPanelFromPreset: function (preset, options) {
+      if (!global.SpatialPanelTemplates) throw new Error('panel-template-registry.js is not loaded');
+      return global.SpatialPanelTemplates.createPanelFromPreset(preset, options);
+    },
+    getPanelPresets: function () { return global.SpatialPanelTemplates ? global.SpatialPanelTemplates.getPresets() : []; }
   };
 })(window);

@@ -178,7 +178,7 @@ const PANEL_OBJECTS=[
   }
 ];
 global.SPATIAL_COURSEWARE_CONFIG={
- schemaVersion:1,configVersion:'1.1.0',
+ schemaVersion:1,configVersion:'1.2.0',
  meta:{id:'audio-input-and-model-capabilities',title:'音频输入与模型能力边界',description:'以音频输入、信号阻断、LLM 能力边界和模型资料展示为例的空间课件。',language:'zh-CN'},
  initialState:{activeChapter:0,storyMode:'browse',activeContentParent:'audio-flow',activeContentChild:null,activeContentBranch:null,activeRelationExample:null,expandedContentParents:['audio-flow'],expandedContentChildren:['speaker']},
  camera:COURSEWARE_CAMERA,layout:COURSEWARE_LAYOUT,chapters:STORY_CHAPTERS,relationExamples:RELATION_EXAMPLES,contentObjects:CONTENT_OBJECTS,panelObjects:PANEL_OBJECTS,relationGraph:RELATION_GRAPH,relationLayouts:RELATION_LAYOUTS

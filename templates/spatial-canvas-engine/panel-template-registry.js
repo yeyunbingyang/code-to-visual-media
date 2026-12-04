@@ -232,7 +232,8 @@
             roughness: part.roughness === undefined ? 0.42 : part.roughness
           },
           layout: { position: position, width: dimensions[0], depth: dimensions[2] },
-          style: { accent: part.color || accent, edgeColor: '#29443D' }
+          style: { accent: part.color || accent, edgeColor: '#29443D' },
+          motion: { enter: [] }
         };
       });
       children = [{

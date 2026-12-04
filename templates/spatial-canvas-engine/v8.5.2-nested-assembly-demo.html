@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spatial Canvas Engine V8.5.2 · Nested Assembly</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1219;--panel:#121e28;--line:#2a3c47;--text:#e7efeb;--muted:#91a49d;--gold:#d5a45e;--teal:#68b7a1}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
+header{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid var(--line);background:#0e1821}
+.brand{display:flex;align-items:center;gap:11px}.mark{width:34px;height:34px;border:1px solid var(--gold);border-radius:9px;display:grid;place-items:center;color:var(--gold);font-weight:800}.brand b{display:block;font-size:13px;letter-spacing:.1em}.brand small{display:block;color:var(--muted);font-size:10px}
+.actions,.views{display:flex;gap:7px}button{border:1px solid var(--line);border-radius:8px;background:#1a2a35;color:var(--text);padding:8px 12px;cursor:pointer}button:hover{border-color:var(--gold)}button.primary{background:#b98443;color:#101820;border-color:#d5a45e;font-weight:700}button.active{border-color:var(--teal);background:#243d3d}
+main{height:calc(100% - 66px);display:grid;grid-template-columns:225px minmax(0,1fr) 245px}
+aside{background:var(--panel);padding:16px 13px;overflow:auto}aside.left{border-right:1px solid var(--line)}aside.right{border-left:1px solid var(--line)}
+h2{font-size:11px;color:var(--muted);letter-spacing:.13em;margin:2px 0 13px;text-transform:uppercase}h3{font-size:12px;margin:0 0 7px}
+.tree{display:grid;gap:4px}.tree button{display:flex;align-items:center;gap:8px;text-align:left;background:transparent;border-color:transparent;padding:8px;color:#c4d0ca}.tree button:hover,.tree button.selected{background:#1c3039;border-color:#3a5058}.tree button.child{margin-left:14px;width:calc(100% - 14px);font-size:12px}.dot{width:19px;height:19px;display:grid;place-items:center;background:#263b43;color:var(--teal);border-radius:5px;font-size:9px;flex:none}.part .dot{color:var(--gold);background:#413525}
+.note{margin-top:16px;padding:11px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:11px;background:#172630}
+.stage{position:relative;min-width:0;background:radial-gradient(ellipse at 50% 42%,#1a2d37,#0d1821 65%,#091119)}#viewport{position:absolute;inset:0}#viewport canvas{display:block;width:100%;height:100%;touch-action:none}
+.stage-title{position:absolute;top:14px;left:16px;pointer-events:none}.stage-title b{font-size:11px;letter-spacing:.12em}.stage-title small{display:block;color:var(--muted);font-size:10px}
+.views{position:absolute;top:13px;right:14px;background:#0c1720d9;padding:5px;border:1px solid var(--line);border-radius:10px}.views button{font-size:11px;padding:6px 9px;background:transparent}
+.tip{position:absolute;left:15px;bottom:13px;padding:7px 10px;background:#0b1720d9;border:1px solid var(--line);border-radius:7px;color:var(--muted);font-size:10px;pointer-events:none}
+.status{padding:10px;background:#192b34;border:1px solid #30464d;border-radius:8px;font-size:12px;margin:8px 0 15px}.status i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--teal);margin-right:7px}
+.block{padding:12px 0;border-top:1px solid var(--line)}.block p{margin:0;color:var(--muted);font-size:11px;line-height:1.7}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.stats div{padding:9px;background:#192a34;border:1px solid var(--line);border-radius:8px}.stats b{display:block;font-size:19px;color:var(--gold)}.stats small{color:var(--muted);font-size:10px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.tags span{font-size:9px;color:#b8c8c0;border:1px solid #354952;padding:4px 7px;border-radius:20px}
+@media(max-width:900px){main{grid-template-columns:185px minmax(0,1fr)}aside.right{display:none}}
+@media(max-width:620px){main{grid-template-columns:1fr}aside.left{display:none}header{padding:0 10px}.brand small{display:none}.actions button{padding:7px 8px;font-size:11px}.views{top:auto;bottom:47px;right:9px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="mark">SC</div><div><b>SPATIAL CANVAS ENGINE</b><small>V8.5.2 · NESTED OBJECT & EXPLODED ASSEMBLY</small></div></div>
+ <div class="actions"><button id="reset">复位</button><button id="assemble">重新组合</button><button id="explode" class="primary">拆解结构</button></div>
+</header>
+<main>
+ <aside class="left">
+  <h2>Object Hierarchy / 对象层级</h2>
+  <div class="tree">
+   <button class="selected" data-id="main-assembly"><span class="dot">P</span>设备总装</button>
+   <button class="child" data-id="drive-module-ref"><span class="dot">↳</span>驱动子系统</button>
+   <button class="child part" data-id="drive-module-ref::drive-module-assembly-root::drive-module-part-housing"><span class="dot">3D</span>主壳体</button>
+   <button class="child part" data-id="drive-module-ref::drive-module-assembly-root::drive-module-part-top-cover"><span class="dot">3D</span>顶部盖板</button>
+   <button class="child part" data-id="drive-module-ref::drive-module-assembly-root::drive-module-part-rotor"><span class="dot">3D</span>转子组件</button>
+   <button class="child part" data-id="drive-module-ref::drive-module-assembly-root::drive-module-part-input-shaft"><span class="dot">3D</span>输入轴</button>
+   <button class="child part" data-id="drive-module-ref::drive-module-assembly-root::drive-module-part-output-shaft"><span class="dot">3D</span>输出轴</button>
+   <button class="child" data-id="control-unit-ref"><span class="dot">↳</span>控制单元</button>
+   <button class="child part" data-id="control-unit-ref::control-unit-assembly-root::control-unit-part-control-base"><span class="dot">3D</span>控制底座</button>
+   <button class="child part" data-id="control-unit-ref::control-unit-assembly-root::control-unit-part-control-cover"><span class="dot">3D</span>控制盖板</button>
+   <button class="child part" data-id="control-unit-ref::control-unit-assembly-root::control-unit-part-dial"><span class="dot">3D</span>调节旋钮</button>
+   <button class="child part" data-id="control-unit-ref::control-unit-assembly-root::control-unit-part-indicator"><span class="dot">3D</span>指示灯</button>
+  </div>
+  <div class="note">选择对象定位查看。拆解时各零件沿独立方向分离；重新组合将零件沿逆向轨迹恢复到装配位置。</div>
+ </aside>
+ <section class="stage">
+  <div id="viewport"></div>
+  <div class="stage-title"><b>ASSEMBLY EXPLORER</b><small>Parent → Nested Panels → 3D Parts</small></div>
+  <div class="views"><button data-view="front">平视</button><button data-view="ground" class="active">地面</button><button data-view="bird">鸟瞰</button></div>
+  <div class="tip">拖动平移 · 滚轮缩放 · 固定三视角</div>
+ </section>
+ <aside class="right">
+  <h2>Inspector / 对象检查</h2>
+  <div class="status"><i></i><span id="status">装配状态 · 完整</span></div>
+  <div class="block"><h3 id="selectedTitle">设备总装</h3><p id="selectedDesc">由驱动子系统与控制单元组成。每个子系统通过 panel-ref 引用独立面板，并保留自己的组件层级。</p></div>
+  <div class="stats"><div><b id="panelCount">3</b><small>面板定义</small></div><div><b id="partCount">11</b><small>3D 零件</small></div></div>
+  <div class="block"><h3>对象结构</h3><p>主对象 → 嵌套面板 → 装配分组 → 3D 零件。面板引用可复用，避免重复维护整套组件数据。</p></div>
+  <div class="block"><h3>动画能力</h3><p>explode：从装配位置向外分离。assemble：沿逆向轨迹恢复。动画支持独立偏移、时长与缓动。</p></div>
+  <div class="tags"><span>Panel Ref</span><span>Assembly Group</span><span>3D Part</span><span>Explode / Assemble</span></div>
+ </aside>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="./panel-template-registry.js"></script>
+<script src="./panel-component-renderers.js"></script>
+<script src="./panel-object-engine.js"></script>
+<script>
+(function(){
+ const viewport=document.getElementById('viewport');
+ const scene=new THREE.Scene();scene.background=new THREE.Color('#101a23');
+ const camera=new THREE.PerspectiveCamera(42,1,.1,200);
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;viewport.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xe7f4ef,0x26323a,2));
+ const key=new THREE.DirectionalLight(0xfff1d8,3);key.position.set(-7,12,9);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
+ const rim=new THREE.DirectionalLight(0x78b7d3,1.7);rim.position.set(8,6,-7);scene.add(rim);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(48,38),new THREE.MeshStandardMaterial({color:'#15232c',roughness:.92}));floor.rotation.x=-Math.PI/2;floor.position.y=-.14;floor.receiveShadow=true;scene.add(floor);
+ const grid=new THREE.GridHelper(48,48,0x39525c,0x263943);grid.position.y=-.125;scene.add(grid);
+
+ const drive=SpatialPanelEngine.createPanelFromPreset('exploded-view',{id:'drive-module',title:'驱动子系统',chapter:0,showCaption:false,size:{width:7.7,height:.12,depth:7.8},parts:[
+  {id:'housing',title:'主壳体',shape:'box',dimensions:[3.6,.62,2.35],position:[0,.48,0],explodeOffset:[0,-.18,0],color:'#718C83'},
+  {id:'top-cover',title:'顶部盖板',shape:'box',dimensions:[3.35,.18,2.12],position:[0,.91,0],explodeOffset:[0,1.15,0],color:'#B7C9C1'},
+  {id:'rotor',title:'转子组件',shape:'cylinder',dimensions:[1.08,.72,1.08],position:[0,1.35,0],explodeOffset:[0,1.55,0],color:'#C18B45'},
+  {id:'input-shaft',title:'输入轴',shape:'cylinder',dimensions:[.38,1.05,.38],position:[-1.82,.7,0],explodeOffset:[-1.35,.22,0],color:'#7A9CA4'},
+  {id:'output-shaft',title:'输出轴',shape:'cylinder',dimensions:[.38,1.05,.38],position:[1.82,.7,0],explodeOffset:[1.35,.22,0],color:'#7A9CA4'},
+  {id:'left-bearing',title:'左轴承座',shape:'box',dimensions:[.62,.56,.72],position:[-1.28,.66,0],explodeOffset:[-.85,-.08,1],color:'#8C8AAE'},
+  {id:'right-bearing',title:'右轴承座',shape:'box',dimensions:[.62,.56,.72],position:[1.28,.66,0],explodeOffset:[.85,-.08,1],color:'#8C8AAE'}
+ ]});
+ const control=SpatialPanelEngine.createPanelFromPreset('exploded-view',{id:'control-unit',title:'控制单元',chapter:0,showCaption:false,size:{width:7.1,height:.12,depth:7.8},parts:[
+  {id:'control-base',title:'控制底座',shape:'box',dimensions:[2.8,.48,1.85],position:[0,.36,0],explodeOffset:[0,-.15,0],color:'#647F78'},
+  {id:'control-cover',title:'控制盖板',shape:'box',dimensions:[2.6,.16,1.65],position:[0,.7,0],explodeOffset:[0,1,0],color:'#A9BCB4'},
+  {id:'dial',title:'调节旋钮',shape:'cylinder',dimensions:[.72,.48,.72],position:[-.82,1.02,0],explodeOffset:[-.65,.78,0],color:'#C18B45'},
+  {id:'indicator',title:'指示灯',shape:'sphere',dimensions:[.32,.32,.32],position:[.85,1.03,.2],explodeOffset:[.72,.75,.45],color:'#65B69D'}
+ ]});
+ const root={id:'main-assembly',type:'ground',title:'设备总装',chapter:0,transform:{position:[0,0,0],rotation:[0,0,0],scale:[1,1,1]},size:{width:17.2,height:.18,depth:9.4},layout:{mode:'absolute',columns:2,padding:.4,gap:.3},style:{surface:'matte',background:'#26343A',accent:'#D4A45E'},children:[
+  {id:'drive-module-ref',kind:'panel-ref',panelId:'drive-module',title:'驱动子系统',layout:{position:[-4.2,.285,0],width:7.7,depth:7.8},style:{background:'#E9F0EC',surface:'matte',accent:'#C18B45'}},
+  {id:'control-unit-ref',kind:'panel-ref',panelId:'control-unit',title:'控制单元',layout:{position:[4.2,.285,0],width:7.1,depth:7.8},style:{background:'#E9F0EC',surface:'matte',accent:'#64A99A'}}
+ ]};
+ const config={schemaVersion:1,configVersion:'1.2.0',panelObjects:[root,drive,control]};
+ const sceneObjects={};
+ const runtime=SpatialPanelEngine.mount({THREE,scene,renderer,config,sceneObjects,registerSceneObject:(id,record)=>{sceneObjects[id]=record;}});
+ const diag=runtime.getDiagnostics();if(!diag.valid)console.warn('Panel runtime validation',diag);
+ document.getElementById('panelCount').textContent=String(runtime.getPanels().length);
+ document.getElementById('partCount').textContent=String(Object.values(sceneObjects).filter(x=>x.componentKind==='assembly-part').length);
+ const target=new THREE.Vector3(0,.45,0);let distance=23,elevation=46,azimuth=0,selectedHelper=null;
+ const modes={front:12,ground:46,bird:84};
+ function updateCamera(){const el=THREE.MathUtils.degToRad(elevation),az=THREE.MathUtils.degToRad(azimuth),h=distance*Math.cos(el);camera.position.set(target.x+Math.sin(az)*h,target.y+distance*Math.sin(el),target.z+Math.cos(az)*h);camera.lookAt(target);camera.updateProjectionMatrix();}
+ function resize(){const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+ function select(id){
+  const rec=sceneObjects[id];if(!rec)return;target.copy(rec.center);updateCamera();
+  const info=runtime.getObject(id);document.getElementById('selectedTitle').textContent=info?.title||id;document.getElementById('selectedDesc').textContent=info?.description||'可独立定位的空间对象实例。';
+  if(selectedHelper){scene.remove(selectedHelper);selectedHelper.geometry.dispose();selectedHelper.material.dispose();}
+  selectedHelper=new THREE.BoxHelper(rec.group,0xE2B66D);selectedHelper.material.transparent=true;selectedHelper.material.opacity=.9;scene.add(selectedHelper);
+  document.querySelectorAll('[data-id]').forEach(b=>b.classList.toggle('selected',b.dataset.id===id));
+ }
+ document.querySelectorAll('[data-id]').forEach(b=>b.addEventListener('click',()=>select(b.dataset.id)));
+ document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{elevation=modes[b.dataset.view];document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));updateCamera();}));
+ document.getElementById('explode').addEventListener('click',()=>{const n=runtime.play('explode');document.getElementById('status').textContent=n?'装配状态 · 拆解中':'没有可拆解的装配组';});
+ document.getElementById('assemble').addEventListener('click',()=>{const n=runtime.play('assemble');document.getElementById('status').textContent=n?'装配状态 · 重新组合中':'没有可组合的装配组';});
+ document.getElementById('reset').addEventListener('click',()=>{runtime.reset();document.getElementById('status').textContent='装配状态 · 完整';});
+ const canvas=renderer.domElement;let drag=null;
+ canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
+ canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};const f=distance*.0017;target.x-=dx*f;target.z+=dy*f;updateCamera();});
+ function end(){drag=null;}canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
+ canvas.addEventListener('wheel',e=>{e.preventDefault();distance=THREE.MathUtils.clamp(distance*Math.exp(e.deltaY*.001),12,42);updateCamera();},{passive:false});
+ function frame(){requestAnimationFrame(frame);runtime.update(performance.now());if(selectedHelper)selectedHelper.update();renderer.render(scene,camera);}
+ resize();updateCamera();window.addEventListener('resize',resize);frame();
+ window.SpatialCanvasV852={scene,camera,renderer,runtime,sceneObjects,playExplode:()=>runtime.play('explode'),playAssemble:()=>runtime.play('assemble'),reset:()=>runtime.reset()};
+})();
+</script>
+</body></html>

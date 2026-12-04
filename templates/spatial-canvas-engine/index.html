@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Spatial Canvas Engine · V8.5.1</title>
+<title>Spatial Canvas Engine · V8.5.2</title>
 <style>
 :root{
   --ink:#1c3034;--muted:#718589;--teal:#218f80;--teal2:#43b5a3;
@@ -336,7 +336,7 @@ body[data-ground-theme=dark] .topbar{background:rgba(24,42,49,.68)}
     <div class="brand-mark">S</div>
     <div>
       <div class="brand-name">SPATIAL CANVAS ENGINE</div>
-      <div class="brand-sub">V8.5.1 · PANEL TEMPLATES + SPECIALIZED COMPONENTS</div>
+      <div class="brand-sub">V8.5.2 · NESTED PANELS + EXPLODED ASSEMBLY</div>
     </div>
   </div>
   <div class="top-divider"></div>
@@ -919,7 +919,7 @@ function init(){
     geminiPedestal:{group:geminiPedestal.g,center:new THREE.Vector3(...geminiLayout.center),type:'card'}
   };
 
-  // V8.5.0: panel objects attach to existing V8.4 scene anchors; no legacy scene object is replaced.
+  // V8.5.2: panel objects attach to existing V8.4 scene anchors; no legacy scene object is replaced.
   const panelObjectRuntime = window.SpatialPanelEngine ? window.SpatialPanelEngine.mount({
     THREE, scene, renderer, config:COURSEWARE_CONFIG, sceneObjects,
     registerSceneObject:(id,record)=>{sceneObjects[id]=record;}
@@ -2052,7 +2052,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   setStoryMode('browse');
   setNavigationLayout('both');
   loading.style.display='none';
-  showToast('V8.5.0 面板对象引擎已就绪');
+  showToast('V8.5.2 嵌套对象与拆解引擎已就绪');
 }
 })();
 </script>

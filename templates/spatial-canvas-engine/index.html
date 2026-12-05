@@ -327,6 +327,7 @@ body[data-ground-theme=dark] .topbar{background:rgba(24,42,49,.68)}
 .bottom-content-chip:not(:hover):not(.active){background:rgba(255,255,255,.32)}
 .chapter-panel small,.bottom-nav-current,.bottom-nav-caption{color:#425954}
 </style>
+<link rel="stylesheet" href="./app/panel-motions.css">
 </head>
 <body>
 <div id="stage" aria-label="三维空间画布"></div>
@@ -360,8 +361,13 @@ body[data-ground-theme=dark] .topbar{background:rgba(24,42,49,.68)}
       <label>网格强度 <input id="groundStrength" type="range" min="0" max="100" value="80"></label>
       <label>网格间距<select id="groundSpacing"><option value="0.5">紧密</option><option value="1" selected>标准</option><option value="2">宽松</option></select></label>
     </fieldset>
-    <button class="tool-btn primary" id="resetBtn">回到地面视角</button>
+    <button class="tool-btn primary" id="resetBtn">回到默认鸟瞰</button>
   </div>
+  <nav class="mainline-nav" aria-label="面板主线">
+    <button class="tool-btn" id="mainlinePrev" type="button">上一面板</button>
+    <span id="mainlineCurrent" aria-live="polite"></span>
+    <button class="tool-btn" id="mainlineNext" type="button">下一面板</button>
+  </nav>
 </div>
 
 <aside class="panel chapter-panel left-panel" id="chapterPanel" data-mode="browse">
@@ -378,10 +384,10 @@ body[data-ground-theme=dark] .topbar{background:rgba(24,42,49,.68)}
 
 <aside class="panel right-panel">
   <div class="panel-kicker">VIEW STATUS / LIVE</div>
-  <div class="panel-title" id="cameraModeName">地面视角 · 45°</div>
+  <div class="panel-title" id="cameraModeName">鸟瞰视角 · 88°</div>
   <div class="readout">
-    <div class="readout-cell"><span>VIEW</span><b id="viewReadout">GROUND</b></div>
-    <div class="readout-cell"><span>ELEVATION</span><b id="elevationReadout">45°</b></div>
+    <div class="readout-cell"><span>VIEW</span><b id="viewReadout">BIRD</b></div>
+    <div class="readout-cell"><span>ELEVATION</span><b id="elevationReadout">88°</b></div>
     <div class="readout-cell"><span>ZOOM DISTANCE</span><b id="distanceReadout">27.0</b></div>
     <div class="readout-cell"><span>FIELD OF VIEW</span><b id="fovReadout">38°</b></div>
   </div>
@@ -466,13 +472,19 @@ body[data-ground-theme=dark] .topbar{background:rgba(24,42,49,.68)}
     <div class="bottom-nav-caption" id="bottomNavCaption">CHILD OBJECTS</div>
   </div>
   <div class="bottom-nav-items" id="bottomNavItems"></div>
+  <div class="color-nav-actions" id="colorNavActions" role="group" aria-label="彩色面板讲解" hidden>
+    <button class="tool-btn" type="button" id="colorNavPrev">上一项</button>
+    <button class="tool-btn" type="button" id="colorNavOverview">返回总览</button>
+    <button class="tool-btn" type="button" id="colorNavReturn" hidden>返回功能路径</button>
+    <button class="tool-btn" type="button" id="colorNavNext">下一项</button>
+  </div>
 </nav>
 
 <div class="bottom-bar view-bar">
   <span class="bottom-label">VIEW</span>
+  <button data-mode="bird" class="active">鸟瞰 3</button>
+  <button data-mode="ground">地面 2</button>
   <button data-mode="front">平视 1</button>
-  <button data-mode="ground" class="active">地面 2</button>
-  <button data-mode="bird">鸟瞰 3</button>
   <button id="previousBtn">返回上个位置</button>
 </div>
 <button id="showNavBtn" type="button">☷ 显示导航</button>
@@ -495,7 +507,9 @@ if(!window.THREE){
   document.head.appendChild(fallback);
 }
 </script>
-<script src="./courseware-data.js"></script>
+<script src="./data/courseware-data.js"></script>
+<script src="./app/panel-motions.js"></script>
+<script src="./app/color-navigation.js"></script>
 <script>
 (() => {
 'use strict';
@@ -515,6 +529,22 @@ function validateCoursewareConfig(config){
  Object.values(config.layout.panels).forEach(x=>x&&x.id&&sceneIds.add(x.id));
  Object.values(config.layout.modules).forEach(x=>x&&x.id&&sceneIds.add(x.id));
  Object.values(config.layout.cards).forEach(x=>x&&x.id&&sceneIds.add(x.id));
+ const colorNavigation=config.layout.colorNavigation;
+ if(colorNavigation){
+  if(!Array.isArray(colorNavigation.tiles)||!Array.isArray(colorNavigation.links))return ['彩色导航需要配置面板和连线'];
+  const tileIds=new Set();
+  for(const tile of colorNavigation.tiles){
+   if(!tile?.id||sceneIds.has(tile.id)||!Number.isFinite(tile.x)||!Number.isFinite(tile.z)){
+    errors.push('彩色导航的面板标识或坐标无效');continue;
+   }
+   tileIds.add(tile.id);
+   sceneIds.add(tile.id);
+  }
+  if(!config.layout.panels.colorNavPanel||!tileIds.has(colorNavigation.start))errors.push('彩色导航缺少底板或起点');
+  if(colorNavigation.links.some(link=>!tileIds.has(link?.from)||!tileIds.has(link.to)||link.from===link.to)){
+   errors.push('彩色导航连线端点无效');
+  }
+ }
  const contentIds=new Set();
  config.contentObjects.forEach(parent=>{
   if(!parent.id||contentIds.has(parent.id))errors.push('父级 ID 缺失或重复：'+(parent.id||'(empty)'));else contentIds.add(parent.id);
@@ -767,18 +797,41 @@ function init(){
   const galleryPanelLayout=SCENE_LAYOUT.panels.galleryPanel;
   const audioPanel=createGroundPanel(audioPanelLayout.id,audioPanelLayout.x,audioPanelLayout.z,audioPanelLayout.width,audioPanelLayout.depth,audioPanelLayout.title);
   const galleryPanel=createGroundPanel(galleryPanelLayout.id,galleryPanelLayout.x,galleryPanelLayout.z,galleryPanelLayout.width,galleryPanelLayout.depth,galleryPanelLayout.title);
+  const motionPanelLayout=SCENE_LAYOUT.panels.motionPanel;
+  const motionPanel=motionPanelLayout&&createGroundPanel(motionPanelLayout.id,motionPanelLayout.x,motionPanelLayout.z,motionPanelLayout.width,motionPanelLayout.depth,motionPanelLayout.title);
+  const colorNavBoard=SCENE_LAYOUT.panels.colorNavPanel;
+  const colorNavPanel=colorNavBoard&&createGroundPanel(colorNavBoard.id,colorNavBoard.x,colorNavBoard.z,colorNavBoard.width,colorNavBoard.depth,colorNavBoard.title);
+  const colorNavConfig=SCENE_LAYOUT.colorNavigation;
+  const colorNavigation=createColorNavigation({THREE,scene,board:colorNavBoard,config:colorNavConfig,addBox,addPick,makeGroundLabel,makeSprite});
+  const mainline=CONTENT_OBJECTS.filter(parent=>parent.kind!=='relations'&&['audioPanel','galleryPanel','motionPanel','colorNavPanel'].includes(parent.focus))
+    .map(parent=>({parent,layout:SCENE_LAYOUT.panels[parent.focus]}))
+    .filter(item=>item.layout)
+    .sort((a,b)=>a.layout.x-b.layout.x);
+  const mainlinePanels=mainline.map(item=>item.layout);
+  const mainlineMaterial=new THREE.LineBasicMaterial({color:0x588f80});
+  for(let index=1;index<mainlinePanels.length;index++){
+    const from=mainlinePanels[index-1],to=mainlinePanels[index];
+    const start=from.x+from.width/2+.07,end=to.x-to.width/2-.07;
+    if(end<=start)continue;
+    const arrow=Math.min(.28,(end-start)/3);
+    const points=[[start,.23,from.z],[end,.23,to.z],[end-arrow,.23,to.z-arrow/2],
+      [end,.23,to.z],[end-arrow,.23,to.z+arrow/2]];
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points.map(point=>new THREE.Vector3(...point))),mainlineMaterial));
+  }
 
   // ---------- CHAPTER AXIS ----------
   const axisLayout=SCENE_LAYOUT.chapterAxis;
   const axisGroup=new THREE.Group();scene.add(axisGroup);
-  addCylinderBetween(axisGroup,[axisLayout.startX,axisLayout.lineY,axisLayout.z],[axisLayout.endX,axisLayout.lineY,axisLayout.z],.035,mats.teal,12);
-  const chapterXs=axisLayout.chapterXs;
-  const chapterNodes=[];
-  chapterXs.forEach((x,i)=>{
+  const axisStart=Math.min(axisLayout.startX,mainlinePanels[0]?.x??axisLayout.startX);
+  const axisEnd=Math.max(axisLayout.endX,(mainlinePanels.at(-1)?.x??axisLayout.endX)+1.8);
+  addCylinderBetween(axisGroup,[axisStart,axisLayout.lineY,axisLayout.z],[axisEnd,axisLayout.lineY,axisLayout.z],.035,mats.teal,12);
+  const mainlineNodes=mainline.map(({parent,layout})=>{
+    const x=layout.x;
     const node=new THREE.Mesh(new THREE.SphereGeometry(.095,18,14),new THREE.MeshStandardMaterial({color:0x26383b,roughness:.48,metalness:.02}));
-    node.position.set(x,axisLayout.nodeY,axisLayout.z);node.castShadow=true;axisGroup.add(node);chapterNodes.push(node);
-    addCylinderBetween(axisGroup,[x,axisLayout.lineY,axisLayout.z],[x,axisLayout.lineY,axisLayout.z+axisLayout.tickLength],.018,mats.ink,8);
-    makeSprite(`PART ${String(i+1).padStart(2,'0')}`,[x,axisLayout.labelY,axisLayout.z+axisLayout.labelZOffset],{w:2.2,h:.42,fontSize:66,color:'#5c7073',texW:900,texH:180});
+    node.position.set(x,axisLayout.nodeY,axisLayout.z);node.castShadow=true;axisGroup.add(node);
+    const tick=addCylinderBetween(axisGroup,[x,axisLayout.lineY,axisLayout.z],[x,axisLayout.lineY,layout.z-layout.depth/2],.018,mats.ink,8);
+    const label=makeSprite(parent.label,[x,axisLayout.labelY,axisLayout.z+axisLayout.labelZOffset],{w:3.5,h:.55,fontSize:78,color:'#37534d',texW:1000,texH:180});
+    return {id:parent.id,node,tick,label};
   });
   function arrowBlock(x){
     const g=new THREE.Group();g.position.set(x,axisLayout.arrowY,axisLayout.z);scene.add(g);
@@ -788,8 +841,12 @@ function init(){
     g.add(arrow);
     return g;
   }
-  arrowBlock(axisLayout.startX);arrowBlock(axisLayout.endX);
+  arrowBlock(axisStart);arrowBlock(axisEnd);
   addPick(axisGroup,'axis','chapterAxis','章节主轴','贴近地面的章节路线，节点、连接线和箭头方块共享世界坐标。');
+  for(const {id,node,tick,label} of mainlineNodes){
+    const pick={type:'mainline',id};
+    node.userData.pick=tick.userData.pick=label.userData.pick=pick;
+  }
 
   // ---------- AUDIO MODULES ON THE MAIN PANEL ----------
   const speakerLayout=SCENE_LAYOUT.modules.speaker;
@@ -903,6 +960,9 @@ function init(){
 
   // The two panels and their spatial anchors are selectable as a hierarchy.
   const sceneObjects={
+    ...(colorNavPanel&&{colorNavPanel:{group:colorNavPanel,center:new THREE.Vector3(...colorNavBoard.center),type:'ground'}}),
+    ...colorNavigation?.objects,
+    ...(motionPanel&&{motionPanel:{group:motionPanel,center:new THREE.Vector3(...motionPanelLayout.center),type:'ground'}}),
     audioPanel:{group:audioPanel,center:new THREE.Vector3(...audioPanelLayout.center),type:'ground'},
     galleryPanel:{group:galleryPanel,center:new THREE.Vector3(...galleryPanelLayout.center),type:'ground'},
     chapterAxis:{group:axisGroup,center:new THREE.Vector3(...axisLayout.center),type:'axis'},
@@ -1114,36 +1174,48 @@ function init(){
   function buildFocusPose(id){
     const obj=sceneObjects[id];
     if(!obj)return null;
+    const mode=cameraState.mode;
+    if(id==='motionPanel'){
+      return poseForView(obj.center,16,mode);
+    }
+    if(id==='colorNavPanel'||obj.type==='color-nav-tile'){
+      const center=new THREE.Vector3(...colorNavBoard.center);
+      if(obj.type==='color-nav-tile')center.lerp(obj.center,.14);
+      return poseForView(center,colorNavDistance(mode),mode);
+    }
     const bounds=objectBounds(id);
     let target=bounds ? bounds.center.clone() : obj.center.clone();
-    let mode='front';
-    let elevation=VIEW_ELEVATION.front;
-    let fov=VIEW_FOV.front;
+    const fov=VIEW_FOV[mode];
     let radius=bounds ? bounds.radius : 1.5;
     let margin=1.22;
 
     if(obj.type==='ground'){
       target.y=.18;
-      mode='ground';elevation=VIEW_ELEVATION.ground;fov=VIEW_FOV.ground;
       radius=Math.max(radius,5.2);margin=1.18;
     }else if(obj.type==='axis'){
       target.y=.2;
-      mode='ground';elevation=VIEW_ELEVATION.ground;fov=VIEW_FOV.ground;
       radius=Math.max(radius,7.5);margin=1.15;
     }else if(obj.type==='card'){
       const item=obj.group.userData.cardItem;
       if(item && !item.revealed){item.revealed=true;}
       target=new THREE.Vector3(obj.center.x,.95+(item?item.cardH*.5:1),obj.center.z+.12);
-      mode='front';elevation=VIEW_ELEVATION.front;fov=32;
       radius=Math.max(.95,item?item.cardH*.61:1.5);margin=1.08;
     }else{
-      mode='front';elevation=VIEW_ELEVATION.front;fov=VIEW_FOV.front;
       margin=1.3;
     }
     const distance=fitDistance(radius,fov,margin);
-    const pose=poseFromOrbit(target,0,elevation,distance,fov);
+    return poseForView(target,distance,mode);
+  }
+
+  function poseForView(target,distance,mode=cameraState.mode){
+    const up=mode==='bird'?[0,0,-1]:[0,1,0];
+    const pose=poseFromOrbit(target,0,VIEW_ELEVATION[mode],distance,VIEW_FOV[mode],up);
     pose.mode=mode;
     return pose;
+  }
+
+  function colorNavDistance(mode){
+    return Math.max({bird:25,ground:28,front:26}[mode],23/camera.aspect);
   }
 
   function cameraPreset(mode,push=true){
@@ -1153,7 +1225,8 @@ function init(){
     const currentDistance=camera.position.distanceTo(cameraState.target);
     const oldBase=VIEW_BASE_DISTANCE[cameraState.mode]||VIEW_BASE_DISTANCE.ground;
     const zoomRatio=THREE.MathUtils.clamp(currentDistance/oldBase,.55,2.25);
-    const distance=VIEW_BASE_DISTANCE[mode]*zoomRatio;
+    const minimum=activeContentParent===colorNavParent?.id?colorNavDistance(mode):0;
+    const distance=Math.max(minimum,VIEW_BASE_DISTANCE[mode]*zoomRatio);
     const elevation=VIEW_ELEVATION[mode];
     const fov=VIEW_FOV[mode];
     const up=mode==='bird'?[0,0,-1]:[0,1,0];
@@ -1178,13 +1251,11 @@ function init(){
     if(!selectedId || !sceneObjects[selectedId]){showToast('请先选择一个空间对象');return;}
     focusObject(selectedId,true);
   }
-  function resetToGround(){
-    const pose=poseFromOrbit(defaultTarget,0,45,27,38);
-    pose.mode='ground';
+  function resetToDefaultView(){
     cameraStack.length=0;
     updateHistoryReadout();
-    moveCamera(finalizePose(pose),900,'ground',false);
-    showToast('已回到默认地面视角');
+    moveCamera(initialPose,900,initialPose.mode,false);
+    showToast('已回到默认视角');
   }
   function returnPrevious(){
     if(cameraStack.length){
@@ -1194,8 +1265,8 @@ function init(){
       updateHistoryReadout();
       showToast('已恢复上一个镜头状态');
     }else{
-      resetToGround();
-      showToast('历史镜头已到起点，返回默认地面视角');
+      resetToDefaultView();
+      showToast('历史镜头已到起点，返回默认视角');
     }
   }
   function setModeButtons(mode){
@@ -1215,10 +1286,11 @@ function init(){
     document.getElementById('viewReadout').textContent=({front:'FRONT',ground:'GROUND',bird:'BIRD'}[cameraState.mode]||'GROUND');
   }
 
-  const initialPose=poseFromOrbit(defaultTarget,cameraInitial.azimuth,cameraInitial.elevation,cameraInitial.distance,cameraInitial.fov);
+  const initialUp=cameraInitial.mode==='bird'?[0,0,-1]:[0,1,0];
+  const initialPose=poseFromOrbit(defaultTarget,cameraInitial.azimuth,cameraInitial.elevation,cameraInitial.distance,cameraInitial.fov,initialUp);
   initialPose.mode=cameraInitial.mode;
   applyPose(finalizePose(initialPose));
-  updateModeName('ground');
+  updateModeName(initialPose.mode);
 
     let activeChapter=Number.isInteger(INITIAL_STATE.activeChapter)?Math.max(0,Math.min(STORY_CHAPTERS.length-1,INITIAL_STATE.activeChapter)):0;
   let storyMode=INITIAL_STATE.storyMode||'browse';
@@ -1232,6 +1304,41 @@ function init(){
 function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||CONTENT_OBJECTS[0];}
   function findContentChild(parent,id){return parent&&parent.children?parent.children.find(item=>item.id===id):null;}
   function findContentBranch(child,id){return child&&child.branches?child.branches.find(item=>item.id===id):null;}
+  const motionShowcase=createPanelMotionShowcase(selectContentChild,selectContentParent,motionPanelLayout);
+  const mainlineIds=mainline.map(item=>item.parent.id);
+  const mainlinePrev=document.getElementById('mainlinePrev');
+  const mainlineNext=document.getElementById('mainlineNext');
+  mainlinePrev.onclick=()=>stepMainline(-1);
+  mainlineNext.onclick=()=>stepMainline(1);
+  const colorNavActions=document.getElementById('colorNavActions');
+  const colorNavPrev=document.getElementById('colorNavPrev');
+  const colorNavNext=document.getElementById('colorNavNext');
+  const colorNavReturn=document.getElementById('colorNavReturn');
+  const colorNavParent=CONTENT_OBJECTS.find(parent=>parent.kind==='color-navigation');
+  const colorLinks=colorNavConfig?.links??[];
+  const colorChapter=STORY_CHAPTERS.findIndex(chapter=>chapter.focus===colorNavParent?.focus);
+  function colorStep(direction){
+    const reverse=direction<0;
+    const edge=colorLinks.find(link=>link.kind==='main'&&(reverse?link.to:link.from)===activeContentChild);
+    return reverse?edge?.from:edge?.to;
+  }
+  function colorBranchReturn(){
+    return colorLinks.find(link=>link.kind==='branch'&&link.to===activeContentChild)?.from;
+  }
+  colorNavPrev.onclick=()=>{const id=colorStep(-1);if(id)selectContentChild(id);};
+  colorNavNext.onclick=()=>{const id=colorStep(1);if(id)selectContentChild(id);};
+  colorNavReturn.onclick=()=>{
+    const id=colorBranchReturn();
+    if(id){selectContentChild(id);colorNavNext.focus();}
+  };
+  document.getElementById('colorNavOverview').onclick=()=>selectContentParent(colorNavParent.id);
+
+  function stepMainline(step){
+    const index=mainlineIds.indexOf(activeContentParent);
+    const next=mainlineIds[index+step];
+    if(next)selectContentParent(next);
+  }
+  const motionContent=CONTENT_OBJECTS.find(item=>item.kind==='motion'&&item.focus==='motionPanel');
 
   function renderBottomContentNav(){
     const parent=findContentParent(activeContentParent);
@@ -1258,6 +1365,13 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const child=findContentChild(parent,activeContentChild);
     const branch=findContentBranch(child,activeContentBranch);
     const node=branch||child||parent;
+    const mainlineIndex=mainlineIds.indexOf(parent.id);
+    mainlinePrev.disabled=mainlineIndex<=0;
+    mainlineNext.disabled=mainlineIndex>=mainlineIds.length-1;
+    document.getElementById('mainlineCurrent').textContent=mainlineIndex<0?'连线示例':
+      (mainlineIndex+1)+' / '+mainlineIds.length+' · '+parent.label;
+    const motionChild=parent===motionContent&&selectedId===parent.focus&&!activeRelationExample?child:null;
+    motionShowcase.update(motionPanelLayout?motionContent:null,motionChild);
     const path=[parent.label,child?child.label:null,branch?branch.label:null].filter(Boolean).join(' / ');
     document.getElementById('contentPath').textContent=path;
     document.getElementById('contentTitle').textContent=node.label;
@@ -1295,6 +1409,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   function renderContentNavigation(){
     const left=document.getElementById('leftNavContent');
     const oldScroll=left.scrollTop;
+    const oldFocus=left.contains(document.activeElement)?document.activeElement.dataset:null;
     left.innerHTML='<div class="content-tree">'+CONTENT_OBJECTS.map(parent=>{
       const expanded=expandedContentParents.has(parent.id);
       const childMarkup=expanded?'<div class="content-tree-children">'+parent.children.map(child=>{
@@ -1328,11 +1443,36 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     renderBottomContentNav();
     updateNavigationActive();
     updateContentExplainer();
+    if(activeContentParent==='panel-motions'||activeContentParent===colorNavParent?.id){
+      const activeChild=left.querySelector('.content-tree-child.active');
+      const firstChild=left.querySelector(activeContentParent==='panel-motions'?'[data-content-child="motion-stack"]':'[data-content-child="color-overview"]');
+      (activeChild||firstChild)?.scrollIntoView({block:'nearest',inline:'nearest'});
+      if(oldFocus){
+        const replacement=[...left.querySelectorAll('button')].find(button=>
+          Object.keys(oldFocus).some(key=>button.dataset[key]===oldFocus[key]));
+        replacement?.focus({preventScroll:true});
+      }
+    }
   }
 
   function updateNavigationActive(){
+    const colorActive=activeContentParent===colorNavParent?.id;
+    colorNavigation?.select(colorActive?activeContentChild:null);
+    colorNavActions.hidden=!colorActive;
+    colorNavPrev.disabled=!colorStep(-1);
+    colorNavNext.disabled=!colorStep(1);
+    colorNavReturn.hidden=!colorBranchReturn();
+    for(const {id,node} of mainlineNodes){
+      const active=id===activeContentParent;
+      node.scale.setScalar(active?1.75:1);
+      node.material.color.setHex(active?0x218f80:0x26383b);
+    }
     document.querySelectorAll('[data-content-parent]').forEach(item=>item.classList.toggle('active',item.dataset.contentParent===activeContentParent));
-    document.querySelectorAll('[data-content-child]').forEach(item=>item.classList.toggle('active',item.dataset.contentChild===activeContentChild));
+    document.querySelectorAll('[data-content-child]').forEach(item=>{
+      const active=item.dataset.contentChild===activeContentChild;
+      item.classList.toggle('active',active);
+      if(active)item.setAttribute('aria-current','true');else item.removeAttribute('aria-current');
+    });
     document.querySelectorAll('[data-content-branch]').forEach(item=>item.classList.toggle('active',item.dataset.contentBranch===activeContentBranch));
     document.querySelectorAll('[data-toggle-parent]').forEach(item=>item.setAttribute('aria-expanded',String(expandedContentParents.has(item.dataset.toggleParent))));
   }
@@ -1395,6 +1535,24 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     }).join('');
   }
   function syncContentSelectionForSceneObject(id){
+    if(id===colorNavParent?.focus){
+      activeContentParent=colorNavParent.id;
+      activeContentChild=colorNavConfig.start;
+      activeContentBranch=null;
+      expandedContentParents.add(colorNavParent.id);
+      renderContentNavigation();
+      return;
+    }
+    if(id==='motionPanel'){
+      const parent=CONTENT_OBJECTS.find(item=>item.kind==='motion'&&item.focus===id);
+      if(!parent)return;
+      if(activeContentParent!==parent.id)activeContentChild=null;
+      activeContentParent=parent.id;
+      activeContentBranch=null;
+      expandedContentParents.add(parent.id);
+      renderContentNavigation();
+      return;
+    }
     for(const parent of CONTENT_OBJECTS){
       const child=parent.children.find(item=>item.sceneId===id);
       if(!child)continue;
@@ -1541,9 +1699,8 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     if(relation.focus&&sceneObjects[relation.focus])selectObject(relation.focus,true);
     setRelationExample(id);
     const target=new THREE.Vector3(relation.target[0],relation.target[1],relation.target[2]);
-    const pose=poseFromOrbit(target,0,45,relation.distance,38);
-    pose.mode='ground';
-    moveCamera(finalizePose(pose),1050,'ground',true);
+    const pose=poseForView(target,relation.distance);
+    moveCamera(pose,1050,pose.mode,true);
   }
 
   function selectContentParent(id){
@@ -1551,7 +1708,10 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     activeContentParent=parent.id;activeContentChild=null;activeContentBranch=null;
     expandedContentParents.add(parent.id);
     if(parent.kind==='relations')focusContentRelation(parent.defaultRelation||'serial');
-    else{setRelationExample(null);if(parent.focus)focusObject(parent.focus,true);}
+    else{
+      setRelationExample(null);
+      if(parent.focus)focusObject(parent.focus,true);
+    }
     renderContentNavigation();
   }
 
@@ -1559,11 +1719,16 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const parent=CONTENT_OBJECTS.find(item=>item.children.some(child=>child.id===id));
     if(!parent)return;
     const child=findContentChild(parent,id);
+    const needsMotionFocus=parent.kind==='motion'&&selectedId!==parent.focus;
     activeContentParent=parent.id;activeContentChild=child.id;activeContentBranch=null;
     expandedContentParents.add(parent.id);
     if(child.branches&&child.branches.length)expandedContentChildren.add(child.id);
     if(child.relation)focusContentRelation(child.relation);
-    else{setRelationExample(null);if(child.sceneId)focusObject(child.sceneId,true);}
+    else{
+      setRelationExample(null);
+      if(needsMotionFocus)focusObject(parent.focus,true);
+      else if(child.sceneId)focusObject(child.sceneId,true);
+    }
     renderContentNavigation();
   }
 
@@ -1635,11 +1800,6 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     document.getElementById('nextChapter').disabled=activeChapter===STORY_CHAPTERS.length-1;
     document.getElementById('prevChapter').style.opacity=activeChapter===0?'.45':'1';
     document.getElementById('nextChapter').style.opacity=activeChapter===STORY_CHAPTERS.length-1?'.45':'1';
-    chapterNodes.forEach((node,i)=>{
-      const active=i===activeChapter;
-      node.scale.setScalar(active?1.75:1);
-      if(node.material && node.material.color)node.material.color.setHex(active?0x218f80:0x26383b);
-    });
   }
 
   function setStoryMode(mode){
@@ -1673,11 +1833,8 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       geminiPedestal.revealed=true;
     }
     selectObject(chapter.focus);
-    const elevation={front:8,ground:45,bird:88}[chapter.view];
-    const up=chapter.view==='bird'?[0,0,-1]:[0,1,0];
-    const pose=poseFromOrbit(chapter.target,0,elevation,chapter.distance,chapter.fov,up);
-    pose.mode=chapter.view;
-    moveCamera(finalizePose(pose),motion.chapterMs,chapter.view,source!=='scroll');
+    const pose=poseForView(new THREE.Vector3(...chapter.target),chapter.distance);
+    moveCamera(pose,motion.chapterMs,pose.mode,source!=='scroll');
   }
 
   // ---------- SELECTION / CARD REVEAL ----------
@@ -1702,7 +1859,8 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     selectedId=id;
     const obj=sceneObjects[id];
     if(!preserveRelation)syncContentSelectionForSceneObject(id);
-    const objectChapter={audioPanel:0,speaker:0,barrier:1,llm:2,galleryPanel:3,claudePedestal:3,geminiPedestal:3}[id];
+    const objectChapter=(id===colorNavParent?.focus||obj.type==='color-nav-tile')&&colorChapter>=0?colorChapter:
+      {audioPanel:0,speaker:0,barrier:1,llm:2,galleryPanel:3,claudePedestal:3,geminiPedestal:3}[id];
     if(objectChapter!==undefined && activeChapter!==objectChapter){
       activeChapter=objectChapter;
       updateChapterUI();
@@ -1711,13 +1869,15 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const pickTitle={
       audioPanel:['声音输入知识面板','水平贴地面板，真实厚度、地面网格和章节轴处于同一透视空间。'],
       galleryPanel:['空间卡片展示面板','卡片底座与图片平面共享同一世界坐标；点击底座可触发展开动画。'],
+      motionPanel:['卡片与面板动画','九种动画共用一个画布位置。'],
       chapterAxis:['章节主轴','地面章节轴，具有空间节点、分支连接和 3D 箭头方块。'],
       speaker:['音效声波模块','白色实体模块，顶部有声波指示器，声波弧线沿世界空间传播。'],
       barrier:['音频输入阻断','红色竖直阻断模块，说明声音无法输入 LLM。'],
       llm:['LLM 模块','黑色实体模块，具有顶面、侧面和真实空间投影。'],
       claudePedestal:['Claude 图片底座','点击白色实体底座，图片卡片从插槽向上升起。'],
       geminiPedestal:['Gemini 图片底座','点击白色实体底座，图片卡片从插槽向上升起。']
-    }[id]||['空间对象','三维场景对象'];
+    }[id]||(id===colorNavParent?.focus?[colorNavParent.label,colorNavParent.desc]:
+      obj.type==='color-nav-tile'?[obj.group.userData.pick.title,obj.group.userData.pick.desc]:['空间对象','三维场景对象']);
     document.getElementById('selectionName').textContent=pickTitle[0];
     document.getElementById('selectionDesc').textContent=pickTitle[1];
     selectionHelper.setFromObject(obj.group);selectionHelper.visible=true;
@@ -1794,6 +1954,10 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     if(!state.moved){
       const picked=pickAt(e.clientX,e.clientY);
       if(picked){
+        if(picked.type==='mainline'){selectContentParent(picked.id);return;}
+        if(picked.type==='color-nav-tile'){selectContentChild(picked.id);return;}
+        const mainPanel=CONTENT_OBJECTS.find(item=>item.focus===picked.id&&mainlineIds.includes(item.id));
+        if(mainPanel){selectContentParent(mainPanel.id);return;}
         const now=performance.now();
         const isDouble=lastPick===picked.id && now-lastClick<380;
         if(picked.type==='relation'){
@@ -1848,7 +2012,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   document.querySelectorAll('[data-mode]').forEach(btn=>{
     btn.addEventListener('click',()=>cameraPreset(btn.dataset.mode,true));
   });
-  document.getElementById('resetBtn').addEventListener('click',resetToGround);
+  document.getElementById('resetBtn').addEventListener('click',resetToDefaultView);
   document.getElementById('previousBtn').addEventListener('click',returnPrevious);
   document.querySelectorAll('[data-story-mode]').forEach(btn=>{
     btn.addEventListener('click',()=>setStoryMode(btn.dataset.storyMode));
@@ -1878,7 +2042,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   document.getElementById('nextChapter').addEventListener('click',()=>goToChapter(activeChapter+1,'page'));
   window.addEventListener('keydown',e=>{
     if(groundControls.matches(':popover-open') || ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;
-    if(e.key==='0')resetToGround();
+    if(e.key==='0')resetToDefaultView();
     if(e.key.toLowerCase()==='n'){
       setNavigationLayout(navLayout==='hidden'?lastVisibleNavLayout:'hidden');
     }
@@ -1956,21 +2120,27 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       });
     });
     const pulse=reducedMotion.matches?.78:.78+Math.sin(performance.now()*.0018)*.12;
-    waveGroup.scale.set(pulse,1,pulse);
+    waveGroup.scale.x=waveGroup.scale.z=pulse;
   }
   function render(){
     requestAnimationFrame(render);
     const dt=clock.getDelta();
     animateCamera(performance.now());
+    colorNavigation?.animate(performance.now(),cameraState.mode,reducedMotion.matches);
     animateCards(dt);
     animateConnections(performance.now());
-    if(selectionHelper.visible && selectedId && sceneObjects[selectedId])selectionHelper.setFromObject(sceneObjects[selectedId].group);
+    const selected=sceneObjects[selectedId];
+    selectionHelper.visible=!!selected?.group.visible&&selectedId!==colorNavParent?.focus&&selected.type!=='color-nav-tile';
+    if(selectionHelper.visible)selectionHelper.setFromObject(selected.group);
     if(activeRelationEndpoints){
       const source=sceneObjects[activeRelationEndpoints.source],target=sceneObjects[activeRelationEndpoints.target];
-      if(source)relationSourceHelper.setFromObject(source.group);
-      if(target)relationTargetHelper.setFromObject(target.group);
+      relationSourceHelper.visible=!!source?.group.visible;
+      relationTargetHelper.visible=!!target?.group.visible;
+      if(relationSourceHelper.visible)relationSourceHelper.setFromObject(source.group);
+      if(relationTargetHelper.visible)relationTargetHelper.setFromObject(target.group);
     }
     renderer.render(scene,camera);
+    motionShowcase.project(camera,renderer.domElement);
   }
   render();
 

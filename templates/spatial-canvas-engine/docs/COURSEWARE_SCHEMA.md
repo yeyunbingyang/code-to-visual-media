@@ -2,7 +2,7 @@
 
 **Schema version:** 1  
 **Engine version:** V8.4.0  
-**Config file:** `courseware-data.js`
+**Config file:** `data/courseware-data.js`
 
 配置文件描述课件内容、对象关系、镜头和已注册对象的空间布局；Three.js 渲染、对象拾取、动画和 UI 仍由 `index.html` 引擎负责。
 
@@ -39,7 +39,7 @@ window.SPATIAL_COURSEWARE_CONFIG = {
 }
 ```
 
-`focus` 必须引用已注册场景对象；`target` 是世界坐标 `[x, y, z]`；`view` 使用 `front`、`ground` 或 `bird`。
+`focus` 必须引用已注册场景对象，`target` 是世界坐标 `[x, y, z]`。章节使用当前视角的仰角和视野，旧配置中的 `view` 与 `fov` 仍可保留。
 
 ## 3. 内容对象 contentObjects
 
@@ -73,6 +73,8 @@ window.SPATIAL_COURSEWARE_CONFIG = {
 - `id` 是导航标识，必须唯一。
 - `sceneId` 连接到引擎中已经注册的三维场景对象。
 - 当前 `sceneId` 不能自动生成任意新组件；新增组件仍需扩展引擎。
+
+动画面板使用 `kind: 'motion'` 和父项 `focus: 'motionPanel'`。子项使用 `motion` 指定已有演示，可选 `stack`、`flip`、`expand`、`assemble`、`split`、`float`、`slide`、`unfold`、`morph`。子项共享父项的空间锚点，`app/panel-motions.js` 管理演示内容与播放。
 
 ## 4. 关系图 relationGraph
 
@@ -112,7 +114,8 @@ serial: {
 ## 6. 空间布局 layout
 
 - `panels`：水平面板的位置、宽度、深度和标题。
-- `chapterAxis`：章节轴起止位置、节点和标签。
+- `chapterAxis`：画布主轴的基础位置。节点与连线端点按主面板的实际坐标生成。旧配置的 `chapterXs` 和 `tickLength` 可以保留。
+- `colorNavigation`：可选。 `start` 指定进入时选中的小面板，`tiles` 声明小面板标识、文案、颜色、相对坐标及组件类型，`links` 用小面板 ID 声明实线主线（`main`）或虚线分支（`branch`）。全局底板由 `panels.colorNavPanel` 指定。
 - `modules`：声音输入、阻断、LLM 模块的位置与聚焦中心。
 - `signalPath`：模块间信号线的位置偏移。
 - `cards`：图片卡片底座位置、名称、标签和强调色。

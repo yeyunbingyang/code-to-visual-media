@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>面板模板 · 空间课件</title>
+  <link rel="stylesheet" href="./panel-templates.css">
+  <script defer src="./panel-templates.js"></script>
+</head>
+<body>
+  <header class="top"><strong>面板模板</strong><a href="../../index.html">打开空间课件</a></header>
+  <main>
+    <aside aria-label="选择模板">
+      <h2>版式</h2>
+      <nav id="examples" aria-label="面板版式"></nav>
+    </aside>
+    <section class="workspace" aria-labelledby="templateTitle">
+      <header class="intro"><h1 id="templateTitle"></h1><p id="templateNote"></p></header>
+      <div id="canvas" class="canvas" aria-label="模板演示区"></div>
+      <footer class="controls">
+        <button id="prev" type="button">上一步</button>
+        <button id="reset" type="button">从头开始</button>
+        <button id="next" type="button">下一步</button>
+        <span id="step" role="status"></span>
+      </footer>
+    </section>
+  </main>
+  <dialog id="detail" aria-labelledby="detailTitle">
+    <form method="dialog"><button type="submit">返回面板</button></form>
+    <h2 id="detailTitle"></h2><div id="detailContent"></div>
+  </dialog>
+</body>
+</html>

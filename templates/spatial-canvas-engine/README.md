@@ -1,63 +1,57 @@
-# Spatial Canvas Engine
+# 空间课件
 
-**Version:** V8.4.0  
-**Type:** Data-driven interactive spatial teaching / visual storytelling template  
-**Runtime:** HTML + CSS + JavaScript + Three.js
+本目录的两个入口是 [主课件](index.html) 和本说明。
 
-V8.4.0 separates courseware content and layout data from the rendering engine. Chapters, content-object hierarchy, relationship graph, relation paths, camera start pose and registered scene anchors are maintained in `courseware-data.js`.
+## 打开课件
 
-## Files
-
-| File | Purpose |
-|---|---|
-| `index.html` | Three.js renderer, camera, navigation, interaction and animation engine |
-| `courseware-data.js` | Courseware metadata, chapters, content objects, relations and layout |
-| `COURSEWARE_SCHEMA.md` | Configuration schema and editing guide |
-| `FUNCTIONS.md` | Full product and functional specification |
-| `start.bat` | Windows local preview launcher |
-
-## Preview on Windows
-
-Double-click `start.bat`. The script starts a local Python HTTP server on port 8769 and opens the browser.
-
-Manual start:
+Windows 双击 [scripts/start.bat](scripts/start.bat)，或在本目录运行：
 
 ```bat
 py -m http.server 8769 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8769/`. Keep `index.html` and `courseware-data.js` in the same directory.
+打开 `http://127.0.0.1:8769/`。主课件需要支持 WebGL 的浏览器，并通过 jsDelivr 加载 Three.js。
 
-## Configurable
+## 文件放在哪里
 
-- Courseware metadata and initial navigation state.
-- Chapter titles, teaching text, order, focus target and camera settings.
-- Parent content objects, child components and sub-object branches.
-- Relationship types, semantic edges, endpoints and teaching explanations.
-- Relation path coordinates, labels, line styles, arrowheads and hubs.
-- Initial camera pose and registered panels, modules, cards and chapter axis layout.
+| 位置 | 用途 |
+| --- | --- |
+| `index.html` | 主课件入口，负责空间画布、视角、导航与交互 |
+| `README.md` | 启动方法、目录规范和文档导航 |
+| `app/` | 课件共用的脚本和样式 |
+| [data/courseware-data.js](data/courseware-data.js) | 章节、面板、关系、布局和镜头初始配置 |
+| [examples/panel-templates/](examples/panel-templates/index.html) | 六套独立面板示例，每套示例目录就近维护页面、脚本和样式 |
+| `docs/` | [实现架构](docs/ARCHITECTURE.md)、[配置字段](docs/COURSEWARE_SCHEMA.md)及[功能说明](docs/FUNCTIONS.md) |
+| `scripts/` | 启动及维护脚本 |
+| [archive/空间课件预览.html](archive/空间课件预览.html) | 较早版本的独立预览快照 |
 
-## Engine responsibilities
-
-Three.js scene construction, registered component geometry, materials, lighting, raycasting, camera transitions, selection, animation loops and UI behavior remain in `index.html`.
-
-V8.4.0 is data-driven for the current registered scene components; it is not yet a generic 3D scene editor or a GLB/GLTF asset manager.
-
-## Requirements
-
-- A modern browser with WebGL support.
-- Python launcher (`py`) for the Windows preview script.
-- Network access on first load because Three.js r160 is loaded from jsDelivr CDN.
-
-See `COURSEWARE_SCHEMA.md` for configuration fields and `FUNCTIONS.md` for the complete functional specification.
+新增共用逻辑放入 `app/`，课件内容与布局配置放入 `data/`。独立示例放入 `examples/<示例名>/`。需要共享的外置图片、字体或音效时，再建立 `assets/`。
 
 ## 空间动效与预览
+
+### 彩色空间导航
+
+主轴第四个节点进入「彩色空间导航」。按实线浏览「产品概览 → 功能路径 → 数据结果」，也可以从「功能路径」沿虚线打开「方案对比」，再用「返回功能路径」继续。点击彩色底座、侧栏子项或底部快捷入口时，说明区与选中状态同步。底部的「上一项」「下一项」只沿彩色面板的内部主线移动。
+
+鸟瞰适合看路径，地面和平视可观察立体底座与组件。切换视角保留所选面板，减少动态效果模式直接高亮。标题、位置、颜色与连线由 `data/courseware-data.js` 的 `layout.colorNavigation` 管理。
+
+「叠卡展开」「卡片翻转」「组件组装」使用面板内的浅浮雕动效。虚线槽位表示卡片的落点，卡片在同一面板上抬起、翻转或落位。切换鸟瞰与地面可从不同角度观察，减少动态效果模式直接呈现结果。
+
+[通用面板示例模板](examples/panel-templates/index.html)提供章节地图、双栏对照、并列展示、同刻度指标、问题到双分支、分步填充六种版式。可直接打开 HTML，或经本地服务访问 `/examples/panel-templates/`。通过上一步、下一步查看预留槽位和组件的出现顺序。
+
+复用时编辑 [panel-templates.js](examples/panel-templates/panel-templates.js) 顶部的 `panelTemplates` 数据。每个模板包含 `steps` 和一个或多个 `boards`。面板的 `slots` 可配置标题、说明、样例、详情和指标，`at` 指定出现的步骤（从 0 开始）。`link` 用于面板间说明，`takeaway` 用于整个面板的共同结论。
+
+主轴依次连接「音频输入链路 → 模型资料展示 → 卡片与面板动画 → 彩色空间导航」。点击面板或侧栏可聚焦，用顶部「上一面板」「下一面板」继续主线。全局地面和平视仅改变观看角度。
+
+音频输入链路在画布上展示声源、声波、信号阻断与 LLM 模块。模型资料展示使用两个空间底座，点击底座可升起或收回对应图片卡片。
+
+课件默认以鸟瞰打开。顶部主轴的节点按主面板的位置生成，连到各自面板上沿，点击可定位。动画面板从首屏起展示九种动画的总览。地面和平视由用户选择，导航时保持所选视角。点击缩略图或侧栏子项可查看演示。演示区随画布平移、缩放和切换视角，提供上一个、下一个、重播和返回总览。翻转、放大由演示卡片触发，方向滑入支持四个方向。
 
 | 组件 | 触发方式 | 动画行为 |
 | --- | --- | --- |
 | 图片底座 | 点击底座展开，再次点击收回 | 图片沿插槽升起，两层衬卡依次错开角度，收回时重新叠合 |
 | 关系路径 | 在对象树中选择关系示例 | 实线与虚线沿配置的路径展开，有向边的粒子沿曲线从起点移至终点 |
 | 关系讲解 | 选择一条边并播放讲解 | 当前边高亮，粒子沿该边移动，镜头聚焦对应端点 |
-| 章节镜头 | 在章节讲解模式切换章节 | 镜头沿平滑路径移至章节指定视角，图片章节同时展开卡片 |
+| 章节镜头 | 在章节讲解模式切换章节 | 镜头沿当前视角平滑移动至章节目标，图片章节同时展开卡片 |
 
-在 `index.html` 的 `motion` 中可调整卡片展开速度、连线绘制时长、粒子运行周期和章节镜头时长。路径与组件位置仍由 `courseware-data.js` 定义。系统启用“减少动态效果”时，镜头、卡片和连线直接进入目标状态，方向箭头保留。
+在 `index.html` 的 `motion` 中可调整卡片展开速度、连线绘制时长、粒子运行周期和章节镜头时长。路径与组件位置仍由 `data/courseware-data.js` 定义。系统启用“减少动态效果”时，镜头、卡片和连线直接进入目标状态，方向箭头保留。

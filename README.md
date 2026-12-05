@@ -87,15 +87,16 @@
 **Spatial Canvas Engine** 是一个基于 Three.js 的交互式三维空间课件与动画叙事模板。每个内容对象是一张由多个组件组成的特殊课件讲解页，导航采用“父级内容对象 → 组件子对象 → 子对象分支”三级结构，并提供串联、分支、并联、依赖和交叉关联的三维连线示例。
 
 - **在线源码入口：** [templates/spatial-canvas-engine](./templates/spatial-canvas-engine/)
-- **功能说明书：** [FUNCTIONS.md](./templates/spatial-canvas-engine/FUNCTIONS.md)
+- **课件主说明：** [README.md](./templates/spatial-canvas-engine/README.md)
+- **功能说明书：** [FUNCTIONS.md](./templates/spatial-canvas-engine/docs/FUNCTIONS.md)
 - **交互式 HTML：** [index.html](./templates/spatial-canvas-engine/index.html)
-- **Windows 启动脚本：** [start.bat](./templates/spatial-canvas-engine/start.bat)
+- **Windows 启动脚本：** [start.bat](./templates/spatial-canvas-engine/scripts/start.bat)
 
 ### 本地预览
 
 1. 克隆仓库。
 2. 进入 `templates/spatial-canvas-engine`。
-3. Windows 双击运行 `start.bat`，或在该目录执行 `py -m http.server 8769 --bind 127.0.0.1`。
+3. Windows 双击运行 `scripts/start.bat`，或在当前课件目录执行 `py -m http.server 8769 --bind 127.0.0.1`。
 4. 浏览器访问 `http://127.0.0.1:8769/`。
 
 模板通过 jsDelivr CDN 加载 Three.js，首次预览需要网络连接。详细概念、交互规则、技术结构和当前功能边界见模板功能说明书。
@@ -109,4 +110,4 @@
 
 - [内容对象模板](./templates/spatial-canvas-engine/)
 - [交互式 HTML](./templates/spatial-canvas-engine/index.html)
-- [功能说明书](./templates/spatial-canvas-engine/FUNCTIONS.md)
+- [功能说明书](./templates/spatial-canvas-engine/docs/FUNCTIONS.md)

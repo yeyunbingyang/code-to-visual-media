@@ -5,7 +5,8 @@ const STORY_CHAPTERS=[
     {part:'PART 01 / INPUT',title:'声音输入与问题',body:'声音很重要，但当前文本模型无法直接读取声音。先从输入端观察问题。',focus:'audioPanel',target:[-1.55,.25,.35],view:'ground',distance:24,fov:38},
     {part:'PART 02 / BLOCK',title:'音频信号被阻断',body:'信号链路在进入模型之前中断，声音无法沿当前路径传递。',focus:'barrier',target:[.05,1.0,.25],view:'front',distance:9.5,fov:34},
     {part:'PART 03 / MODEL',title:'LLM 的能力边界',body:'观察模型模块，理解文本输入与音频输入之间的能力边界。',focus:'llm',target:[4.1,.9,.25],view:'front',distance:10.5,fov:34},
-    {part:'PART 04 / EXPLORE',title:'空间资料与模型展示',body:'进入资料展示区域，展开图片卡片，补充外部知识与视觉材料。',focus:'galleryPanel',target:[11.15,.25,.35],view:'ground',distance:19,fov:38}
+    {part:'PART 04 / EXPLORE',title:'空间资料与模型展示',body:'进入资料展示区域，展开图片卡片，补充外部知识与视觉材料。',focus:'galleryPanel',target:[11.15,.25,.35],view:'ground',distance:19,fov:38},
+    {part:'PART 05 / NAVIGATION',title:'彩色空间导航',body:'沿实线依次查看产品概览、功能路径和数据结果。虚线通往方案对比分支。',focus:'colorNavPanel',target:[35.6,.25,.35],distance:27}
   ];
 const RELATION_EXAMPLES={
     serial:{id:'serial',label:'串联组合',meta:'SEQUENTIAL / A → B → C',sourceLabel:'声音输入组件',targetLabel:'信号阻断组件 → LLM 模型组件',direction:'→ 单向顺序传递',kind:'SERIAL · 顺序流程',lineStyle:'实线 + 方向箭头',desc:'多个内容对象按照先后顺序连接，前一个对象的输出进入下一个对象。适合解释流程、步骤和因果链。',focus:'speaker',target:[-.3,1.2,.25],distance:18,points:['声音输入 → 信号阻断 → LLM 模型，形成单一路径。','实线与箭头共同表达方向和先后顺序。','适合流程讲解、处理管线和阶段递进。']},
@@ -14,6 +15,17 @@ const RELATION_EXAMPLES={
     dependency:{id:'dependency',label:'依赖关联',meta:'DEPENDENCY / DASHED LINK',sourceLabel:'问题知识面板',targetLabel:'LLM 模型能力说明',direction:'┄ 非流程型关联',kind:'DEPENDENCY · 说明依赖',lineStyle:'虚线 + 关系标签',desc:'使用虚线表达说明、引用或依赖关系。它与顺序流程不同，不代表对象之间一定发生数据传递。',focus:'llm',target:[1.1,1.0,.2],distance:20,points:['知识面板与模型对象之间建立说明关联。','虚线用于区别主流程的实线连接。','适合补充说明、引用、约束和依赖关系。']},
     cross:{id:'cross',label:'交叉关联',meta:'CROSS-LINK / MANY-TO-MANY',sourceLabel:'音频输入链路',targetLabel:'模型资料展示及其子对象',direction:'⤢ 跨父级引用',kind:'CROSS-LINK · 交叉引用',lineStyle:'跨区域虚线 + 标签',desc:'不同内容对象之间建立跨层级的交叉引用。它可以连接非相邻对象，但需要通过颜色、线型和标签避免关系混淆。',focus:'llm',target:[3.4,1.1,.2],distance:22,points:['连接跨区域、跨父对象的内容节点。','使用虚线或不同颜色区分交叉引用。','适合知识关联、概念映射和多对象引用。']}
   };
+const PANEL_MOTIONS=[
+  ['stack','叠卡展开','Stack Reveal','三张叠放的卡片依次展开，露出各自的标题。'],
+  ['flip','卡片翻转','Card Flip','点击卡片，在摘要和背面详情之间切换。'],
+  ['expand','卡片放大','Card Expand','点击摘要卡片展开详情，再次点击收回。'],
+  ['assemble','组件组装','Card Assemble','摘要、图表和操作区从不同方向汇入完整面板。'],
+  ['split','面板拆分','Card Split','总览面板展开为三张详情卡。'],
+  ['float','轻微悬浮','Floating','观察卡片与阴影的轻微变化。'],
+  ['slide','方向滑入','Slide In','选择方向，观察卡片进入演示区。'],
+  ['unfold','多层展开','Layer Unfold','封面、摘要和详情依次揭开。'],
+  ['morph','形态渐变','Morphing','卡片保持同一个标题，依次变为横向信息条和详情布局。']
+];
 const CONTENT_OBJECTS=[
     {
       id:'audio-flow',icon:'01',label:'音频输入链路',meta:'SPECIAL COURSEWARE PAGE',kind:'page',focus:'audioPanel',chapter:0,
@@ -97,11 +109,44 @@ const RELATION_GRAPH={
       {id:'cross-barrier-gemini',relationId:'cross',source:'barrier',target:'geminiPedestal',label:'信号阻断 ↗ Gemini 资料',explanation:'信号阻断组件关联到 Gemini 资料卡片，展示另一条跨对象引用路径。'}
     ]
   };
+// 末尾追加动画面板，保留现有内容对象的顺序。
+CONTENT_OBJECTS.push({
+  id:'panel-motions',icon:'04',label:'卡片与面板动画',meta:'九种动画演示',kind:'motion',focus:'motionPanel',
+  desc:'选择一项动画，观察卡片或面板如何改变布局、形态和内容。',
+  children:PANEL_MOTIONS.map(([motion,label,meta,desc])=>({id:'motion-'+motion,motion,label,meta,desc}))
+});
+
+const COLOR_NAVIGATION={
+  start:'color-overview',
+  tiles:[
+    {id:'color-overview',label:'产品概览',desc:'访客登记台用一个入口收集到访信息，并让前台及时收到通知。',points:['访客扫码开始登记。','确认后向接待人发送到访通知。'],kind:'cards',x:-4.85,z:1.25,color:'#f3a491'},
+    {id:'color-path',label:'功能路径',desc:'从提交登记到发出到访通知，共有三个步骤。',points:['扫码填写。','核对并提交。','通知接待人。'],kind:'steps',x:0,z:1.25,color:'#80cdbd'},
+    {id:'color-compare',label:'方案对比',desc:'对照人工登记与自助登记。两种方案都保留前台接管入口。',points:['人工登记适合临时或复杂来访。','自助登记适合有预约的常规来访。'],kind:'compare',x:0,z:-1.65,color:'#c5b6ef'},
+    {id:'color-results',label:'数据结果',desc:'示例柱图表示三个时段的登记量。数值为演示数据。',points:['上午 18 次。','午间 27 次。','下午 40 次。'],kind:'bars',x:4.85,z:1.25,color:'#9ac9ee'}
+  ],
+  links:[
+    {from:'color-overview',to:'color-path',kind:'main'},
+    {from:'color-path',to:'color-results',kind:'main'},
+    {from:'color-path',to:'color-compare',kind:'branch'}
+  ]
+};
+CONTENT_OBJECTS.push({
+  id:'color-navigation',icon:'05',label:'彩色空间导航',meta:'三步主线 · 一个分支',kind:'color-navigation',focus:'colorNavPanel',
+  desc:'点击彩色面板查看访客登记示例。实线表示讲解顺序，虚线表示可选分支。',
+  children:COLOR_NAVIGATION.tiles.map(tile=>({
+    id:tile.id,sceneId:tile.id,label:tile.label,desc:tile.desc,points:tile.points,
+    meta:tile.kind==='compare'?'可选分支':'讲解主线',icon:'●'
+  }))
+});
+
 const COURSEWARE_LAYOUT = {
   panels:{
     audioPanel:{id:'audioPanel',x:-1.55,z:.35,width:15.4,depth:8.2,title:'好音效很重要 · 但 LLM 无法读取声音',center:[-1.55,.2,.35]},
-    galleryPanel:{id:'galleryPanel',x:11.15,z:.35,width:8.9,depth:8.2,title:'空间卡片 · 点击底座展开',center:[11.15,.2,.35]}
+    galleryPanel:{id:'galleryPanel',x:11.15,z:.35,width:8.9,depth:8.2,title:'空间卡片 · 点击底座展开',center:[11.15,.2,.35]},
+    motionPanel:{id:'motionPanel',x:22,z:.35,width:9,depth:6,title:'卡片与面板动画',center:[22,.2,.35]},
+    colorNavPanel:{id:'colorNavPanel',x:35.6,z:.35,width:15,depth:8,title:'彩色空间导航',center:[35.6,.2,.35]}
   },
+  colorNavigation:COLOR_NAVIGATION,
   chapterAxis:{id:'chapterAxis',startX:-10.8,endX:16.2,z:-5,lineY:.23,nodeY:.27,tickLength:.95,labelY:.78,labelZOffset:-.1,arrowY:.35,chapterXs:[-8.5,-1.2,7,14.4],center:[2,.25,-5]},
   modules:{
     speaker:{id:'speaker',position:[-5.5,.19,.25],center:[-5.5,.95,.25],labelOffset:[0,1.48,0]},
@@ -144,7 +189,7 @@ const RELATION_LAYOUTS={
     {edgeId:'cross-barrier-gemini',points:[[.05,1.1,.25],[2.8,2.95,-.6],[8,2.95,-.6],[13,2,.55]],color:0xd16b55,label:'交叉关联',labelPosition:[8,3.45,-.55],dashed:true,directed:false}
   ]}
 };
-const COURSEWARE_CAMERA={initial:{target:[2.8,.25,.1],azimuth:0,elevation:45,distance:27,fov:38,mode:'ground'}};
+const COURSEWARE_CAMERA={initial:{target:[9.5,.25,.1],azimuth:0,elevation:88,distance:48,fov:42,mode:'bird'}};
 global.SPATIAL_COURSEWARE_CONFIG={
  schemaVersion:1,configVersion:'1.0.0',
  meta:{id:'audio-input-and-model-capabilities',title:'音频输入与模型能力边界',description:'以音频输入、信号阻断、LLM 能力边界和模型资料展示为例的空间课件。',language:'zh-CN'},

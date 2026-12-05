@@ -20,8 +20,7 @@ window.SPATIAL_COURSEWARE_CONFIG = {
   relationExamples: {},
   contentObjects: [],
   relationGraph: {},
-  relationLayouts: {},
-  multimedia: { title, description, video, poster, videoLabel, code, timing }
+  relationLayouts: {}
 };
 ```
 
@@ -77,14 +76,6 @@ window.SPATIAL_COURSEWARE_CONFIG = {
 
 动画面板使用 `kind: 'motion'` 和父项 `focus: 'motionPanel'`。子项使用 `motion` 指定已有演示，可选 `stack`、`flip`、`expand`、`assemble`、`split`、`float`、`slide`、`unfold`、`morph`。子项共享父项的空间锚点，`app/panel-motions.js` 管理演示内容与播放。
 
-### 视觉组件与动效
-
-`data/visual-lessons.js` 声明三块板面的标识、标题、主轴位置、组和演示参数。`kind: 'visual-lesson'` 的父项共享一个空间锚点，组件库和动画通过子对象与分支选择具体实例，组合演示直接选择子对象。组件类型由 `app/visual-components.js` 注册；同一类型可接受不同样本和分组内容。
-
-### 多媒体面板
-
-`multimedia.code` 由 `[阶段标题, 代码]` 组成。`timing` 中的 `leadIn`、`sentAt`、`arrivedAt` 和 `stages` 均使用毫秒。阶段项为 `[开始时间, 状态文字, 代码索引]`，按时间升序排列。板面保持现有的 `multimediaPanel` 锚点。
-
 ## 4. 关系图 relationGraph
 
 ```js
@@ -138,7 +129,7 @@ serial: {
 ## 8. 当前边界
 
 - 新增任意 3D 几何组件仍需在引擎中编写构建逻辑。
-- 当前组件注册表服务于主课件的视觉组件与动效。GLB / GLTF 导入、材质编辑和骨骼动画仍属于架构边界。
+- GLB / GLTF 导入、材质编辑、骨骼动画和通用组件注册中心尚未实现。
 - 图片资源仍由当前示例引擎代码提供，尚未迁移为独立资源清单。
 - 关系路径坐标需要在配置中维护，当前没有自动避障或自动布线。
 

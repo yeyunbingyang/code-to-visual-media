@@ -146,31 +146,8 @@ CONTENT_OBJECTS.push({
   points:['播放或拖动视频时，代码与指标同步。','数据来自当前课件的信号演示。'],children:[]
 });
 
-const visualLessons = global.SPATIAL_VISUAL_LESSONS;
-const visualPanels = {};
-if (visualLessons) {
-  for (const [id, focus, label, x, desc] of visualLessons.panels) {
-    const combination = id === 'visual-combinations';
-    const groups = id === 'visual-library' ? visualLessons.library : visualLessons.animations;
-    const children = combination ? visualLessons.combinations.map(([key, title, description]) => ({
-      id: id + '-' + key, label: title, meta: '四步演示', desc: description
-    })) : groups.map(([group, title, entries]) => ({
-      id: id + '-' + group, label: title, meta: entries.length + ' 项', desc: '查看' + title + '中的演示。',
-      branches: entries.map(([key, title, componentOrDescription, description]) => ({
-        id: id + '-' + group + '-' + key, label: title, desc: description || componentOrDescription
-      }))
-    }));
-    CONTENT_OBJECTS.push({ id, focus, label, desc, meta: desc, icon: String(CONTENT_OBJECTS.length + 1).padStart(2, '0'), kind: 'visual-lesson', children });
-    STORY_CHAPTERS.push({
-      part: 'PART ' + String(STORY_CHAPTERS.length + 1).padStart(2, '0'),
-      title: label, body: desc, focus, target: [x, .25, .35], distance: 30
-    });
-    visualPanels[focus] = { id: focus, x, z: .35, width: 15.2, depth: 8.82, title: label, center: [x, .2, .35] };
-  }
-}
 const COURSEWARE_LAYOUT = {
   panels:{
-    ...visualPanels,
     audioPanel:{id:'audioPanel',x:-1.55,z:.35,width:15.4,depth:8.2,title:'好音效很重要 · 但 LLM 无法读取声音',center:[-1.55,.2,.35]},
     galleryPanel:{id:'galleryPanel',x:11.15,z:.35,width:8.9,depth:8.2,title:'空间卡片 · 点击底座展开',center:[11.15,.2,.35]},
     motionPanel:{id:'motionPanel',x:22,z:.35,width:9,depth:6,title:'卡片与面板动画',center:[22,.2,.35]},

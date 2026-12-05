@@ -549,7 +549,7 @@ main 分支已经具备值得保留的基础，不应推倒重写。
 
 V9.0.0 已建立面板对象交互概念原型，用于验证水平面板序列、鸟瞰默认、导航、组件分支、五类关系、平移缩放与示例动画。该 HTML 原型采用 HTML / CSS / JavaScript / SVG，不代表最终 Three.js 引擎已经完成改造。
 
-- [V9.0.0 在线预览]( https://htmlpreview.github.io/?https://github.com/yeyunbingyang/code-to-visual-media/blob/design/panel-first-spatial-canvas/templates/spatial-canvas-engine/previews/v9.0.0-panel-object-preview.html )
+- [V9.0.0 在线预览](https://htmlpreview.github.io/?https://github.com/yeyunbingyang/code-to-visual-media/blob/design/panel-first-spatial-canvas/templates/spatial-canvas-engine/previews/v9.0.0-panel-object-preview.html)
 - [V9.0.0 原型 HTML](./previews/v9.0.0-panel-object-preview.html)
 - [V9.0.0 阶段说明](./V9.0.0_PANEL_OBJECT_PREVIEW.md)
 - [项目记忆与固定交付规范](./PROJECT_MEMORY.md)

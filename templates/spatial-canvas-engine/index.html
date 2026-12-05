@@ -329,6 +329,7 @@ body[data-ground-theme=dark] .topbar{background:rgba(24,42,49,.68)}
 </style>
 <link rel="stylesheet" href="./app/panel-motions.css">
 <link rel="stylesheet" href="./app/multimedia-panel.css">
+<link rel="stylesheet" href="./app/panel-composition.css">
 </head>
 <body>
 <div id="stage" aria-label="三维空间画布"></div>
@@ -521,6 +522,7 @@ if(!window.THREE){
 <script src="./app/panel-motions.js"></script>
 <script src="./app/color-navigation.js"></script>
 <script src="./app/multimedia-panel.js"></script>
+<script src="./app/panel-composition.js"></script>
 <script>
 (() => {
 'use strict';
@@ -556,10 +558,18 @@ function validateCoursewareConfig(config){
    errors.push('彩色导航连线端点无效');
   }
  }
- const contentIds=new Set();
+ const contentIds=new Set(),compositionFocuses=new Set();
+ const regularFocuses=new Set(config.contentObjects.filter(item=>item.kind!=='composition').map(item=>item.focus));
  config.contentObjects.forEach(parent=>{
   if(!parent.id||contentIds.has(parent.id))errors.push('父级 ID 缺失或重复：'+(parent.id||'(empty)'));else contentIds.add(parent.id);
   if(parent.focus&&!sceneIds.has(parent.focus))errors.push('父级 focus 不存在：'+parent.focus);
+  if(parent.kind==='composition'){
+   const compositionErrors=validatePanelComposition(parent,config.layout.panels[parent.focus]);
+   errors.push(...compositionErrors);
+   if(regularFocuses.has(parent.focus)||compositionFocuses.has(parent.focus))errors.push('组合面板底板重复使用：'+parent.focus);
+   compositionFocuses.add(parent.focus);
+   if(compositionErrors.length)return;
+  }
   (parent.children||[]).forEach(child=>{
    if(!child.id||contentIds.has(child.id))errors.push('子对象 ID 缺失或重复：'+(child.id||'(empty)'));else contentIds.add(child.id);
    if(child.sceneId&&!sceneIds.has(child.sceneId))errors.push('子对象 sceneId 不存在：'+child.sceneId);
@@ -779,7 +789,7 @@ function init(){
   }
 
   // ---------- GROUND PANELS ----------
-  function createGroundPanel(id,cx,cz,w,d,titleText){
+  function createGroundPanel(id,cx,cz,w,d,titleText,showTitle=true){
     const group=new THREE.Group();group.position.set(cx,0,cz);scene.add(group);
     const geometry=new THREE.ExtrudeGeometry(roundedShape(w,d,.22),{
       depth:.17,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.035,bevelThickness:.025,curveSegments:10
@@ -792,14 +802,16 @@ function init(){
     const localGrid=new THREE.GridHelper(Math.max(w,d)-.8,Math.round(Math.max(w,d)*2),0xc1d1cc,0xe0e8e4);
     localGrid.position.set(0,.198,0);localGrid.material.transparent=true;localGrid.material.opacity=.44;
     localGrid.material.depthWrite=false;group.add(localGrid);
-    const titleTex=makeCanvasTexture((ctx,cw,ch)=>{
-      ctx.clearRect(0,0,cw,ch);
-      ctx.textAlign='left';ctx.textBaseline='middle';
-      ctx.font='900 82px "Microsoft YaHei","PingFang SC",Arial,sans-serif';
-      ctx.fillStyle='#18292d';ctx.fillText(titleText,28,ch/2,cw-56);
-    },1800,260);
-    const titleMesh=new THREE.Mesh(new THREE.PlaneGeometry(w*.84,.62),new THREE.MeshBasicMaterial({map:titleTex,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
-    titleMesh.rotation.x=-Math.PI/2;titleMesh.position.set(-w*.02,.205,-d*.37);group.add(titleMesh);
+    if(showTitle){
+      const titleTex=makeCanvasTexture((ctx,cw,ch)=>{
+        ctx.clearRect(0,0,cw,ch);
+        ctx.textAlign='left';ctx.textBaseline='middle';
+        ctx.font='900 82px "Microsoft YaHei","PingFang SC",Arial,sans-serif';
+        ctx.fillStyle='#18292d';ctx.fillText(titleText,28,ch/2,cw-56);
+      },1800,260);
+      const titleMesh=new THREE.Mesh(new THREE.PlaneGeometry(w*.84,.62),new THREE.MeshBasicMaterial({map:titleTex,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
+      titleMesh.rotation.x=-Math.PI/2;titleMesh.position.set(-w*.02,.205,-d*.37);group.add(titleMesh);
+    }
     addPick(group,'panel',id,titleText,'水平知识面板，具有真实几何厚度，贴地放置并接受对象投影。');
     return group;
   }
@@ -814,9 +826,15 @@ function init(){
   const colorNavPanel=colorNavBoard&&createGroundPanel(colorNavBoard.id,colorNavBoard.x,colorNavBoard.z,colorNavBoard.width,colorNavBoard.depth,colorNavBoard.title);
   const multimediaLayout=SCENE_LAYOUT.panels.multimediaPanel;
   const multimediaBoard=multimediaLayout&&createGroundPanel(multimediaLayout.id,multimediaLayout.x,multimediaLayout.z,multimediaLayout.width,multimediaLayout.depth,multimediaLayout.title);
+  const compositionBoards=new Map(CONTENT_OBJECTS.filter(parent=>parent.kind==='composition').map(parent=>{
+    const layout=SCENE_LAYOUT.panels[parent.focus];
+    const group=createGroundPanel(layout.id,layout.x,layout.z,layout.width,layout.depth,layout.title||parent.label,false);
+    return [parent.focus,{parent,layout,group,center:new THREE.Vector3(...layout.center),type:'ground'}];
+  }));
   const colorNavConfig=SCENE_LAYOUT.colorNavigation;
   const colorNavigation=createColorNavigation({THREE,scene,board:colorNavBoard,config:colorNavConfig,addBox,addPick,makeGroundLabel,makeSprite});
-  const mainline=CONTENT_OBJECTS.filter(parent=>parent.kind!=='relations'&&['audioPanel','galleryPanel','motionPanel','colorNavPanel','multimediaPanel'].includes(parent.focus))
+  const mainline=CONTENT_OBJECTS.filter(parent=>parent.kind==='composition'||(parent.kind!=='relations'&&
+    ['audioPanel','galleryPanel','motionPanel','colorNavPanel','multimediaPanel'].includes(parent.focus)))
     .map(parent=>({parent,layout:SCENE_LAYOUT.panels[parent.focus]}))
     .filter(item=>item.layout)
     .sort((a,b)=>a.layout.x-b.layout.x);
@@ -824,6 +842,7 @@ function init(){
   const mainlineMaterial=new THREE.LineBasicMaterial({color:0x588f80});
   for(let index=1;index<mainlinePanels.length;index++){
     const from=mainlinePanels[index-1],to=mainlinePanels[index];
+    if(compositionBoards.has(from.id)||compositionBoards.has(to.id))continue;
     const start=from.x+from.width/2+.07,end=to.x-to.width/2-.07;
     if(end<=start)continue;
     const arrow=Math.min(.28,(end-start)/3);
@@ -973,6 +992,7 @@ function init(){
 
   // The two panels and their spatial anchors are selectable as a hierarchy.
   const sceneObjects={
+    ...Object.fromEntries(compositionBoards),
     ...(multimediaBoard&&{multimediaPanel:{group:multimediaBoard,center:new THREE.Vector3(...multimediaLayout.center),type:'ground'}}),
     ...(colorNavPanel&&{colorNavPanel:{group:colorNavPanel,center:new THREE.Vector3(...colorNavBoard.center),type:'ground'}}),
     ...colorNavigation?.objects,
@@ -1189,6 +1209,7 @@ function init(){
     const obj=sceneObjects[id];
     if(!obj)return null;
     const mode=cameraState.mode;
+    if(compositionBoards.has(id))return poseForView(obj.center,compositionDistance(id,mode),mode);
     if(id==='motionPanel'){
       return poseForView(obj.center,16,mode);
     }
@@ -1233,6 +1254,11 @@ function init(){
     return Math.max({bird:25,ground:28,front:26}[mode],23/camera.aspect);
   }
 
+  function compositionDistance(id,mode){
+    const {width,depth}=compositionBoards.get(id).layout;
+    return Math.max(width*({bird:1.92,ground:1.96,front:1.7}[mode]),depth*2,width*1.65/camera.aspect);
+  }
+
   function cameraPreset(mode,push=true){
     if(!['front','ground','bird'].includes(mode))return;
     if(transition)transition=null;
@@ -1241,7 +1267,8 @@ function init(){
     const oldBase=VIEW_BASE_DISTANCE[cameraState.mode]||VIEW_BASE_DISTANCE.ground;
     const zoomRatio=THREE.MathUtils.clamp(currentDistance/oldBase,.55,2.25);
     const minimum=activeContentParent===colorNavParent?.id?colorNavDistance(mode):0;
-    const distance=Math.max(minimum,VIEW_BASE_DISTANCE[mode]*zoomRatio);
+    const distance=compositionBoards.has(selectedId)&&findContentParent(activeContentParent).kind==='composition'
+      ?compositionDistance(selectedId,mode):Math.max(minimum,VIEW_BASE_DISTANCE[mode]*zoomRatio);
     const elevation=VIEW_ELEVATION[mode];
     const fov=VIEW_FOV[mode];
     const up=mode==='bird'?[0,0,-1]:[0,1,0];
@@ -1322,6 +1349,16 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   const motionShowcase=createPanelMotionShowcase(selectContentChild,selectContentParent,motionPanelLayout);
   const multimediaShowcase=createMultimediaPanel(multimediaLayout);
   const multimediaParent=CONTENT_OBJECTS.find(parent=>parent.kind==='multimedia');
+  const compositionPanels=new Map([...compositionBoards.values()].map(({parent,layout,group})=>{
+    function setBoardExpansion(progress){
+      const depthScale=.34+.66*progress;
+      group.scale.set(.56+.44*progress,1,depthScale);
+      // 展开或收拢时固定靠近章节轴的边，连接点沿用完整底板的坐标。
+      group.position.z=layout.z-layout.depth*(1-depthScale)/2;
+    }
+    return [parent.id,createPanelComposition(parent,layout,{selectParent:selectContentParent,selectChild:selectContentChild,
+      selectBranch:selectContentBranch,reducedMotion,setBoardExpansion})];
+  }));
   const mainlineIds=mainline.map(item=>item.parent.id);
   const mainlinePrev=document.getElementById('mainlinePrev');
   const mainlineNext=document.getElementById('mainlineNext');
@@ -1416,6 +1453,10 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const branch=findContentBranch(child,activeContentBranch);
     const node=branch||child||parent;
     multimediaShowcase?.setActive(parent===multimediaParent);
+    for(const [id,panel] of compositionPanels){
+      const active=id===parent.id;
+      panel.render(active,active?(child||null):null,active?(branch||null):null);
+    }
     const mainlineIndex=mainlineIds.indexOf(parent.id);
     mainlinePrev.disabled=mainlineIndex<=0;
     mainlineNext.disabled=mainlineIndex>=mainlineIds.length-1;
@@ -1494,10 +1535,11 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     renderBottomContentNav();
     updateNavigationActive();
     updateContentExplainer();
-    if(activeContentParent==='panel-motions'||activeContentParent===colorNavParent?.id||activeContentParent===multimediaParent?.id){
+    if(compositionPanels.has(activeContentParent)||activeContentParent==='panel-motions'||activeContentParent===colorNavParent?.id||activeContentParent===multimediaParent?.id){
       const activeChild=left.querySelector('.content-tree-child.active');
-      const firstChild=left.querySelector(activeContentParent==='panel-motions'?'[data-content-child="motion-stack"]':'[data-content-child="color-overview"]');
-      (activeChild||firstChild||left.querySelector('.content-tree-parent.active'))?.scrollIntoView({block:'nearest',inline:'nearest'});
+      const firstChild=compositionPanels.has(activeContentParent)?null:
+        left.querySelector(activeContentParent==='panel-motions'?'[data-content-child="motion-stack"]':'[data-content-child="color-overview"]');
+      (left.querySelector('.content-tree-branch.active')||activeChild||firstChild||left.querySelector('.content-tree-parent.active'))?.scrollIntoView({block:'nearest',inline:'nearest'});
       if(oldFocus){
         const replacement=[...left.querySelectorAll('button')].find(button=>
           Object.keys(oldFocus).some(key=>button.dataset[key]===oldFocus[key]));
@@ -1586,6 +1628,14 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     }).join('');
   }
   function syncContentSelectionForSceneObject(id){
+    if(compositionBoards.has(id)){
+      const {parent}=compositionBoards.get(id);
+      if(activeContentParent!==parent.id){activeContentChild=null;activeContentBranch=null;}
+      activeContentParent=parent.id;
+      expandedContentParents.add(parent.id);
+      renderContentNavigation();
+      return;
+    }
     if(id===multimediaParent?.focus){
       activeContentParent=multimediaParent.id;
       activeContentChild=null;
@@ -1763,12 +1813,13 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
 
   function selectContentParent(id){
     const parent=findContentParent(id);
+    const sameComposition=parent.kind==='composition'&&activeContentParent===parent.id&&selectedId===parent.focus;
     activeContentParent=parent.id;activeContentChild=null;activeContentBranch=null;
     expandedContentParents.add(parent.id);
     if(parent.kind==='relations')focusContentRelation(parent.defaultRelation||'serial');
     else{
       setRelationExample(null);
-      if(parent.focus)focusObject(parent.focus,true);
+      if(parent.focus&&!sameComposition)focusObject(parent.focus,true);
     }
     renderContentNavigation();
   }
@@ -1777,14 +1828,14 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const parent=CONTENT_OBJECTS.find(item=>item.children.some(child=>child.id===id));
     if(!parent)return;
     const child=findContentChild(parent,id);
-    const needsMotionFocus=parent.kind==='motion'&&selectedId!==parent.focus;
+    const needsParentFocus=(parent.kind==='motion'||parent.kind==='composition')&&selectedId!==parent.focus;
     activeContentParent=parent.id;activeContentChild=child.id;activeContentBranch=null;
     expandedContentParents.add(parent.id);
     if(child.branches&&child.branches.length)expandedContentChildren.add(child.id);
     if(child.relation)focusContentRelation(child.relation);
     else{
       setRelationExample(null);
-      if(needsMotionFocus)focusObject(parent.focus,true);
+      if(needsParentFocus)focusObject(parent.focus,true);
       else if(child.sceneId)focusObject(child.sceneId,true);
     }
     renderContentNavigation();
@@ -1804,7 +1855,8 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     expandedContentParents.add(parent.id);
     expandedContentChildren.add(child.id);
     setRelationExample(null);
-    if(branch.sceneId||child.sceneId)focusObject(branch.sceneId||child.sceneId,true);
+    if(parent.kind==='composition'&&selectedId!==parent.focus)focusObject(parent.focus,true);
+    else if(branch.sceneId||child.sceneId)focusObject(branch.sceneId||child.sceneId,true);
     renderContentNavigation();
   }
 
@@ -1891,7 +1943,8 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       geminiPedestal.revealed=true;
     }
     selectObject(chapter.focus);
-    const pose=poseForView(new THREE.Vector3(...chapter.target),chapter.distance);
+    const distance=compositionBoards.has(chapter.focus)?compositionDistance(chapter.focus,cameraState.mode):chapter.distance;
+    const pose=poseForView(new THREE.Vector3(...chapter.target),distance);
     moveCamera(pose,motion.chapterMs,pose.mode,source!=='scroll');
   }
 
@@ -1922,7 +1975,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     selectedId=id;
     const obj=sceneObjects[id];
     if(!preserveRelation)syncContentSelectionForSceneObject(id);
-    const objectChapter=id===multimediaParent?.focus?STORY_CHAPTERS.findIndex(chapter=>chapter.focus===id):
+    const objectChapter=id===multimediaParent?.focus||compositionBoards.has(id)?STORY_CHAPTERS.findIndex(chapter=>chapter.focus===id):
       (id===colorNavParent?.focus||obj.type==='color-nav-tile')&&colorChapter>=0?colorChapter:
       {audioPanel:0,speaker:0,barrier:1,llm:2,galleryPanel:3,claudePedestal:3,geminiPedestal:3}[id];
     if(objectChapter!==undefined && objectChapter>=0 && activeChapter!==objectChapter){
@@ -1941,7 +1994,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       llm:['LLM 模块','黑色实体模块，具有顶面、侧面和真实空间投影。'],
       claudePedestal:['Claude 图片底座','点击白色实体底座，图片卡片从插槽向上升起。'],
       geminiPedestal:['Gemini 图片底座','点击白色实体底座，图片卡片从插槽向上升起。']
-    }[id]||(id===colorNavParent?.focus?[colorNavParent.label,colorNavParent.desc]:
+    }[id]||(compositionBoards.has(id)?[obj.parent.label,obj.parent.desc]:id===colorNavParent?.focus?[colorNavParent.label,colorNavParent.desc]:
       obj.type==='color-nav-tile'?[obj.group.userData.pick.title,obj.group.userData.pick.desc]:['空间对象','三维场景对象']);
     document.getElementById('selectionName').textContent=pickTitle[0];
     document.getElementById('selectionDesc').textContent=pickTitle[1];
@@ -2107,7 +2160,9 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   document.getElementById('nextChapter').addEventListener('click',()=>goToChapter(activeChapter+1,'page'));
   window.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&colorZoom.close(true)){e.preventDefault();return;}
-    if(groundControls.matches(':popover-open') || ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;
+    if(e.key==='Escape'&&compositionPanels.get(activeContentParent)?.closeBranch()){e.preventDefault();return;}
+    if(groundControls.matches(':popover-open') || ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)||
+      document.activeElement.matches('.composition-video video'))return;
     if(e.key==='0')resetToDefaultView();
     if(e.key.toLowerCase()==='n'){
       setNavigationLayout(navLayout==='hidden'?lastVisibleNavLayout:'hidden');
@@ -2208,6 +2263,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     colorZoom.render(camera,renderer.domElement);
     motionShowcase.project(camera,renderer.domElement);
     multimediaShowcase?.project(camera,renderer.domElement);
+    for(const panel of compositionPanels.values())panel.project(camera,renderer.domElement,cameraState.mode);
   }
   render();
 

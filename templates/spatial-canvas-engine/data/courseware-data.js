@@ -1,13 +1,17 @@
 /* Spatial Canvas Engine · Courseware Data | Schema v1 */
 (function(global){
 'use strict';
+const SIGNAL_COMPOSITION_BOARD={id:'signalCompositionPanel',x:70,z:.35,width:15.6,depth:10,
+  title:'空间面板组合模板',center:[70,.2,.35]};
 const STORY_CHAPTERS=[
     {part:'PART 01 / INPUT',title:'声音输入与问题',body:'声音很重要，但当前文本模型无法直接读取声音。先从输入端观察问题。',focus:'audioPanel',target:[-1.55,.25,.35],view:'ground',distance:24,fov:38},
     {part:'PART 02 / BLOCK',title:'音频信号被阻断',body:'信号链路在进入模型之前中断，声音无法沿当前路径传递。',focus:'barrier',target:[.05,1.0,.25],view:'front',distance:9.5,fov:34},
     {part:'PART 03 / MODEL',title:'LLM 的能力边界',body:'观察模型模块，理解文本输入与音频输入之间的能力边界。',focus:'llm',target:[4.1,.9,.25],view:'front',distance:10.5,fov:34},
     {part:'PART 04 / EXPLORE',title:'空间资料与模型展示',body:'进入资料展示区域，展开图片卡片，补充外部知识与视觉材料。',focus:'galleryPanel',target:[11.15,.25,.35],view:'ground',distance:19,fov:38},
     {part:'PART 05 / NAVIGATION',title:'彩色空间导航',body:'沿实线依次查看产品概览、功能路径和数据结果。虚线通往方案对比分支。',focus:'colorNavPanel',target:[35.6,.25,.35],distance:27},
-    {part:'PART 06 / MULTIMEDIA',title:'多媒体技术演示',body:'对照代码、实录视频和演示数据，观察三路信号如何汇聚。',focus:'multimediaPanel',target:[51.8,.25,.35],distance:29}
+    {part:'PART 06 / MULTIMEDIA',title:'多媒体技术演示',body:'对照代码、实录视频和演示数据，观察三路信号如何汇聚。',focus:'multimediaPanel',target:[51.8,.25,.35],distance:29},
+    {part:'PART 07 / COMPOSITION',title:SIGNAL_COMPOSITION_BOARD.title,body:'从标题卡进入信号流程，查看演示证据，再核对汇聚结果。',
+      focus:SIGNAL_COMPOSITION_BOARD.id,target:SIGNAL_COMPOSITION_BOARD.center,distance:30}
   ];
 const RELATION_EXAMPLES={
     serial:{id:'serial',label:'串联组合',meta:'SEQUENTIAL / A → B → C',sourceLabel:'声音输入组件',targetLabel:'信号阻断组件 → LLM 模型组件',direction:'→ 单向顺序传递',kind:'SERIAL · 顺序流程',lineStyle:'实线 + 方向箭头',desc:'多个内容对象按照先后顺序连接，前一个对象的输出进入下一个对象。适合解释流程、步骤和因果链。',focus:'speaker',target:[-.3,1.2,.25],distance:18,points:['声音输入 → 信号阻断 → LLM 模型，形成单一路径。','实线与箭头共同表达方向和先后顺序。','适合流程讲解、处理管线和阶段递进。']},
@@ -146,13 +150,63 @@ CONTENT_OBJECTS.push({
   points:['播放或拖动视频时，代码与指标同步。','数据来自当前课件的信号演示。'],children:[]
 });
 
+CONTENT_OBJECTS.push({
+  id:'signal-composition',icon:'07',label:SIGNAL_COMPOSITION_BOARD.title,meta:'标题 · 流程 · 结果',
+  kind:'composition',focus:SIGNAL_COMPOSITION_BOARD.id,
+  desc:'从一张标题卡展开完整讲解，在信号流程中查看代码和实录，再核对数据结果。',
+  composition:{
+    title:'三路信号汇聚',
+    summary:'一路信号发往三个分支。等最后一路到达，再一起汇聚到结果节点。',
+    signal:{
+      source:'输入信号',result:'汇聚结果',
+      routes:[
+        {label:'功能路径',sendAt:0,arriveAt:580},
+        {label:'方案对比',sendAt:390,arriveAt:970},
+        {label:'核验',sendAt:780,arriveAt:1360}
+      ],
+      mergeAt:1660,completeAt:2600,
+      conclusion:'全部分支到达后才开始汇聚。结果节点收到所有分支的信号，本次演示完成。'
+    }
+  },
+  children:[{
+    id:'signal-composition-flow',label:'信号流程',meta:'分发 → 等待 → 汇聚',
+    desc:'观察各路信号怎样先后到达，以及什么时候可以开始汇聚。',
+    components:[
+      {id:'flow',type:'flow'},
+      {id:'steps',type:'steps',items:['依次发出','等待全部到达','向结果汇聚']}
+    ],
+    motions:[
+      {type:'expand',target:'panel'},
+      {type:'stagger',target:'steps'},
+      {type:'transmit',target:'flow'}
+    ],
+    branches:[{
+      id:'signal-composition-evidence',label:'代码与实录',desc:'对照课件录屏，查看分发与汇聚的时间条件。',
+      components:[
+        {id:'implementation',type:'code',title:'关键代码',code:`signal.outgoing.forEach((r, i) =>
+  updateRoute(r, i * 390, 580));
+signal.incoming.forEach(r =>
+  updateRoute(r, 1660, 940));`},
+        {id:'recording',type:'video',title:'课件实录',src:'./assets/multimedia/signal-demo.mp4',
+          poster:'./assets/multimedia/signal-poster.webp'}
+      ]
+    }]
+  },{
+    id:'signal-composition-results',label:'数据结果',meta:'计数 · 汇聚状态',
+    desc:'核对已发出、已到达和最终汇聚状态。',
+    components:[{id:'results',type:'bars'}],
+    motions:[{type:'fill',target:'results'},{type:'highlight',target:'results'}]
+  }]
+});
+
 const COURSEWARE_LAYOUT = {
   panels:{
     audioPanel:{id:'audioPanel',x:-1.55,z:.35,width:15.4,depth:8.2,title:'好音效很重要 · 但 LLM 无法读取声音',center:[-1.55,.2,.35]},
     galleryPanel:{id:'galleryPanel',x:11.15,z:.35,width:8.9,depth:8.2,title:'空间卡片 · 点击底座展开',center:[11.15,.2,.35]},
     motionPanel:{id:'motionPanel',x:22,z:.35,width:9,depth:6,title:'卡片与面板动画',center:[22,.2,.35]},
     colorNavPanel:{id:'colorNavPanel',x:35.6,z:.35,width:15,depth:8,title:'彩色空间导航',center:[35.6,.2,.35]},
-    multimediaPanel:{id:'multimediaPanel',x:51.8,z:.35,width:14,depth:8.7,title:'多媒体技术演示',center:[51.8,.2,.35]}
+    multimediaPanel:{id:'multimediaPanel',x:51.8,z:.35,width:14,depth:8.7,title:'多媒体技术演示',center:[51.8,.2,.35]},
+    [SIGNAL_COMPOSITION_BOARD.id]:SIGNAL_COMPOSITION_BOARD
   },
   colorNavigation:COLOR_NAVIGATION,
   chapterAxis:{id:'chapterAxis',startX:-10.8,endX:16.2,z:-5,lineY:.23,nodeY:.27,tickLength:.95,labelY:.78,labelZOffset:-.1,arrowY:.35,chapterXs:[-8.5,-1.2,7,14.4],center:[2,.25,-5]},

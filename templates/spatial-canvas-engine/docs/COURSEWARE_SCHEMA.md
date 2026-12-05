@@ -144,3 +144,20 @@ serial: {
 | `manual` | 展示第一条边 | 使用上一步、下一步切换，可从头讲解 |
 
 系统开启减少动态效果时，当前步骤直接显示完整关系线，并保留方向箭头。
+
+## 空间面板组合模板
+
+主轴第六个节点使用 `kind: 'composition'`。新增同类案例时，在 `data/courseware-data.js` 中复制三个条目。
+
+1. 在 `layout.panels` 中复制 `signalCompositionPanel` 底板，修改键、`id`、`x` 与 `center[0]`。主轴按 `x` 排列。将新底板设在原底板右边，并按宽度留出连接线空间。
+2. 在 `chapters` 中复制 `PART 07` 条目，设置新标题和讲解文本，将 `focus` 与 `target` 指向新底板的 `id` 和 `center`。
+3. 复制 `signal-composition` 内容对象。替换父级、所有步骤和分支的导航 ID，设置 `focus` 指向新底板。改写 `composition.title`、`composition.summary` 和 `composition.signal`，再按需要调整 `children` 的顺序。
+
+| 配置 | 含义 |
+| --- | --- |
+| `composition.signal` | `source`、`result` 和 `conclusion` 提供文案。`routes` 包含 1 至 6 路，每路设 `label`、`sendAt` 与 `arriveAt`。各时点以传输开始为零点，单位为毫秒，须满足 `sendAt < arriveAt <= mergeAt < completeAt`。 |
+| `children[].components` | 按书写顺序显示。每步内部的 `id` 唯一。`steps` 用 `items` 提供步骤文案，`flow` 和 `bars` 读同一份信号数据。`code` 使用 `title` 和 `code`，`video` 使用 `title`、`src` 和可选的 `poster`。 |
+| `children[].motions` | 按顺序执行。`expand` 的 `target` 填 `panel`，`stagger`、`transmit`、`fill` 分别指向本步的 `steps`、`flow`、`bars` 组件 ID，`highlight` 可指向本步任一组件。省略 `motions` 会显示静态内容。 |
+| `children[].branches` | 可选。分支在所属步骤内打开，可配置代码、视频或其他组件，有独立导航 ID。关闭分支会暂停媒体并回到分支入口。 |
+
+例如，用同一模板做「两路校验汇总」时，把标题、摘要和结论改为两路语义，从 `routes` 删除第三路，将 `mergeAt` 改为 `1200`、`completeAt` 改为 `2000`。把流程步骤的 `steps` 移到 `flow` 前面，再删除资料分支中的 `recording` 视频组件并更新代码文案。进入新节点后会显示两路卡片，结果区自动计算发出和到达各 `2 / 2`。

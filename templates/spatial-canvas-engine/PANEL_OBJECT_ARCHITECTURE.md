@@ -543,3 +543,15 @@ main 分支已经具备值得保留的基础，不应推倒重写。
 - 当前鸟瞰：仰角 88°，仍使用透视相机。
 
 **本架构文档只定义下一步目标，不修改 main 分支现有功能，也不表示上述目标能力已经实现。**
+
+
+## 16. V9.0.0 原型与项目记忆
+
+V9.0.0 已建立面板对象交互概念原型，用于验证水平面板序列、鸟瞰默认、导航、组件分支、五类关系、平移缩放与示例动画。该 HTML 原型采用 HTML / CSS / JavaScript / SVG，不代表最终 Three.js 引擎已经完成改造。
+
+- [V9.0.0 在线预览]( https://htmlpreview.github.io/?https://github.com/yeyunbingyang/code-to-visual-media/blob/design/panel-first-spatial-canvas/templates/spatial-canvas-engine/previews/v9.0.0-panel-object-preview.html )
+- [V9.0.0 原型 HTML](./previews/v9.0.0-panel-object-preview.html)
+- [V9.0.0 阶段说明](./V9.0.0_PANEL_OBJECT_PREVIEW.md)
+- [项目记忆与固定交付规范](./PROJECT_MEMORY.md)
+
+后续每个阶段必须同时交付 Markdown 说明、可运行 HTML 原型附件和在线预览链接，并记录仓库、分支和提交。未经用户确认，不得将当前工作分支合并到 main。

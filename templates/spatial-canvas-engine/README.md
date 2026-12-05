@@ -68,7 +68,7 @@ See `COURSEWARE_SCHEMA.md` for configuration fields and `FUNCTIONS.md` for the c
 
 ## V9.0.0 · Panel-first preview
 
-- [Open online preview](https://htmlpreview.github.io/?https://github.com/yeyunbingyang/code-to-visual-media/blob/design/panel-first-spatial-canvas/templates/spatial-canvas-engine/previews/v9.0.0-panel-object-preview.html)
+- [在线预览 V9.0.0](https://htmlpreview.github.io/?https://github.com/yeyunbingyang/code-to-visual-media/blob/design/panel-first-spatial-canvas/templates/spatial-canvas-engine/previews/v9.0.0-panel-object-preview.html)
 - [Interactive HTML prototype](./previews/v9.0.0-panel-object-preview.html)
 - [V9.0.0 functional specification](./V9.0.0_PANEL_OBJECT_PREVIEW.md)
 - [Project memory and fixed delivery rules](./PROJECT_MEMORY.md)

@@ -20,7 +20,7 @@ py -m http.server 8769 --bind 127.0.0.1
 | `README.md` | 启动方法、目录规范和文档导航 |
 | `app/` | 课件共用的脚本和样式 |
 | [data/courseware-data.js](data/courseware-data.js) | 章节、面板、关系、布局和镜头初始配置 |
-| [examples/panel-templates/](examples/panel-templates/index.html) | 六套独立面板示例，每套示例目录就近维护页面、脚本和样式 |
+| `assets/multimedia/` | 多媒体技术演示使用的本地视频与封面 |
 | `docs/` | [实现架构](docs/ARCHITECTURE.md)、[配置字段](docs/COURSEWARE_SCHEMA.md)及[功能说明](docs/FUNCTIONS.md) |
 | `scripts/` | 启动及维护脚本 |
 | [archive/空间课件预览.html](archive/空间课件预览.html) | 较早版本的独立预览快照 |
@@ -43,11 +43,9 @@ py -m http.server 8769 --bind 127.0.0.1
 
 「叠卡展开」「卡片翻转」「组件组装」使用面板内的浅浮雕动效。虚线槽位表示卡片的落点，卡片在同一面板上抬起、翻转或落位。切换鸟瞰与地面可从不同角度观察，减少动态效果模式直接呈现结果。
 
-[通用面板示例模板](examples/panel-templates/index.html)提供章节地图、双栏对照、并列展示、同刻度指标、问题到双分支、分步填充六种版式。可直接打开 HTML，或经本地服务访问 `/examples/panel-templates/`。通过上一步、下一步查看预留槽位和组件的出现顺序。
+主轴第五个节点进入「多媒体技术演示」。在同一块板面播放三路信号汇聚的实际录屏，对照当前代码和示例指标。拖动视频进度可跳到相应阶段，切换面板时会暂停播放。
 
-复用时编辑 [panel-templates.js](examples/panel-templates/panel-templates.js) 顶部的 `panelTemplates` 数据。每个模板包含 `steps` 和一个或多个 `boards`。面板的 `slots` 可配置标题、说明、样例、详情和指标，`at` 指定出现的步骤（从 0 开始）。`link` 用于面板间说明，`takeaway` 用于整个面板的共同结论。
-
-主轴依次连接「音频输入链路 → 模型资料展示 → 卡片与面板动画 → 彩色空间导航」。点击面板或侧栏可聚焦，用顶部「上一面板」「下一面板」继续主线。全局地面和平视仅改变观看角度。
+主轴依次连接「音频输入链路 → 模型资料展示 → 卡片与面板动画 → 彩色空间导航 → 多媒体技术演示」。点击面板或侧栏可聚焦，用顶部「上一面板」「下一面板」继续主线。全局地面和平视仅改变观看角度。
 
 音频输入链路在画布上展示声源、声波、信号阻断与 LLM 模块。模型资料展示使用两个空间底座，点击底座可升起或收回对应图片卡片。选中主面板时，以主轴节点和侧栏状态提示当前位置。
 

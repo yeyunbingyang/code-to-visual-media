@@ -328,6 +328,7 @@ body[data-ground-theme=dark] .topbar{background:rgba(24,42,49,.68)}
 .chapter-panel small,.bottom-nav-current,.bottom-nav-caption{color:#425954}
 </style>
 <link rel="stylesheet" href="./app/panel-motions.css">
+<link rel="stylesheet" href="./app/multimedia-panel.css">
 </head>
 <body>
 <div id="stage" aria-label="三维空间画布"></div>
@@ -519,6 +520,7 @@ if(!window.THREE){
 <script src="./data/courseware-data.js"></script>
 <script src="./app/panel-motions.js"></script>
 <script src="./app/color-navigation.js"></script>
+<script src="./app/multimedia-panel.js"></script>
 <script>
 (() => {
 'use strict';
@@ -810,9 +812,11 @@ function init(){
   const motionPanel=motionPanelLayout&&createGroundPanel(motionPanelLayout.id,motionPanelLayout.x,motionPanelLayout.z,motionPanelLayout.width,motionPanelLayout.depth,motionPanelLayout.title);
   const colorNavBoard=SCENE_LAYOUT.panels.colorNavPanel;
   const colorNavPanel=colorNavBoard&&createGroundPanel(colorNavBoard.id,colorNavBoard.x,colorNavBoard.z,colorNavBoard.width,colorNavBoard.depth,colorNavBoard.title);
+  const multimediaLayout=SCENE_LAYOUT.panels.multimediaPanel;
+  const multimediaBoard=multimediaLayout&&createGroundPanel(multimediaLayout.id,multimediaLayout.x,multimediaLayout.z,multimediaLayout.width,multimediaLayout.depth,multimediaLayout.title);
   const colorNavConfig=SCENE_LAYOUT.colorNavigation;
   const colorNavigation=createColorNavigation({THREE,scene,board:colorNavBoard,config:colorNavConfig,addBox,addPick,makeGroundLabel,makeSprite});
-  const mainline=CONTENT_OBJECTS.filter(parent=>parent.kind!=='relations'&&['audioPanel','galleryPanel','motionPanel','colorNavPanel'].includes(parent.focus))
+  const mainline=CONTENT_OBJECTS.filter(parent=>parent.kind!=='relations'&&['audioPanel','galleryPanel','motionPanel','colorNavPanel','multimediaPanel'].includes(parent.focus))
     .map(parent=>({parent,layout:SCENE_LAYOUT.panels[parent.focus]}))
     .filter(item=>item.layout)
     .sort((a,b)=>a.layout.x-b.layout.x);
@@ -969,6 +973,7 @@ function init(){
 
   // The two panels and their spatial anchors are selectable as a hierarchy.
   const sceneObjects={
+    ...(multimediaBoard&&{multimediaPanel:{group:multimediaBoard,center:new THREE.Vector3(...multimediaLayout.center),type:'ground'}}),
     ...(colorNavPanel&&{colorNavPanel:{group:colorNavPanel,center:new THREE.Vector3(...colorNavBoard.center),type:'ground'}}),
     ...colorNavigation?.objects,
     ...(motionPanel&&{motionPanel:{group:motionPanel,center:new THREE.Vector3(...motionPanelLayout.center),type:'ground'}}),
@@ -1187,6 +1192,7 @@ function init(){
     if(id==='motionPanel'){
       return poseForView(obj.center,16,mode);
     }
+    if(id==='multimediaPanel')return poseForView(obj.center,Math.max(27,28/camera.aspect),mode);
     if(id==='colorNavPanel'||obj.type==='color-nav-tile'){
       const center=new THREE.Vector3(...colorNavBoard.center);
       if(obj.type==='color-nav-tile')center.lerp(obj.center,.14);
@@ -1314,6 +1320,8 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   function findContentChild(parent,id){return parent&&parent.children?parent.children.find(item=>item.id===id):null;}
   function findContentBranch(child,id){return child&&child.branches?child.branches.find(item=>item.id===id):null;}
   const motionShowcase=createPanelMotionShowcase(selectContentChild,selectContentParent,motionPanelLayout);
+  const multimediaShowcase=createMultimediaPanel(multimediaLayout);
+  const multimediaParent=CONTENT_OBJECTS.find(parent=>parent.kind==='multimedia');
   const mainlineIds=mainline.map(item=>item.parent.id);
   const mainlinePrev=document.getElementById('mainlinePrev');
   const mainlineNext=document.getElementById('mainlineNext');
@@ -1391,6 +1399,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const entries=showBranches
       ?child.branches.map(item=>({kind:'branch',id:item.id,icon:'·',label:item.label}))
       :parent.children.map(item=>({kind:'child',id:item.id,icon:item.icon||'◇',label:item.label}));
+    document.getElementById('bottomNavigation').dataset.empty=String(entries.length===0&&parent===multimediaParent);
     current.textContent=parent.label+(child?' / '+child.label:'')+(showBranches?' · 子对象分支':' · 子对象快捷导航');
     caption.textContent=showBranches?'SUB-OBJECT BRANCHES':'CHILD OBJECTS';
     bottom.classList.toggle('branch-track',showBranches);
@@ -1406,6 +1415,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const child=findContentChild(parent,activeContentChild);
     const branch=findContentBranch(child,activeContentBranch);
     const node=branch||child||parent;
+    multimediaShowcase?.setActive(parent===multimediaParent);
     const mainlineIndex=mainlineIds.indexOf(parent.id);
     mainlinePrev.disabled=mainlineIndex<=0;
     mainlineNext.disabled=mainlineIndex>=mainlineIds.length-1;
@@ -1484,10 +1494,10 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     renderBottomContentNav();
     updateNavigationActive();
     updateContentExplainer();
-    if(activeContentParent==='panel-motions'||activeContentParent===colorNavParent?.id){
+    if(activeContentParent==='panel-motions'||activeContentParent===colorNavParent?.id||activeContentParent===multimediaParent?.id){
       const activeChild=left.querySelector('.content-tree-child.active');
       const firstChild=left.querySelector(activeContentParent==='panel-motions'?'[data-content-child="motion-stack"]':'[data-content-child="color-overview"]');
-      (activeChild||firstChild)?.scrollIntoView({block:'nearest',inline:'nearest'});
+      (activeChild||firstChild||left.querySelector('.content-tree-parent.active'))?.scrollIntoView({block:'nearest',inline:'nearest'});
       if(oldFocus){
         const replacement=[...left.querySelectorAll('button')].find(button=>
           Object.keys(oldFocus).some(key=>button.dataset[key]===oldFocus[key]));
@@ -1576,6 +1586,13 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     }).join('');
   }
   function syncContentSelectionForSceneObject(id){
+    if(id===multimediaParent?.focus){
+      activeContentParent=multimediaParent.id;
+      activeContentChild=null;
+      activeContentBranch=null;
+      renderContentNavigation();
+      return;
+    }
     if(id===colorNavParent?.focus){
       activeContentParent=colorNavParent.id;
       activeContentChild=colorNavConfig.start;
@@ -1905,9 +1922,10 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     selectedId=id;
     const obj=sceneObjects[id];
     if(!preserveRelation)syncContentSelectionForSceneObject(id);
-    const objectChapter=(id===colorNavParent?.focus||obj.type==='color-nav-tile')&&colorChapter>=0?colorChapter:
+    const objectChapter=id===multimediaParent?.focus?STORY_CHAPTERS.findIndex(chapter=>chapter.focus===id):
+      (id===colorNavParent?.focus||obj.type==='color-nav-tile')&&colorChapter>=0?colorChapter:
       {audioPanel:0,speaker:0,barrier:1,llm:2,galleryPanel:3,claudePedestal:3,geminiPedestal:3}[id];
-    if(objectChapter!==undefined && activeChapter!==objectChapter){
+    if(objectChapter!==undefined && objectChapter>=0 && activeChapter!==objectChapter){
       activeChapter=objectChapter;
       updateChapterUI();
     }
@@ -1916,6 +1934,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       audioPanel:['声音输入知识面板','水平贴地面板，真实厚度、地面网格和章节轴处于同一透视空间。'],
       galleryPanel:['空间卡片展示面板','卡片底座与图片平面共享同一世界坐标；点击底座可触发展开动画。'],
       motionPanel:['卡片与面板动画','九种动画共用一个画布位置。'],
+      multimediaPanel:['多媒体技术演示','关键代码、运行视频与指标在同一块面板展示。'],
       chapterAxis:['章节主轴','地面章节轴，具有空间节点、分支连接和 3D 箭头方块。'],
       speaker:['音效声波模块','白色实体模块，顶部有声波指示器，声波弧线沿世界空间传播。'],
       barrier:['音频输入阻断','红色竖直阻断模块，说明声音无法输入 LLM。'],
@@ -2188,6 +2207,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     renderer.render(scene,camera);
     colorZoom.render(camera,renderer.domElement);
     motionShowcase.project(camera,renderer.domElement);
+    multimediaShowcase?.project(camera,renderer.domElement);
   }
   render();
 

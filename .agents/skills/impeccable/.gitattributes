@@ -1,0 +1,6 @@
+# 技能本体换行符统一，避免各插件自身的换行符策略不同导致副本逐字节不一致
+* text eol=lf
+
+# Windows 批处理保留 CRLF，LF 下 goto/label 解析容易出错
+*.cmd text eol=crlf
+*.bat text eol=crlf

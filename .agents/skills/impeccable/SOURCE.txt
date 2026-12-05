@@ -1,0 +1,15 @@
+# 技能本体溯源
+
+- 技能：impeccable（前端设计与界面优化）
+- 技能版本：4.11.1（见 SKILL.md frontmatter）
+- 引擎版本：0.1.31（见 scripts/VERSION）
+- 上游副本：C:\Users\h2967\.agents\skills\impeccable
+- 同步日期：2026-11-29
+- 同步方式：script/sync-impeccable-skill.ps1，以本目录为唯一来源同步到各插件
+
+## 维护规则
+
+- 本目录是权威副本。升级技能时先替换本目录，再运行同步脚本分发到各插件。
+- 各插件下的 `.agents/skills/impeccable/` 必须与本目录逐字节一致，除本文件外不要单独修改。
+- `scripts/data/font-index.json` 是排版命令使用的字体索引，属于技能本体，不是运行数据，需要入库。
+- 引擎二进制不随仓库分发，首次运行由 scripts/impeccable 下载到 `~/.impeccable/bin/`。

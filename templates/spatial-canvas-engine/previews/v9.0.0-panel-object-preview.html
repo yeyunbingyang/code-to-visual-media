@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1118">
+<title>Spatial Canvas Engine · V9.0.0 面板对象展示原型</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1118;--panel:#111b25;--panel2:#162330;--line:#263746;--muted:#8195a5;--text:#e8f0f4;--mint:#65d8bd;--blue:#75aef5;--amber:#e8b66b;--rose:#ed8585;--violet:#ad9af4;--shadow:0 18px 50px rgba(0,0,0,.26)}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100%;display:flex;flex-direction:column;background:radial-gradient(ellipse at 55% -30%,rgba(54,112,119,.18),transparent 55%),var(--bg)}
+.topbar{height:68px;flex:0 0 68px;display:flex;align-items:center;gap:18px;padding:0 22px;border-bottom:1px solid #23313d;background:rgba(12,19,27,.94);z-index:10}
+.brand{display:flex;align-items:center;gap:11px;min-width:255px}
+.brand-mark{width:30px;height:30px;border:1px solid rgba(101,216,189,.55);border-radius:9px;display:grid;place-items:center;color:var(--mint);font-weight:800;font-size:13px;background:linear-gradient(145deg,rgba(101,216,189,.17),rgba(101,216,189,.02))}
+.brand strong{display:block;font-size:12px;letter-spacing:.12em}
+.brand small{display:block;color:#718595;font-size:9px;letter-spacing:.12em;margin-top:4px}
+.version{font-size:10px;color:var(--mint);border:1px solid rgba(101,216,189,.28);padding:5px 8px;border-radius:20px;white-space:nowrap}
+.top-spacer{flex:1}
+.top-label{font-size:10px;color:#7f93a2;letter-spacing:.1em;text-transform:uppercase}
+.segment{display:flex;padding:3px;gap:2px;background:#101a23;border:1px solid #273745;border-radius:9px}
+.segment button,.tool-btn{border:0;background:transparent;color:#8295a3;padding:7px 10px;border-radius:6px;font-size:11px;white-space:nowrap;transition:.18s}
+.segment button.active{background:#243a40;color:#b9f4e4;box-shadow:inset 0 0 0 1px rgba(101,216,189,.16)}
+.tool-btn{border:1px solid #2a3b49;background:#14202a;color:#b6c5ce}
+.tool-btn:hover,.segment button:hover{color:#fff;border-color:#52716f}
+.tool-btn.primary{background:#1c3b3b;border-color:#37645d;color:#c5f7e8}
+.zoom-group{display:flex;align-items:center;gap:4px}
+.zoom-value{font-size:10px;color:#a2b2bd;min-width:40px;text-align:center;font-variant-numeric:tabular-nums}
+.workspace{min-height:0;flex:1;display:grid;grid-template-columns:242px minmax(420px,1fr) 278px}
+.sidebar{min-width:0;background:#0e1720;border-right:1px solid #22313d;display:flex;flex-direction:column;overflow:hidden}
+.sidebar.right{border-right:0;border-left:1px solid #22313d;background:#101923}
+.side-head{padding:20px 17px 13px;border-bottom:1px solid #1e2b36}
+.eyebrow{font-size:9px;color:#6f8797;letter-spacing:.16em;text-transform:uppercase}
+.side-title{font-size:14px;font-weight:700;margin-top:7px}
+.side-sub{font-size:10px;color:#728797;line-height:1.55;margin-top:5px}
+.nav-list{padding:12px 9px;overflow:auto;flex:1}
+.nav-item{width:100%;display:flex;align-items:center;gap:10px;padding:11px 9px;border:1px solid transparent;border-radius:9px;background:transparent;text-align:left;margin-bottom:4px;transition:.18s}
+.nav-item:hover{background:#15232e;border-color:#263b49}
+.nav-item.active{background:linear-gradient(100deg,rgba(101,216,189,.13),rgba(101,216,189,.025));border-color:rgba(101,216,189,.27)}
+.nav-num{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border-radius:7px;background:#1b2a36;color:#91a6b4;font-size:10px;font-weight:800}
+.nav-item.active .nav-num{background:#244943;color:#bdf7e7}
+.nav-copy{min-width:0;flex:1}
+.nav-copy strong{display:block;font-size:11px;font-weight:650;color:#d8e3e9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-copy small{display:block;font-size:9px;color:#6f8493;margin-top:4px;letter-spacing:.04em}
+.nav-state{width:6px;height:6px;border-radius:50%;background:#344653}
+.nav-item.active .nav-state{background:var(--mint);box-shadow:0 0 10px rgba(101,216,189,.6)}
+.side-foot{padding:12px 15px;border-top:1px solid #1e2b36;color:#6e8291;font-size:9px;line-height:1.6}
+.canvas-area{min-width:0;display:flex;flex-direction:column;background:#0b131b}
+.canvas-toolbar{height:54px;flex:0 0 54px;padding:0 17px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #1e2d38;background:rgba(15,24,33,.86)}
+.canvas-heading{font-size:11px;font-weight:700}
+.canvas-hint{font-size:9px;color:#6f8493;margin-left:5px}
+.relation-control{margin-left:auto;display:flex;align-items:center;gap:8px}
+.relation-control label{font-size:9px;color:#738998}
+.relation-control select{background:#14212b;border:1px solid #2a3c49;border-radius:7px;color:#d5e1e7;padding:7px 10px;font-size:10px;outline:none}
+.viewport{position:relative;min-height:0;flex:1;overflow:hidden;touch-action:none;background-color:#0b141d;background-image:linear-gradient(rgba(96,132,148,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(96,132,148,.045) 1px,transparent 1px);background-size:34px 34px}
+.viewport:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 45% 40%,rgba(44,89,99,.11),transparent 65%)}
+.viewport[data-view="ground"]{background-image:linear-gradient(rgba(96,132,148,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(96,132,148,.075) 1px,transparent 1px),linear-gradient(180deg,#0b141d,#111e28)}
+.viewport[data-view="front"]{background-image:linear-gradient(90deg,rgba(96,132,148,.05) 1px,transparent 1px),linear-gradient(rgba(96,132,148,.04) 1px,transparent 1px);background-size:42px 42px}
+.viewport[data-view="ground"]:after{content:"";position:absolute;left:0;right:0;bottom:0;height:28%;background:linear-gradient(0deg,rgba(57,94,103,.11),transparent);pointer-events:none}
+.world{position:absolute;left:0;top:0;width:3560px;height:760px;transform-origin:0 0;will-change:transform}
+.relation-layer{position:absolute;left:0;top:0;width:3560px;height:760px;overflow:visible;pointer-events:none}
+.relation-path{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;opacity:.82;stroke-dasharray:10 8;animation:drawLine 1.2s ease both}
+.relation-path.serial{stroke:var(--mint)}
+.relation-path.branch{stroke:var(--violet)}
+.relation-path.parallel{stroke:var(--blue)}
+.relation-path.dependency{stroke:var(--amber);stroke-dasharray:5 9}
+.relation-path.cross{stroke:var(--rose);stroke-dasharray:4 10}
+.relation-label{font-size:13px;font-weight:700;letter-spacing:.03em;paint-order:stroke;stroke:#0b141d;stroke-width:5px;stroke-linejoin:round}
+.relation-label.serial{fill:var(--mint)}.relation-label.branch{fill:var(--violet)}.relation-label.parallel{fill:var(--blue)}.relation-label.dependency{fill:var(--amber)}.relation-label.cross{fill:var(--rose)}
+@keyframes drawLine{from{stroke-dashoffset:120;opacity:.15}to{stroke-dashoffset:0;opacity:.82}}
+.panel-card{position:absolute;top:150px;width:440px;height:350px;padding:17px 18px 14px;border-radius:16px;border:1px solid #304454;background:linear-gradient(155deg,rgba(26,42,55,.98),rgba(15,26,36,.98));box-shadow:var(--shadow);display:flex;flex-direction:column;cursor:pointer;transition:border-color .22s,box-shadow .22s,background .22s,transform .28s}
+.panel-card:hover{border-color:#527b80;box-shadow:0 22px 55px rgba(0,0,0,.35),0 0 0 1px rgba(101,216,189,.06)}
+.panel-card.active{border-color:rgba(101,216,189,.82);box-shadow:0 0 0 1px rgba(101,216,189,.25),0 22px 60px rgba(0,0,0,.36),0 0 36px rgba(101,216,189,.09)}
+.viewport[data-view="ground"] .panel-card{transform:perspective(1500px) rotateX(5deg);transform-origin:center bottom}
+.viewport[data-view="front"] .panel-card{transform:perspective(1600px) rotateY(-2deg)}
+.panel-card.playing{border-color:#8de9d1;box-shadow:0 0 0 1px rgba(101,216,189,.25),0 0 48px rgba(101,216,189,.14)}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-index{font-size:10px;color:#7891a1;letter-spacing:.14em;font-weight:800}
+.card-type{font-size:8px;letter-spacing:.12em;color:#8ca4b1;border:1px solid #354a59;border-radius:20px;padding:5px 8px}
+.card-title{font-size:21px;letter-spacing:-.03em;margin:15px 0 6px;color:#f1f6f8}
+.card-desc{font-size:11px;line-height:1.65;color:#91a4b0;max-width:365px;min-height:38px}
+.card-visual{flex:1;min-height:112px;display:flex;align-items:center;justify-content:center;position:relative;margin:8px 0 10px;border:1px solid rgba(82,111,128,.22);border-radius:11px;background:linear-gradient(135deg,rgba(13,24,34,.72),rgba(27,44,57,.52));overflow:hidden}
+.overview-flow{display:flex;align-items:center;gap:9px;padding:0 12px;width:100%;justify-content:center}
+.flow-node{padding:11px 12px;border-radius:8px;border:1px solid #38505e;background:#192b37;font-size:10px;color:#d8e7eb;white-space:nowrap}
+.flow-arrow{color:#6d9d9a;font-size:17px}
+.wave{height:78px;display:flex;align-items:center;justify-content:center;gap:5px;width:84%;position:relative}
+.wave span{width:5px;height:18px;border-radius:8px;background:linear-gradient(180deg,#b1f2df,#4a9e95);opacity:.9;transform:scaleY(.55)}
+.playing .wave span{animation:wave .72s ease-in-out infinite alternate}
+.wave span:nth-child(3n){animation-delay:.12s}.wave span:nth-child(4n){animation-delay:.24s}.wave span:nth-child(5n){animation-delay:.36s}
+@keyframes wave{from{transform:scaleY(.35)}to{transform:scaleY(2.5)}}
+.source-dot{position:absolute;width:20px;height:20px;border:2px solid #b5f2e3;border-radius:50%;left:28px;top:50%;transform:translateY(-50%);box-shadow:0 0 22px rgba(101,216,189,.5)}
+.block-scene{display:flex;align-items:center;gap:25px}
+.signal-line{width:95px;height:2px;background:linear-gradient(90deg,#5bd5b8,#e77c7c);position:relative}
+.signal-line:after{content:"";position:absolute;right:0;top:-4px;border-left:8px solid #e77c7c;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.block-core{width:68px;height:78px;border-radius:8px;border:1px solid rgba(240,130,130,.6);background:linear-gradient(145deg,#743e49,#2a202b);display:grid;place-items:center;color:#ffc0b6;font-size:32px;box-shadow:0 10px 28px rgba(214,94,94,.15)}
+.block-label{position:absolute;bottom:12px;color:#d68f8f;font-size:9px;letter-spacing:.14em}
+.model-core{width:90px;height:78px;border-radius:12px;background:linear-gradient(145deg,#27333e,#0a0f15);border:1px solid #586a76;box-shadow:10px 12px 0 rgba(0,0,0,.18);display:grid;place-items:center;color:#d8e7ef;font-weight:800;letter-spacing:.12em;font-size:15px;position:relative}
+.model-core:before,.model-core:after{content:"";position:absolute;border:1px solid #425460;border-radius:9px;inset:-8px 8px 8px -8px;z-index:-1}
+.model-core:after{inset:-15px 15px 15px -15px;opacity:.4}
+.model-caption{position:absolute;bottom:12px;color:#8ea2af;font-size:9px}
+.media-pair{display:flex;align-items:center;gap:18px}
+.media-tile{width:100px;height:94px;border-radius:10px;border:1px solid #526875;background:linear-gradient(145deg,#3c5864,#192934 58%,#263b49);position:relative;overflow:hidden;display:flex;align-items:end;padding:9px;font-size:10px;font-weight:700;color:#e8f3f4}
+.media-tile:before{content:"";position:absolute;width:80px;height:80px;border-radius:50%;background:rgba(121,198,184,.22);filter:blur(16px);top:-30px;right:-18px}
+.media-tile.purple{background:linear-gradient(145deg,#53496e,#1d2637 60%,#35455c)}
+.media-tile.purple:before{background:rgba(177,146,244,.32)}
+.media-tile span{position:relative}
+.playing .media-tile{animation:floatTile 1.4s ease-in-out infinite alternate}
+.playing .media-tile:nth-child(2){animation-delay:.25s}
+@keyframes floatTile{to{transform:translateY(-9px) rotate(-2deg)}}
+.component-chips{display:flex;gap:6px;flex-wrap:wrap;min-height:27px}
+.component-chip{border:1px solid #344957;background:#172631;color:#93a8b4;border-radius:6px;padding:5px 8px;font-size:9px;transition:.15s}
+.component-chip:hover,.component-chip.active{border-color:#5eaa9a;background:#1b3b3a;color:#c9f4e8}
+.card-bottom{display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(71,94,109,.35);padding-top:10px;margin-top:8px}
+.card-bottom small{font-size:8px;color:#647c8c;letter-spacing:.1em}
+.card-bottom span{font-size:9px;color:#8fa3af}
+.stage-footer{height:58px;flex:0 0 58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-top:1px solid #1e2d38;background:#0e1720}
+.stage-note{font-size:9px;color:#6f8492;line-height:1.5}
+.stage-actions{display:flex;align-items:center;gap:7px}
+.stage-actions button{border:1px solid #2b3d4a;background:#14212b;border-radius:7px;padding:7px 10px;font-size:10px;color:#b7c7d0}
+.stage-actions button:hover{border-color:#5a8d82;color:#e2fff5}
+.stage-actions button.play{background:#1d3d39;border-color:#3b7164;color:#c6f7e9}
+.inspector-content{padding:16px 15px;overflow:auto;flex:1}
+.inspect-kicker{font-size:9px;letter-spacing:.14em;color:#6f8796}
+.inspect-title{font-size:17px;margin:8px 0 6px;line-height:1.35}
+.inspect-desc{font-size:10px;color:#8ca0ad;line-height:1.7;margin-bottom:18px}
+.inspect-section{border-top:1px solid #243440;padding-top:14px;margin-top:14px}
+.inspect-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.inspect-section-head strong{font-size:10px}
+.inspect-section-head small{font-size:9px;color:#6e8492}
+.component-row{width:100%;display:flex;align-items:center;gap:8px;text-align:left;border:1px solid transparent;background:transparent;border-radius:7px;padding:8px 7px;color:#aabac3;font-size:10px;margin:2px 0}
+.component-row:hover{background:#182733}
+.component-row.active{background:#1b3537;border-color:#315b58;color:#d7f8ed}
+.component-dot{width:6px;height:6px;border-radius:2px;background:#557d82}
+.component-row.active .component-dot{background:var(--mint)}
+.branch-list{padding:4px 0 4px 16px}
+.branch-btn{display:block;width:100%;text-align:left;background:transparent;border:0;border-left:1px solid #344957;color:#7e96a4;padding:6px 9px;font-size:9px}
+.branch-btn:hover,.branch-btn.active{color:#c5eee1;border-left-color:var(--mint)}
+.detail-box{padding:11px;border:1px solid #2a3d49;border-radius:9px;background:#14212b;font-size:10px;line-height:1.65;color:#91a7b3;margin-top:11px}
+.detail-box strong{display:block;color:#d5e3e8;font-size:10px;margin-bottom:4px}
+.inspect-actions{display:flex;gap:7px;margin-top:14px}
+.inspect-actions button{flex:1;border:1px solid #344b57;background:#172631;color:#b6c8d1;border-radius:7px;padding:8px 5px;font-size:9px}
+.inspect-actions button.primary{background:#1c3d39;border-color:#3b7164;color:#c8f7e9}
+.legend{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:10px}
+.legend span{display:flex;align-items:center;gap:5px;font-size:8px;color:#8196a3}
+.legend i{width:14px;height:3px;border-radius:3px;display:inline-block}
+.legend .s{background:var(--mint)}.legend .b{background:var(--violet)}.legend .p{background:var(--blue)}.legend .d{background:var(--amber)}.legend .c{background:var(--rose)}
+.toast{position:absolute;left:50%;bottom:75px;transform:translate(-50%,12px);padding:8px 13px;border-radius:8px;background:#203a3b;border:1px solid #47766d;color:#d6fff2;font-size:10px;opacity:0;pointer-events:none;transition:.2s;z-index:5}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.prototype-stamp{position:absolute;right:18px;top:15px;color:#4f6675;font-size:8px;letter-spacing:.12em;pointer-events:none}
+@media(max-width:1180px){.workspace{grid-template-columns:210px minmax(360px,1fr)}.sidebar.right{display:none}.brand{min-width:205px}.top-label{display:none}}
+@media(max-width:760px){.topbar{padding:0 10px;gap:8px}.brand{min-width:0}.brand small,.version,.top-label{display:none}.workspace{grid-template-columns:1fr}.sidebar.left{display:none}.canvas-toolbar{padding:0 10px}.canvas-hint{display:none}.stage-footer{padding:0 10px}.stage-note{max-width:50%}.relation-control label{display:none}.relation-control select{max-width:110px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">SC</div>
+      <div><strong>SPATIAL CANVAS ENGINE</strong><small>PANEL-FIRST PRESENTATION</small></div>
+    </div>
+    <span class="version">V9.0.0 · INTERACTIVE PREVIEW</span>
+    <div class="top-spacer"></div>
+    <span class="top-label">VIEW</span>
+    <div class="segment" id="viewControls">
+      <button class="active" data-view="bird">鸟瞰</button>
+      <button data-view="ground">地面</button>
+      <button data-view="front">平视</button>
+    </div>
+    <div class="zoom-group">
+      <button class="tool-btn" id="zoomOut" aria-label="缩小">−</button>
+      <span class="zoom-value" id="zoomValue">68%</span>
+      <button class="tool-btn" id="zoomIn" aria-label="放大">+</button>
+      <button class="tool-btn" id="fitAll">总览</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar left">
+      <div class="side-head">
+        <div class="eyebrow">PANEL NAVIGATION</div>
+        <div class="side-title">面板顺序</div>
+        <div class="side-sub">按讲解顺序组织。选择面板即可定位到画布对应位置。</div>
+      </div>
+      <nav class="nav-list" id="panelNavigation"></nav>
+      <div class="side-foot">主导航 = 面板对象顺序<br>组件与分支仅在当前面板内展开</div>
+    </aside>
+
+    <section class="canvas-area">
+      <div class="canvas-toolbar">
+        <div><span class="canvas-heading">空间画布</span><span class="canvas-hint">拖动平移 · 滚轮缩放 · 点击面板选择</span></div>
+        <div class="relation-control">
+          <label for="relationSelect">连接关系</label>
+          <select id="relationSelect">
+            <option value="serial">主线 · 串联</option>
+            <option value="branch">分支</option>
+            <option value="parallel">并联</option>
+            <option value="dependency">依赖</option>
+            <option value="cross">交叉关联</option>
+            <option value="all">显示全部关系</option>
+            <option value="none">隐藏连接</option>
+          </select>
+        </div>
+      </div>
+      <div class="viewport" id="viewport" data-view="bird">
+        <div class="prototype-stamp">BIRD'S-EYE · 2D PANEL PLANE</div>
+        <div class="world" id="world">
+          <svg class="relation-layer" id="relationLayer" viewBox="0 0 3560 760" aria-hidden="true">
+            <defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#8bd9c6"></path></marker></defs>
+          </svg>
+          <div id="panelLayer"></div>
+        </div>
+        <div class="toast" id="toast"></div>
+      </div>
+      <footer class="stage-footer">
+        <div class="stage-note">面板对象按水平主序列排列。顺序与语义关系分离。<br>当前为交互概念原型，鸟瞰模式优先保证内容阅读。</div>
+        <div class="stage-actions">
+          <button id="prevPanel">← 上一面板</button>
+          <button class="play" id="playPanel">播放当前面板</button>
+          <button id="nextPanel">下一面板 →</button>
+        </div>
+      </footer>
+    </section>
+
+    <aside class="sidebar right">
+      <div class="side-head">
+        <div class="eyebrow">PANEL INSPECTOR</div>
+        <div class="side-title">面板信息</div>
+        <div class="side-sub">查看当前面板、组件组成与内部讲解分支。</div>
+      </div>
+      <div class="inspector-content" id="inspector"></div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var panels=[
+    {id:"overview",num:"01",title:"内容总览",type:"OVERVIEW PANEL",desc:"以一条清晰的讲解路径组织内容：声音输入、信号阻断与模型能力边界。",x:80,visual:"overview",components:[
+      {id:"goal",title:"讲解目标",detail:"先明确本组面板要回答的问题，再沿主线逐步展开。",branches:["核心问题","学习目标"]},
+      {id:"route",title:"内容路径",detail:"面板按顺序排列，但关系线单独表达内容语义。",branches:["主线顺序","关联入口"]},
+      {id:"summary",title:"关键结论",detail:"总览面板负责建立整体认知，不承载过多细节。",branches:["问题摘要","结论提示"]}
+    ]},
+    {id:"speaker",num:"02",title:"声音输入",type:"INPUT COMPONENT",desc:"由声源、波形和输入信号组成。波形动画用于表现声音产生与传播。",x:670,visual:"wave",components:[
+      {id:"source",title:"声源实体",detail:"声源是声音输入组件的起点，负责标记声音产生的位置。",branches:["声源位置","声源标识"]},
+      {id:"wave",title:"声波传播",detail:"通过多层波形和周期脉冲表现声音向外传播的过程。",branches:["波形层次","传播方向","脉冲节奏"]},
+      {id:"signal",title:"输入信号",detail:"输入信号作为后续处理链路的起点，与下一面板建立串联关系。",branches:["输入端","信号输出"]}
+    ]},
+    {id:"barrier",num:"03",title:"信号阻断",type:"STATE COMPONENT",desc:"红色阻断节点说明当前输入路径无法继续进入模型，突出状态变化及影响范围。",x:1260,visual:"barrier",components:[
+      {id:"barrier-body",title:"阻断实体",detail:"独立的阻断实体用于明确标记链路中的限制节点。",branches:["实体外观","空间位置"]},
+      {id:"barrier-state",title:"阻断状态",detail:"状态标识说明信号不能沿当前路径继续传递。",branches:["正常状态","阻断状态"]},
+      {id:"impact",title:"影响范围",detail:"阻断发生在模型入口之前，因此会影响下游模型的输入。",branches:["上游输入","下游影响"]}
+    ]},
+    {id:"llm",num:"04",title:"LLM 输入边界",type:"MODEL PANEL",desc:"展示模型主体、输入接口与能力边界，解释模型接收内容的类型限制。",x:1850,visual:"model",components:[
+      {id:"model-body",title:"模型主体",detail:"模型主体是当前讲解链路的下游对象。",branches:["模型标识","模型结构"]},
+      {id:"model-input",title:"输入接口",detail:"输入接口用于区分文本、音频等不同输入类型。",branches:["文本输入","音频输入"]},
+      {id:"model-limit",title:"能力边界",detail:"能力边界解释模型当前能够处理的输入范围。",branches:["支持范围","限制条件"]}
+    ]},
+    {id:"claude",num:"05",title:"Claude 资料卡",type:"MEDIA COMPONENT",desc:"独立的媒体卡片对象，包含底座、图片内容与展开动画，可作为并列展示项。",x:2440,visual:"claude",components:[
+      {id:"claude-base",title:"卡片底座",detail:"底座是卡片的空间锚点，也是卡片交互的触发区域。",branches:["定位锚点","点击区域"]},
+      {id:"claude-image",title:"图片内容",detail:"媒体区域承载图片或资料内容，作为可复用内容槽位。",branches:["媒体资源","图片裁切"]},
+      {id:"claude-motion",title:"展开动画",detail:"卡片可从底座位置向上展开，再次触发时收回。",branches:["展开状态","收回状态"]}
+    ]},
+    {id:"gemini",num:"06",title:"Gemini 资料卡",type:"MEDIA COMPONENT",desc:"与 Claude 卡片采用相同结构，但内容、对象 ID 和展开状态彼此独立。",x:3030,visual:"gemini",components:[
+      {id:"gemini-base",title:"卡片底座",detail:"独立的底座为 Gemini 卡片提供定位与交互入口。",branches:["定位锚点","点击区域"]},
+      {id:"gemini-image",title:"图片内容",detail:"媒体区域展示 Gemini 相关资料，与其他卡片共享结构。",branches:["媒体资源","图片裁切"]},
+      {id:"gemini-motion",title:"展开动画",detail:"卡片具有独立的展开、收回和重播状态。",branches:["展开状态","收回状态"]}
+    ]}
+  ];
+  var relations={
+    serial:[
+      {d:"M1110 325 C1160 325 1210 325 1260 325",label:"输入 → 阻断",x:1138,y:302},
+      {d:"M1700 325 C1750 325 1800 325 1850 325",label:"阻断 → 模型",x:1727,y:302}
+    ],
+    branch:[
+      {d:"M300 150 C300 78 890 78 890 150",label:"主对象 → 输入",x:530,y:68},
+      {d:"M300 150 C300 45 1480 45 1480 150",label:"主对象 → 阻断",x:865,y:35},
+      {d:"M300 150 C300 18 2070 18 2070 150",label:"主对象 → 模型",x:1515,y:12}
+    ],
+    parallel:[
+      {d:"M2880 325 C2930 325 2980 325 3030 325",label:"同级并列",x:2900,y:302}
+    ],
+    dependency:[
+      {d:"M300 500 C300 650 2070 650 2070 500",label:"总览 ┄ 能力边界",x:1070,y:645}
+    ],
+    cross:[
+      {d:"M890 500 C890 590 2660 590 2660 500",label:"输入 ↗ 资料引用",x:1630,y:585},
+      {d:"M1480 500 C1480 710 3250 710 3250 500",label:"阻断 ↗ 资料引用",x:2280,y:705}
+    ]
+  };
+  var viewLabels={bird:"鸟瞰",ground:"地面",front:"平视"};
+  var activePanel="overview",activeComponent=null,activeBranch=null,activeRelation="serial",activeView="bird";
+  var scale=.68,panX=0,panY=0,dragging=false,dragStart=null;
+  var viewport=document.getElementById("viewport"),world=document.getElementById("world");
+  var panelLayer=document.getElementById("panelLayer"),nav=document.getElementById("panelNavigation");
+  var inspector=document.getElementById("inspector"),relationLayer=document.getElementById("relationLayer");
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function getPanel(id){for(var i=0;i<panels.length;i++)if(panels[i].id===id)return panels[i];return null;}
+  function getComponent(panel,id){if(!panel)return null;for(var i=0;i<panel.components.length;i++)if(panel.components[i].id===id)return panel.components[i];return null;}
+  function renderVisual(panel){
+    if(panel.visual==="overview")return '<div class="overview-flow"><div class="flow-node">声音输入</div><div class="flow-arrow">→</div><div class="flow-node">信号阻断</div><div class="flow-arrow">→</div><div class="flow-node">模型边界</div></div>';
+    if(panel.visual==="wave"){var bars="";for(var i=0;i<31;i++)bars+="<span style=\\"height:"+(13+(i*17%43))+"px\\"></span>";return '<div class="wave"><i class="source-dot"></i>'+bars+'</div>';}
+    if(panel.visual==="barrier")return '<div class="block-scene"><div class="signal-line"></div><div class="block-core">×</div><div class="signal-line"></div></div><div class="block-label">SIGNAL BLOCKED</div>';
+    if(panel.visual==="model")return '<div class="model-core">LLM</div><div class="model-caption">INPUT BOUNDARY · TEXT / AUDIO</div>';
+    if(panel.visual==="claude")return '<div class="media-pair"><div class="media-tile"><span>CLAUDE<br>REFERENCE</span></div><div class="media-tile purple"><span>IMAGE<br>CONTENT</span></div></div>';
+    return '<div class="media-pair"><div class="media-tile purple"><span>GEMINI<br>REFERENCE</span></div><div class="media-tile"><span>IMAGE<br>CONTENT</span></div></div>';
+  }
+  function renderPanels(){
+    var html="";
+    panels.forEach(function(p){
+      var chips=p.components.map(function(c){return '<button class="component-chip" data-component="'+esc(c.id)+'">'+esc(c.title)+'</button>';}).join("");
+      html+='<article class="panel-card'+(p.id===activePanel?' active':'')+'" data-panel="'+esc(p.id)+'" style="left:'+p.x+'px">';
+      html+='<div class="card-top"><span class="card-index">PANEL / '+p.num+'</span><span class="card-type">'+esc(p.type)+'</span></div>';
+      html+='<h2 class="card-title">'+esc(p.title)+'</h2><p class="card-desc">'+esc(p.desc)+'</p>';
+      html+='<div class="card-visual">'+renderVisual(p)+'</div>';
+      html+='<div class="component-chips">'+chips+'</div>';
+      html+='<div class="card-bottom"><small>REUSABLE PANEL OBJECT</small><span>'+p.components.length+' COMPONENTS · '+(p.id===activePanel?"SELECTED":"OPEN PANEL")+'</span></div></article>';
+    });
+    panelLayer.innerHTML=html;
+  }
+  function renderNav(){
+    nav.innerHTML=panels.map(function(p){
+      return '<button class="nav-item'+(p.id===activePanel?' active':'')+'" data-nav-panel="'+p.id+'"><span class="nav-num">'+p.num+'</span><span class="nav-copy"><strong>'+esc(p.title)+'</strong><small>'+esc(p.type)+'</small></span><i class="nav-state"></i></button>';
+    }).join("");
+  }
+  function renderInspector(){
+    var p=getPanel(activePanel),c=getComponent(p,activeComponent);
+    if(!p)return;
+    var html='<div class="inspect-kicker">PANEL OBJECT / '+p.num+'</div><h2 class="inspect-title">'+esc(p.title)+'</h2><div class="inspect-desc">'+esc(p.desc)+'</div>';
+    html+='<div class="inspect-section"><div class="inspect-section-head"><strong>组件组成</strong><small>'+p.components.length+' ITEMS</small></div>';
+    p.components.forEach(function(item){
+      html+='<button class="component-row'+(item.id===activeComponent?' active':'')+'" data-inspect-component="'+item.id+'"><i class="component-dot"></i>'+esc(item.title)+'</button>';
+      if(item.id===activeComponent){
+        html+='<div class="branch-list">'+item.branches.map(function(b,i){return '<button class="branch-btn'+(activeBranch===b?' active':'')+'" data-branch-index="'+i+'">'+esc(b)+'</button>';}).join("")+'</div>';
+      }
+    });
+    html+='</div>';
+    if(c){
+      var detail=c.detail;
+      if(activeBranch!==null&&c.branches[activeBranch])detail=c.branches[activeBranch]+"：属于“"+c.title+"”的内部讲解分支。该分支保留父面板和组件路径，不要求单独创建 3D 场景对象。";
+      html+='<div class="detail-box"><strong>'+(activeBranch!==null&&c.branches[activeBranch]?esc(c.branches[activeBranch]):esc(c.title))+'</strong>'+esc(detail)+'</div>';
+    }else{
+      html+='<div class="detail-box"><strong>面板对象</strong>面板由可复用组件组成。点击组件可展开其内部讲解分支。</div>';
+    }
+    html+='<div class="inspect-section"><div class="inspect-section-head"><strong>面板操作</strong><small>PREVIEW</small></div><div class="inspect-actions"><button class="primary" id="inspectorPlay">播放动画</button><button id="inspectorStep">下一讲解点</button></div></div>';
+    html+='<div class="inspect-section"><div class="inspect-section-head"><strong>关系图例</strong><small>SEMANTICS</small></div><div class="legend"><span><i class="s"></i>串联</span><span><i class="b"></i>分支</span><span><i class="p"></i>并联</span><span><i class="d"></i>依赖</span><span><i class="c"></i>交叉</span></div></div>';
+    inspector.innerHTML=html;
+    var play=document.getElementById("inspectorPlay");if(play)play.addEventListener("click",togglePlay);
+    var step=document.getElementById("inspectorStep");if(step)step.addEventListener("click",nextTeachingPoint);
+  }
+  function drawRelations(){
+    while(relationLayer.children.length>1)relationLayer.removeChild(relationLayer.lastChild);
+    var types=activeRelation==="all"?["serial","branch","parallel","dependency","cross"]:(activeRelation==="none"?[]:[activeRelation]);
+    var ns="http://www.w3.org/2000/svg";
+    types.forEach(function(type){
+      (relations[type]||[]).forEach(function(edge){
+        var path=document.createElementNS(ns,"path");
+        path.setAttribute("d",edge.d);path.setAttribute("class","relation-path "+type);
+        path.setAttribute("marker-end","url(#arrow)");
+        relationLayer.appendChild(path);
+        var label=document.createElementNS(ns,"text");
+        label.setAttribute("x",edge.x);label.setAttribute("y",edge.y);label.setAttribute("class","relation-label "+type);label.textContent=edge.label;
+        relationLayer.appendChild(label);
+      });
+    });
+  }
+  function updateTransform(){
+    world.style.transform="translate("+panX+"px,"+panY+"px) scale("+scale+")";
+    document.getElementById("zoomValue").textContent=Math.round(scale*100)+"%";
+  }
+  function focusPanel(id){
+    var p=getPanel(id);if(!p)return;
+    var rect=viewport.getBoundingClientRect();
+    panX=rect.width/2-(p.x+220)*scale;
+    panY=rect.height/2-325*scale;
+    updateTransform();
+  }
+  function selectPanel(id,focus){
+    if(!getPanel(id))return;
+    activePanel=id;activeComponent=null;activeBranch=null;
+    renderPanels();renderNav();renderInspector();
+    if(focus!==false)focusPanel(id);
+  }
+  function selectComponent(id){
+    var p=getPanel(activePanel),c=getComponent(p,id);if(!c)return;
+    activeComponent=id;activeBranch=null;renderPanels();renderInspector();
+  }
+  function selectBranch(index){
+    var p=getPanel(activePanel),c=getComponent(p,activeComponent);
+    if(!c||!c.branches[index])return;
+    activeBranch=index;renderInspector();
+  }
+  function setView(view){
+    if(!viewLabels[view])return;
+    activeView=view;viewport.setAttribute("data-view",view);
+    document.querySelectorAll("[data-view]").forEach(function(b){if(b.tagName==="BUTTON")b.classList.toggle("active",b.getAttribute("data-view")===view);});
+    toast("已切换到"+viewLabels[view]+"视角");
+  }
+  function setRelation(type){activeRelation=type;drawRelations();}
+  function zoomAt(next,clientX,clientY){
+    var old=scale;scale=Math.max(.28,Math.min(1.18,next));
+    if(clientX!==undefined){var r=viewport.getBoundingClientRect(),px=clientX-r.left,py=clientY-r.top;panX=px-(px-panX)*(scale/old);panY=py-(py-panY)*(scale/old);}
+    updateTransform();
+  }
+  function fitAll(){
+    var r=viewport.getBoundingClientRect();
+    scale=Math.max(.28,Math.min(.48,(r.width-70)/3560));
+    panX=(r.width-3560*scale)/2;panY=(r.height-760*scale)/2;
+    updateTransform();toast("已显示全部面板 · 鸟瞰总览");
+  }
+  function toast(message){
+    var el=document.getElementById("toast");el.textContent=message;el.classList.add("show");
+    clearTimeout(toast.timer);toast.timer=setTimeout(function(){el.classList.remove("show");},1700);
+  }
+  function togglePlay(){
+    var card=panelLayer.querySelector('[data-panel="'+activePanel+'"]');if(!card)return;
+    card.classList.toggle("playing");
+    var on=card.classList.contains("playing");
+    document.getElementById("playPanel").textContent=on?"停止当前动画":"播放当前面板";
+    var btn=document.getElementById("inspectorPlay");if(btn)btn.textContent=on?"停止动画":"播放动画";
+    toast(on?"已播放："+getPanel(activePanel).title:"动画已停止");
+  }
+  function nextTeachingPoint(){
+    var p=getPanel(activePanel);if(!p)return;
+    var index=0;
+    if(activeComponent){for(var i=0;i<p.components.length;i++)if(p.components[i].id===activeComponent)index=(i+1)%p.components.length;}
+    else index=0;
+    activeComponent=p.components[index].id;activeBranch=null;renderPanels();renderInspector();
+    toast("讲解点："+p.components[index].title);
+  }
+  function movePanel(delta){
+    var index=0;for(var i=0;i<panels.length;i++)if(panels[i].id===activePanel)index=i;
+    index=Math.max(0,Math.min(panels.length-1,index+delta));selectPanel(panels[index].id,true);
+  }
+  nav.addEventListener("click",function(e){var b=e.target.closest("[data-nav-panel]");if(b)selectPanel(b.getAttribute("data-nav-panel"),true);});
+  panelLayer.addEventListener("click",function(e){
+    var card=e.target.closest(".panel-card");if(!card)return;
+    var id=card.getAttribute("data-panel");
+    var chip=e.target.closest("[data-component]");
+    if(id!==activePanel)selectPanel(id,false);
+    if(chip)selectComponent(chip.getAttribute("data-component"));
+    else{renderPanels();renderNav();renderInspector();}
+  });
+  inspector.addEventListener("click",function(e){
+    var comp=e.target.closest("[data-inspect-component]");if(comp){selectComponent(comp.getAttribute("data-inspect-component"));return;}
+    var branch=e.target.closest("[data-branch-index]");if(branch)selectBranch(Number(branch.getAttribute("data-branch-index")));
+  });
+  document.getElementById("viewControls").addEventListener("click",function(e){var b=e.target.closest("[data-view]");if(b)setView(b.getAttribute("data-view"));});
+  document.getElementById("relationSelect").addEventListener("change",function(e){setRelation(e.target.value);});
+  document.getElementById("zoomIn").addEventListener("click",function(){zoomAt(scale+.1);});
+  document.getElementById("zoomOut").addEventListener("click",function(){zoomAt(scale-.1);});
+  document.getElementById("fitAll").addEventListener("click",fitAll);
+  document.getElementById("prevPanel").addEventListener("click",function(){movePanel(-1);});
+  document.getElementById("nextPanel").addEventListener("click",function(){movePanel(1);});
+  document.getElementById("playPanel").addEventListener("click",togglePlay);
+  viewport.addEventListener("pointerdown",function(e){
+    if(e.target.closest(".panel-card")||e.target.closest("button")||e.target.closest("select"))return;
+    dragging=true;dragStart={x:e.clientX,y:e.clientY,panX:panX,panY:panY};viewport.classList.add("dragging");viewport.setPointerCapture(e.pointerId);
+  });
+  viewport.addEventListener("pointermove",function(e){if(!dragging||!dragStart)return;panX=dragStart.panX+(e.clientX-dragStart.x);panY=dragStart.panY+(e.clientY-dragStart.y);updateTransform();});
+  function stopDrag(){dragging=false;dragStart=null;viewport.classList.remove("dragging");}
+  viewport.addEventListener("pointerup",stopDrag);viewport.addEventListener("pointercancel",stopDrag);
+  viewport.addEventListener("wheel",function(e){e.preventDefault();zoomAt(scale+(e.deltaY<0?.055:-.055),e.clientX,e.clientY);},{passive:false});
+  document.addEventListener("keydown",function(e){
+    if(e.target&&["INPUT","TEXTAREA","SELECT"].indexOf(e.target.tagName)>=0)return;
+    if(e.key==="ArrowRight")movePanel(1);if(e.key==="ArrowLeft")movePanel(-1);
+    if(e.key==="+"||e.key==="=")zoomAt(scale+.08);if(e.key==="-")zoomAt(scale-.08);
+    if(e.key==="0")fitAll();
+  });
+  renderPanels();renderNav();renderInspector();drawRelations();
+  requestAnimationFrame(function(){focusPanel(activePanel);});
+})();
+</script>
+</body>
+</html>

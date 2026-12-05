@@ -1,3 +1,72 @@
+function createColorZoom({THREE,trigger,container,getBounds}){
+  const title=container.querySelector('h2');
+  const closeButton=container.querySelector('button');
+  const image=container.querySelector('canvas');
+  const message=container.querySelector('p');
+  const context=image.getContext('2d');
+  const point=new THREE.Vector3();
+  let currentId=null;
+
+  function close(restoreFocus=false){
+    if(!currentId)return false;
+    currentId=null;
+    container.hidden=true;
+    trigger.setAttribute('aria-expanded','false');
+    if(restoreFocus)trigger.focus({preventScroll:true});
+    return true;
+  }
+
+  function open(id,label){
+    if(!context||!getBounds(id))return;
+    if(currentId===id){close(true);return;}
+    currentId=id;
+    title.textContent=label+' · 局部';
+    container.hidden=false;
+    trigger.setAttribute('aria-expanded','true');
+    closeButton.focus({preventScroll:true});
+  }
+  closeButton.onclick=()=>close(true);
+
+  function render(camera,source){
+    if(!currentId)return;
+    const bounds=getBounds(currentId);
+    if(!bounds){close();return;}
+    const {clientWidth:width,clientHeight:height}=source;
+    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+    for(const x of [bounds.min.x,bounds.max.x]){
+      for(const y of [bounds.min.y,bounds.max.y]){
+        for(const z of [bounds.min.z,bounds.max.z]){
+          point.set(x,y,z).project(camera);
+          if(point.z<-1||point.z>1)continue;
+          const px=(point.x+1)*width/2,py=(1-point.y)*height/2;
+          left=Math.min(left,px);right=Math.max(right,px);
+          top=Math.min(top,py);bottom=Math.max(bottom,py);
+        }
+      }
+    }
+    const a=Math.max(0,left),b=Math.max(0,top),c=Math.min(width,right),d=Math.min(height,bottom);
+    const visible=c-a>=2&&d-b>=2;
+    message.hidden=visible;
+    image.hidden=!visible;
+    if(visible){
+      const ratio=source.width/width;
+      const sourceWidth=(c-a)*ratio,sourceHeight=(d-b)*ratio;
+      const size=Math.min(470/sourceWidth,330/sourceHeight);
+      const imageWidth=Math.max(1,Math.round(sourceWidth*size)),imageHeight=Math.max(1,Math.round(sourceHeight*size));
+      if(image.width!==imageWidth||image.height!==imageHeight){image.width=imageWidth;image.height=imageHeight;}
+      context.drawImage(source,a*ratio,b*ratio,sourceWidth,sourceHeight,0,0,imageWidth,imageHeight);
+    }
+    const gap=14,inset=12;
+    const windowWidth=container.offsetWidth,windowHeight=container.offsetHeight;
+    const proposed=right+gap+windowWidth<=width-inset?right+gap:left-windowWidth-gap;
+    const clamp=(value,limit)=>Math.max(inset,Math.min(Number.isFinite(value)?value:limit,limit-inset));
+    const x=clamp(proposed,width-windowWidth),y=clamp(top,height-windowHeight);
+    container.style.transform='translate('+x+'px,'+y+'px)';
+  }
+
+  return {open,close,render,keepFor:id=>{if(currentId&&id!==currentId)close();}};
+}
+
 function createColorNavigation({THREE,scene,board,config,addBox,addPick,makeGroundLabel,makeSprite}){
   if(!board||!config)return null;
   const width=3.65,depth=2.15,height=.28;
@@ -87,22 +156,122 @@ function createColorNavigation({THREE,scene,board,config,addBox,addPick,makeGrou
   const objects=Object.fromEntries([...tiles].map(([id,{group}])=>[id,{
     group,center:group.position.clone(),type:'color-nav-tile'
   }]));
-  let selectedId,pulseStart;
+  const signal=buildSignal();
+  let selectedId,pulseStart,flowStarted=null,flowPhase='';
+  function paint(){
+    for(const [key,{slabMaterial,rim}] of tiles){
+      const complete=flowPhase==='complete'&&key==='color-results';
+      rim.visible=key===selectedId||complete;
+      slabMaterial.emissive.setHex(complete?0x367f52:key===selectedId?0x426783:0x000000);
+      slabMaterial.emissiveIntensity=complete?.65:.34;
+    }
+    for(const link of links){
+      const active=link.from===selectedId||link.to===selectedId;
+      const color=flowStarted!==null?0xa6b1ba:active?0x203f81:link.color;
+      link.line.material.color.setHex(color);
+      link.marker.setColor(color);
+    }
+  }
   function select(id){
     if(id===selectedId)return;
     selectedId=id;
     pulseStart=performance.now();
-    for(const [key,{slabMaterial,rim}] of tiles){
-      rim.visible=key===id;
-      slabMaterial.emissive.setHex(key===id?0x426783:0x000000);
-      slabMaterial.emissiveIntensity=.34;
+    paint();
+  }
+
+  function buildSignal(){
+    const ids=['color-overview','color-path','color-compare','color-results'];
+    if(ids.some(id=>!tiles.has(id)))return null;
+    const [source,path,compare,result]=ids.map(id=>tiles.get(id).group.position);
+    const relay=source.clone();
+    relay.z=compare.z;
+    const root=new THREE.Group();
+    root.name='color-signal-flow';
+    root.visible=false;
+    scene.add(root);
+    const relayMesh=addBox(root,[width,.17,depth],[relay.x,baseY+.085,relay.z],material('#f4d592'));
+    const label=makeGroundLabel('核验',[relay.x,baseY+.175,relay.z],2,.43,{fontSize:138,color:'#263754'});
+    root.add(label);
+    const relayFront=makeSprite('核验',[relay.x,baseY+1,relay.z],{w:1.55,h:.35,color:'#263754'});
+    root.add(relayFront);
+    const particleGeometry=new THREE.SphereGeometry(.12,14,10);
+
+    function route(from,to,color,waypoints=[]){
+      const start=atEdge(from,waypoints[0]??to);
+      const end=atEdge(to,waypoints.at(-1)??from);
+      const points=[start,...waypoints,end];
+      const curve=new THREE.CurvePath();
+      for(let i=1;i<points.length;i++)curve.add(new THREE.LineCurve3(points[i-1],points[i]));
+      const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),
+        new THREE.LineBasicMaterial({color:0x9aabc0}));
+      const direction=end.clone().sub(points.at(-2)).normalize();
+      const arrow=new THREE.ArrowHelper(direction,end.clone().addScaledVector(direction,-.25),.25,0x9aabc0,.18,.14);
+      const particle=new THREE.Mesh(particleGeometry,new THREE.MeshBasicMaterial({color}));
+      particle.visible=false;
+      root.add(line,arrow,particle);
+      return {curve,line,arrow,particle,color};
     }
-    for(const link of links){
-      const active=link.from===id||link.to===id;
-      const color=active?0x203f81:link.color;
-      link.line.material.color.setHex(color);
-      link.marker.setColor(color);
+
+    const waypoint=(x,z)=>new THREE.Vector3(board.x+x,.235,board.z+z);
+    const upperPath=[waypoint(-4.85,-3.36),waypoint(7,-3.36),waypoint(7,1.25)];
+    const destinations=[path,compare,relay];
+    const colors=[0x177a71,0x6549a6,0x986018];
+    return {
+      root,relayMesh,relayFront,
+      outgoing:destinations.map((to,index)=>route(source,to,colors[index])),
+      incoming:destinations.map((from,index)=>route(from,result,colors[index],index===2?upperPath:[]))
+    };
+  }
+
+  function setSignal(active,now=performance.now()){
+    if(!signal)return false;
+    flowStarted=active?now:null;
+    flowPhase='';
+    signal.root.visible=active;
+    paint();
+    return active;
+  }
+
+  function advanceSignal(now,mode,reduce){
+    if(flowStarted===null||!signal)return '';
+    const elapsed=reduce?2600:Math.max(0,now-flowStarted);
+    const phase=elapsed>=2600?'complete':elapsed>=1660?'merge':elapsed>=1360?'received':'send';
+    if(flowPhase==='complete'&&phase==='complete'){
+      signal.relayFront.visible=mode==='front';
+      return phase;
     }
+    function updateRoute(route,start,duration){
+      const progress=(elapsed-start)/duration;
+      const sent=progress>=0;
+      const color=sent?route.color:0x9aabc0;
+      route.line.material.color.setHex(color);
+      route.arrow.setColor(color);
+      route.particle.visible=sent&&progress<1;
+      if(route.particle.visible){
+        const point=route.curve.getPointAt(progress);
+        route.particle.position.copy(point).setY(.38);
+      }
+    }
+    signal.outgoing.forEach((route,index)=>updateRoute(route,index*390,580));
+    signal.incoming.forEach(route=>updateRoute(route,1660,940));
+    signal.relayMesh.material.emissive.setHex(elapsed>=1360?0x996a18:0x000000);
+    signal.relayMesh.material.emissiveIntensity=.3;
+    signal.relayFront.visible=mode==='front';
+    if(phase!==flowPhase){
+      flowPhase=phase;
+      paint();
+    }
+    return phase;
+  }
+
+  function magnifyBounds(id){
+    const group=tiles.get(id)?.group;
+    if(!group)return null;
+    const {x,y,z}=group.position;
+    return new THREE.Box3(
+      new THREE.Vector3(x-width/2-.10,y,z-depth/2-.10),
+      new THREE.Vector3(x+width/2+.10,y+1.52,z+depth/2+.10)
+    );
   }
   function animate(now,mode,reduce){
     const elapsed=(now-pulseStart)/640;
@@ -112,5 +281,5 @@ function createColorNavigation({THREE,scene,board,config,addBox,addPick,makeGrou
       frontLabel.visible=mode==='front';
     }
   }
-  return {objects,select,animate};
+  return {objects,select,animate,magnifyBounds,setSignal,advanceSignal,hasSignal:!!signal};
 }

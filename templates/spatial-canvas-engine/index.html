@@ -477,8 +477,17 @@ body[data-ground-theme=dark] .topbar{background:rgba(24,42,49,.68)}
     <button class="tool-btn" type="button" id="colorNavOverview">返回总览</button>
     <button class="tool-btn" type="button" id="colorNavReturn" hidden>返回功能路径</button>
     <button class="tool-btn" type="button" id="colorNavNext">下一项</button>
+    <button class="tool-btn" type="button" id="colorNavMagnify" aria-controls="colorZoom" aria-expanded="false">放大局部</button>
+    <button class="tool-btn" type="button" id="colorSignalPlay" aria-pressed="false">播放信号汇聚</button>
+    <button class="tool-btn" type="button" id="colorSignalStop" hidden>退出演示</button>
+    <span id="colorSignalStatus" class="color-signal-status" role="status" hidden></span>
   </div>
 </nav>
+<section class="color-zoom" id="colorZoom" aria-labelledby="colorZoomTitle" hidden>
+  <header><h2 id="colorZoomTitle"></h2><button class="tool-btn" type="button">关闭</button></header>
+  <canvas role="img" aria-labelledby="colorZoomTitle"></canvas>
+  <p hidden>所选面板已移出视野。移动画布可继续查看。</p>
+</section>
 
 <div class="bottom-bar view-bar">
   <span class="bottom-label">VIEW</span>
@@ -1314,6 +1323,38 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   const colorNavPrev=document.getElementById('colorNavPrev');
   const colorNavNext=document.getElementById('colorNavNext');
   const colorNavReturn=document.getElementById('colorNavReturn');
+  const colorNavMagnify=document.getElementById('colorNavMagnify');
+  const colorSignalPlay=document.getElementById('colorSignalPlay');
+  const colorSignalStop=document.getElementById('colorSignalStop');
+  const colorSignalStatus=document.getElementById('colorSignalStatus');
+  const colorZoom=createColorZoom({
+    THREE,trigger:colorNavMagnify,container:document.getElementById('colorZoom'),
+    getBounds:id=>colorNavigation?.magnifyBounds(id)
+  });
+  const signalLabels={send:'信号依次发出',received:'三路信号均已到达',merge:'三路信号向结果汇聚',complete:'汇聚完成'};
+  colorSignalPlay.hidden=!colorNavigation?.hasSignal;
+  colorNavMagnify.onclick=()=>{
+    const child=findContentChild(colorNavParent,activeContentChild);
+    if(child)colorZoom.open(child.id,child.label);
+  };
+  colorSignalPlay.onclick=()=>{
+    if(!colorNavigation?.setSignal(true))return;
+    colorSignalPlay.setAttribute('aria-pressed','true');
+    colorSignalPlay.textContent='重播信号汇聚';
+    colorSignalStop.hidden=false;
+    colorSignalStatus.hidden=false;
+    colorSignalStatus.textContent=signalLabels.send;
+  };
+  function stopColorSignal(){
+    if(colorSignalStop.hidden)return;
+    colorNavigation.setSignal(false);
+    colorSignalPlay.setAttribute('aria-pressed','false');
+    colorSignalPlay.textContent='播放信号汇聚';
+    colorSignalStop.hidden=true;
+    colorSignalStatus.hidden=true;
+    colorSignalStatus.textContent='';
+  }
+  colorSignalStop.onclick=()=>{stopColorSignal();colorSignalPlay.focus();};
   const colorNavParent=CONTENT_OBJECTS.find(parent=>parent.kind==='color-navigation');
   const colorLinks=colorNavConfig?.links??[];
   const colorChapter=STORY_CHAPTERS.findIndex(chapter=>chapter.focus===colorNavParent?.focus);
@@ -1457,6 +1498,8 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
 
   function updateNavigationActive(){
     const colorActive=activeContentParent===colorNavParent?.id;
+    colorZoom.keepFor(colorActive?activeContentChild:null);
+    if(!colorActive)stopColorSignal();
     colorNavigation?.select(colorActive?activeContentChild:null);
     colorNavActions.hidden=!colorActive;
     colorNavPrev.disabled=!colorStep(-1);
@@ -1501,10 +1544,8 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const source=sceneObjects[sourceId],target=sceneObjects[targetId];
     if(!source||!target)return;
     activeRelationEndpoints={source:sourceId,target:targetId};
-    relationSourceHelper.setFromObject(source.group);
-    relationTargetHelper.setFromObject(target.group);
-    relationSourceHelper.visible=true;
-    relationTargetHelper.visible=true;
+    updateObjectBox(relationSourceHelper,source);
+    updateObjectBox(relationTargetHelper,target);
   }
   function clearRelationEndpointHelpers(){
     activeRelationEndpoints=null;
@@ -1849,6 +1890,11 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   const relationTargetHelper=new THREE.BoxHelper(sceneObjects.llm.group,0xe0a34f);
   relationTargetHelper.material.transparent=true;relationTargetHelper.material.opacity=.95;
   relationTargetHelper.material.depthWrite=false;relationTargetHelper.visible=false;scene.add(relationTargetHelper);
+  function updateObjectBox(helper,object){
+    // 底板包含辅助网格，立体包围框会跨出板面。底板与彩色小面板各有自己的导航高亮。
+    helper.visible=!!object?.group.visible&&object.type!=='ground'&&object.type!=='color-nav-tile';
+    if(helper.visible)helper.setFromObject(object.group);
+  }
   function selectObject(id,preserveRelation=false){
     if(!sceneObjects[id])return;
     if(!preserveRelation){
@@ -1880,7 +1926,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       obj.type==='color-nav-tile'?[obj.group.userData.pick.title,obj.group.userData.pick.desc]:['空间对象','三维场景对象']);
     document.getElementById('selectionName').textContent=pickTitle[0];
     document.getElementById('selectionDesc').textContent=pickTitle[1];
-    selectionHelper.setFromObject(obj.group);selectionHelper.visible=true;
+    updateObjectBox(selectionHelper,obj);
     updateObjectRelations(id);
     updateContentExplainer();
   }
@@ -2041,6 +2087,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   document.getElementById('prevChapter').addEventListener('click',()=>goToChapter(activeChapter-1,'page'));
   document.getElementById('nextChapter').addEventListener('click',()=>goToChapter(activeChapter+1,'page'));
   window.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&colorZoom.close(true)){e.preventDefault();return;}
     if(groundControls.matches(':popover-open') || ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;
     if(e.key==='0')resetToDefaultView();
     if(e.key.toLowerCase()==='n'){
@@ -2125,21 +2172,21 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   function render(){
     requestAnimationFrame(render);
     const dt=clock.getDelta();
-    animateCamera(performance.now());
-    colorNavigation?.animate(performance.now(),cameraState.mode,reducedMotion.matches);
+    const now=performance.now();
+    animateCamera(now);
+    colorNavigation?.animate(now,cameraState.mode,reducedMotion.matches);
+    const flowPhase=colorNavigation?.advanceSignal(now,cameraState.mode,reducedMotion.matches);
+    if(flowPhase&&colorSignalStatus.textContent!==signalLabels[flowPhase])colorSignalStatus.textContent=signalLabels[flowPhase];
     animateCards(dt);
     animateConnections(performance.now());
-    const selected=sceneObjects[selectedId];
-    selectionHelper.visible=!!selected?.group.visible&&selectedId!==colorNavParent?.focus&&selected.type!=='color-nav-tile';
-    if(selectionHelper.visible)selectionHelper.setFromObject(selected.group);
+    updateObjectBox(selectionHelper,sceneObjects[selectedId]);
     if(activeRelationEndpoints){
       const source=sceneObjects[activeRelationEndpoints.source],target=sceneObjects[activeRelationEndpoints.target];
-      relationSourceHelper.visible=!!source?.group.visible;
-      relationTargetHelper.visible=!!target?.group.visible;
-      if(relationSourceHelper.visible)relationSourceHelper.setFromObject(source.group);
-      if(relationTargetHelper.visible)relationTargetHelper.setFromObject(target.group);
+      updateObjectBox(relationSourceHelper,source);
+      updateObjectBox(relationTargetHelper,target);
     }
     renderer.render(scene,camera);
+    colorZoom.render(camera,renderer.domElement);
     motionShowcase.project(camera,renderer.domElement);
   }
   render();

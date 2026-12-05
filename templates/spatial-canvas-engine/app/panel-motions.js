@@ -101,6 +101,11 @@ function createPanelMotionShowcase(selectChild,selectParent,layout){
         if(replay)button.click();
         return;
       }
+      const slot=document.createElement('div');
+      slot.className='motion-expand-slot';
+      slot.setAttribute('aria-hidden','true');
+      stage.prepend(slot);
+      button.classList.add('motion-solid');
       function setOpen(open){
         cancel();
         button.setAttribute('aria-expanded',String(open));
@@ -111,11 +116,16 @@ function createPanelMotionShowcase(selectChild,selectParent,layout){
       setOpen(false);
       button.onclick=()=>{
         const open=button.getAttribute('aria-expanded')==='true';
-        const before=button.getBoundingClientRect();
+        const beforeWidth=button.offsetWidth,beforeHeight=button.offsetHeight;
         setOpen(!open);
-        const after=button.getBoundingClientRect();
-        const scale='scale('+before.width/after.width+','+before.height/after.height+')';
-        animate(button,[{transform:scale},{transform:'none'}],520);
+        const x=beforeWidth/button.offsetWidth,y=beforeHeight/button.offsetHeight;
+        const pose=(dy,depth,sx,sy,tilt)=>'translate3d(0,'+dy+'px,'+depth+'px) rotateX('+tilt+'deg) scale('+sx+','+sy+')';
+        animate(button,[
+          {transform:pose(0,0,x,y,0)},
+          {transform:pose(-13,32,x,y,-8),offset:.30},
+          {transform:pose(-8,22,1,1,-3),offset:.72},
+          {transform:pose(0,0,1,1,0)}
+        ],720);
       };
       if(replay)button.click();
       return;

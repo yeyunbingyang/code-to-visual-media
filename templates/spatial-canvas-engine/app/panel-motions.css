@@ -108,6 +108,9 @@
 }
 .motion-flip-inner::before { left: 0; transform-origin: left; transform: translateZ(4px) rotateY(90deg); }
 .motion-flip-inner::after { right: 0; transform-origin: right; transform: translateZ(4px) rotateY(-90deg); }
+.motion-stage[data-effect="expand"] { perspective: 690px; }
+.motion-stage[data-effect="expand"] > * { grid-area: 1/1; }
+.motion-expand-slot { width: min(72%, 348px); height: 90px; border: 1px dashed #739e90; border-radius: 15px; }
 .motion-stage[data-effect="expand"] .motion-action[aria-expanded="true"] { width: min(94%, 490px); min-height: 155px; }
 .motion-row { position: relative; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; width: min(100%,480px); }
 .motion-split-cover { position: absolute; inset: 0; pointer-events: none; }
@@ -130,6 +133,7 @@
   content: ""; position: absolute; inset: 0; border-radius: inherit; background: #90afa2;
   transform: translate3d(0,4px,-5px);
 }
+.motion-stage[data-effect="expand"] .motion-solid { box-shadow: 0 4px 0 #8caa9e, 0 8px 12px #28504126; }
 .motion-composition { width: min(88%, 545px); min-height: 166px; background: #f4faf5; }
 .motion-parts .motion-card { min-height: 100px; gap: 4px; padding: 9px; }
 .motion-mini-chart { display: flex; align-items: end; gap: 6px; height: 32px; margin: 3px 0; }
@@ -145,3 +149,14 @@
 .color-nav-actions [hidden], .color-nav-actions[hidden] { display: none; }
 .color-nav-actions .tool-btn { padding: 6px 9px; }
 .color-nav-actions .tool-btn:disabled { opacity: .55; cursor: default; }
+.color-signal-status { flex-basis: 100%; text-align: center; color: #284661; font-size: 12px; }
+.color-zoom {
+  position: fixed; inset: 0 auto auto 0; z-index: 16; width: min(450px,calc(100vw - 24px));
+  padding: 12px; background: #f7fbfd; border: 1px solid #829eb3; border-radius: 11px;
+  box-shadow: 0 8px 22px #2539542b;
+}
+.color-zoom[hidden], .color-zoom [hidden] { display: none; }
+.color-zoom header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.color-zoom h2 { font-size: 16px; margin: 0; color: #263754; }
+.color-zoom canvas { display: block; width: 100%; max-height: min(42vh,300px); object-fit: contain; border-radius: 6px; background: #e7eef4; }
+.color-zoom p { margin: 8px 0 0; font-size: 13px; color: #263754; }

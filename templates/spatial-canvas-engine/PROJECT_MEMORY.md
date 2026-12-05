@@ -48,12 +48,13 @@ Spatial Canvas Engine 是一个**面板对象驱动的空间内容展示系统**
 
 ## 3. 当前基线与分支
 
-- GitHub 仓库：\`yeyunbingyang/code-to-visual-media\`
-- 主分支基线：\`main\` V8.4.0。
-- 当前工作分支：\`design/panel-first-spatial-canvas\`。
-- 架构文档：\`templates/spatial-canvas-engine/PANEL_OBJECT_ARCHITECTURE.md\`。
-- V9 原型：\`templates/spatial-canvas-engine/previews/v9.0.0-panel-object-preview.html\`。
-- V9 阶段说明：\`templates/spatial-canvas-engine/V9.0.0_PANEL_OBJECT_PREVIEW.md\`。
+- GitHub 仓库：`yeyunbingyang/code-to-visual-media`
+- 主分支基线：`main` V8.4.0。
+- 当前工作分支：`design/panel-first-spatial-canvas`。
+- 架构文档：`templates/spatial-canvas-engine/PANEL_OBJECT_ARCHITECTURE.md`。
+- V9 原型：`templates/spatial-canvas-engine/previews/v9.0.0-panel-object-preview.html`。
+- V9 在线预览：https://htmlpreview.github.io/?https://github.com/yeyunbingyang/code-to-visual-media/blob/design/panel-first-spatial-canvas/templates/spatial-canvas-engine/previews/v9.0.0-panel-object-preview.html
+- V9 阶段说明：`templates/spatial-canvas-engine/V9.0.0_PANEL_OBJECT_PREVIEW.md`。
 
 未经用户确认，不要将该工作分支合并到 main。
 

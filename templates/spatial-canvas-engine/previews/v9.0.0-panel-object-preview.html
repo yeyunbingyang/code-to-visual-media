@@ -206,7 +206,7 @@ button{font:inherit;color:inherit;cursor:pointer}
         <div class="prototype-stamp">BIRD'S-EYE · 2D PANEL PLANE</div>
         <div class="world" id="world">
           <svg class="relation-layer" id="relationLayer" viewBox="0 0 3560 760" aria-hidden="true">
-            <defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#8bd9c6"></path></marker></defs>
+            <defs><marker id="arrow-serial" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#65d8bd"></path></marker><marker id="arrow-branch" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#ad9af4"></path></marker></defs>
           </svg>
           <div id="panelLayer"></div>
         </div>
@@ -309,7 +309,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   function renderPanels(){
     var html="";
     panels.forEach(function(p){
-      var chips=p.components.map(function(c){return '<button class="component-chip" data-component="'+esc(c.id)+'">'+esc(c.title)+'</button>';}).join("");
+      var chips=p.components.map(function(c){return '<button class="component-chip'+(c.id===activeComponent?' active':'')+'" data-component="'+esc(c.id)+'">'+esc(c.title)+'</button>';}).join("");
       html+='<article class="panel-card'+(p.id===activePanel?' active':'')+'" data-panel="'+esc(p.id)+'" style="left:'+p.x+'px">';
       html+='<div class="card-top"><span class="card-index">PANEL / '+p.num+'</span><span class="card-type">'+esc(p.type)+'</span></div>';
       html+='<h2 class="card-title">'+esc(p.title)+'</h2><p class="card-desc">'+esc(p.desc)+'</p>';
@@ -357,7 +357,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       (relations[type]||[]).forEach(function(edge){
         var path=document.createElementNS(ns,"path");
         path.setAttribute("d",edge.d);path.setAttribute("class","relation-path "+type);
-        path.setAttribute("marker-end","url(#arrow)");
+        if(type==="serial"||type==="branch")path.setAttribute("marker-end","url(#arrow-"+type+")");
         relationLayer.appendChild(path);
         var label=document.createElementNS(ns,"text");
         label.setAttribute("x",edge.x);label.setAttribute("y",edge.y);label.setAttribute("class","relation-label "+type);label.textContent=edge.label;

@@ -1,26 +1,33 @@
-function createMultimediaPanel(layout){
-  if(!layout)return null;
+const DEFAULT_MULTIMEDIA_CONTENT={
+  title:'三路信号如何汇聚',description:'三个分支依次收到信号，全部到达后再向结果节点汇聚。',
+  video:'./assets/multimedia/signal-demo.mp4',poster:'./assets/multimedia/signal-poster.webp',videoLabel:'三路信号动画实录',
+  code:[
+    ['依次发出','signal.outgoing.forEach((route, index) =>\n  updateRoute(route, index * 390, 580));'],
+    ['等待到达',"elapsed >= 1360 ? 'received' : 'send'"],
+    ['汇聚结果','signal.incoming.forEach(route =>\n  updateRoute(route, 1660, 940));']
+  ],
+  timing:{leadIn:600,sentAt:[0,390,780],arrivedAt:[580,970,1360],stages:[
+    [0,'依次传输',0],[1360,'三路均已到达',1],[1660,'正在汇聚',2],[2600,'汇聚完成',2]
+  ]}
+};
+
+function createMultimediaPanel(layout,content=DEFAULT_MULTIMEDIA_CONTENT){
+  if(!layout||!content)return null;
+  const setText=(root,selector,value)=>{root.querySelector(selector).textContent=value;};
   const panel=document.createElement('section');
   panel.className='spatial-panel-surface multimedia-panel';
-  panel.setAttribute('aria-labelledby','multimediaTitle');
+  const titleId=layout.id+'MultimediaTitle';
+  panel.setAttribute('aria-labelledby',titleId);
   panel.innerHTML=`
-    <header><h2 id="multimediaTitle">三路信号如何汇聚</h2>
-      <p>三个分支依次收到信号，全部到达后再向结果节点汇聚。</p></header>
+    <header><h2></h2><p></p></header>
     <div class="multimedia-grid">
       <section class="multimedia-code" aria-label="信号动画关键代码">
         <h3>关键代码</h3>
-        <ol>
-          <li><strong>依次发出</strong><pre><code>signal.outgoing.forEach((route, index) =>
-  updateRoute(route, index * 390, 580));</code></pre></li>
-          <li><strong>等待到达</strong><pre><code>elapsed &gt;= 1360 ? 'received' : 'send'</code></pre></li>
-          <li><strong>汇聚结果</strong><pre><code>signal.incoming.forEach(route =>
-  updateRoute(route, 1660, 940));</code></pre></li>
-        </ol>
+        <ol></ol>
       </section>
       <section class="multimedia-preview" aria-label="三路信号的实际运行画面">
         <header><h3>课件实录</h3><button class="tool-btn" type="button" disabled>从头重播</button></header>
-        <video controls playsinline preload="metadata" aria-label="三路信号动画实录"
-          poster="./assets/multimedia/signal-poster.webp"></video>
+        <video controls playsinline preload="metadata"></video>
         <p class="multimedia-error" role="status" hidden>视频暂时无法播放。仍可查看实现代码和示例结果。</p>
       </section>
     </div>
@@ -30,11 +37,24 @@ function createMultimediaPanel(layout){
       <div><dt>已到达</dt><dd data-metric="arrived">0 / 3</dd></div>
       <div><dt>汇聚状态</dt><dd data-metric="result">等待播放</dd></div></dl>
     </footer>`;
+  panel.querySelector('h2').id=titleId;
+  setText(panel,'h2',content.title);
+  setText(panel,'header p',content.description);
+  const list=panel.querySelector('.multimedia-code ol');
+  for(const [label,source] of content.code){
+    const item=document.createElement('li');
+    item.innerHTML='<strong></strong><pre><code></code></pre>';
+    setText(item,'strong',label);
+    setText(item,'code',source);
+    list.append(item);
+  }
   document.body.append(panel);
   const project=createPanelProjection(panel,layout);
   const preview=panel.querySelector('.multimedia-preview');
   preview.inert=true;
   const video=panel.querySelector('video');
+  video.poster=content.poster;
+  video.setAttribute('aria-label',content.videoLabel);
   const replay=panel.querySelector('button');
   const error=panel.querySelector('.multimedia-error');
   const stages=[...panel.querySelectorAll('.multimedia-code li')];
@@ -44,18 +64,17 @@ function createMultimediaPanel(layout){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let active=false,interacted=false,failed=false,previousState='';
 
+  const {leadIn,sentAt,arrivedAt,stages:timeline}=content.timing;
   function sync(){
-    // 实录先保留 0.6 秒初态，后续沿用信号示例的原始毫秒时间轴。
-    const elapsed=failed||(reduced.matches&&!interacted)?2600:Math.round(video.currentTime*1000)-600;
-    const sentCount=[0,390,780].filter(t=>elapsed>=t).length;
-    const arrivedCount=[580,970,1360].filter(t=>elapsed>=t).length;
-    const label=elapsed<0?'等待播放':elapsed<1360?'依次传输':elapsed<1660?'三路均已到达':elapsed<2600?'正在汇聚':'汇聚完成';
-    const stage=elapsed<0?-1:elapsed<1360?0:elapsed<1660?1:2;
+    const elapsed=failed||(reduced.matches&&!interacted)?timeline.at(-1)[0]:Math.round(video.currentTime*1000)-leadIn;
+    const sentCount=sentAt.filter(t=>elapsed>=t).length;
+    const arrivedCount=arrivedAt.filter(t=>elapsed>=t).length;
+    const [,label,stage]=timeline.findLast(([start])=>elapsed>=start)||[0,'等待播放',-1];
     const state=[sentCount,arrivedCount,label,stage].join('|');
     if(state===previousState)return;
     previousState=state;
-    sent.textContent=sentCount+' / 3';
-    arrived.textContent=arrivedCount+' / 3';
+    sent.textContent=sentCount+' / '+sentAt.length;
+    arrived.textContent=arrivedCount+' / '+arrivedAt.length;
     result.textContent=label;
     stages.forEach((item,index)=>{
       if(index===stage)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current');
@@ -72,7 +91,7 @@ function createMultimediaPanel(layout){
   }
   video.addEventListener('error',showError);
   video.addEventListener('loadedmetadata',()=>{replay.disabled=false;});
-  const source='./assets/multimedia/signal-demo.mp4';
+  const source=content.video;
   if(location.protocol==='file:'){
     video.src=source;
   }else{

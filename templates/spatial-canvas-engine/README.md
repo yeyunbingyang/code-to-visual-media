@@ -65,3 +65,12 @@ See `COURSEWARE_SCHEMA.md` for configuration fields and `FUNCTIONS.md` for the c
 | 章节镜头 | 在章节讲解模式切换章节 | 镜头沿平滑路径移至章节指定视角，图片章节同时展开卡片 |
 
 在 `index.html` 的 `motion` 中可调整卡片展开速度、连线绘制时长、粒子运行周期和章节镜头时长。路径与组件位置仍由 `courseware-data.js` 定义。系统启用“减少动态效果”时，镜头、卡片和连线直接进入目标状态，方向箭头保留。
+
+## V9.0.0 · Panel-first preview
+
+- [Interactive HTML prototype](./previews/v9.0.0-panel-object-preview.html)
+- [V9.0.0 functional specification](./V9.0.0_PANEL_OBJECT_PREVIEW.md)
+- [Project memory and fixed delivery rules](./PROJECT_MEMORY.md)
+- [Panel-first architecture](./PANEL_OBJECT_ARCHITECTURE.md)
+
+The preview is an HTML/CSS/JavaScript/SVG concept prototype. It validates horizontal panel ordering, bird's-eye default presentation, navigation, component branches, relation types, pan/zoom and sample motion. It is not yet the final Three.js engine implementation.

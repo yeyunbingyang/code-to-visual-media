@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a1019">
+<title>Spatial Canvas Engine · V9.1.0 组件与面板对象库</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1019;--surface:#101a27;--surface2:#152333;--surface3:#1a2b3d;--line:#26394c;--muted:#8195a9;--text:#e9f1f7;--mint:#73e0c3;--blue:#83b7ff;--violet:#b49bff;--amber:#f0c47a;--rose:#f18d9b;--cyan:#7ed9e8;--shadow:0 18px 50px rgba(0,0,0,.32)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.app{height:100%;display:flex;flex-direction:column;background:radial-gradient(ellipse at 45% -25%,rgba(63,111,146,.19),transparent 58%),var(--bg)}
+.topbar{height:68px;flex:0 0 68px;display:flex;align-items:center;gap:18px;padding:0 22px;border-bottom:1px solid #243446;background:rgba(10,16,25,.96);z-index:5}
+.brand{display:flex;align-items:center;gap:11px;min-width:260px}.brand-mark{width:31px;height:31px;border:1px solid rgba(115,224,195,.55);border-radius:9px;display:grid;place-items:center;color:var(--mint);font-weight:900;background:linear-gradient(145deg,rgba(115,224,195,.18),rgba(115,224,195,.02))}
+.brand strong{display:block;font-size:11px;letter-spacing:.13em}.brand small{display:block;font-size:8px;letter-spacing:.12em;color:#738ba0;margin-top:4px}
+.version{font-size:9px;color:var(--mint);border:1px solid rgba(115,224,195,.27);padding:5px 8px;border-radius:20px}
+.top-spacer{flex:1}.top-note{font-size:9px;color:#72899d;letter-spacing:.1em}
+.tabs{display:flex;gap:4px;padding:4px;border:1px solid #26394c;border-radius:10px;background:#0e1925}
+.tabs button{border:0;background:transparent;color:#8297aa;padding:8px 13px;border-radius:7px;font-size:10px;transition:.18s}
+.tabs button.active{background:#203b42;color:#c6f8e9;box-shadow:inset 0 0 0 1px rgba(115,224,195,.14)}.tabs button:hover{color:#fff}
+.workspace{min-height:0;flex:1;display:grid;grid-template-columns:226px minmax(430px,1fr) 292px}
+.sidebar{min-width:0;background:#0d1722;border-right:1px solid #223448;display:flex;flex-direction:column;overflow:hidden}.sidebar.right{border-right:0;border-left:1px solid #223448;background:#0e1824}
+.side-head{padding:20px 17px 14px;border-bottom:1px solid #203143}
+.eyebrow{font-size:8px;color:#718ba0;letter-spacing:.16em;text-transform:uppercase}
+.side-title{font-size:14px;font-weight:750;margin-top:8px}.side-desc{font-size:9px;line-height:1.6;color:#758ba0;margin-top:6px}
+.category-list{padding:12px 10px;display:grid;gap:5px;overflow:auto}
+.category-btn{display:flex;align-items:center;gap:10px;padding:10px 9px;border:1px solid transparent;border-radius:8px;background:transparent;text-align:left;transition:.18s}
+.category-btn:hover{background:#152434;border-color:#2b4054}.category-btn.active{background:linear-gradient(100deg,rgba(115,224,195,.13),rgba(115,224,195,.025));border-color:rgba(115,224,195,.26)}
+.category-icon{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:#1a2b3c;color:#9eb6c9;font-size:12px}.category-btn.active .category-icon{background:#21423f;color:#c6f8e9}
+.category-copy{min-width:0;flex:1}.category-copy strong{display:block;font-size:10px;color:#d6e2ec}.category-copy small{display:block;font-size:8px;color:#71879a;margin-top:3px}
+.category-count{font-size:9px;color:#71899c;font-variant-numeric:tabular-nums}
+.side-foot{margin-top:auto;padding:12px 15px;border-top:1px solid #203143;color:#71879a;font-size:8px;line-height:1.7}
+.main{min-width:0;display:flex;flex-direction:column;background:#0b1420;overflow:hidden}
+.main-head{padding:20px 22px 14px;border-bottom:1px solid #203143;display:flex;align-items:end;gap:14px}
+.main-title{min-width:0;flex:1}.main-title .eyebrow{color:#7b96aa}.main-title h1{font-size:19px;letter-spacing:-.035em;margin:7px 0 5px}.main-title p{font-size:9px;color:#7f94a7;margin:0;line-height:1.55}
+.search{width:210px;position:relative}.search input{width:100%;padding:10px 12px 10px 32px;border:1px solid #2b4054;border-radius:8px;background:#101d2a;outline:none;font-size:9px;color:#dbe7ef}.search input:focus{border-color:#5a9a91}.search span{position:absolute;left:11px;top:9px;color:#70879a;font-size:12px}
+.content{min-height:0;flex:1;overflow:auto;padding:18px 22px 26px}
+.section-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.section-bar strong{font-size:10px;letter-spacing:.04em}.section-bar small{font-size:8px;color:#738ba0}
+.component-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.asset-card{min-width:0;border:1px solid #293e52;border-radius:11px;background:linear-gradient(155deg,#152333,#101b28);overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+.asset-card:hover{transform:translateY(-3px);border-color:#547d84;box-shadow:0 14px 32px rgba(0,0,0,.23)}.asset-card.selected{border-color:rgba(115,224,195,.8);box-shadow:0 0 0 1px rgba(115,224,195,.16),0 14px 32px rgba(0,0,0,.25)}
+.asset-preview{height:132px;margin:9px 9px 0;border:1px solid rgba(104,135,158,.2);border-radius:8px;background:radial-gradient(ellipse at 50% 40%,rgba(58,102,126,.19),transparent 72%),#0d1925;display:grid;place-items:center;overflow:hidden;position:relative}
+.asset-info{padding:11px 12px 12px}.asset-title-row{display:flex;align-items:center;gap:7px}.asset-title{font-size:10px;font-weight:700;flex:1;min-width:0}.asset-id{font-size:7px;color:#647e92;letter-spacing:.1em}
+.asset-en{font-size:8px;color:#85a0b4;margin-top:4px}.asset-desc{font-size:8px;color:#8398aa;line-height:1.55;margin-top:7px;min-height:26px}
+.asset-foot{display:flex;align-items:center;justify-content:space-between;margin-top:9px;padding-top:8px;border-top:1px solid #26394a}.asset-foot span{font-size:7px;color:#71889b}.asset-foot b{font-size:7px;color:#9ecdbf;font-weight:600}
+.empty{padding:40px;text-align:center;color:#7890a4;font-size:10px}
+.right-head{padding:20px 16px 14px;border-bottom:1px solid #203143}.inspector{padding:15px 15px 22px;overflow:auto;flex:1}
+.inspect-kicker{font-size:8px;letter-spacing:.15em;color:#728ba0}.inspect-title{font-size:17px;margin:8px 0 5px;line-height:1.3}.inspect-en{font-size:9px;color:#83a3b8}
+.inspect-desc{font-size:9px;line-height:1.7;color:#91a5b6;margin:13px 0 16px}
+.inspect-preview{height:158px;border:1px solid #2c4357;border-radius:10px;background:radial-gradient(ellipse at 50% 40%,rgba(58,102,126,.2),transparent 72%),#0b1723;display:grid;place-items:center;overflow:hidden;margin-bottom:15px}
+.inspect-section{border-top:1px solid #24384b;padding-top:12px;margin-top:13px}.inspect-section h3{font-size:9px;margin:0 0 9px;color:#dce8ef}
+.tag-list{display:flex;flex-wrap:wrap;gap:5px}.tag{font-size:7px;color:#9eb5c6;border:1px solid #30465a;border-radius:5px;padding:5px 7px;background:#132232}
+.info-line{font-size:8px;line-height:1.65;color:#8da2b3}
+.action-row{display:flex;gap:7px;margin-top:14px}.action{flex:1;border:1px solid #355263;border-radius:7px;background:#152938;color:#c0d6df;padding:9px 8px;font-size:8px;transition:.18s}
+.action.primary{background:#1b3b3a;border-color:#39766a;color:#c9f8e9}.action:hover{border-color:#69a99b;color:#fff}
+.motion-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.motion-card{border:1px solid #2a4054;border-radius:12px;background:linear-gradient(150deg,#162536,#101b28);padding:13px;min-width:0}.motion-card.active{border-color:#70bda9;box-shadow:0 0 0 1px rgba(115,224,195,.12)}
+.motion-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.motion-num{font-size:8px;color:#7b95aa;letter-spacing:.12em}.priority{font-size:7px;color:#a7e5d3;border:1px solid rgba(115,224,195,.25);border-radius:20px;padding:4px 7px}
+.motion-card h3{font-size:12px;margin:9px 0 4px}.motion-card p{font-size:8px;color:#859aac;line-height:1.6;margin:0;min-height:26px}
+.sequence-demo{height:104px;border:1px solid #2a4054;border-radius:8px;background:#0c1824;margin:12px 0 10px;display:flex;align-items:center;justify-content:center;gap:9px;overflow:hidden;position:relative}
+.seq-block{width:43px;height:42px;border:1px solid #527b85;border-radius:7px;background:linear-gradient(145deg,#244b50,#172c3a);display:grid;place-items:center;font-size:8px;color:#c8e8e5;position:relative}
+.seq-arrow{font-size:13px;color:#678b9c}.sequence-demo.playing .seq-block{animation:seqPulse 1.15s ease-in-out infinite alternate}
+.sequence-demo.playing .seq-block:nth-of-type(2){animation-delay:.2s}.sequence-demo.playing .seq-block:nth-of-type(3){animation-delay:.4s}.sequence-demo.playing .seq-block:nth-of-type(4){animation-delay:.6s}
+@keyframes seqPulse{to{transform:translateY(-8px) scale(1.08);border-color:#a4e8d7;box-shadow:0 0 22px rgba(115,224,195,.22)}}
+.motion-steps{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}.motion-step{font-size:7px;color:#839bad;background:#1a2a3a;border:1px solid #2d4356;padding:5px 6px;border-radius:5px}
+.motion-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}.motion-actions small{font-size:7px;color:#738ca0}.motion-actions button{border:1px solid #38596a;background:#17303c;color:#c7e9e4;border-radius:6px;padding:7px 10px;font-size:8px}
+.panel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.panel-object{border:1px solid #2a4054;border-radius:12px;background:linear-gradient(150deg,#162536,#101b28);overflow:hidden;cursor:pointer;transition:.2s}
+.panel-object:hover{transform:translateY(-3px);border-color:#527c83}.panel-object.selected{border-color:#70bda9;box-shadow:0 0 0 1px rgba(115,224,195,.12)}
+.panel-art{height:164px;background:#0c1824;border-bottom:1px solid #2a4054;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;padding:15px;overflow:hidden}
+.panel-art:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(104,135,158,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(104,135,158,.045) 1px,transparent 1px);background-size:22px 22px}
+.art-panel{position:relative;border:1px solid #48667a;background:linear-gradient(145deg,#1b3444,#122230);border-radius:7px;padding:9px;min-width:66px;min-height:58px;box-shadow:0 8px 20px rgba(0,0,0,.25);z-index:1}
+.art-panel i{display:block;height:4px;border-radius:4px;background:#6da99e;margin:4px 0;opacity:.8}.art-panel i:nth-child(2){width:70%}.art-panel i:nth-child(3){width:48%;background:#7998c2}
+.art-link{height:2px;width:16px;background:#70cbb4;position:relative;z-index:1}.art-link:after{content:"";position:absolute;right:0;top:-3px;border-left:6px solid #70cbb4;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.panel-object-info{padding:12px 13px 13px}.panel-object-title{font-size:11px;font-weight:700}.panel-object-desc{font-size:8px;color:#879cad;line-height:1.6;margin-top:6px;min-height:26px}
+.panel-meta{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid #293e51}.panel-meta small{font-size:7px;color:#7890a3}
+.panel-components{display:flex;flex-wrap:wrap;gap:4px;margin-top:9px}.panel-components span{font-size:7px;color:#9ab6c5;background:#192b3b;border:1px solid #30475a;border-radius:4px;padding:4px 6px}
+.library-banner{border:1px solid #294356;border-radius:10px;padding:13px 15px;margin-bottom:15px;background:linear-gradient(100deg,rgba(44,104,99,.16),rgba(34,57,91,.14));display:flex;align-items:center;gap:12px}
+.library-banner strong{font-size:10px}.library-banner p{font-size:8px;color:#8da4b5;margin:4px 0 0;line-height:1.5}.library-banner .count{margin-left:auto;font-size:18px;color:#9fe7d5;font-weight:750}
+.preview{width:100%;height:100%;display:grid;place-items:center;position:relative}
+.p-spatial{display:flex;align-items:center;gap:8px}.p-spatial span{width:55px;height:38px;border:1px solid #6caeaa;border-radius:5px;background:linear-gradient(145deg,#254d52,#172d3a);box-shadow:0 7px 15px #0005}
+.p-stack{position:relative;width:94px;height:72px}.p-stack span{position:absolute;width:56px;height:43px;left:18px;top:12px;border:1px solid #77b8ac;border-radius:6px;background:#1d4148;box-shadow:0 7px 14px #0006}.p-stack span:nth-child(1){transform:translate(-12px,-8px) rotate(-10deg);opacity:.6}.p-stack span:nth-child(2){transform:translate(10px,-3px) rotate(8deg);opacity:.8}.p-stack span:nth-child(3){transform:translate(0,7px)}
+.p-group{width:112px;height:75px;border:1px dashed #6b9b9d;border-radius:8px;display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:10px}.p-group span{border:1px solid #557a8b;border-radius:4px;background:#203b4b}
+.p-marker{width:16px;height:16px;border-radius:50%;background:#80e2c5;box-shadow:0 0 0 8px #80e2c522,0 0 28px #80e2c5;position:relative}.p-marker:after{content:"";position:absolute;width:2px;height:28px;background:#80e2c5;left:7px;top:14px;transform:rotate(22deg);transform-origin:top}
+.p-compare{display:flex;gap:5px}.p-compare span{width:48px;height:55px;border:1px solid #5d91a2;border-radius:5px;background:linear-gradient(160deg,#294b5a,#172b3a)}.p-compare span+span{border-color:#9b83d5;background:linear-gradient(160deg,#4a3d68,#20253b)}
+.p-steps{display:flex;gap:6px;align-items:center}.p-steps span{width:22px;height:22px;border:1px solid #72cbb3;border-radius:50%;display:grid;place-items:center;font-size:8px;color:#b9eee0}.p-steps i{width:14px;height:1px;background:#72cbb3}
+.p-timeline{width:125px;height:2px;background:#5f9d9b;position:relative;display:flex;justify-content:space-between}.p-timeline i{width:9px;height:9px;border-radius:50%;background:#a3e6d6;margin-top:-4px;box-shadow:0 0 10px #73e0c3}
+.p-branch{display:flex;flex-direction:column;align-items:center;gap:8px}.p-branch b{width:28px;height:14px;border:1px solid #83b7ff;border-radius:4px}.p-branch span{display:flex;gap:18px}.p-branch span i{width:25px;height:15px;border:1px solid #ad9af4;border-radius:4px}
+.p-browser{width:112px;height:72px;border:1px solid #7194a9;border-radius:6px;overflow:hidden}.p-browser b{display:block;height:12px;background:#294356;border-bottom:1px solid #58778d}.p-browser span{display:block;width:80%;height:35px;margin:8px auto;border-radius:4px;background:linear-gradient(135deg,#284c57,#25304b)}
+.p-gallery{display:flex;gap:6px}.p-gallery span{width:35px;height:55px;border-radius:5px;background:linear-gradient(145deg,#579b91,#233d52)}.p-gallery span:nth-child(2){background:linear-gradient(145deg,#9d7dc5,#30324c)}.p-gallery span:nth-child(3){background:linear-gradient(145deg,#c59d6e,#394353)}
+.p-device{width:44px;height:78px;border:2px solid #91aabd;border-radius:9px;padding:5px 3px;background:#152638}.p-device span{display:block;height:100%;border-radius:5px;background:linear-gradient(150deg,#315c68,#202f4c)}
+.p-code{width:110px;padding:10px;border:1px solid #48677b;border-radius:6px;background:#101c29}.p-code i{display:block;height:4px;margin:5px 0;border-radius:4px;background:#72bca9;width:80%}.p-code i:nth-child(2){width:58%;background:#a58ee4}.p-code i:nth-child(3){width:68%;background:#79a9db}.p-code i:nth-child(4){width:40%}
+.p-explode{display:flex;flex-direction:column;gap:6px}.p-explode span{width:68px;height:15px;border:1px solid #7fa8bc;border-radius:4px;background:#203e50}.p-explode span:nth-child(1){transform:translateX(-13px)}.p-explode span:nth-child(3){transform:translateX(13px)}
+.p-gauge{width:78px;height:78px;border-radius:50%;background:conic-gradient(#73e0c3 0 72%,#273d50 72%);display:grid;place-items:center;position:relative}.p-gauge:before{content:"";position:absolute;inset:9px;border-radius:50%;background:#11202d}.p-gauge b{position:relative;font-size:13px;color:#c7f3e6}
+.p-network{width:120px;height:82px;position:relative}.p-network i{position:absolute;width:15px;height:15px;border-radius:50%;border:1px solid #9c8ce3;background:#302c50;z-index:2}.p-network i:nth-child(1){left:8px;top:34px}.p-network i:nth-child(2){left:53px;top:5px}.p-network i:nth-child(3){right:8px;top:34px}.p-network i:nth-child(4){left:53px;bottom:0}.p-network:before,.p-network:after{content:"";position:absolute;left:18px;top:39px;width:86px;height:2px;background:#6a9eb3;transform:rotate(-19deg)}.p-network:after{transform:rotate(19deg)}
+.p-wave{display:flex;align-items:center;gap:4px;height:65px}.p-wave i{width:4px;border-radius:5px;background:linear-gradient(#9be7d4,#478d9a);height:18px}.p-wave i:nth-child(2n){height:38px}.p-wave i:nth-child(3n){height:55px}
+.p-mag{width:52px;height:52px;border:2px solid #9bded0;border-radius:50%;box-shadow:0 0 20px #73e0c355;position:relative}.p-mag:after{content:"";position:absolute;width:31px;height:4px;background:#9bded0;right:-24px;bottom:-12px;transform:rotate(48deg);border-radius:4px}
+.p-spot{width:112px;height:72px;border-radius:6px;background:radial-gradient(circle at 50% 50%,#9be8d7 0 12%,#3d6e75 18%,#172a3a 48%,#101a27 70%);border:1px solid #405a6d}
+.p-overview{width:112px;height:72px;border:1px solid #527184;border-radius:5px;display:flex;gap:4px;padding:7px;align-items:center}.p-overview i{flex:1;height:45px;border:1px solid #6a9b9c;border-radius:3px;background:#1d3945}.p-overview i:nth-child(2){height:55px;border-color:#a18ad6}
+.p-annotation{position:relative;width:110px;height:70px;border:1px solid #456477;border-radius:5px;background:#162b3a}.p-annotation:before{content:"";position:absolute;left:27px;top:20px;width:38px;height:1px;background:#f0c47a;transform:rotate(-20deg)}.p-annotation:after{content:"";position:absolute;left:18px;top:10px;width:8px;height:8px;border:1px solid #f0c47a;border-radius:50%;box-shadow:0 0 10px #f0c47a}
+.sequence-demo.playing .seq-block{animation:seqPulse 1.15s ease-in-out infinite alternate}
+@media(max-width:1160px){.workspace{grid-template-columns:205px minmax(360px,1fr)}.sidebar.right{display:none}.brand{min-width:220px}.topbar{gap:9px;padding:0 12px}.component-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.topbar{height:auto;min-height:64px;flex-wrap:wrap;padding:8px 10px;gap:7px}.brand{min-width:0;flex:1}.brand small,.version,.top-note{display:none}.tabs{order:3;width:100%;justify-content:center}.tabs button{flex:1}.workspace{grid-template-columns:1fr}.sidebar.left{display:none}.main-head{padding:14px}.content{padding:13px}.search{width:135px}.component-grid,.motion-grid,.panel-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.component-grid,.motion-grid,.panel-grid{grid-template-columns:1fr}.main-head{align-items:start;flex-direction:column}.search{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">S</div><div><strong>SPATIAL CANVAS ENGINE</strong><small>COMPONENTS / MOTION / PANEL OBJECTS</small></div></div>
+  <span class="version">V9.1.0</span><div class="top-spacer"></div><span class="top-note">CURATED VISUAL ASSET LIBRARY</span>
+  <nav class="tabs" id="mainTabs"><button class="active" data-tab="components">组件库 <small>20</small></button><button data-tab="motions">动画组合 <small>06</small></button><button data-tab="panels">面板对象 <small>06</small></button></nav>
+</header>
+<div class="workspace">
+  <aside class="sidebar left">
+    <div class="side-head"><div class="eyebrow">ASSET CATEGORIES</div><div class="side-title">组件分类</div><div class="side-desc">按视觉用途浏览组件。组件是基础资产，面板对象是最终展示资产。</div></div>
+    <div class="category-list" id="categoryList">
+      <button class="category-btn active" data-category="all"><span class="category-icon">✦</span><span class="category-copy"><strong>全部组件</strong><small>All Components</small></span><span class="category-count">20</span></button>
+      <button class="category-btn" data-category="spatial"><span class="category-icon">▧</span><span class="category-copy"><strong>空间布局</strong><small>Spatial Components</small></span><span class="category-count">04</span></button>
+      <button class="category-btn" data-category="information"><span class="category-icon">▤</span><span class="category-copy"><strong>信息表达</strong><small>Information Components</small></span><span class="category-count">04</span></button>
+      <button class="category-btn" data-category="media"><span class="category-icon">▣</span><span class="category-copy"><strong>媒体展示</strong><small>Media Components</small></span><span class="category-count">04</span></button>
+      <button class="category-btn" data-category="structure"><span class="category-icon">⌘</span><span class="category-copy"><strong>结构与数据</strong><small>Structure & Data</small></span><span class="category-count">04</span></button>
+      <button class="category-btn" data-category="presentation"><span class="category-icon">◎</span><span class="category-copy"><strong>辅助展示</strong><small>Presentation Components</small></span><span class="category-count">04</span></button>
+    </div>
+    <div class="side-foot">20 个基础视觉组件<br>6 种动画组合预设<br>6 个首批面板对象案例</div>
+  </aside>
+  <main class="main">
+    <div class="main-head">
+      <div class="main-title"><div class="eyebrow" id="pageEyebrow">COMPONENT LIBRARY / 01</div><h1 id="pageTitle">视觉组件库</h1><p id="pageDesc">建立可复用的视觉单元，再将它们组合成完整的展示面板。</p></div>
+      <label class="search" id="searchWrap"><span>⌕</span><input id="searchInput" placeholder="搜索组件 / 英文名称…"></label>
+    </div>
+    <div class="content" id="content"></div>
+  </main>
+  <aside class="sidebar right">
+    <div class="right-head"><div class="eyebrow">ASSET INSPECTOR</div><div class="side-title">对象详情</div><div class="side-desc">查看视觉样例、用途、动作能力与组合建议。</div></div>
+    <div class="inspector" id="inspector"></div>
+  </aside>
+</div>
+</div>
+<script>
+(function(){
+"use strict";
+const components=[
+{id:"spatial",cat:"spatial",name:"空间面板",en:"Spatial Panel",desc:"承载一个独立内容区域，组织标题、主体、媒体和说明。",use:"作为完整面板对象的基础容器，也可作为大型内容区的分区。",actions:["进入 / 退出","内容展开","聚焦","状态切换"],combine:["分组容器","浮动标记","局部放大"],visual:"p-spatial"},
+{id:"stack",cat:"spatial",name:"卡片堆叠",en:"Card Stack",desc:"多张卡片叠放、错位、分离、展开，并可重新堆叠。",use:"适合资料集合、组件逐层介绍、媒体卡片和步骤展开。",actions:["堆叠","分离","展开","聚焦"],combine:["组件逐层展开","图片画廊","空间面板"],visual:"p-stack"},
+{id:"group",cat:"spatial",name:"分组容器",en:"Group Container",desc:"将多个组件组织成具有边界、标题和内部层次的组合区域。",use:"用于把多个视觉组件组成一个有明确语义的模块。",actions:["分组显现","边界强调","折叠 / 展开"],combine:["空间面板","节点网络","注释标记"],visual:"p-group"},
+{id:"marker",cat:"spatial",name:"浮动标记",en:"Floating Marker",desc:"在面板或组件附近标记重点、编号、状态或方向。",use:"为动画步骤、连接节点和重点对象提供轻量提示。",actions:["浮入","脉冲","跟随目标"],combine:["分支流程","节点网络","聚光强调"],visual:"p-marker"},
+{id:"compare",cat:"information",name:"对比面板",en:"Comparison Panel",desc:"双列或多列并排展示内容，强调相同点、差异和结论。",use:"适合方案比较、前后变化、技术选型和结果对照。",actions:["分屏","逐项揭示","差异高亮","合并"],combine:["聚光强调","局部放大","注释标记"],visual:"p-compare"},
+{id:"step",cat:"information",name:"步骤面板",en:"Step Panel",desc:"把一个过程拆成连续步骤，并明确当前步骤和完成状态。",use:"适合教程、操作流程、概念推导和逐步讲解。",actions:["步骤进入","当前强调","完成反馈"],combine:["时间轴","分支流程","浮动标记"],visual:"p-steps"},
+{id:"timeline",cat:"information",name:"时间轴",en:"Timeline",desc:"沿时间或阶段排列事件节点，支持节点说明和进度变化。",use:"适合发展历程、项目阶段、事件过程和版本演进。",actions:["路径绘制","节点依次出现","当前节点聚焦"],combine:["步骤面板","注释标记","局部放大"],visual:"p-timeline"},
+{id:"branch",cat:"information",name:"分支流程",en:"Branch Diagram",desc:"展示主线、分支、条件路径和多路汇聚。",use:"适合解释系统流程、决策逻辑、组件关系和数据流向。",actions:["节点出现","分支展开","路径流动","汇聚"],combine:["节点网络","浮动标记","数据流动预设"],visual:"p-branch"},
+{id:"browser",cat:"media",name:"网页窗口",en:"Browser Frame",desc:"用浏览器窗口结构呈现网站、页面局部或网页布局。",use:"适合网页分析、UI 讲解、页面结构拆解和产品演示。",actions:["窗口进入","页面加载","局部聚焦"],combine:["局部放大","注释标记","对比面板"],visual:"p-browser"},
+{id:"gallery",cat:"media",name:"图片画廊",en:"Image Gallery",desc:"组织图片网格、横向序列、焦点图和图片切换。",use:"适合参考资料、作品集、视觉案例和多图对照。",actions:["逐张显现","横向切换","焦点放大"],combine:["卡片堆叠","空间面板","聚光强调"],visual:"p-gallery"},
+{id:"device",cat:"media",name:"设备模型",en:"Device Mockup",desc:"以设备外观框架承载屏幕内容；默认平面展示，特殊场景可用 3D。",use:"适合移动端、平板和桌面软件界面展示。",actions:["设备入场","屏幕内容切换","局部聚焦"],combine:["网页窗口","图片画廊","对比面板"],visual:"p-device"},
+{id:"code",cat:"media",name:"代码窗口",en:"Code Window",desc:"展示代码片段、语法层次、逐行强调和代码变化。",use:"适合开发教学、源码解析、执行过程和技术对比。",actions:["逐行出现","代码高亮","片段替换"],combine:["步骤面板","局部放大","注释标记"],visual:"p-code"},
+{id:"explode",cat:"structure",name:"分解结构",en:"Exploded View",desc:"把完整对象拆分为不同层级、部件或步骤，并支持重新组合。",use:"适合解释产品组成、模块结构和对象内部关系。",actions:["整体显现","分层拆解","部件标记","重新组合"],combine:["分组容器","注释标记","设备模型"],visual:"p-explode"},
+{id:"gauge",cat:"structure",name:"数据仪表",en:"Data Gauge",desc:"通过仪表、进度、数值和状态变化表达指标。",use:"适合指标解释、性能状态、处理进度和结果展示。",actions:["数值增长","指针变化","状态切换"],combine:["波形组件","节点网络","数据动态演示"],visual:"p-gauge"},
+{id:"network",cat:"structure",name:"节点网络",en:"Node Graph",desc:"由节点、连接、方向和分组构成关系网络。",use:"适合系统架构、知识关系、流程路径和组件连接。",actions:["节点出现","连线绘制","粒子流动","路径高亮"],combine:["分支流程","浮动标记","空间面板"],visual:"p-network"},
+{id:"wave",cat:"structure",name:"波形组件",en:"Waveform",desc:"展示声波、脉冲、振幅、频率和信号传播。",use:"适合音频、信号处理、动态数值和周期变化讲解。",actions:["波形生成","振幅变化","脉冲传播"],combine:["数据仪表","节点网络","数据动态演示"],visual:"p-wave"},
+{id:"magnifier",cat:"presentation",name:"局部放大",en:"Magnifier",desc:"放大面板中的指定区域，并提供焦点移动和细节说明。",use:"适合局部结构、细节差异、界面控件和重点内容。",actions:["镜头推进","焦点移动","放大窗口显现"],combine:["网页窗口","分解结构","注释标记"],visual:"p-mag"},
+{id:"spotlight",cat:"presentation",name:"聚光强调",en:"Spotlight",desc:"压暗非重点区域，突出当前对象或内容。",use:"适合分步讲解、重点说明和对比结果突出。",actions:["聚光出现","焦点移动","区域切换"],combine:["对比面板","浮动标记","步骤面板"],visual:"p-spot"},
+{id:"overview",cat:"presentation",name:"画布缩略图",en:"Canvas Overview",desc:"展示当前面板群、整体关系和当前视口所在区域。",use:"帮助观众理解局部在整个内容空间中的位置。",actions:["视口框移动","全局定位","局部聚焦"],combine:["空间面板","局部放大","镜头转换预设"],visual:"p-overview"},
+{id:"annotation",cat:"presentation",name:"注释标记",en:"Annotation",desc:"通过引线、编号、标签和批注对内容进行解释。",use:"适合结构说明、媒体注释、流程节点和细节讲解。",actions:["标记出现","引线绘制","批注展开"],combine:["分解结构","网页窗口","浮动标记"],visual:"p-annotation"}
+];
+const motions=[
+{id:"m1",name:"组件逐层展开",en:"Stack / Separate / Expand / Focus",priority:"P0",desc:"多个卡片从叠放状态分离，依次进入展示位置，最后聚焦一个组件。",steps:["Stack","Separate","Expand","Focus"],use:["卡片堆叠","图片画廊","分组容器"],detail:"先呈现整体叠放，再让卡片错位分离，随后展开内容，最后将镜头或视觉焦点落在指定卡片上。"},
+{id:"m2",name:"流程连接与数据流动",en:"Node / Line Draw / Particle / Result",priority:"P0",desc:"节点依次出现，连接线绘制，粒子沿路径流动，最终结果节点高亮。",steps:["Node","Line Draw","Particle Flow","Result"],use:["节点网络","分支流程","浮动标记"],detail:"用节点出现建立结构，用连线绘制解释关系，再用粒子运动表达方向和传递，最后突出结果。"},
+{id:"m3",name:"整体到局部的镜头转换",en:"Overview / Zoom / Detail / Return",priority:"P0",desc:"先展示整体空间，再进入局部细节，完成讲解后返回鸟瞰总览。",steps:["Overview","Zoom","Detail","Return"],use:["空间面板","画布缩略图","局部放大"],detail:"镜头转换服务于内容讲解。默认从鸟瞰开始，局部结束后返回原有总览，不改变主导航顺序。"},
+{id:"m4",name:"组件拆解与组合",en:"Original / Explode / Layers / Assemble",priority:"P1",desc:"完整对象拆分为多个层级，分别说明后再重新组合。",steps:["Original","Explode","Layers","Assemble"],use:["分解结构","分组容器","设备模型"],detail:"先保持完整对象可识别，再拆分层级并标注部件，最后按照原有关系复位。"},
+{id:"m5",name:"对比展示",en:"Split / Reveal / Highlight / Merge",priority:"P1",desc:"两个面板并排出现，差异逐项揭示并高亮，最后归纳共同结论。",steps:["Split","Reveal","Highlight","Merge"],use:["对比面板","聚光强调","局部放大"],detail:"先建立并列关系，再逐项显现对比内容，使用聚光和局部放大指出差异，最后收束为结论。"},
+{id:"m6",name:"数据动态演示",en:"Input / Chart / Gauge / Summary",priority:"P1",desc:"数据进入组件，图表增长，仪表盘变化，最终显示摘要。",steps:["Data Input","Chart Growth","Gauge","Summary"],use:["数据仪表","节点网络","波形组件"],detail:"把抽象数据变化转成可观察的视觉过程，最终停留在稳定、可读的结果状态。"}
+];
+const panels=[
+{id:"p1",name:"流程讲解面板",en:"Process Walkthrough",desc:"从输入节点开始，沿主线传递并展开分支，最后突出结果节点。",components:["空间面板","分支流程","浮动标记","节点网络"],motion:"流程连接与数据流动",theme:"结构 / 流程",composition:"以一个主节点为起点，分支在中段展开，多个路径在末端汇聚。主线保持清晰，次级关系弱化。"},
+{id:"p2",name:"组件拆解面板",en:"Exploded Structure",desc:"先展示完整对象，再分层拆解，逐个说明部件后重新组合。",components:["分解结构","分组容器","注释标记","设备模型"],motion:"组件拆解与组合",theme:"结构 / 组成",composition:"中心展示完整对象，拆解层级围绕主体分离；注释沿部件边缘分布，不遮挡主体。"},
+{id:"p3",name:"多方案对比面板",en:"Comparison Board",desc:"多个方案并排展示，差异逐项出现，最终归纳优劣和结论。",components:["对比面板","聚光强调","局部放大","注释标记"],motion:"对比展示",theme:"信息 / 决策",composition:"左右两组对称排布，差异位置使用统一标记，底部预留结论区域。"},
+{id:"p4",name:"网页分析面板",en:"Browser Analysis",desc:"展示完整网页窗口，再聚焦到局部结构，配合引线注释解释设计。",components:["网页窗口","图片画廊","注释标记","局部放大"],motion:"整体到局部的镜头转换",theme:"媒体 / 分析",composition:"浏览器窗口占据主体，局部放大框置于侧边，注释引线连接真实目标位置。"},
+{id:"p5",name:"数据动态演示面板",en:"Data Motion Board",desc:"数据输入后驱动图表、仪表和波形变化，最后汇总结果。",components:["数据仪表","节点网络","波形组件","浮动标记"],motion:"数据动态演示",theme:"数据 / 动态",composition:"输入节点位于左侧，数据表现组件位于中部，结果摘要位于右侧。"},
+{id:"p6",name:"媒体展陈面板",en:"Media Showcase",desc:"多媒体卡片从叠放状态展开，形成画廊和设备展示组合。",components:["设备模型","图片画廊","卡片堆叠","空间面板"],motion:"组件逐层展开",theme:"媒体 / 展示",composition:"先以堆叠卡片形成入口，再展开为媒体画廊，重点媒体进入设备框架展示。"}
+];
+const catNames={all:"全部组件",spatial:"空间布局组件",information:"信息表达组件",media:"媒体展示组件",structure:"结构与数据组件",presentation:"辅助展示组件"};
+let tab="components",category="all",query="",selectedType="component",selectedId="spatial";
+const $=id=>document.getElementById(id);
+function visual(id){const c=components.find(x=>x.id===id);return '<div class="preview '+(c?c.visual:"")+'">'+(c?visualInner(id):"")+'</div>';}
+function visualInner(id){
+if(id==="spatial"||id==="stack")return "<span></span><span></span><span></span>";
+if(id==="group")return "<span></span><span></span><span></span><span></span>";
+if(id==="marker")return "";
+if(id==="compare")return "<span></span><span></span>";
+if(id==="step")return "<span>1</span><i></i><span>2</span><i></i><span>3</span>";
+if(id==="timeline")return "<i></i><i></i><i></i><i></i>";
+if(id==="branch")return "<b></b><span><i></i><i></i></span>";
+if(id==="browser")return "<b></b><span></span>";
+if(id==="gallery")return "<span></span><span></span><span></span>";
+if(id==="device")return "<span></span>";
+if(id==="code")return "<i></i><i></i><i></i><i></i>";
+if(id==="explode")return "<span></span><span></span><span></span>";
+if(id==="gauge")return "<b>72%</b>";
+if(id==="network")return "<i></i><i></i><i></i><i></i>";
+if(id==="wave")return Array.from({length:19},(_,i)=>"<i style='height:"+(12+(i*17%42))+"px'></i>").join("");
+return "";
+}
+function compCard(c){return '<article class="asset-card '+(selectedType==="component"&&selectedId===c.id?"selected":"")+'" data-component="'+c.id+'"><div class="asset-preview">'+visual(c.id)+'</div><div class="asset-info"><div class="asset-title-row"><span class="asset-title">'+c.name+'</span><span class="asset-id">'+c.id.toUpperCase()+'</span></div><div class="asset-en">'+c.en+'</div><div class="asset-desc">'+c.desc+'</div><div class="asset-foot"><span>'+catNames[c.cat]+'</span><b>查看组件 ↗</b></div></div></article>';}
+function renderComponents(){const list=components.filter(c=>(category==="all"||c.cat===category)&&(!query||(c.name+c.en+c.desc).toLowerCase().includes(query.toLowerCase())));$("content").innerHTML='<div class="section-bar"><strong>'+catNames[category]+'</strong><small>'+list.length+' / 20 COMPONENTS</small></div><div class="component-grid">'+(list.length?list.map(compCard).join(""):'<div class="empty">没有找到匹配的组件</div>')+'</div>';}
+function motionCard(m){return '<article class="motion-card '+(selectedType==="motion"&&selectedId===m.id?"active":"")+'" data-motion="'+m.id+'"><div class="motion-top"><span class="motion-num">MOTION PRESET / '+m.id.toUpperCase()+'</span><span class="priority">'+m.priority+'</span></div><h3>'+m.name+'</h3><p>'+m.desc+'</p><div class="sequence-demo" id="demo-'+m.id+'"><span class="seq-block">01</span><span class="seq-arrow">→</span><span class="seq-block">02</span><span class="seq-arrow">→</span><span class="seq-block">03</span><span class="seq-arrow">→</span><span class="seq-block">04</span></div><div class="motion-steps">'+m.steps.map(s=>'<span class="motion-step">'+s+'</span>').join("")+'</div><div class="motion-actions"><small>'+m.use.join(" · ")+'</small><button data-play-motion="'+m.id+'">播放组合 ▶</button></div></article>';}
+function renderMotions(){$("content").innerHTML='<div class="library-banner"><div><strong>动画预设 · Motion Presets</strong><p>将多个组件的动作编排为连续过程，同一预设可以服务多个面板对象。</p></div><span class="count">06</span></div><div class="motion-grid">'+motions.map(motionCard).join("")+'</div>';}
+function panelArt(p){const shapes=p.id==="p1"?'<div class="art-panel"><i></i><i></i></div><div class="art-link"></div><div class="art-panel"><i></i><i></i><i></i></div><div class="art-link"></div><div class="art-panel"><i></i><i></i></div>':p.id==="p2"?'<div class="art-panel"><i></i><i></i></div><div class="art-panel"><i></i><i></i><i></i></div><div class="art-panel"><i></i><i></i></div>':p.id==="p3"?'<div class="art-panel"><i></i><i></i><i></i></div><div class="art-panel"><i></i><i></i><i></i></div>':p.id==="p4"?'<div class="art-panel"><i></i><i></i><i></i></div><div class="art-link"></div><div class="art-panel"><i></i><i></i></div>':p.id==="p5"?'<div class="art-panel"><i></i><i></i></div><div class="art-link"></div><div class="art-panel"><i></i><i></i><i></i></div><div class="art-link"></div><div class="art-panel"><i></i><i></i></div>':'<div class="art-panel"><i></i><i></i></div><div class="art-panel"><i></i><i></i><i></i></div><div class="art-panel"><i></i><i></i></div>';return '<div class="panel-art">'+shapes+'</div>';}
+function panelCard(p){return '<article class="panel-object '+(selectedType==="panel"&&selectedId===p.id?"selected":"")+'" data-panel="'+p.id+'">'+panelArt(p)+'<div class="panel-object-info"><div class="panel-object-title">'+p.name+'</div><div class="panel-object-desc">'+p.desc+'</div><div class="panel-components">'+p.components.map(c=>'<span>'+c+'</span>').join("")+'</div><div class="panel-meta"><small>'+p.theme+'</small><small>动画 · '+p.motion+'</small></div></div></article>';}
+function renderPanels(){$("content").innerHTML='<div class="library-banner"><div><strong>面板对象库 · Curated Panel Objects</strong><p>完整展示单元：由多个视觉组件和动画预设组成，不是简单的组件拼盘。</p></div><span class="count">06</span></div><div class="panel-grid">'+panels.map(panelCard).join("")+'</div>';}
+function renderPage(){$("pageEyebrow").textContent=tab==="components"?"COMPONENT LIBRARY / 01":tab==="motions"?"MOTION PRESETS / 02":"PANEL OBJECT LIBRARY / 03";$("pageTitle").textContent=tab==="components"?"视觉组件库":tab==="motions"?"动画组合库":"优质面板对象库";$("pageDesc").textContent=tab==="components"?"建立可复用的视觉单元，再将它们组合成完整的展示面板。":tab==="motions"?"把多个组件的动作组织成连续、可重复播放的动画组合。":"以完整展示案例沉淀组件组合、动画编排和视觉构图。";$("searchWrap").style.display=tab==="components"?"block":"none";$("categoryList").parentElement.style.opacity=tab==="components"?"1":".42";$("categoryList").querySelectorAll("button").forEach(b=>b.disabled=tab!=="components");if(tab==="components")renderComponents();else if(tab==="motions")renderMotions();else renderPanels();}
+function renderInspector(){const box=$("inspector");if(selectedType==="component"){const c=components.find(x=>x.id===selectedId)||components[0];box.innerHTML='<div class="inspect-kicker">COMPONENT / '+c.id.toUpperCase()+'</div><h2 class="inspect-title">'+c.name+'</h2><div class="inspect-en">'+c.en+'</div><p class="inspect-desc">'+c.desc+'</p><div class="inspect-preview">'+visual(c.id)+'</div><div class="inspect-section"><h3>适用场景</h3><div class="info-line">'+c.use+'</div></div><div class="inspect-section"><h3>可调用动作</h3><div class="tag-list">'+c.actions.map(a=>'<span class="tag">'+a+'</span>').join("")+'</div></div><div class="inspect-section"><h3>推荐组合</h3><div class="tag-list">'+c.combine.map(a=>'<span class="tag">'+a+'</span>').join("")+'</div></div><div class="action-row"><button class="action primary" id="inspectPlay">预览组件动效</button><button class="action" id="inspectFind">查看组合案例</button></div>';}else if(selectedType==="motion"){const m=motions.find(x=>x.id===selectedId)||motions[0];box.innerHTML='<div class="inspect-kicker">MOTION PRESET / '+m.id.toUpperCase()+'</div><h2 class="inspect-title">'+m.name+'</h2><div class="inspect-en">'+m.en+'</div><p class="inspect-desc">'+m.detail+'</p><div class="inspect-section"><h3>动画步骤</h3><div class="tag-list">'+m.steps.map((s,i)=>'<span class="tag">'+(i+1)+'. '+s+'</span>').join("")+'</div></div><div class="inspect-section"><h3>适用组件</h3><div class="tag-list">'+m.use.map(a=>'<span class="tag">'+a+'</span>').join("")+'</div></div><div class="inspect-section"><h3>控制要求</h3><div class="info-line">播放 / 暂停 / 重播 / 复位；支持减少动态效果时直接显示最终状态。</div></div><div class="action-row"><button class="action primary" id="inspectPlay">播放组合演示</button></div>';}else{const p=panels.find(x=>x.id===selectedId)||panels[0];box.innerHTML='<div class="inspect-kicker">PANEL OBJECT / '+p.id.toUpperCase()+'</div><h2 class="inspect-title">'+p.name+'</h2><div class="inspect-en">'+p.en+'</div><p class="inspect-desc">'+p.desc+'</p><div class="inspect-preview"><div class="preview p-spatial"><span></span><span></span><span></span></div></div><div class="inspect-section"><h3>面板构成</h3><div class="tag-list">'+p.components.map(a=>'<span class="tag">'+a+'</span>').join("")+'</div></div><div class="inspect-section"><h3>动画预设</h3><div class="info-line">'+p.motion+'</div></div><div class="inspect-section"><h3>构图说明</h3><div class="info-line">'+p.composition+'</div></div><div class="action-row"><button class="action primary" id="inspectPlay">播放面板演示</button></div>';}}
+function selectComponent(id){selectedType="component";selectedId=id;renderPage();renderInspector();}
+function selectMotion(id){selectedType="motion";selectedId=id;renderPage();renderInspector();}
+function selectPanel(id){selectedType="panel";selectedId=id;renderPage();renderInspector();}
+function playMotion(id){const el=$("demo-"+id);if(!el)return;el.classList.toggle("playing");const on=el.classList.contains("playing");if(on)document.querySelectorAll(".sequence-demo.playing").forEach(x=>{if(x!==el)x.classList.remove("playing");});toast(on?"动画组合开始播放":"动画演示已停止");}
+function toast(msg){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.style.cssText="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#183532;border:1px solid #477d70;color:#d2f8eb;padding:9px 14px;border-radius:8px;font-size:10px;z-index:30";document.body.appendChild(el);}el.textContent=msg;el.style.opacity="1";clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity="0",1600);}
+$("mainTabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;$("mainTabs").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));renderPage();});
+$("categoryList").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;category=b.dataset.category;$("categoryList").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));renderComponents();});
+$("searchInput").addEventListener("input",e=>{query=e.target.value;renderComponents();});
+$("content").addEventListener("click",e=>{const c=e.target.closest("[data-component]");if(c){selectComponent(c.dataset.component);return;}const m=e.target.closest("[data-motion]");if(m){selectMotion(m.dataset.motion);return;}const p=e.target.closest("[data-panel]");if(p){selectPanel(p.dataset.panel);return;}const play=e.target.closest("[data-play-motion]");if(play){e.stopPropagation();playMotion(play.dataset.playMotion);return;}});
+$("inspector").addEventListener("click",e=>{if(e.target.id==="inspectPlay"){if(selectedType==="motion")playMotion(selectedId);else if(selectedType==="component"){const c=components.find(x=>x.id===selectedId);toast("组件动作预览："+c.name);}else{const p=panels.find(x=>x.id===selectedId);const m=motions.find(x=>x.name===p.motion);if(m){tab="motions";$("mainTabs").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));selectMotion(m.id);playMotion(m.id);}else toast("面板演示已准备");}}if(e.target.id==="inspectFind"){const c=components.find(x=>x.id===selectedId);const p=panels.find(x=>x.components.includes(c.name));if(p){tab="panels";$("mainTabs").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));selectPanel(p.id);}else toast("该组件尚未加入首批面板案例");}});
+function initial(){renderPage();renderInspector();}
+initial();
+})();
+</script>
+</body>
+</html>

@@ -6,6 +6,10 @@
 
 V8.4.0 separates courseware content and layout data from the rendering engine. Chapters, content-object hierarchy, relationship graph, relation paths, camera start pose and registered scene anchors are maintained in `courseware-data.js`.
 
+## Architecture direction
+
+The next architecture direction is panel-first spatial presentation: bird's-eye by default, horizontally arranged panel objects, ordered navigation, panel-to-panel relations, and reusable component / motion objects. See [PANEL_OBJECT_ARCHITECTURE.md](./PANEL_OBJECT_ARCHITECTURE.md). This is a design draft based on the V8.4.0 main branch; it does not claim these changes are implemented.
+
 ## Files
 
 | File | Purpose |

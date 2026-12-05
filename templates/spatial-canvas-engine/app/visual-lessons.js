@@ -10,6 +10,10 @@ function createVisualLessons(definition, layout, hooks, sample) {
   surface.inert = true;
   surface.setAttribute('aria-labelledby', sceneId + 'Title');
   surface.innerHTML = '<header><h2></h2><p></p></header><div class="visual-lesson-body"></div>';
+  const frontDock = document.createElement('div');
+  frontDock.className = 'lesson-front-dock';
+  frontDock.hidden = true;
+  document.body.append(frontDock);
   const heading = surface.querySelector('h2');
   heading.id = sceneId + 'Title';
   heading.textContent = title;
@@ -29,6 +33,7 @@ function createVisualLessons(definition, layout, hooks, sample) {
   let tick = 0;
   let mode = 'bird';
   let riseAt = 0;
+  let frontInstance = null;
 
   function addChoice(parent, label, action) {
     const button = document.createElement('button');
@@ -91,6 +96,7 @@ function createVisualLessons(definition, layout, hooks, sample) {
       else hooks.selectChild(groupId(group));
       body.querySelector('[data-visual-item="' + itemId(group, entry) + '"]')?.focus();
     });
+    instance.back = back;
     back.className = 'visual-back';
     bar.prepend(nameElement);
     const canvas = document.createElement('div');
@@ -98,7 +104,14 @@ function createVisualLessons(definition, layout, hooks, sample) {
     element.append(bar, canvas);
     const hasCode = isCombination && effect === 'flow';
     const componentHost = hasCode ? document.createElement('div') : canvas;
-    const update = VisualComponents.mount(componentHost, type, sample, hasPlayback ? effect : '');
+    const spatialConfig = window.SPATIAL_VISUAL_LESSONS.spatial?.[type];
+    if (spatialConfig && hooks.spatial) {
+      instance.spatial = createSpatialLessonObjects(componentHost, surface, layout, spatialConfig, {
+        ...hooks.spatial, type, samples: sample.samples, effect: hasPlayback ? effect : '',
+        pause: () => { instance.playing = false; }
+      });
+    }
+    const update = instance.spatial ? null : VisualComponents.mount(componentHost, type, sample, hasPlayback ? effect : '');
     let status, previous, next, play, code;
     if (hasCode) {
       const codeHost = document.createElement('div');
@@ -125,6 +138,10 @@ function createVisualLessons(definition, layout, hooks, sample) {
 
     instance.stop = restore => {
       instance.playing = false;
+      if (instance.spatial) {
+        instance.spatial.setActive(false);
+        hooks.spatial.report('');
+      }
       if (effect === 'dim') document.body.style.removeProperty('--visual-backdrop-light');
       if (restore && instance.cameraEngaged) {
         hooks.camera(restore);
@@ -157,8 +174,9 @@ function createVisualLessons(definition, layout, hooks, sample) {
       previousStage = stage;
       element.dataset.step = String(stage);
       const frameKey = [stage, Math.round(progress * 100), Math.round(frame.stepProgress * 100), view, Math.round(rise * 40)].join();
+      if (instance.spatial) instance.spatial.draw(frame);
       if (refresh || frameKey !== previousFrame) {
-        update(frame);
+        update?.(frame);
         code?.(frame);
         if (effect === 'dim') document.body.style.setProperty('--visual-backdrop-light', 1 - progress * .42);
         previousFrame = frameKey;
@@ -199,16 +217,47 @@ function createVisualLessons(definition, layout, hooks, sample) {
       });
       next = addChoice(buttons, '下一步', () => step(1));
       addChoice(buttons, '重播', () => {
+        instance.spatial?.replay();
         instance.time = 0;
         instance.manual = false;
         instance.playing = !reduced.matches;
         redraw();
       });
       footer.append(status, buttons);
-      element.append(footer);
+      const footerSlot = document.createElement('div');
+      footerSlot.append(footer);
+      element.append(footerSlot);
+      instance.footer = footer;
+      instance.footerSlot = footerSlot;
     }
+    instance.title = name;
     instance.description = description;
     return instance;
+  }
+
+  function dockFront(next) {
+    if (frontInstance === next) return;
+    if (frontInstance) {
+      frontInstance.spatial.dockControls(null);
+      if (frontInstance.footer) {
+        frontInstance.footerSlot.append(frontInstance.footer);
+        frontInstance.footerSlot.style.minHeight = '';
+      }
+    }
+    frontDock.replaceChildren();
+    frontDock.hidden = !next;
+    surface.toggleAttribute('data-spatial-front', !!next);
+    frontInstance = next;
+    if (!next) return;
+    const label = document.createElement('strong');
+    label.textContent = next.title;
+    frontDock.append(label);
+    addChoice(frontDock, '返回', () => next.back.click());
+    next.spatial.dockControls(frontDock);
+    if (next.footer) {
+      next.footerSlot.style.minHeight = next.footer.offsetHeight + 'px';
+      frontDock.append(next.footer);
+    }
   }
 
   function select(current, child, branch, preserveFocus = false) {
@@ -217,6 +266,7 @@ function createVisualLessons(definition, layout, hooks, sample) {
     if (nextKey === key && nextActive === active) return;
     const hadFocus = surface.contains(document.activeElement);
     const previousActive = active;
+    dockFront(null);
     visible?.stop(!nextActive ? (preserveFocus ? 'release' : 'restore') : 'restore');
     key = nextKey;
     active = nextActive;
@@ -228,6 +278,7 @@ function createVisualLessons(definition, layout, hooks, sample) {
       visible = instances.get(key);
       subtitle.textContent = visible.description;
       body.replaceChildren(visible.element);
+      visible.spatial?.setActive(true);
       visible.render(0, mode, mode === 'bird' ? 0 : 1, true);
     } else {
       subtitle.textContent = summary;
@@ -238,11 +289,14 @@ function createVisualLessons(definition, layout, hooks, sample) {
 
   function render(camera, renderer, now, view) {
     if (view !== mode) {
+      visible?.spatial?.cancel();
       mode = view;
       riseAt = now;
     }
     const delta = tick ? Math.min(75, now - tick) : 0;
     tick = now;
+    surface.toggleAttribute('data-spatial-view', !!visible?.spatial && mode !== 'bird');
+    dockFront(mode === 'front' && visible?.spatial ? visible : null);
     if (visible) {
       const rise = mode === 'bird' ? 0 : reduced.matches ? 1 : Math.min(1, (now - riseAt) / 950);
       visible.render(delta, mode, rise);
@@ -251,5 +305,5 @@ function createVisualLessons(definition, layout, hooks, sample) {
   }
 
   select(null);
-  return { select, render };
+  return { select, render, getSpatial: () => visible?.spatial };
 }

@@ -87,7 +87,44 @@
     ]]
   ];
 
+  // 平面坐标以演示区宽深为单位，组件高度使用场景单位。
+  const palette = ['#a6d4c3', '#e9bd83', '#b9b4db'];
+  const slotRows = [.24, .50, .76];
+  const cards = slotRows.map((x, i) => ({
+    id: 'card-' + i, label: ['采集卡', '处理卡', '核验卡'][i], color: palette[i],
+    start: [x, .30, .13], slot: [x, .73, .13], size: [.22, .24, .21], axis: 'plane'
+  }));
+  const layers = [0, 1, 2].map(i => ({
+    id: 'layer-' + i, label: ['底板', '电路层', '保护盖'][i], color: palette[i],
+    start: [.5, .69, .26 + i * .80], slot: [.5, .69, .24 + i * .26],
+    size: [.38 - i * .027, .18, .19], widthMm: [100, 93, 86][i], axis: 'vertical'
+  }));
+  const nodes = [0, 1, 2].flatMap(i => {
+    const z = [.20, .50, .80][i];
+    return [
+      { id: 'plug-' + i, label: '接头 ' + (i + 1), color: palette[i],
+        start: [.23, z, .19], slot: [.36, z, .19], size: [.09, .14, .29], axis: 'plane', port: 'node-' + i },
+      { id: 'node-' + i, label: ['采集', '处理', '核验'][i], color: palette[i],
+        start: [.51, z, .25], size: [.23, .24, .44] }
+    ];
+  });
+  const network = [
+    { id: 'source', label: '输入', color: '#bbdbcf', start: [.11, .50, .24], size: [.14, .23, .42] },
+    ...nodes,
+    { id: 'result', label: '汇聚', color: '#bbdbcf', start: [.86, .50, .24], size: [.17, .25, .42] }
+  ];
+  const devices = [
+    { id: 'receiver', label: '接收器', color: '#9bcbb9', start: [.26, .46, .30],
+      slot: [.72, .54, .30], size: [.27, .38, .54], axis: 'plane' }
+  ];
+
   window.SPATIAL_VISUAL_LESSONS = {
+    spatial: {
+      stack: { objects: cards },
+      structure: { objects: layers },
+      network: { objects: network, paths: [0, 1, 2].map(i => ['source', 'plug-' + i, 'node-' + i, 'result']) },
+      device: { objects: devices }
+    },
     library,
     combinations,
     animations,

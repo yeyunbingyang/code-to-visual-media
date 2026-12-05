@@ -12,7 +12,7 @@
 | 结构与数据组件（Structure & Data） | 分解结构（Exploded View）、数据仪表（Data Gauge）、节点网络（Node Graph）、波形组件（Waveform） |
 | 辅助展示组件（Presentation Components） | 局部放大（Magnifier）、聚光强调（Spotlight）、画布缩略图（Canvas Overview）、注释标记（Annotation） |
 
-每类可从面板总览、侧栏或底部快捷导航进入。点击组件可操作预览。组件注册表复用渲染，课件配置提供标题、样本、图片及其他内容。相关动效见[六类动画状态表](ANIMATION_STATUS.md)。
+每类可从面板总览、侧栏或底部快捷导航进入。卡片、设备、节点和结构层在鸟瞰使用平面图，在地面和平视显示可拾取的实体，两种表现共享选中、槽位和连接状态。组件注册表复用其他图文渲染，课件配置提供标题、样本、图片和槽位。相关动效见[六类动画状态表](ANIMATION_STATUS.md)。
 
 ## 优先规划的动画组合模式
 

@@ -209,15 +209,11 @@ function createPanelMotionShowcase(selectChild,selectParent,layout){
     currentChild=parent?child:null;
     panel.hidden=!parent;
     if(!parent){panel.replaceChildren();return;}
-    const index=child?parent.children.indexOf(child):-1;
-    panel.innerHTML='<header><div><h2 id="motionTitle" tabindex="-1"></h2><p></p></div>'+
-      (child?'<button type="button" data-motion-home>全部动画</button>':'')+'</header>'+
+    panel.innerHTML='<header><div><h2 id="motionTitle" tabindex="-1"></h2><p></p></div></header>'+
       (child?'<div class="motion-stage"></div><footer>'+
-        '<button type="button" data-motion-step="-1" '+(index===0?'disabled':'')+'>上一个</button>'+
         '<div class="motion-play">'+(child.motion==='slide'?'<select aria-label="滑入方向">'+Object.entries(directions).map(([value,[label]])=>
           '<option value="'+value+'"'+(direction===value?' selected':'')+'>'+label+'方</option>').join('')+'</select>':'')+
-        '<button class="motion-primary" type="button" data-motion-replay>重播</button></div>'+
-        '<button type="button" data-motion-step="1" '+(index===parent.children.length-1?'disabled':'')+'>下一个</button></footer>':
+        '<button class="motion-primary" type="button" data-motion-replay>重播</button></div></footer>':
         '<div class="motion-grid">'+parent.children.map(item=>'<button type="button" data-motion-child="'+item.id+'">'+
           '<span aria-hidden="true" class="motion-thumb" data-thumb="'+item.motion+'"><i></i><i></i><i></i></span>'+
           '<strong>'+item.label+'</strong><small>'+item.meta+'</small></button>').join('')+'</div>');
@@ -241,12 +237,6 @@ function createPanelMotionShowcase(selectChild,selectParent,layout){
     const data=button?.dataset;
     if(!data)return;
     if(data.motionChild)selectChild(data.motionChild);
-    if('motionHome' in data)selectParent(currentParent.id);
-    if(data.motionStep){
-      const index=currentParent.children.indexOf(currentChild)+Number(data.motionStep);
-      const next=currentParent.children[index];
-      if(next)selectChild(next.id);
-    }
     if('motionReplay' in data)play(true);
   });
   panel.addEventListener('change',event=>{

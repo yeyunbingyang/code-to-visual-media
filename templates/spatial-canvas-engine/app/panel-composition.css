@@ -263,11 +263,3 @@
   }
   .composition-surface.is-reading .composition-video video { max-height: 205px; }
 }
-@media (min-width: 761px) and (max-width: 1100px) {
-  .composition-surface.is-reading { left: 223px; right: 238px; width: auto; }
-  :is(body[data-nav-layout="bottom"],body[data-nav-layout="hidden"]) .composition-surface.is-reading {
-    left: 0;
-    right: 0;
-    width: min(740px, calc(100vw - 32px));
-  }
-}

@@ -265,7 +265,7 @@ function createCompositionTrack(type,block,backdrop,body,signal,setBoardExpansio
   }
 }
 
-function createPanelComposition(parent,layout,{selectChild,selectBranch,selectParent,reducedMotion,setBoardExpansion}){
+function createPanelComposition(parent,layout,{selectChild,reducedMotion,setBoardExpansion}){
   const {title,summary,signal}=parent.composition;
   const root=compositionElement('section','spatial-panel-surface composition-surface');
   const titleId=parent.id+'-board-title';
@@ -310,7 +310,6 @@ function createPanelComposition(parent,layout,{selectChild,selectBranch,selectPa
     if(active===nextActive&&step===nextStep&&branch===nextBranch&&root.hasChildNodes())return;
     const navigatingInside=root.contains(document.activeElement);
     const returning=nextActive&&step===nextStep&&!nextBranch?branch:null;
-    const wasActive=active;
     stop();
     media?.abort();
     media=new AbortController();
@@ -334,7 +333,11 @@ function createPanelComposition(parent,layout,{selectChild,selectBranch,selectPa
     sheet.append(backdrop,header);
     root.replaceChildren(sheet);
     if(!step){
-      if(active)sheet.append(button('开始讲解',()=>selectChild(parent.children[0].id),'is-primary'));
+      if(active){
+        const start=button('开始讲解',()=>selectChild(parent.children[0].id),'is-primary');
+        start.classList.add('composition-cover-start');
+        sheet.append(start);
+      }
       if(navigatingInside&&active)heading.focus({preventScroll:true});
       return;
     }
@@ -343,46 +346,27 @@ function createPanelComposition(parent,layout,{selectChild,selectBranch,selectPa
     const main=compositionElement('div','composition-main');
     const blocks=new Map(step.components.map(block=>[block.id,renderCompositionBlock(block,signal,media)]));
     main.append(...[...blocks.values()].map(block=>block.element));
-    const entryButtons=new Map();
-    if(step.branches?.length){
-      const links=compositionElement('div','composition-branch-links');
-      for(const item of step.branches){
-        const link=button(item.label,()=>selectBranch(item.id));
-        link.setAttribute('aria-expanded',String(branch===item));
-        if(branch===item)link.setAttribute('aria-controls',parent.id+'-branch');
-        entryButtons.set(item.id,link);
-        links.append(link);
-      }
-      main.append(links);
-    }
     body.append(main);
-    let details,returnButton;
+    let details;
     if(branch){
       details=compositionElement('aside','composition-details');
       details.id=parent.id+'-branch';
       details.setAttribute('aria-label',branch.label);
       const detailsHeader=compositionElement('header','composition-details-header');
-      returnButton=button('返回'+step.label,()=>selectChild(step.id));
-      detailsHeader.append(compositionElement('h3','',branch.label),returnButton);
+      detailsHeader.append(compositionElement('h3','',branch.label));
       details.append(detailsHeader,...branch.components.map(block=>renderCompositionBlock(block,signal,media).element));
       body.append(details);
     }
     const footer=compositionElement('footer','composition-controls');
-    const index=parent.children.indexOf(step);
-    const previous=button('上一步',()=>index?selectChild(parent.children[index-1].id):selectParent(parent.id));
     const replay=button('重播本步',play);
-    const next=button('下一步',()=>selectChild(parent.children[index+1].id),'is-primary');
     replay.disabled=!!branch||!step.motions?.length;
-    next.disabled=index===parent.children.length-1;
-    footer.append(previous,compositionElement('span','composition-step-count',`${index+2} / ${parent.children.length+1}`),replay,next);
+    footer.append(replay);
     sheet.append(body,footer);
     tracks=(step.motions||[]).map(({type,target})=>createCompositionTrack(type,blocks.get(target),backdrop,body,signal,setBoardExpansion));
     if(branch||returning)stop(true);
     else play();
     if(details&&compact.matches)body.scrollTop=details.offsetTop-main.offsetTop;
-    if(returning)entryButtons.get(returning.id)?.focus({preventScroll:true});
-    else if((navigatingInside||wasActive)&&branch)returnButton.focus({preventScroll:true});
-    else if(navigatingInside)heading.focus({preventScroll:true});
+    if(navigatingInside)heading.focus({preventScroll:true});
   }
 
   reducedMotion.addEventListener('change',()=>stop(true));

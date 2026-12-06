@@ -13,7 +13,17 @@ try {
 } catch (error) {
   document.querySelector(".camera-tip").textContent = "三维场景需要支持 WebGL 的浏览器";
   console.error(error);
-  book = {update(){},turn(){},pose(){}};
+  const shaft=document.querySelector('#shaft');
+  const cabin=shaft.querySelector('.cabin');
+  canvas.hidden=true;
+  book = {
+    update(height,reading){
+      cabin.style.bottom=(height*73+2)+'%';
+      cabin.textContent='示数 '+(reading??'?')+' N';
+    },
+    turn(from,to,progress){shaft.hidden=(progress<.5?from:to)!==5;},
+    pose(){}
+  };
 }
 const form = document.querySelector('form');
 const output = document.querySelector('output');
@@ -83,9 +93,8 @@ function moveCar(experiment){
   lift=experiment.descending ? 1 : 0;
   book.update(lift,force);
   const start = performance.now();
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function animate(now) {
-    const t = reduced ? 1 : Math.min(1,(now-start)/2600);
+    const t = Math.min(1,(now-start)/3200);
     const alongTravel=experiment.descending ? -experiment.acceleration : experiment.acceleration;
     let travel=t;
     if(alongTravel>0) travel=t*t;
@@ -219,3 +228,7 @@ for(const id of ['music','sfx']){
 }
 book.turn(page,page,1);
 showPage();
+// The opening demonstration is optional; explicit playback always shows the travel.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  selectExperiment(0,true);
+}

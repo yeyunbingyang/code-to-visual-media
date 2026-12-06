@@ -126,6 +126,7 @@
 
 .gallery-caption strong { display: block; font-size: 14px; }
 .gallery-caption strong span { display: none; }
+.gallery-caption:not(.is-detailed) { padding-inline: 2px; }
 .gallery-caption.is-detailed { min-height: 110px; }
 .gallery-caption.is-detailed strong span { display: inline; }
 .gallery-caption p { margin: 4px 4px 0; text-align: start; text-wrap: balance; }

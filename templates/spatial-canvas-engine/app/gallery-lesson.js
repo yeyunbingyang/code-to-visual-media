@@ -108,6 +108,7 @@ function createGalleryLesson({layouts,cards,controls,captionsRoot,focusFront,sel
     const anchors=bird?captions.map(({layout})=>project(layout.x,.24,layout.z+.92)):[];
     const spacing=Math.min(...anchors.slice(1).map((point,i)=>point.x-anchors[i].x));
     const columnWidth=Math.min(176,Math.floor(spacing-10));
+    const nameWidth=Math.min(86,Math.floor(spacing-4));
     const front=bird?project(board.x,.24,board.z+board.depth/2):null;
     const lastCaptionTop=Math.max(...anchors.map(point=>point.y));
     const details=bird&&spacing>=110&&front.visible&&lastCaptionTop+DETAIL_HEIGHT<=Math.min(bottom-90,front.y+6)&&
@@ -122,8 +123,9 @@ function createGalleryLesson({layouts,cards,controls,captionsRoot,focusFront,sel
     const controlsTop=fitsBoard?front.y+8:Math.max(top+8,bottom-height-8);
 
     captions.forEach(({caption,observation},i)=>{
-      const point=anchors[i],width=details?columnWidth:Math.min(columnWidth,86);
-      caption.hidden=!point?.visible||width<38||point.x-width/2<left+8||point.x+width/2>right-8||
+      const point=anchors[i],width=details?columnWidth:nameWidth;
+      const margin=details?8:4;
+      caption.hidden=!point?.visible||width<34||point.x-width/2<left+margin||point.x+width/2>right-margin||
         point.y<top+8||point.y+(details?DETAIL_HEIGHT:32)>controlsTop-4;
       observation.hidden=!details;
       caption.classList.toggle('is-detailed',details);

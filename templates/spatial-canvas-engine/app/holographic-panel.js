@@ -266,6 +266,12 @@ function createHolographicPanel(layout, group, canvas, reducedMotion, resetCamer
   let active = false;
   let camera;
   let mode = 'bird';
+  let selectedScreen = 'arc';
+  let layoutView = null;
+  let lift = 0;
+  let liftStart = 0;
+  let liftElapsed = 1;
+  let gathering = false;
   let offset = 0;
   let destination = 0;
   let flowing = false;
@@ -276,17 +282,31 @@ function createHolographicPanel(layout, group, canvas, reducedMotion, resetCamer
   let floatTime = 0;
   let drag = null;
 
+  const choreography = createHolographicChoreography(layout, group, items, glowMaterial.map, texture, index => {
+    setScreen('arc');
+    setInteraction('content');
+    toggleFlow(false);
+    moveTo(index, true);
+    canvas.focus({preventScroll:true});
+    resetCamera(true);
+  });
+
+  function currentIndex() {
+    return THREE.MathUtils.euclideanModulo(Math.round(destination), items.length);
+  }
+
   function showPosition() {
     texture.offset.x = THREE.MathUtils.euclideanModulo((offset + 0.5 - visibleItems / 2) / items.length, 1);
   }
   function announce() {
-    const index = THREE.MathUtils.euclideanModulo(Math.round(destination), items.length);
-    currentText.hidden = !arc.visible;
-    if (arc.visible) {
+    const index = currentIndex();
+    choreography.select(index);
+    currentText.hidden = selectedScreen !== 'arc' || mode === 'bird';
+    if (!currentText.hidden) {
       const description = items[index][2] + ' · ' + items[index][3];
       if (currentText.textContent !== description) currentText.textContent = description;
     }
-    status.textContent = interaction === 'space' ? '拖动查看空间 · 滚轮缩放' : arc.visible ? `${index + 1} / ${items.length} · ${items[index][2]}` : '平视时可直接点击、滚动网页';
+    status.textContent = interaction === 'space' ? '拖动查看空间 · 滚轮缩放' : selectedScreen === 'arc' ? `${index + 1} / ${items.length} · ${items[index][2]}` : '平视时可直接点击、滚动网页';
   }
   function toggleFlow(next) {
     flowing = next && !reducedMotion.matches;
@@ -320,18 +340,25 @@ function createHolographicPanel(layout, group, canvas, reducedMotion, resetCamer
     }
     announce();
   }
-  function setScreen(screen) {
-    arc.visible = screen === 'arc';
-    flat.visible = !arc.visible;
-    flatFeet.forEach(foot => { foot.visible = flat.visible; });
-    if (arc.visible) frame.hidden = true;
-    identity.querySelector('h2').textContent = arc.visible ? '带鱼屏式内凹全息屏' : '空间全息展示';
-    identity.querySelector('p').textContent = arc.visible
-      ? '连续超宽弧形屏带，中心平缓、两侧向观众环抱。'
+  function describeView() {
+    const isArc = selectedScreen === 'arc';
+    const title = mode === 'bird' ? '全息内容总览' : isArc ? '带鱼屏式内凹全息屏' : '空间全息展示';
+    const description = mode === 'bird' ? '从底板选择一段内容，进入平视弧屏。'
+      : mode === 'ground' ? '从斜侧观察内容升起、粒子汇入和两翼曲率。'
+      : isArc ? '连续超宽弧形屏带，中心平缓、两侧向观众环抱。'
       : '真实网页置于三维空间，可直接点击和滚动。';
-    controls.querySelector('[data-interaction="content"]').textContent = arc.visible ? '弧形滑动' : '网页交互';
-    arcControls.hidden = !arc.visible;
-    if (!arc.visible) toggleFlow(false);
+    identity.querySelector('h2').textContent = title;
+    identity.querySelector('p').textContent = description;
+  }
+
+  function setScreen(screen) {
+    selectedScreen = screen;
+    const isArc = screen === 'arc';
+    if (isArc) frame.hidden = true;
+    describeView();
+    controls.querySelector('[data-interaction="content"]').textContent = isArc ? '弧形滑动' : '网页交互';
+    arcControls.hidden = !isArc;
+    if (!isArc) toggleFlow(false);
     for (const button of controls.querySelectorAll('[data-screen]')) {
       button.setAttribute('aria-pressed', String(button.dataset.screen === screen));
     }
@@ -461,21 +488,61 @@ function createHolographicPanel(layout, group, canvas, reducedMotion, resetCamer
   }
   return {
     setActive(next) {
+      if (active === next) return;
       active = next;
+      layoutView = null;
       haze.visible = starField.visible = active;
       if (!active) {
         toggleFlow(false);
         toggleOrbit(false);
+        choreography.hideLabels();
         controls.hidden = identity.hidden = frame.hidden = true;
       }
     },
     advance(view, transitioning, dt) {
-      if (!active) return;
-      if (flat.visible) {
-        if (!reducedMotion.matches) floatTime = (floatTime + dt) % 6;
-        flat.position.y = flatRestY + (reducedMotion.matches ? 0 : .095 * (1 - Math.cos(floatTime * Math.PI / 3)));
+      if (active && flow.disabled !== reducedMotion.matches) syncMotionPreference();
+      const target = view === 'bird' ? 0 : 1;
+      if (layoutView !== view) {
+        const wasBird = layoutView === 'bird' || (layoutView === null && lift < .97);
+        if (wasBird && target) {
+          choreography.beginLift(currentIndex());
+          if (active) setScreen('arc');
+          moveTo(Math.round(destination), true);
+        }
+        if (target === 0) {
+          if (lift >= .97) choreography.beginLift(currentIndex());
+          toggleFlow(false);
+        }
+        // 地面和平视共用竖立状态。反向切换直接从当前进度返回。
+        if (wasBird || target === 0 || layoutView === null) {
+          liftStart = lift;
+          liftElapsed = 0;
+          gathering = active && target === 1 && lift < .97;
+        }
+        layoutView = view;
       }
-      if (!orbiting || view !== 'front' || transitioning) return;
+      if (!active || reducedMotion.matches) {
+        liftElapsed = 1;
+        gathering = false;
+      } else {
+        liftElapsed = Math.min(1, liftElapsed + dt / .85);
+      }
+      lift = THREE.MathUtils.lerp(liftStart, target, THREE.MathUtils.smoothstep(liftElapsed, 0, 1));
+      choreography.setLayout(lift);
+      choreography.setParticles(liftElapsed, gathering);
+      const screenHeight = THREE.MathUtils.smoothstep(lift, .6, .96);
+      const screenOffset = (1 - screenHeight) * 1.45;
+      arc.visible = selectedScreen === 'arc' && lift > .63;
+      flat.visible = selectedScreen === 'flat' && lift > .63;
+      flatFeet.forEach(foot => { foot.visible = flat.visible && lift >= .96; });
+      arc.position.y = screenY - screenOffset;
+      arc.rotation.x = -.12 * (1 - screenHeight);
+      if (flat.visible) {
+        if (!reducedMotion.matches && view === 'front') floatTime = (floatTime + dt) % 6;
+        const float = reducedMotion.matches || view !== 'front' ? 0 : .095 * (1 - Math.cos(floatTime * Math.PI / 3));
+        flat.position.y = flatRestY - screenOffset + float;
+      }
+      if (!active || !orbiting || view !== 'front' || transitioning) return;
       const current = orbitTime;
       orbitTime += dt;
       const delta = Math.sin(orbitTime * .65) - Math.sin(current * .65);
@@ -484,9 +551,13 @@ function createHolographicPanel(layout, group, canvas, reducedMotion, resetCamer
     render(viewCamera, view, transitioning, left, bottom, dt) {
       if (!active) return;
       camera = viewCamera;
-      if (mode !== view && view !== 'front' && interaction === 'space') setInteraction('content');
-      mode = view;
-      if (arc.visible) {
+      if (mode !== view) {
+        mode = view;
+        if (view !== 'front' && interaction === 'space') setInteraction('content');
+        describeView();
+        announce();
+      }
+      if (arc.visible && lift >= .97) {
         if (flowing && !drag) {
           destination += dt * 0.34;
           if (Math.round(destination) !== Math.round(offset)) announce();
@@ -497,11 +568,14 @@ function createHolographicPanel(layout, group, canvas, reducedMotion, resetCamer
         }
         showPosition();
       }
-      projected.set(layout.x, screenY, layout.z + screenZ).project(camera);
+      const bird = view === 'bird';
+      projected.set(layout.x, bird ? .26 : screenY, layout.z + (bird ? 0 : screenZ)).project(camera);
       const visible = projected.z > -1 && projected.z < 1 && Math.abs(projected.x) < 1 && Math.abs(projected.y) < 1;
-      controls.hidden = identity.hidden = !visible || transitioning;
-      frame.hidden = controls.hidden || arc.visible || view !== 'front';
-      if (controls.hidden) return;
+      identity.hidden = !visible || transitioning;
+      controls.hidden = identity.hidden || bird || lift < .97;
+      frame.hidden = controls.hidden || !flat.visible || view !== 'front';
+      choreography.project(camera, canvas, bird && visible && !transitioning && lift < .035, left, bottom);
+      if (identity.hidden) return;
       identity.style.left = left + 20 + 'px';
       controls.style.bottom = bottom + 'px';
       if (!frame.hidden) {

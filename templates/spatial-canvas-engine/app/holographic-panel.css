@@ -134,3 +134,73 @@
   .holographic-controls { right: 12px; width: 196px; }
   .holographic-identity { top: 75px; }
 }
+
+.holographic-atlas {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+.holographic-atlas[hidden],
+.holographic-atlas-label[hidden] { display: none; }
+
+.holographic-atlas-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  min-height: 56px;
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #dff6ff;
+  text-align: left;
+  font: inherit;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.holographic-atlas-label:hover,
+.holographic-atlas-label:focus-visible {
+  border-color: #86def3;
+  background: #143b51;
+}
+.holographic-atlas-label:focus-visible {
+  outline: 2px solid #a5edfc;
+  outline-offset: 2px;
+}
+.holographic-atlas-label strong {
+  display: flex;
+  gap: 7px;
+  align-items: baseline;
+  font-size: 15px;
+  line-height: 1.25;
+}
+.holographic-atlas-number {
+  flex: none;
+  color: #82cde3;
+  font: 12px Consolas, monospace;
+}
+.holographic-atlas-caption {
+  display: block;
+  color: #bddae7;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.holographic-atlas-label[aria-current="true"] strong { color: #b0f0ff; }
+.holographic-atlas-label.is-distant {
+  min-height: 32px;
+  padding: 3px;
+}
+.holographic-atlas-label.is-distant .holographic-atlas-caption,
+.holographic-atlas-label.is-distant .holographic-atlas-number { display: none; }
+.holographic-atlas-label.is-distant strong { font-size: 13px; }
+
+@media (max-width: 1050px) {
+  .holographic-atlas-label { padding-inline: 6px; }
+  .holographic-atlas-label strong { gap: 4px; font-size: 14px; }
+  .holographic-atlas-label.is-distant strong { font-size: 13px; }
+}

@@ -358,6 +358,7 @@ if(!window.THREE){
 <script src="./app/panel-motions.js"></script>
 <script src="./app/color-navigation.js"></script>
 <script src="./app/multimedia-panel.js"></script>
+<script src="./app/holographic-choreography.js"></script>
 <script src="./app/holographic-panel.js"></script>
 <script src="./app/panel-composition.js"></script>
 <script src="./app/gallery-lesson.js"></script>
@@ -1151,11 +1152,11 @@ function init(){
     const fov=VIEW_FOV[mode];
     const halfWidthPerUnit=Math.tan(THREE.MathUtils.degToRad(fov/2))*camera.aspect;
     const usableWidth=Math.max(.4,1-left/innerWidth);
-    const framing=mode==='front' ? .54 : .66;
+    const framing={front:.54,ground:.67,bird:.565}[mode];
     const distance=Math.max(mode==='front'?15:19,width*framing/(halfWidthPerUnit*usableWidth)+depth*.23);
     target.x=x-distance*halfWidthPerUnit*left/innerWidth;
     if(mode!=='front')target.y=mode==='bird'?.2:1.2;
-    const pose=mode==='front'?poseFromOrbit(target,0,0,distance,fov):poseForView(target,distance,mode);
+    const pose=mode==='bird'?poseForView(target,distance,mode):poseFromOrbit(target,mode==='ground'?-14:0,mode==='ground'?37:0,distance,fov);
     pose.mode=mode;
     return pose;
   }
@@ -1315,7 +1316,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   const holographicParent=CONTENT_OBJECTS.find(parent=>parent.focus===holographicLayout?.id);
   const holographicShowcase=holographicBoard&&createHolographicPanel(
     holographicLayout,holographicBoard,renderer.domElement,reducedMotion,
-    ()=>moveCamera(holographicPose('front'),720,'front',false),orbitHolographic
+    (push=false)=>moveCamera(holographicPose('front'),850,'front',push),orbitHolographic
   );
   const galleryContent=CONTENT_OBJECTS.find(parent=>parent.focus===galleryPanelLayout.id);
   const galleryMarker=document.getElementById('galleryMarker');

@@ -139,14 +139,14 @@ function createBook(canvas) {
       print.fillText(n,256+179*Math.sin(a),263-179*Math.cos(a));
     }
     print.font='italic bold 42px Georgia';
-    print.fillText(value+' N',256,365);
+    print.fillText(value===null?'? N':value+' N',256,365);
     texture.needsUpdate=true;
     tagInk.fillStyle='#f8e9c9';
     tagInk.fillRect(0,0,320,92);
     tagInk.fillStyle='#382b19';
     tagInk.font='bold 43px serif';
     tagInk.textAlign='center';
-    tagInk.fillText('示数 '+value+' N',160,62);
+    tagInk.fillText('示数 '+(value??'?')+' N',160,62);
     tagMap.needsUpdate=true;
   }
   // Folded paper clouds on brass stems behind the town.
@@ -312,6 +312,7 @@ function createBook(canvas) {
     const top=car.position.y+1.44;
     cable.scale.y=5.03-top;
     cable.position.y=(5.03+top)/2;
+    needle.visible=force!==null;
     needle.rotation.y=(.5-force/1200)*Math.PI*1.5;
     render();
   }

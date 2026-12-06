@@ -1,7 +1,10 @@
 const experiments = [
   {name:'加速上升', acceleration:2, direction:'向上', prediction:'变大'},
   {name:'匀速上升', acceleration:0, direction:'为零', prediction:'不变'},
-  {name:'减速上升', acceleration:-2, direction:'向下', prediction:'变小'}
+  {name:'减速上升', acceleration:-2, direction:'向下', prediction:'变小'},
+  {name:'加速下降', acceleration:-2, direction:'向下', prediction:'变小', descending:true},
+  {name:'匀速下降', acceleration:0, direction:'为零', prediction:'不变', descending:true},
+  {name:'减速下降', acceleration:2, direction:'向上', prediction:'变大', descending:true}
 ];
 const canvas = document.querySelector('canvas');
 let book;
@@ -35,7 +38,7 @@ function choices(id, labels, select) {
 function mark(buttons, index) {
   buttons.forEach((button,i) => button.setAttribute('aria-pressed', String(i === index)));
 }
-const modes = choices('motions', experiments.map(item => item.name), selectExperiment);
+const modes = choices('motions', experiments.map(item => item.name), index => selectExperiment(index,true));
 const predictions = choices('answers', ['变大','不变','变小'], index => {
   resetReading();
   mark(predictions,index);
@@ -45,41 +48,54 @@ const predictions = choices('answers', ['变大','不变','变小'], index => {
 });
 function resetReading() {
   cancelAnimationFrame(frame);
-  lift = 0;
+  lift = experiments[active].descending ? 1 : 0;
   force = 600;
   output.value = force+' N';
   book.update(lift,force);
 }
-function selectExperiment(index) {
+function selectExperiment(index, preview=false) {
   active = index;
   resetReading();
   prediction = '';
   mark(modes,index);
   mark(predictions,-1);
-  run.disabled = true;
-  statusText.textContent = '乘客质量 60 kg，静止时示数 600 N。';
+  run.disabled = false;
+  statusText.textContent = '乘客质量 60 kg。选择运动可试看，也可直接运行。';
+  if(preview){
+    force=null;
+    output.value='待验证';
+    statusText.textContent='观察轿厢运动，选择预测或直接运行查看示数。';
+    moveCar(experiments[index]);
+  }
 }
 form.onsubmit = event => {
   event.preventDefault();
-  if (!prediction) return;
   cancelAnimationFrame(frame);
   const experiment = experiments[active];
   force = 60*(10+experiment.acceleration);
   output.value = force+' N';
-  statusText.textContent = (prediction === experiment.prediction ? '预测正确。' : '再想一想。')+
+  statusText.textContent = (prediction ? (prediction === experiment.prediction ? '预测正确。' : '再想一想。') : '')+
     '加速度'+experiment.direction+'，N = 60 × (10 '+(experiment.acceleration<0?'−':'+')+' '+Math.abs(experiment.acceleration)+') = '+force+' N。';
+  moveCar(experiment);
+};
+function moveCar(experiment){
+  cancelAnimationFrame(frame);
+  lift=experiment.descending ? 1 : 0;
+  book.update(lift,force);
   const start = performance.now();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function animate(now) {
-    const t = reduced ? 1 : Math.min(1,(now-start)/1700);
-    if (experiment.acceleration > 0) lift = t*t;
-    else if (experiment.acceleration < 0) lift = t*(2-t);
-    else lift = t;
+    const t = reduced ? 1 : Math.min(1,(now-start)/2600);
+    const alongTravel=experiment.descending ? -experiment.acceleration : experiment.acceleration;
+    let travel=t;
+    if(alongTravel>0) travel=t*t;
+    if(alongTravel<0) travel=t*(2-t);
+    lift=experiment.descending ? 1-travel : travel;
     book.update(lift,force);
     if (t < 1) frame = requestAnimationFrame(animate);
   }
   frame = requestAnimationFrame(animate);
-};
+}
 new ResizeObserver(() => book.update(lift,force)).observe(canvas);
 selectExperiment(0);
 

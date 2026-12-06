@@ -57,15 +57,6 @@ button{font:inherit;cursor:pointer}
 .object-row:hover,.object-row.active{background:#eaf4f1;color:#1b8175}
 .object-icon{width:23px;height:23px;border-radius:7px;background:#e6eeeb;display:grid;place-items:center;font-size:11px}
 .object-row small{display:block;font-size:8px;color:#8b9996;font-weight:500;margin-top:2px}
-.right-panel{right:18px;top:91px;width:250px;max-height:calc(100vh - 112px);overflow:auto;padding:15px;scrollbar-width:thin;scrollbar-color:#c2d4ce transparent}
-.readout{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
-.readout-cell{padding:9px;background:#f0f5f3;border:1px solid #e0e9e5;border-radius:9px}
-.readout-cell span{display:block;font:8px ui-monospace,monospace;letter-spacing:.12em;color:#81928d}
-.readout-cell b{display:block;font:700 15px ui-monospace,monospace;color:#243c40;margin-top:4px}
-.selection-card{margin-top:12px;padding:11px;border:1px solid #dfe9e5;border-radius:10px;background:#fff}
-.selection-card .eyebrow{font:8px ui-monospace,monospace;color:#8b9a96;letter-spacing:.14em}
-.selection-card strong{display:block;font-size:11px;margin-top:5px}
-.selection-card p{font-size:9px;line-height:1.55;color:#74858a;margin:5px 0 0}
 .bottom-bar{
   position:fixed;z-index:10;left:50%;bottom:16px;transform:translateX(-50%);
   display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:13px;
@@ -134,14 +125,8 @@ button{font:inherit;cursor:pointer}
 .content-tree-branch.active .content-tree-branch-dot{border-color:#218f80;background:#218f80}
 .content-tree-branch strong{font-size:9px;font-weight:750}
 .content-tree-branch small{font-size:7px;margin-top:1px}
-.content-explainer-card{margin-top:10px;padding:11px;border:1px solid #d7e5df;border-radius:10px;background:linear-gradient(145deg,#f8fbf9,#edf5f1)}
-.content-path{margin-top:7px;color:#718680;font-size:8px;line-height:1.4}
-.content-explainer-card>strong{display:block;margin-top:5px;color:#263e40;font-size:12px;line-height:1.4}
-.content-explainer-card>p{margin:6px 0 8px;color:#718287;font-size:9px;line-height:1.55}
-.content-type{display:inline-block;padding:4px 6px;border:1px solid #d6e6df;border-radius:5px;background:#fff;color:#388477;font-size:8px;font-weight:750}
-.content-detail-list{display:grid;gap:5px;margin:9px 0 0;padding:0;list-style:none}
-.content-detail-list li{display:flex;align-items:flex-start;gap:6px;color:#52676a;font-size:8px;line-height:1.5}
-.content-detail-list li span{width:15px;height:15px;flex:0 0 15px;display:grid;place-items:center;border-radius:5px;background:#dfeee7;color:#267f72;font:8px ui-monospace,monospace}
+#relationControls{position:fixed;inset:80px auto auto 18px;margin:0;width:min(250px,calc(100vw - 24px));max-height:calc(100dvh - 110px);overflow:auto;padding:12px;border:1px solid #adc3bd;border-radius:12px;background:#f8fcfa;color:#243d39;box-shadow:var(--shadow)}
+#relationControls > :first-child:not([hidden]){margin-top:0}
 .relation-inspector{margin-top:10px;padding:10px;border:1px solid #dbe6e1;border-radius:9px;background:#fff}
 .relation-inspector[hidden]{display:none}
 .relation-legend-title{font:8px ui-monospace,monospace;letter-spacing:.08em;color:#82918c}
@@ -279,7 +264,9 @@ body[data-nav-layout="both"] .view-bar{bottom:18px}
 .loading-card code{font-size:10px;background:#eef4f1;padding:3px 5px;border-radius:4px}
 @media(max-width:1050px){
   .brand{min-width:auto}.brand-sub,.top-divider,.status-pill{display:none}
-  .left-panel{width:190px}.right-panel{width:205px}
+  .left-panel{width:190px}
+  .topbar:has(#relationControlsToggle:not([hidden])){gap:10px}
+  .topbar:has(#relationControlsToggle:not([hidden])) .tool-btn{padding-inline:6px}
 }
 @media(max-width:760px){
   .topbar{left:8px;right:8px;top:8px;height:auto;min-height:54px;padding:8px;gap:7px;flex-wrap:wrap}
@@ -290,7 +277,6 @@ body[data-nav-layout="both"] .view-bar{bottom:18px}
   .chapter-card{min-height:112px;padding:9px}
   .chapter-card h3{font-size:10px}
   .chapter-card p{font-size:8px}
-  .right-panel{display:none}
   .story-mode{order:3;flex-basis:auto}
   .story-mode button{font-size:9px;padding:6px 8px}
   .navigation-layout{order:4}
@@ -315,7 +301,11 @@ body[data-nav-layout="both"] .view-bar{bottom:18px}
 #groundSettings input{accent-color:#18887a}
 #groundSettings input[type=range]{width:110px}
 body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;background:#182a31;color:#e1f2f0;border-color:#476068}
-@media(max-width:760px){#groundSettings{inset:92px 8px auto auto}}
+@media(max-width:760px){
+  #groundSettings{inset:92px 8px auto auto}
+  #relationControls{inset:92px auto auto 8px}
+  #relationControlsToggle{font-size:11px}
+}
 
 .topbar,.chapter-panel,.bottom-navigation,.view-bar,.chapter-controls{
   background:rgba(248,252,250,.64);
@@ -363,6 +353,7 @@ body[data-ground-theme=dark] .topbar{background:rgba(24,42,49,.68)}
       <label>网格强度 <input id="groundStrength" type="range" min="0" max="100" value="80"></label>
       <label>网格间距<select id="groundSpacing"><option value="0.5">紧密</option><option value="1" selected>标准</option><option value="2">宽松</option></select></label>
     </fieldset>
+    <button class="tool-btn" id="relationControlsToggle" type="button" popovertarget="relationControls" hidden>关系讲解</button>
     <button class="tool-btn primary" id="resetBtn">回到默认鸟瞰</button>
   </div>
   <nav class="mainline-nav" aria-label="面板主线">
@@ -384,72 +375,50 @@ body[data-ground-theme=dark] .topbar{background:rgba(24,42,49,.68)}
   <div class="nav-content" id="leftNavContent"></div>
 </aside>
 
-<aside class="panel right-panel">
-  <div class="panel-kicker">VIEW STATUS / LIVE</div>
-  <div class="panel-title" id="cameraModeName">鸟瞰视角 · 88°</div>
-  <div class="readout">
-    <div class="readout-cell"><span>VIEW</span><b id="viewReadout">BIRD</b></div>
-    <div class="readout-cell"><span>ELEVATION</span><b id="elevationReadout">88°</b></div>
-    <div class="readout-cell"><span>ZOOM DISTANCE</span><b id="distanceReadout">27.0</b></div>
-    <div class="readout-cell"><span>FIELD OF VIEW</span><b id="fovReadout">38°</b></div>
-  </div>
-  <div class="selection-card">
-    <div class="eyebrow">CURRENT SCENE OBJECT</div>
-    <strong id="selectionName">声音输入知识面板</strong>
-    <p id="selectionDesc">水平知识面板，与地面网格和章节轴处于同一三维空间。</p>
-  </div>
-  <div class="content-explainer-card">
-    <div class="eyebrow">CONTENT OBJECT / EXPLAINER</div>
-    <div class="content-path" id="contentPath">音频输入链路</div>
-    <strong id="contentTitle">音频输入链路</strong>
-    <p id="contentDescription">以声音输入、信号阻断和模型能力边界组成的特殊课件讲解页。</p>
-    <span class="content-type" id="contentType">父级内容对象 · 特殊课件页</span>
-    <ol class="content-detail-list" id="contentPoints"></ol>
-    <div class="relation-inspector" id="relationInspector" hidden>
-      <div class="relation-legend-title">RELATION INSPECTOR / 关系端点</div>
-      <div class="relation-endpoint">
-        <span class="endpoint-label">SOURCE / 起点</span>
-        <strong id="relationSource">声音输入组件</strong>
-      </div>
-      <div class="relation-direction" id="relationDirection">→ 单向连接</div>
-      <div class="relation-endpoint">
-        <span class="endpoint-label">TARGET / 终点</span>
-        <strong id="relationTarget">信号阻断组件</strong>
-      </div>
-      <div class="relation-semantics">
-        <span id="relationKind">SERIAL · 顺序流程</span>
-        <span id="relationLineStyle">实线 + 箭头</span>
-      </div>
-      <div class="relation-playback" id="relationPlayback" hidden>
-        <div class="relation-playback-head">
-          <span id="relationStepCount">STEP 00 / 00</span>
-          <strong id="relationStepTitle">准备开始关系讲解</strong>
-        </div>
-        <p id="relationStepNarrative">播放讲解后，将沿着关系线逐步展示对象之间的连接。</p>
-        <div class="relation-playback-controls">
-          <button id="relationStepPrev" type="button">上一步</button>
-          <button id="relationPlayToggle" class="primary" type="button">播放讲解</button>
-          <button id="relationStepNext" type="button">下一步</button>
-        </div>
-      </div>
+<div id="relationControls" popover role="region" aria-label="关系讲解">
+  <div class="relation-inspector" id="relationInspector" hidden>
+    <div class="relation-legend-title">RELATION INSPECTOR / 关系端点</div>
+    <div class="relation-endpoint">
+      <span class="endpoint-label">SOURCE / 起点</span>
+      <strong id="relationSource">声音输入组件</strong>
     </div>
-    <div class="object-relations" id="objectRelations" hidden>
-      <div class="relation-legend-title">CONNECTED OBJECTS / 当前对象的关联</div>
-      <div class="object-relations-list" id="objectRelationsList"></div>
+    <div class="relation-direction" id="relationDirection">→ 单向连接</div>
+    <div class="relation-endpoint">
+      <span class="endpoint-label">TARGET / 终点</span>
+      <strong id="relationTarget">信号阻断组件</strong>
     </div>
-    <div class="relation-legend" id="relationLegend" hidden>
-      <div class="relation-legend-title">LINE SEMANTICS / 连线图例</div>
-      <div class="relation-legend-grid">
-        <span><i class="line-swatch solid-arrow"></i>顺序流程</span>
-        <span><i class="line-swatch branch-line"></i>父子分支</span>
-        <span><i class="line-swatch parallel-line"></i>同级并联</span>
-        <span><i class="line-swatch dashed-line"></i>依赖引用</span>
-        <span><i class="line-swatch cross-line"></i>交叉关联</span>
+    <div class="relation-semantics">
+      <span id="relationKind">SERIAL · 顺序流程</span>
+      <span id="relationLineStyle">实线 + 箭头</span>
+    </div>
+    <div class="relation-playback" id="relationPlayback" hidden>
+      <div class="relation-playback-head">
+        <span id="relationStepCount">STEP 00 / 00</span>
+        <strong id="relationStepTitle">准备开始关系讲解</strong>
+      </div>
+      <p id="relationStepNarrative">播放讲解后，将沿着关系线逐步展示对象之间的连接。</p>
+      <div class="relation-playback-controls">
+        <button id="relationStepPrev" type="button">上一步</button>
+        <button id="relationPlayToggle" class="primary" type="button">播放讲解</button>
+        <button id="relationStepNext" type="button">下一步</button>
       </div>
     </div>
   </div>
-  <div class="panel-desc" style="margin-top:11px">拖动平移观察区域，滚轮缩放。仅提供平视、地面和鸟瞰三种固定视角。</div>
-</aside>
+  <div class="object-relations" id="objectRelations" hidden>
+    <div class="relation-legend-title">CONNECTED OBJECTS / 当前对象的关联</div>
+    <div class="object-relations-list" id="objectRelationsList"></div>
+  </div>
+  <div class="relation-legend" id="relationLegend" hidden>
+    <div class="relation-legend-title">LINE SEMANTICS / 连线图例</div>
+    <div class="relation-legend-grid">
+      <span><i class="line-swatch solid-arrow"></i>顺序流程</span>
+      <span><i class="line-swatch branch-line"></i>父子分支</span>
+      <span><i class="line-swatch parallel-line"></i>同级并联</span>
+      <span><i class="line-swatch dashed-line"></i>依赖引用</span>
+      <span><i class="line-swatch cross-line"></i>交叉关联</span>
+    </div>
+  </div>
+</div>
 
 <div class="hint"><b>拖动</b> 平移画布　·　<b>滚轮</b> 缩放远近　·　<b>双击</b> 聚焦对象</div>
 
@@ -679,6 +648,8 @@ function init(){
     dark:{sky:0x15242d,floor:0x17282f,major:0x8bbdbd,minor:0x587b81}
   };
   const groundControls=document.getElementById('groundSettings');
+  const relationControls=document.getElementById('relationControls');
+  const relationControlsToggle=document.getElementById('relationControlsToggle');
   const theme=document.getElementById('groundTheme');
   const visible=document.getElementById('groundVisible');
   const strength=document.getElementById('groundStrength');
@@ -1137,7 +1108,6 @@ function init(){
     cameraState.distance=offset.length();
     cameraState.elevation=THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(offset.y/Math.max(.001,offset.length()),-1,1)));
     cameraState.azimuth=THREE.MathUtils.radToDeg(Math.atan2(offset.x,offset.z));
-    updateReadout();
   }
   function updateHistoryReadout(){
     const el=document.getElementById('historyReadout');
@@ -1180,8 +1150,6 @@ function init(){
     };
     cameraState.mode=mode;
     setModeButtons(mode);
-    updateModeName(mode);
-    updateReadout();
   }
   function objectBounds(id){
     const obj=sceneObjects[id];
@@ -1314,25 +1282,10 @@ function init(){
   function setModeButtons(mode){
     document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
   }
-  function updateModeName(mode){
-    const names={front:'平视视角 · 8°',ground:'地面视角 · 45°',bird:'鸟瞰视角 · 88°'};
-    document.getElementById('cameraModeName').textContent=names[mode]||'地面视角 · 45°';
-  }
-  function updateReadout(){
-    const offset=camera.position.clone().sub(cameraState.target);
-    const dist=offset.length();
-    const elev=THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(offset.y/Math.max(.001,dist),-1,1)));
-    document.getElementById('elevationReadout').textContent=`${Math.round(elev)}°`;
-    document.getElementById('fovReadout').textContent=`${Math.round(camera.fov)}°`;
-    document.getElementById('distanceReadout').textContent=dist.toFixed(1);
-    document.getElementById('viewReadout').textContent=({front:'FRONT',ground:'GROUND',bird:'BIRD'}[cameraState.mode]||'GROUND');
-  }
-
   const initialUp=cameraInitial.mode==='bird'?[0,0,-1]:[0,1,0];
   const initialPose=poseFromOrbit(defaultTarget,cameraInitial.azimuth,cameraInitial.elevation,cameraInitial.distance,cameraInitial.fov,initialUp);
   initialPose.mode=cameraInitial.mode;
   applyPose(finalizePose(initialPose));
-  updateModeName(initialPose.mode);
 
     let activeChapter=Number.isInteger(INITIAL_STATE.activeChapter)?Math.max(0,Math.min(STORY_CHAPTERS.length-1,INITIAL_STATE.activeChapter)):0;
   let storyMode=INITIAL_STATE.storyMode||'browse';
@@ -1447,11 +1400,10 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     }).join('');
   }
 
-  function updateContentExplainer(){
+  function updateContentUI(){
     const parent=findContentParent(activeContentParent);
     const child=findContentChild(parent,activeContentChild);
     const branch=findContentBranch(child,activeContentBranch);
-    const node=branch||child||parent;
     multimediaShowcase?.setActive(parent===multimediaParent);
     for(const [id,panel] of compositionPanels){
       const active=id===parent.id;
@@ -1464,27 +1416,15 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       (mainlineIndex+1)+' / '+mainlineIds.length+' · '+parent.label;
     const motionChild=parent===motionContent&&selectedId===parent.focus&&!activeRelationExample?child:null;
     motionShowcase.update(motionPanelLayout?motionContent:null,motionChild);
-    const path=[parent.label,child?child.label:null,branch?branch.label:null].filter(Boolean).join(' / ');
-    document.getElementById('contentPath').textContent=path;
-    document.getElementById('contentTitle').textContent=node.label;
-    document.getElementById('contentDescription').textContent=node.desc;
-    let type='父级内容对象 · 特殊课件讲解页';
-    if(branch)type='子对象分支 · 细节讲解';
-    else if(child&&child.relation)type='内容对象组合 · 连线示例';
-    else if(child)type='子对象 · 组件讲解';
-    else if(parent.kind==='relations')type='关系集合 · 组合方式库';
-    if(activeRelationExample||selectedRelationEdgeId)type='内容对象关系 · 连线讲解';
-    document.getElementById('contentType').textContent=type;
-    const points=(node.points&&node.points.length?node.points:(node.children||[]).map(item=>item.label+'：'+item.desc));
-    document.getElementById('contentPoints').innerHTML=points.map((item,index)=>
-      '<li><span>'+String(index+1).padStart(2,'0')+'</span><div>'+item+'</div></li>'
-    ).join('');
-    document.getElementById('relationLegend').hidden=parent.kind!=='relations';
+    const showLegend=parent.kind==='relations';
+    document.getElementById('relationLegend').hidden=!showLegend;
     const selectedEdge=selectedRelationEdgeId?findRelationEdge(selectedRelationEdgeId):null;
     const relationId=selectedEdge?selectedEdge.relationId:(child&&child.relation?child.relation:activeRelationExample);
     const relation=relationId?RELATION_EXAMPLES[relationId]:null;
     const inspector=document.getElementById('relationInspector');
     inspector.hidden=!relation;
+    relationControlsToggle.hidden=!relation&&!showLegend&&document.getElementById('objectRelations').hidden;
+    if(relationControlsToggle.hidden)relationControls.hidePopover();
     document.getElementById('relationPlayback').hidden=!relation;
     if(relation){
       document.getElementById('relationSource').textContent=selectedEdge?getSceneObjectLabel(selectedEdge.source):relation.sourceLabel;
@@ -1534,7 +1474,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     left.scrollTop=oldScroll;
     renderBottomContentNav();
     updateNavigationActive();
-    updateContentExplainer();
+    updateContentUI();
     if(compositionPanels.has(activeContentParent)||activeContentParent==='panel-motions'||activeContentParent===colorNavParent?.id||activeContentParent===multimediaParent?.id){
       const activeChild=left.querySelector('.content-tree-child.active');
       const firstChild=compositionPanels.has(activeContentParent)?null:
@@ -1687,7 +1627,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     Object.keys(relationVisuals).forEach(key=>relationVisuals[key].visible=key===activeRelationExample);
     clearRelationEndpointHelpers();
     updateRelationEdgeAppearance();
-    updateContentExplainer();
+    updateContentUI();
   }
   function focusRelationEdge(id,push=true){
     const edge=findRelationEdge(id);
@@ -1716,7 +1656,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     Object.keys(relationVisuals).forEach(key=>relationVisuals[key].visible=key===edge.relationId);
     setRelationEndpointHelpers(edge.source,edge.target);
     updateRelationEdgeAppearance();
-    updateContentExplainer();
+    updateContentUI();
     if(focus)focusRelationEdge(edge.id,!fromPlayback);
     if(!fromPlayback)showToast('已选择关系：'+edge.label);
   }
@@ -1983,24 +1923,9 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       updateChapterUI();
     }
     updateNavigationActive();
-    const pickTitle={
-      audioPanel:['声音输入知识面板','水平贴地面板，真实厚度、地面网格和章节轴处于同一透视空间。'],
-      galleryPanel:['空间卡片展示面板','卡片底座与图片平面共享同一世界坐标；点击底座可触发展开动画。'],
-      motionPanel:['卡片与面板动画','九种动画共用一个画布位置。'],
-      multimediaPanel:['多媒体技术演示','关键代码、运行视频与指标在同一块面板展示。'],
-      chapterAxis:['章节主轴','地面章节轴，具有空间节点、分支连接和 3D 箭头方块。'],
-      speaker:['音效声波模块','白色实体模块，顶部有声波指示器，声波弧线沿世界空间传播。'],
-      barrier:['音频输入阻断','红色竖直阻断模块，说明声音无法输入 LLM。'],
-      llm:['LLM 模块','黑色实体模块，具有顶面、侧面和真实空间投影。'],
-      claudePedestal:['Claude 图片底座','点击白色实体底座，图片卡片从插槽向上升起。'],
-      geminiPedestal:['Gemini 图片底座','点击白色实体底座，图片卡片从插槽向上升起。']
-    }[id]||(compositionBoards.has(id)?[obj.parent.label,obj.parent.desc]:id===colorNavParent?.focus?[colorNavParent.label,colorNavParent.desc]:
-      obj.type==='color-nav-tile'?[obj.group.userData.pick.title,obj.group.userData.pick.desc]:['空间对象','三维场景对象']);
-    document.getElementById('selectionName').textContent=pickTitle[0];
-    document.getElementById('selectionDesc').textContent=pickTitle[1];
     updateObjectBox(selectionHelper,obj);
     updateObjectRelations(id);
-    updateContentExplainer();
+    updateContentUI();
   }
   function toggleCard(item){
     item.revealed=!item.revealed;
@@ -2045,7 +1970,6 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const delta=right.multiplyScalar(-dx*unitsPerPixel).add(screenUp.multiplyScalar(-dy*unitsPerPixel));
     camera.position.add(delta);
     cameraState.target.add(delta);
-    updateReadout();
   }
 
   canvas.addEventListener('pointerdown',e=>{
@@ -2119,7 +2043,6 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const len=THREE.MathUtils.clamp(offset.length()*factor,4,115);
     offset.setLength(len);
     camera.position.copy(cameraState.target).add(offset);
-    updateReadout();
   },{passive:false});
 
   // ---------- UI ----------
@@ -2161,7 +2084,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   window.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&colorZoom.close(true)){e.preventDefault();return;}
     if(e.key==='Escape'&&compositionPanels.get(activeContentParent)?.closeBranch()){e.preventDefault();return;}
-    if(groundControls.matches(':popover-open') || ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)||
+    if(groundControls.matches(':popover-open') || relationControls.matches(':popover-open') || ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)||
       document.activeElement.matches('.composition-video video'))return;
     if(e.key==='0')resetToDefaultView();
     if(e.key.toLowerCase()==='n'){
@@ -2190,7 +2113,6 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     camera.updateProjectionMatrix();
     if(t>=1){applyPose(transition.to);transition=null;}
     cameraState.distance=camera.position.distanceTo(cameraState.target);
-    updateReadout();
   }
   function animateConnections(now){
     for(const edge of Object.values(relationEdgeVisuals)){

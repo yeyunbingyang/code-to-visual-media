@@ -20,8 +20,8 @@ py -m http.server 8769 --bind 127.0.0.1
 | `README.md` | 启动方法、目录规范和文档导航 |
 | `app/` | 课件共用的脚本和样式 |
 | [data/courseware-data.js](data/courseware-data.js) | 章节、面板、关系、布局和镜头初始配置 |
-| [examples/panel-templates/](examples/panel-templates/index.html) | 六套独立面板示例，每套示例目录就近维护页面、脚本和样式 |
-| `docs/` | [目标架构](docs/ARCHITECTURE.md)、[空间模板组件库](docs/COMPONENT_LIBRARY_PLAN.md)、[动画状态](docs/ANIMATION_STATUS.md)、[配置字段](docs/COURSEWARE_SCHEMA.md)及[功能说明](docs/FUNCTIONS.md) |
+| [examples/panel-templates/](examples/panel-templates/index.html) | 六套独立面板版式示例 |\n| [examples/panel-object-system/](examples/panel-object-system/index.html) | P1 面板对象系统：主线、分支、关系、组件子对象与固定视角原型 |
+| `docs/` | [目标架构](docs/ARCHITECTURE.md)、[P1 面板对象系统](docs/PANEL_OBJECT_SYSTEM.md)、[空间模板组件库](docs/COMPONENT_LIBRARY_PLAN.md)、[动画状态](docs/ANIMATION_STATUS.md)、[配置字段](docs/COURSEWARE_SCHEMA.md)及[功能说明](docs/FUNCTIONS.md) |
 | `scripts/` | 启动及维护脚本 |
 | [archive/空间课件预览.html](archive/空间课件预览.html) | 较早版本的独立预览快照 |
 
@@ -35,6 +35,12 @@ Spatial Canvas Engine 以面板对象为主要内容单位。鸟瞰是默认视�
 只保留鸟瞰、地面 45°、平视三个固定视角。地面用于少数需要观察空间厚度或前后关系的场景，平视最少使用。默认优先保证面板文字、媒体和组件内容清晰，不让三维模型主导页面。
 
 空间模板组件库属于模板内部，按空间布局、信息表达、媒体展示、结构与数据、辅助展示五类组织。先实现可复用组件，再由组件组合成面板对象；配置负责引用与组织，不负责从任意数据自动生成页面。目标架构见 [ARCHITECTURE.md](docs/ARCHITECTURE.md)。
+
+## P1 · 面板对象系统预览
+
+[P1 交互式 HTML 原型](examples/panel-object-system/index.html)验证面板对象作为一级导航单位的组织方式。示例包含 5 个主线面板、2 个分支面板、五种面板关系、组件子对象与组件内部讲解分支，并支持拖动平移、滚轮缩放、面板聚焦和鸟瞰 / 地面 45° / 平视三个固定视角。
+
+本原型独立于现有 Three.js 主课件，暂不替换主入口。产品规则和验收范围见 [PANEL_OBJECT_SYSTEM.md](docs/PANEL_OBJECT_SYSTEM.md)。
 
 ## 空间动效与预览
 

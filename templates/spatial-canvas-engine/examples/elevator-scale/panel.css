@@ -18,3 +18,14 @@ output{font:italic bold 28px Georgia,serif}nav{display:flex;align-items:center;g
 @media(max-width:760px){main{height:auto;min-height:100svh;padding:20px;overflow:visible}.title{margin-top:20px}.title h1{font-size:40px}.title br{display:none}.title i{font-size:18px}canvas{position:static;order:0;width:100%;height:auto;z-index:0}form{position:static;width:100%;margin:8px 0 18px}footer{margin-top:auto}}
 @media(max-width:760px){canvas{aspect-ratio:1200/560}}
 canvas{z-index:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}header,.title,form,footer{z-index:1}.camera-tip{font-size:12px;color:#e0d8bc}
+main{background:radial-gradient(ellipse at 51% 54%,#54685a,#304036 54%,#121e19 100%)}
+nav{padding:7px 12px;border-radius:14px;border:1px solid #89927b60;background:#18261fe8}
+.page-track{font:11px/1.5 monospace;color:#e1cfaa}.page-track span{display:inline}
+input[type=range]{accent-color:#d9b574;cursor:pointer}.page-track input{display:block;width:100%;margin:4px 0}
+#lab{position:absolute;right:4%;top:15%;z-index:1;width:min(300px,29%);border:1px solid #75816a;border-radius:14px;padding:20px;background:#172a23f2}
+#lab input{display:block;width:100%;margin:18px 0}#note{line-height:1.6;font-size:14px}
+@media(min-width:761px){canvas{left:0;width:98%;height:76%;bottom:8%}form,#lab{top:18%}.title{margin-top:6vh}}
+@media(max-width:760px){#lab{position:static;width:100%;margin:8px 0 18px}.camera-tip{display:none}}
+.title h1{max-width:4.5em;text-wrap:balance}.sound{display:flex;gap:4px}.sound button{font-size:11px;padding:5px}.page-track input{width:135px}
+@media(max-width:760px){footer{flex-wrap:wrap;gap:8px}nav{max-width:100%;flex-wrap:wrap;gap:7px}.title h1{max-width:none}}
+.page-track{position:relative}.page-track input{position:relative;z-index:1;appearance:none;height:18px;background:transparent;margin:0;width:100%}.page-track input::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:#ebc782;box-shadow:0 0 0 2px #4e503f}.page-track .stops{position:absolute;bottom:7px;left:5px;right:5px;height:1px;background:#7a8272;color:#929a88;font-size:6px;line-height:1px;white-space:nowrap;text-align:justify;text-align-last:justify;pointer-events:none}.page-track{min-width:135px}

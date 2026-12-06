@@ -8,7 +8,7 @@ function createBook(canvas) {
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const camera = new T.PerspectiveCamera(33, 1, .1, 100);
   scene.add(new T.HemisphereLight(0xfff1d7, 0xb3b99b, 2));
-  const sun = new T.DirectionalLight(0xffe3ba, 2.4);
+  const sun = new T.DirectionalLight(0xffefdb, 2.05);
   sun.position.set(-5,10,6);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, {left:-9,right:9,top:8,bottom:-8});
@@ -32,6 +32,13 @@ function createBook(canvas) {
     box(0xf3e5bd,side*3.19,.075,0,6.33,.09,6.12);
   }
   box(0xb88d54,0,-.07,.06,.13,.21,6.45);
+  // Keep the binding and page block fixed while the pop-up inserts fold flat.
+  for (const side of [-1,1]) {
+    for (let layer=0; layer<4; layer++) box(0xe7d3ae,side*3.19,-.13+layer*.043,3.061,6.3,.012,.012);
+  }
+  box(0xad4e30,.13,-.19,3.44,.2,.04,.8);
+  const inserts = Array.from({length:7},()=>new T.Group());
+  const fixed = new Set(scene.children);
   box(0xc0af88,1,.13,2.1,9,.02,.56);
   for(let i=-3;i<=5;i++) box(0xffebbd,i,.15,2.1,.46,.018,.05);
   for(let i=0;i<13;i++){
@@ -39,6 +46,12 @@ function createBook(canvas) {
     box([0xab7852,0xd29c57,0x856249][i%3],x,.12+h/2,-2,.72,h,.52);
     const roof=mesh(new T.ConeGeometry(.64,.48,4),0xad593a,x,h+.34,-2);
     roof.rotation.y=Math.PI/4;
+    if(i%4===2){
+      roof.visible=false;
+      const dome=mesh(new T.SphereGeometry(.43,12,8,0,2*Math.PI,0,Math.PI/2),0xca9652,x,h+.12,-2);
+      dome.scale.z=.78;
+      box(0xa47a48,x,h+.59,-2,.045,.26,.045);
+    }
     for(const dx of [-.17,.17]) box(0xffdda0,x+dx,h-.18,-1.73,.13,.24,.03);
   }
   for(const [x,z] of [[-5.4,-1.7],[.9,1.9],[5.5,1.7]]){
@@ -55,11 +68,18 @@ function createBook(canvas) {
   scene.add(car);
   box(ink,0,.06,0,1.56,.13,1.16,car);
   box(0x3d8071,0,.68,-.53,1.56,1.28,.1,car);
-  box(ink,0,1.38,0,1.56,.12,1.16,car);
+  box(ink,0,1.38,0,1.56,.10,.72,car);
   for(const x of [-.72,.72]) box(0x56867b,x,.69,.49,.07,1.32,.07,car);
-  for(const x of [-.1,.1]) box(0x323f45,x,.34,.07,.14,.38,.16,car);
-  box(0x365c77,0,.71,.07,.45,.44,.22,car);
-  mesh(new T.SphereGeometry(.18,10,8),0xe7ba8e,0,1.07,.07,car);
+  for(const x of [-.1,.1]) box(0x323f45,x,.34,.38,.14,.38,.16,car);
+  box(0x365c77,0,.71,.38,.45,.44,.22,car);
+  mesh(new T.SphereGeometry(.18,10,8),0xe7ba8e,0,1.07,.38,car);
+  for(const side of [-1,1]){
+    const sleeve=box(0x5f88a6,side*.29,.78,.39,.13,.38,.15,car);
+    sleeve.rotation.z=side*.78;
+    mesh(new T.SphereGeometry(.07,8,6),0xe7ba8e,side*.41,.67,.39,car);
+    box(0xe5dbc3,side*.10,.17,.42,.15,.07,.22,car);
+  }
+  mesh(new T.SphereGeometry(.185,10,6,0,Math.PI*2,0,1.1),0x42342a,0,1.08,.38,car);
   const cable=box(ink,2.86,3,0,.04,1,.04);
   const dialX=-3.12, dialZ=.65;
   mesh(new T.CylinderGeometry(1.68,1.72,.14,80),brass,dialX,.21,dialZ);
@@ -74,15 +94,168 @@ function createBook(canvas) {
   scene.add(needle);
   box(0xb74726,0,0,-.65,.065,.04,1.36,needle);
   mesh(new T.CylinderGeometry(.1,.1,.07,16),ink,dialX,.46,dialZ);
+  const face = document.createElement('canvas');
+  face.width=face.height=512;
+  const print = face.getContext('2d');
+  const texture = new T.CanvasTexture(face);
+  texture.colorSpace=T.SRGBColorSpace;
+  const plate = new T.Mesh(new T.PlaneGeometry(3.15,3.15),new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false}));
+  plate.rotation.x=-Math.PI/2;
+  plate.position.set(dialX,.376,dialZ);
+  scene.add(plate);
+  const tag=document.createElement('canvas');
+  tag.width=320; tag.height=92;
+  const tagInk=tag.getContext('2d');
+  const tagMap=new T.CanvasTexture(tag);
+  tagMap.colorSpace=T.SRGBColorSpace;
+  const plaque=new T.Sprite(new T.SpriteMaterial({map:tagMap}));
+  plaque.position.set(1.42,.79,.54);
+  plaque.scale.set(1.24,.36,1);
+  car.add(plaque);
+  let lastForce;
+  function printDial(value){
+    if(value===lastForce) return;
+    lastForce=value;
+    print.clearRect(0,0,512,512);
+    print.textAlign='center';
+    print.fillStyle='#423826';
+    print.font='bold 22px Georgia';
+    for(let n=0;n<=1200;n+=200){
+      const a=(n/1200-.5)*1.5*Math.PI;
+      print.fillText(n,256+179*Math.sin(a),263-179*Math.cos(a));
+    }
+    print.font='italic bold 42px Georgia';
+    print.fillText(value+' N',256,365);
+    texture.needsUpdate=true;
+    tagInk.fillStyle='#f8e9c9';
+    tagInk.fillRect(0,0,320,92);
+    tagInk.fillStyle='#382b19';
+    tagInk.font='bold 43px serif';
+    tagInk.textAlign='center';
+    tagInk.fillText('示数 '+value+' N',160,62);
+    tagMap.needsUpdate=true;
+  }
+  // Folded paper clouds on brass stems behind the town.
+  for(const [x,height] of [[-.9,3.4],[4.9,4.1]]){
+    box(0xc6b88d,x,height/2,-2.55,.026,height,.026);
+    for(const [dx,dy,r] of [[-.3,0,.28],[0,.12,.36],[.33,0,.26]]){
+      const puff=mesh(new T.SphereGeometry(r,12,8),0xfff0cf,x+dx,height+dy,-2.55);
+      puff.scale.z=.18;
+    }
+  }
+  for(const item of [...scene.children]) if(!fixed.has(item)) inserts[5].add(item);
+  inserts.forEach(group=>scene.add(group));
+  const apple=mesh(new T.IcosahedronGeometry(.39,2),0xb64d31,0,3,0,inserts[0]);
+  box(brass,-1.24,2,0,.22,3.8,.24,inserts[0]);
+  box(brass,-.68,3.78,0,1.35,.15,.19,inserts[0]);
+  const cart=new T.Group();
+  inserts[1].add(cart);
+  box(0x438176,0,.68,0,1.4,.64,.84,cart);
+  for(const x of [-.45,.45]) for(const z of [-.47,.47]){
+    const wheel=mesh(new T.CylinderGeometry(.26,.26,.12,20),ink,x,.38,z,cart);
+    wheel.rotation.x=Math.PI/2;
+  }
+  box(brass,0,.15,0,9,.08,1.22,inserts[1]);
+  const spring=new T.Group();
+  inserts[2].add(spring);
+  const points=[];
+  for(let i=0;i<=144;i++){
+    const a=i*Math.PI/9;
+    points.push(new T.Vector3(.23*Math.cos(a),-i/144,.23*Math.sin(a)));
+  }
+  mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points),144,.035,6,false),brass,0,0,0,spring);
+  spring.position.y=3.8;
+  box(ink,-1,2,0,.16,3.8,.2,inserts[2]);
+  box(ink,-.5,3.86,0,1.2,.15,.25,inserts[2]);
+  const weight=box(0x397868,0,2,0,.68,.66,.68,inserts[2]);
+  const beam=new T.Group();
+  beam.position.y=1.35;
+  inserts[3].add(beam);
+  mesh(new T.ConeGeometry(.8,1.2,4),brass,0,.73,0,inserts[3]);
+  box(ink,0,0,0,5.8,.14,.5,beam);
+  box(0xb87944,-1.6,.42,0,.65,.65,.65,beam);
+  const load=box(0xb87944,1.6,.42,0,.65,.65,.65,beam);
+  const pendulum=inserts[4];
+  for(const x of [-1.5,1.5]) box(brass,x,2.05,0,.17,3.85,.22,pendulum);
+  box(brass,0,4,0,3.24,.2,.24,pendulum);
+  const pivot=new T.Group();
+  pivot.position.y=3.96;
+  pendulum.add(pivot);
+  const thread=box(ink,0,-1,0,.036,1,.036,pivot);
+  const bob=mesh(new T.IcosahedronGeometry(.34,1),0xc17a36,0,-2,0,pivot);
+  const space=inserts[6];
+  const earth=mesh(new T.IcosahedronGeometry(1.24,2),0x437f7a,0,1.95,0,space);
+  earth.geometry.setAttribute('color',new T.Float32BufferAttribute(
+    Array.from(earth.geometry.attributes.position.array,(_,i)=>{
+      const pos=earth.geometry.attributes.position;
+      const v=Math.floor(i/3);
+      const land=Math.sin(pos.getX(v)*4)+Math.cos(pos.getY(v)*5)+Math.sin(pos.getZ(v)*3)>.5;
+      return land?[1,.98,.54][i%3]:[.67,.88,1][i%3];
+    }),3));
+  earth.material.vertexColors=true;
+  const orbit=new T.Group();
+  orbit.position.y=1.95;
+  orbit.rotation.z=.19;
+  space.add(orbit);
+  const ring=mesh(new T.TorusGeometry(2.6,.022,6,96),0xaa8847,0,0,0,orbit);
+  ring.rotation.x=Math.PI/2;
+  const satellite=new T.Group();
+  orbit.add(satellite);
+  box(0xd6ac58,0,0,0,.35,.38,.35,satellite);
+  for(const side of [-1,1]) box(0x416581,side*.44,0,0,.5,.07,.38,satellite);
+  const leafGeometry=new T.PlaneGeometry(6.33,6.1,40,1);
+  leafGeometry.rotateX(-Math.PI/2);
+  leafGeometry.translate(3.165,0,0);
+  const leaf=new T.Mesh(leafGeometry,new T.MeshStandardMaterial({color:0xf3e4c3,side:T.DoubleSide}));
+  leaf.castShadow=leaf.receiveShadow=true;
+  leaf.position.y=.15;
+  scene.add(leaf);
+  leaf.visible=false;
+  const flat=leafGeometry.attributes.position.array.slice();
+  function turn(from,to,t){
+    const angle=Math.PI*(to>from?t:1-t);
+    const position=leafGeometry.attributes.position;
+    for(let i=0;i<position.count;i++){
+      const x=flat[i*3];
+      const bend=angle+.33*Math.sin(angle)*(1-x/6.33);
+      position.setXY(i,x*Math.cos(bend),x*Math.sin(bend));
+    }
+    position.needsUpdate=true;
+    leafGeometry.computeVertexNormals();
+    leafGeometry.computeBoundingSphere();
+    leaf.visible=t>0 && t<1;
+    inserts.forEach((group,index)=>{
+      group.visible=index===(t<.5?from:to);
+      group.scale.y=Math.max(.002,Math.abs(Math.cos(t*Math.PI)));
+    });
+    render();
+  }
+  function pose(index,length,time){
+    const progress=Math.min(1,time);
+    apple.position.y=.52+(1.4+.8*length)*(1-progress*progress);
+    cart.position.x=-3+progress*progress*(2+length);
+    spring.scale.y=1+progress*(.4+.4*length);
+    weight.position.y=3.47-spring.scale.y;
+    load.position.x=.8+.8*length;
+    beam.rotation.z=(1-length)*.13*progress;
+    const distance=1.3+length*.78;
+    thread.scale.y=distance;
+    thread.position.y=-distance/2;
+    bob.position.y=-distance;
+    pivot.rotation.z=.36*Math.cos(time*Math.sqrt(10/distance));
+    satellite.position.set(2.6*Math.cos(time),0,2.6*Math.sin(time));
+    satellite.rotation.y=-time;
+    render();
+  }
   let yaw=.13, pitch=.47;
   function render(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w || !h) return;
     if(renderer.domElement.width!==Math.floor(w*renderer.getPixelRatio()) || renderer.domElement.height!==Math.floor(h*renderer.getPixelRatio())) renderer.setSize(w,h,false);
     camera.aspect=w/h;
-    const distance=Math.max(12.6,25/camera.aspect);
-    camera.position.set(distance*Math.sin(yaw)*Math.cos(pitch),1.6+distance*Math.sin(pitch),distance*Math.cos(yaw)*Math.cos(pitch));
-    camera.lookAt(0,1.6,0);
+    const distance=Math.max(14.3,26/camera.aspect);
+    camera.position.set(distance*Math.sin(yaw)*Math.cos(pitch),2.12+distance*Math.sin(pitch),distance*Math.cos(yaw)*Math.cos(pitch));
+    camera.lookAt(0,2.12,0);
     camera.updateProjectionMatrix();
     renderer.render(scene,camera);
   }
@@ -92,11 +265,26 @@ function createBook(canvas) {
     render();
   }
   let drag=null;
-  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];};
+  let edgeStart;
+  const ray=new T.Raycaster();
+  const pagePlane=new T.Plane(new T.Vector3(0,1,0),-.12);
+  function pageEdge(event){
+    const bounds=canvas.getBoundingClientRect();
+    ray.setFromCamera(new T.Vector2((event.clientX-bounds.left)/bounds.width*2-1,1-(event.clientY-bounds.top)/bounds.height*2),camera);
+    const hit=ray.ray.intersectPlane(pagePlane,new T.Vector3());
+    return hit && Math.abs(hit.z)<=3.1 && Math.abs(hit.x)>4.9 && Math.abs(hit.x)<6.5 ? Math.sign(hit.x) : 0;
+  }
+  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];edgeStart=pageEdge(e);};
   canvas.onpointermove=e=>{
     if(!drag || !canvas.hasPointerCapture(e.pointerId)) return;
+    if(edgeStart)return;
     rotate((drag[0]-e.clientX)*.008,(e.clientY-drag[1])*.006);
     drag=[e.clientX,e.clientY];
+  };
+  canvas.onpointerup=e=>{
+    if(drag && edgeStart && (drag[0]-e.clientX)*edgeStart>32){
+      canvas.dispatchEvent(new CustomEvent('bookturn',{detail:edgeStart}));
+    }
   };
   canvas.onlostpointercapture=()=>{drag=null;};
   canvas.ondblclick=()=>{yaw=.13;pitch=.47;render();};
@@ -104,12 +292,14 @@ function createBook(canvas) {
     const step={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[e.key];
     if(step){e.preventDefault();rotate(...step);}
   };
-  return function update(lift,force){
+  function update(lift,force){
+    printDial(force);
     car.position.y=.21+lift*3.14;
     const top=car.position.y+1.44;
     cable.scale.y=5.03-top;
     cable.position.y=(5.03+top)/2;
     needle.rotation.y=(.5-force/1200)*Math.PI*1.5;
     render();
-  };
+  }
+  return {update,turn,pose};
 }

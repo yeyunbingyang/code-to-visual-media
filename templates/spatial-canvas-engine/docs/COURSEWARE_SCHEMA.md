@@ -74,6 +74,8 @@ window.SPATIAL_COURSEWARE_CONFIG = {
 - `sceneId` 连接到引擎中已经注册的三维场景对象。
 - 当前 `sceneId` 不能自动生成任意新组件；新增组件仍需扩展引擎。
 
+肖像展位由 `layout.cards` 配置。每项以 `id` 注册场景对象，使用 `x`、`z` 和 `center` 定位，并通过 `image` 指定相对于课件页面的本地纹理。引擎按原始比例将整张图放入卡框。目录中的卡片子项和分支可用 `sceneId` 引用展位。
+
 动画面板使用 `kind: 'motion'` 和父项 `focus: 'motionPanel'`。子项使用 `motion` 指定已有演示，可选 `stack`、`flip`、`expand`、`assemble`、`split`、`float`、`slide`、`unfold`、`morph`。子项共享父项的空间锚点，`app/panel-motions.js` 管理演示内容与播放。
 
 ## 4. 关系图 relationGraph

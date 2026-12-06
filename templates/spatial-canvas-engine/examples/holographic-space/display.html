@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>全息平面屏交互示例</title><style>
+*{box-sizing:border-box}
+body{margin:0;padding:28px 34px;background:radial-gradient(circle at 82% 18%,#167ebe33,transparent 28%),linear-gradient(135deg,#071827,#0a2032 55%,#071523);color:#e7f7ff;font-family:Segoe UI,Microsoft YaHei,sans-serif}
+
+.top{display:flex;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid #6dcff533;font:10px Consolas,monospace;letter-spacing:.12em;color:#bfefff}
+
+.hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:25px 0 20px}
+.eyebrow{font:10px Consolas,monospace;letter-spacing:.2em;color:#65d9ff}
+
+h1{font-size:clamp(20px,3vw,34px);line-height:1.25;margin:12px 0 8px;font-weight:600}
+p{font-size:11px;line-height:1.8;color:#9bbdce;max-width:570px}
+
+.orb{flex:none;width:105px;height:105px;border:1px solid #56d8ff99;border-radius:50%;box-shadow:0 0 28px #21a7e82e,inset 0 0 20px #21a7e81f;position:relative}
+.orb:before,.orb:after{content:"";position:absolute;inset:15px -10px;border:1px solid #50bef55a;border-radius:50%;transform:rotate(45deg)}
+.orb:after{transform:rotate(-45deg)}
+.orb span{position:absolute;inset:37px;border-radius:50%;background:#73e8ff;box-shadow:0 0 18px #20bfff}
+
+.metrics,.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.metric,.card{padding:13px;border:1px solid #5bbce333;background:#08253a8c}
+.metric strong{font:20px Consolas,monospace;color:#c9f5ff}
+.metric small{display:block;margin-top:4px;color:#6e9fb7;font-size:9px}
+.section{font-weight:400;margin:18px 0 10px;font-size:11px;color:#bfeeff;letter-spacing:.1em}
+.card h3{font-size:11px;margin:7px 0;color:#d5f4ff}
+.card p{font-size:9px;margin:0}
+.test{margin-top:15px;padding:12px;border:1px solid #4bc7f044;background:#08263a88}
+.test button{margin:6px 6px 0 0;padding:7px 12px;color:#d9f7ff;background:#0c4d70;border:1px solid #43bde8;border-radius:3px;cursor:pointer}
+.test span{font:11px Consolas,monospace;color:#83e8ff}
+
+
+.test button:focus-visible{outline:2px solid #a8f4ff;outline-offset:3px}
+
+</style></head>
+<body>
+<div class="top"><strong>LIVE WEB PAGE / INTERACTION TEST</strong><span>LOCAL HTML · ACTIVE</span></div>
+<div class="hero">
+<div>
+<div class="eyebrow">REAL HTML / REAL INTERACTION</div>
+<h1>这是一张真正可操作的网页</h1>
+<p>点击下方按钮，或者在屏幕内部滚动页面。切换到右侧“空间控制”后，网页会暂时让出鼠标，方便旋转三维空间。</p></div>
+<div class="orb"><span></span></div></div>
+<div class="metrics">
+<div class="metric"><strong>LIVE</strong><small>真实 DOM 内容</small></div>
+<div class="metric"><strong>CLICK</strong><small>按钮可点击</small></div>
+<div class="metric"><strong>SCROLL</strong><small>页面可滚动</small></div></div>
+<h2 class="section">交互测试 / CLICK TEST</h2>
+<div class="cards">
+<div class="card">
+<h3>网页点击</h3>
+<p>点击按钮验证 iframe 交互。</p></div>
+<div class="card">
+<h3>页面滚动</h3>
+<p>屏幕内部滚轮正常滚动。</p></div>
+<div class="card">
+<h3>空间切换</h3>
+<p>网页交互和镜头控制互不抢占。</p></div></div>
+<div class="test"><strong>按钮交互测试</strong><br><button id="counterButton">点击我</button><span id="counter" role="status">已点击 0 次</span></div>
+<h2 class="section">更多内容 / SCROLL TEST</h2>
+<div class="cards">
+<div class="card">
+<h3>内容区 A</h3>
+<p>真实 HTML 页面可包含 CSS、JavaScript、图片和链接。</p></div>
+<div class="card">
+<h3>内容区 B</h3>
+<p>将资源放入本地 public 目录即可加载。</p></div>
+<div class="card">
+<h3>内容区 C</h3>
+<p>替换网页不需要改动三维空间。</p></div></div>
+<p>继续向下滚动以测试 iframe 内部页面滚动。全息空间与网页内容相互独立。</p>
+<p>HOLOGRAPHIC SPACE · BLUE / CYAN SPECTRUM · LOCAL FIRST</p>
+<script>
+let count = 0;
+const counter = document.getElementById('counter');
+document.getElementById('counterButton').addEventListener('click', () => {
+  counter.textContent = '已点击 ' + (++count) + ' 次';
+});
+</script>
+</body>
+</html>

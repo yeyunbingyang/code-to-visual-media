@@ -168,6 +168,7 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
 </style>
 <link rel="stylesheet" href="./app/panel-motions.css">
 <link rel="stylesheet" href="./app/multimedia-panel.css">
+<link rel="stylesheet" href="./app/holographic-panel.css">
 <link rel="stylesheet" href="./app/panel-composition.css">
 <link rel="stylesheet" href="./app/course-navigation.css">
 <link rel="stylesheet" href="./app/course-neon.css">
@@ -357,6 +358,7 @@ if(!window.THREE){
 <script src="./app/panel-motions.js"></script>
 <script src="./app/color-navigation.js"></script>
 <script src="./app/multimedia-panel.js"></script>
+<script src="./app/holographic-panel.js"></script>
 <script src="./app/panel-composition.js"></script>
 <script src="./app/gallery-lesson.js"></script>
 <script>
@@ -513,7 +515,8 @@ function init(){
   const groundStyles={
     light:{sky:0xeaf1ef,floor:0xf5f8f6,major:0x416a67,minor:0x77948d},
     dark:{sky:0x15242d,floor:0x17282f,major:0x8bbdbd,minor:0x587b81},
-    neon:{sky:0x10071f,floor:0x150a29,major:0x456489,minor:0x42275f}
+    neon:{sky:0x10071f,floor:0x150a29,major:0x456489,minor:0x42275f},
+    holographic:{sky:0x030a15,floor:0x061725,major:0x2e637e,minor:0x16374f}
   };
   const groundControls=document.getElementById('groundSettings');
   const relationControls=document.getElementById('relationControls');
@@ -540,7 +543,8 @@ function init(){
   const majorLines=groundLines(36,.012);
   function updateGround(){
     const groundTheme=theme.value==='auto'?(courseStyle.value==='neon'?'neon':'light'):theme.value;
-    const style=groundStyles[groundTheme];
+    const holographic=document.body.dataset.holographicActive==='true';
+    const style=groundStyles[holographic?'holographic':groundTheme];
     document.body.dataset.groundTheme=groundTheme;
     scene.background.setHex(style.sky);
     scene.fog.color.copy(scene.background);
@@ -548,7 +552,7 @@ function init(){
     minorLines.material.color.setHex(style.minor);
     majorLines.material.color.setHex(style.major);
     minorLines.material.opacity=Number(strength.value)/100*.60;
-    majorLines.material.opacity=Number(strength.value)/100;
+    majorLines.material.opacity=Number(strength.value)/100*(holographic?.62:1);
     gridGroup.visible=visible.checked;
     gridGroup.scale.set(Number(spacing.value),1,Number(spacing.value));
     strength.disabled=spacing.disabled=!visible.checked;
@@ -634,17 +638,17 @@ function init(){
 
   // ---------- GROUND PANELS ----------
   const panelOutlines=[];
-  function createGroundPanel(id,cx,cz,w,d,titleText,showTitle=true){
+  function createGroundPanel(id,cx,cz,w,d,titleText,showTitle=true,surfaceMaterials=null){
     const group=new THREE.Group();group.position.set(cx,0,cz);scene.add(group);
     const geometry=new THREE.ExtrudeGeometry(roundedShape(w,d,.22),{
       depth:.17,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.035,bevelThickness:.025,curveSegments:10
     });
     geometry.rotateX(-Math.PI/2);
-    const panel=new THREE.Mesh(geometry,[mats.panelTop,mats.panelSide]);
+    const panel=new THREE.Mesh(geometry,surfaceMaterials||[mats.panelTop,mats.panelSide]);
     panel.position.y=.015;panel.castShadow=true;panel.receiveShadow=true;group.add(panel);
     const outline=new THREE.LineSegments(new THREE.EdgesGeometry(geometry),new THREE.LineBasicMaterial({color:0x1e3034,transparent:true,opacity:.88}));
     outline.position.copy(panel.position);group.add(outline);
-    panelOutlines.push(outline.material);
+    if(!surfaceMaterials)panelOutlines.push(outline.material);
     if(showTitle){
       const titleTex=makeCanvasTexture((ctx,cw,ch)=>{
         ctx.clearRect(0,0,cw,ch);
@@ -668,6 +672,12 @@ function init(){
   const colorNavPanel=colorNavBoard&&createGroundPanel(colorNavBoard.id,colorNavBoard.x,colorNavBoard.z,colorNavBoard.width,colorNavBoard.depth,colorNavBoard.title);
   const multimediaLayout=SCENE_LAYOUT.panels.multimediaPanel;
   const multimediaBoard=multimediaLayout&&createGroundPanel(multimediaLayout.id,multimediaLayout.x,multimediaLayout.z,multimediaLayout.width,multimediaLayout.depth,multimediaLayout.title);
+  const holographicLayout=SCENE_LAYOUT.panels.holographicPanel;
+  const holographicBoard=holographicLayout&&createGroundPanel(
+    holographicLayout.id,holographicLayout.x,holographicLayout.z,holographicLayout.width,holographicLayout.depth,holographicLayout.title,false,
+    [mat(0x101e30,.9),mat(0x0e354d,.82)]
+  );
+  if(holographicBoard)holographicBoard.name=holographicLayout.title;
   const compositionBoards=new Map(CONTENT_OBJECTS.filter(parent=>parent.kind==='composition').map(parent=>{
     const layout=SCENE_LAYOUT.panels[parent.focus];
     const group=createGroundPanel(layout.id,layout.x,layout.z,layout.width,layout.depth,layout.title||parent.label,false);
@@ -676,7 +686,7 @@ function init(){
   const colorNavConfig=SCENE_LAYOUT.colorNavigation;
   const colorNavigation=createColorNavigation({THREE,scene,board:colorNavBoard,config:colorNavConfig,addBox,addPick,makeGroundLabel,makeSprite});
   const mainline=CONTENT_OBJECTS.filter(parent=>parent.kind==='composition'||(parent.kind!=='relations'&&
-    ['audioPanel','galleryPanel','motionPanel','colorNavPanel','multimediaPanel'].includes(parent.focus)))
+    ['audioPanel','galleryPanel','motionPanel','colorNavPanel','multimediaPanel','holographicPanel'].includes(parent.focus)))
     .map(parent=>({parent,layout:SCENE_LAYOUT.panels[parent.focus]}))
     .filter(item=>item.layout)
     .sort((a,b)=>a.layout.x-b.layout.x);
@@ -865,6 +875,7 @@ function init(){
   const sceneObjects={
     ...Object.fromEntries(compositionBoards),
     ...audioScene?.objects,
+    ...(holographicBoard&&{holographicPanel:{group:holographicBoard,center:new THREE.Vector3(...holographicLayout.center),type:'ground'}}),
     ...(multimediaBoard&&{multimediaPanel:{group:multimediaBoard,center:new THREE.Vector3(...multimediaLayout.center),type:'ground'}}),
     ...(colorNavPanel&&{colorNavPanel:{group:colorNavPanel,center:new THREE.Vector3(...colorNavBoard.center),type:'ground'}}),
     ...colorNavigation?.objects,
@@ -1079,6 +1090,7 @@ function init(){
     if(id==='motionPanel'){
       return poseForView(obj.center,16,mode);
     }
+    if(id===holographicLayout?.id)return holographicPose('front');
     if(id==='multimediaPanel')return poseForView(obj.center,Math.max(27,28/camera.aspect),mode);
     if(id==='colorNavPanel'||obj.type==='color-nav-tile'){
       const center=new THREE.Vector3(...colorNavBoard.center);
@@ -1115,6 +1127,31 @@ function init(){
     return pose;
   }
 
+  function holographicPose(mode){
+    const {x,width,center,depth}=holographicLayout;
+    const left=chapterPanel.hidden?0:chapterPanel.getBoundingClientRect().right;
+    const target=new THREE.Vector3(...center);
+    const fov=VIEW_FOV[mode];
+    const halfWidthPerUnit=Math.tan(THREE.MathUtils.degToRad(fov/2))*camera.aspect;
+    const usableWidth=Math.max(.4,1-left/innerWidth);
+    const framing=mode==='front' ? .54 : .66;
+    const distance=Math.max(mode==='front'?15:19,width*framing/(halfWidthPerUnit*usableWidth)+depth*.23);
+    target.x=x-distance*halfWidthPerUnit*left/innerWidth;
+    if(mode!=='front')target.y=mode==='bird'?.2:1.2;
+    const pose=mode==='front'?poseFromOrbit(target,0,0,distance,fov):poseForView(target,distance,mode);
+    pose.mode=mode;
+    return pose;
+  }
+
+  function orbitHolographic(yaw, pitch){
+    if(transition||cameraState.mode!=='front')return;
+    const azimuth=THREE.MathUtils.clamp(cameraState.azimuth+yaw,-56,56);
+    const elevation=THREE.MathUtils.clamp(cameraState.elevation+pitch,-4,46);
+    const pose=poseFromOrbit(cameraState.target,azimuth,elevation,cameraState.distance,camera.fov);
+    pose.mode='front';
+    applyPose(pose);
+  }
+
   function galleryOverviewPose(mode){
     const {x,z}=galleryPanelLayout;
     const height={bird:.23,ground:.65,front:1.5}[mode];
@@ -1146,6 +1183,10 @@ function init(){
     if(!['front','ground','bird'].includes(mode))return;
     if(mode!=='front')galleryLesson?.pause();
     if(transition)transition=null;
+    if(selectedId===holographicLayout?.id){
+      moveCamera(holographicPose(mode),850,mode,push);
+      return;
+    }
     const target=cameraState.target.clone();
     // 总览以底板为观察点，卡片聚焦和手动平移沿用当前观察点。
     if(activeContentParent===galleryContent?.id&&
@@ -1255,6 +1296,11 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   const motionShowcase=createPanelMotionShowcase(selectContentChild,selectContentParent,motionPanelLayout);
   const multimediaShowcase=createMultimediaPanel(multimediaLayout);
   const multimediaParent=CONTENT_OBJECTS.find(parent=>parent.kind==='multimedia');
+  const holographicParent=CONTENT_OBJECTS.find(parent=>parent.focus===holographicLayout?.id);
+  const holographicShowcase=holographicBoard&&createHolographicPanel(
+    holographicLayout,holographicBoard,renderer.domElement,reducedMotion,
+    ()=>moveCamera(holographicPose('front'),720,'front',false),orbitHolographic
+  );
   const galleryContent=CONTENT_OBJECTS.find(parent=>parent.focus===galleryPanelLayout.id);
   const galleryMarker=document.getElementById('galleryMarker');
   const galleryLessonControls=document.getElementById('galleryLesson');
@@ -1410,6 +1456,12 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const branch=findContentBranch(child,activeContentBranch);
     if(courseSection!=='templates'||parent!==galleryContent)galleryLesson?.stop();
     multimediaShowcase?.setActive(courseSection==='templates'&&parent===multimediaParent);
+    const holographicActive=String(courseSection==='templates'&&parent===holographicParent);
+    if(document.body.dataset.holographicActive!==holographicActive){
+      document.body.dataset.holographicActive=holographicActive;
+      updateGround();
+    }
+    holographicShowcase?.setActive(holographicActive==='true');
     if(parent===galleryContent){
       const title=child?(branch?child.label+' · '+branch.label:child.label):parent.label;
       const summary=branch?.desc||child?.desc||parent.desc||'';
@@ -1618,8 +1670,9 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       renderContentNavigation();
       return;
     }
-    if(id===multimediaParent?.focus){
-      openContentParent(multimediaParent.id);
+    const mediaParent=[multimediaParent,holographicParent].find(parent=>parent?.focus===id);
+    if(mediaParent){
+      openContentParent(mediaParent.id);
       activeContentChild=null;
       activeContentBranch=null;
       renderContentNavigation();
@@ -1959,6 +2012,10 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       for(const card of galleryCards.values())card.revealed=true;
     }
     selectObject(chapter.focus);
+    if(chapter.focus===holographicLayout?.id){
+      moveCamera(holographicPose('front'),motion.chapterMs,'front',source!=='scroll');
+      return;
+    }
     const distance=compositionBoards.has(chapter.focus)?compositionDistance(chapter.focus,cameraState.mode):chapter.distance;
     const pose=chapter.focus===galleryPanelLayout.id?galleryOverviewPose(cameraState.mode):
       poseForView(new THREE.Vector3(...chapter.target),distance);
@@ -2344,11 +2401,17 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       updateObjectBox(relationSourceHelper,source);
       updateObjectBox(relationTargetHelper,target);
     }
+    holographicShowcase?.advance(cameraState.mode,!!transition,dt);
     renderer.render(scene,camera);
     projectGalleryMarker();
     colorZoom.render(camera,renderer.domElement);
     motionShowcase.project(camera,renderer.domElement);
     multimediaShowcase?.project(camera,renderer.domElement);
+    if(holographicShowcase&&activeContentParent===holographicParent?.id){
+      const left=chapterPanel.hidden?0:chapterPanel.getBoundingClientRect().right;
+      const bottom=courseDock.hidden?14:innerHeight-courseDock.getBoundingClientRect().top+10;
+      holographicShowcase.render(camera,cameraState.mode,!!transition,left,bottom,dt);
+    }
     for(const panel of compositionPanels.values())panel.project(camera,renderer.domElement,cameraState.mode);
   }
   render();
@@ -2357,6 +2420,10 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
     renderer.setSize(innerWidth,innerHeight);
+    if(selectedId===holographicLayout?.id){
+      transition=null;
+      applyPose(holographicPose(cameraState.mode));
+    }
   }
   window.addEventListener('resize',onResize);
 

@@ -1,0 +1,136 @@
+.holographic-page {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 5;
+  width: 960px;
+  height: 540px;
+  overflow: hidden;
+  background: #071827;
+  box-shadow: 0 0 28px #1cbcff66, 0 0 58px #078bce38;
+  transform-origin: 0 0;
+}
+
+.holographic-page iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.holographic-page.is-space { pointer-events: none; }
+
+.holographic-page::before,
+.holographic-page::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+.holographic-page::before {
+  background:
+    linear-gradient(112deg, #ffffff18, transparent 22% 78%, #61dfff0a),
+    repeating-linear-gradient(0deg, #6ddfff0b 0 1px, transparent 1px 4px);
+}
+.holographic-page::after {
+  top: var(--scan-top, 0%);
+  bottom: auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #a8f4ff, transparent);
+  box-shadow: 0 0 14px #52dfff;
+}
+.holographic-page.no-motion::after { display: none; }
+
+.holographic-identity {
+  position: fixed;
+  z-index: 7;
+  top: 86px;
+  width: min(230px, 42vw);
+  padding: 12px 14px;
+  border-left: 1px solid #46c6ff88;
+  background: linear-gradient(90deg, #041728e0, #04172826);
+  color: #c9efff;
+  pointer-events: none;
+}
+.holographic-identity strong {
+  display: block;
+  color: #d9f7ff;
+  font: 800 12px system-ui, sans-serif;
+  letter-spacing: .15em;
+}
+.holographic-identity span {
+  color: #8eb7cc;
+  font: 9px Consolas, monospace;
+  letter-spacing: .08em;
+}
+.holographic-identity h2 { margin: 12px 0 4px; font-size: 17px; }
+.holographic-identity p { margin: 0; color: #b5d2df; font-size: 13px; line-height: 1.5; }
+
+.holographic-identity .holographic-current { margin-top: 9px; padding-top: 7px; border-top: 1px solid #24475d; }
+
+.holographic-controls {
+  position: fixed;
+  right: 24px;
+  z-index: 8;
+  width: 236px;
+  padding: 11px 12px;
+  border: 1px solid #37637b;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #081f31f7, #061423f5);
+  color: #d9f5ff;
+}
+.holographic-console-title {
+  display: block;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #24475d;
+  font-size: 12px;
+  letter-spacing: .055em;
+}
+
+.holographic-controls[hidden],
+.holographic-controls [hidden],
+.holographic-identity[hidden],
+.holographic-page[hidden] { display: none; }
+
+.holographic-control-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  margin-top: 6px;
+}
+.holographic-camera-controls { grid-template-columns: repeat(3, 1fr); }
+.holographic-camera-controls button { padding-inline: 2px; white-space: nowrap; }
+
+.holographic-controls button {
+  min-height: 30px;
+  padding: 4px 5px;
+  border: 1px solid #315a73;
+  border-radius: 3px;
+  background: #0d2b40;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.holographic-controls button:hover { background: #18445c; }
+.holographic-controls button[aria-pressed="true"] {
+  border-color: #66d6f4;
+  background: #19475e;
+}
+.holographic-controls button:focus-visible {
+  outline: 2px solid #96e6f8;
+  outline-offset: 2px;
+}
+.holographic-controls button:disabled { opacity: .55; cursor: default; }
+
+.holographic-status {
+  display: block;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid #24475d;
+  color: #acd1e3;
+  font-size: 11px;
+}
+
+@media (max-width: 1050px), (max-height: 730px) {
+  .holographic-controls { right: 12px; width: 196px; }
+  .holographic-identity { top: 75px; }
+}

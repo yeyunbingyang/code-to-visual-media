@@ -19,11 +19,14 @@ const PANEL_MOTIONS=[
 ];
 const PORTRAITS=[
   {id:'crystalPortrait',label:'晶纱',tag:'01',x:8.65,accent:'#66558e',image:'./assets/gallery/crystal-veil.webp',
-    description:'淡紫柔光中的水晶纱与花饰。'},
+    description:'淡紫柔光中的水晶纱与花饰。',
+    observation:'观察晶饰边缘的反光，以及薄纱如何柔化亮部。'},
   {id:'floralPortrait',label:'花信',tag:'02',x:11.15,accent:'#6f624e',image:'./assets/gallery/flower-letter.webp',
-    description:'手捧白花的暖色肖像。'},
+    description:'手捧白花的暖色肖像。',
+    observation:'观察白花边缘的逆光，以及它与深色头发的对照。'},
   {id:'blueSilkPortrait',label:'蓝绫',tag:'03',x:13.65,accent:'#376284',image:'./assets/gallery/blue-silk.webp',
-    description:'带有蓝色花饰与绫罗纹样的长幅肖像。'}
+    description:'带有蓝色花饰与绫罗纹样的长幅肖像。',
+    observation:'观察领口的蓝色花纹，以及发饰与衣领如何呼应。'}
 ];
 const CONTENT_OBJECTS=[
   {id:'model-gallery',icon:'01',label:'幻境肖像档案',kind:'page',focus:'galleryPanel',chapter:0,

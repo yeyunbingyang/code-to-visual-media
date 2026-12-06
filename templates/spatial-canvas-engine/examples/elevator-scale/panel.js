@@ -135,7 +135,9 @@ function showPage(){
   slider.value=page;
   document.querySelector('#prev').disabled=page===0;
   document.querySelector('#next').disabled=page===6;
-  document.querySelector('footer small').textContent=page===5?'实验读数':chapter[2];
+  document.querySelector('footer small').textContent=page===5?'✦　先预测，再运行':chapter[2];
+  document.querySelector('main').classList.toggle('elevator',page===5);
+  document.querySelector('#instruction').textContent=page===5?'选择电梯的运动方式，预测示数，再运行验证。':'';
   if(page===5){selectExperiment(0);return;}
   setting.value=1;
   elapsed=0;

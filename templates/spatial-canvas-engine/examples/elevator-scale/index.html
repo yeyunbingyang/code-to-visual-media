@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>电梯里的体重秤 · 力学立体书</title><link rel="stylesheet" href="panel.css"><script defer src="vendor/three.min.js"></script><script defer src="scene.js"></script><script defer src="panel.js"></script></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>电梯里的体重秤 · 力学立体书</title><link rel="stylesheet" href="panel.css"><script defer src="vendor/three.min.js"></script><script defer src="paper.js"></script><script defer src="scene.js"></script><script defer src="panel.js"></script></head>
 <body><main>
 <header><span class="seal">力</span><div>从苹果到卫星<small>NEWTON’S LAWS · POP-UP BOOK</small></div></header>
 <section class="title"><p>牛顿第二定律</p><h1>电梯里的<br>体重秤</h1><i>N = m (g + a)</i></section>
 <canvas tabindex="0" title="拖动或按方向键旋转视角，双击复位" width="1200" height="560" aria-label="展开的立体书上，左页是测力表，右页是载着乘客的电梯。"></canvas>
-<form><fieldset><legend>选择电梯的运动</legend><div id="motions"></div></fieldset>
-<fieldset><legend>预测秤的示数</legend><div id="answers"></div></fieldset>
+<form><fieldset><legend>①　选择电梯的运动 · m = 60 kg</legend><div id="motions"></div></fieldset>
+<fieldset><legend>②　预测体重秤的示数</legend><div id="answers"></div></fieldset>
 <button class="run" disabled>运行验证 ↗</button>
 <p id="result" role="status">乘客质量 60 kg，静止时示数 600 N。</p></form><section id="lab" hidden><label id="parameter" for="setting"></label><input id="setting" type="range" min="0" max="2" step="1"><button id="play">开始演示</button><p id="note"></p></section>
-<footer><div><small>实验读数</small><output>600 N</output></div>
-<span class="camera-tip">拖页角翻页 · 拖场景旋转</span><nav aria-label="书本翻页"><button id="prev" aria-label="上一页">←</button><label class="page-track">翻页 · 拖动滑动书本 <span id="count"></span><input id="pages" type="range" min="0" max="6" value="5" aria-label="拖动翻页"><span class="stops" aria-hidden="true">●　●　●　●　●　●　●</span></label><button id="next" aria-label="下一页">→</button><div class="sound"><button id="music" aria-pressed="false">♫ 配乐</button><button id="sfx" aria-pressed="false">◉ 音效</button></div></nav></footer>
+<footer><div class="caption"><small>实验读数</small><span id="instruction"></span><output>600 N</output></div>
+<span class="camera-tip">拖页角翻页 · 拖场景旋转</span><nav aria-label="书本翻页"><button id="prev" aria-label="上一页">←</button><label class="page-track">翻页 · 拖动滑动书本 <span id="count"></span><input id="pages" type="range" min="0" max="6" value="5" aria-label="拖动翻页"><span class="stops" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span></label><button id="next" aria-label="下一页">→</button><div class="sound"><button id="music" aria-pressed="false">♫ 配乐</button><button id="sfx" aria-pressed="false">◉ 音效</button></div></nav></footer>
 </main></body></html>

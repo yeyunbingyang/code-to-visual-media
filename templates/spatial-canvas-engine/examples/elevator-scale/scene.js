@@ -7,8 +7,8 @@ function createBook(canvas) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const camera = new T.PerspectiveCamera(33, 1, .1, 100);
-  scene.add(new T.HemisphereLight(0xfff1d7, 0xb3b99b, 2));
-  const sun = new T.DirectionalLight(0xffefdb, 2.05);
+  scene.add(new T.HemisphereLight(0xfffbef, 0xb3b5a6, 2));
+  const sun = new T.DirectionalLight(0xfff8ef, 1.65);
   sun.position.set(-5,10,6);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, {left:-9,right:9,top:8,bottom:-8});
@@ -26,43 +26,61 @@ function createBook(canvas) {
   function box(color,x,y,z,w,h,d,parent) {
     return mesh(new T.BoxGeometry(w,h,d),color,x,y,z,parent);
   }
-  box(0x973e23,0,-.24,0,13,.22,6.4);
+  box(0x9b492e,0,-.24,0,13,.22,6.4);
   for (const side of [-1,1]) {
-    box(0xd6b68b,side*3.19,-.065,0,6.33,.23,6.12);
-    box(0xf3e5bd,side*3.19,.075,0,6.33,.09,6.12);
+    box(0xd4cbb8,side*3.19,-.065,0,6.33,.23,6.12);
+    box(0xe8e1d2,side*3.19,.075,0,6.33,.09,6.12);
   }
   box(0xb88d54,0,-.07,.06,.13,.21,6.45);
   // Keep the binding and page block fixed while the pop-up inserts fold flat.
   for (const side of [-1,1]) {
     for (let layer=0; layer<4; layer++) box(0xe7d3ae,side*3.19,-.13+layer*.043,3.061,6.3,.012,.012);
   }
-  box(0xad4e30,.13,-.19,3.44,.2,.04,.8);
+  box(0xad4e30,.13,-.19,3.63,.2,.04,1.3);
   const inserts = Array.from({length:7},()=>new T.Group());
-  const fixed = new Set(scene.children);
-  box(0xc0af88,1,.13,2.1,9,.02,.56);
-  for(let i=-3;i<=5;i++) box(0xffebbd,i,.15,2.1,.46,.018,.05);
-  for(let i=0;i<13;i++){
-    const x=-4.45+i*.78, h=[.87,1.22,.72,1.58][i%4];
-    box([0xab7852,0xd29c57,0x856249][i%3],x,.12+h/2,-2,.72,h,.52);
-    const roof=mesh(new T.ConeGeometry(.64,.48,4),0xad593a,x,h+.34,-2);
-    roof.rotation.y=Math.PI/4;
-    if(i%4===2){
-      roof.visible=false;
-      const dome=mesh(new T.SphereGeometry(.43,12,8,0,2*Math.PI,0,Math.PI/2),0xca9652,x,h+.12,-2);
-      dome.scale.z=.78;
-      box(0xa47a48,x,h+.59,-2,.045,.26,.045);
-    }
-    for(const dx of [-.17,.17]) box(0xffdda0,x+dx,h-.18,-1.73,.13,.24,.03);
+  for(const side of [-1,1]){
+    const inset=paperPrint(512,480,p=>{
+      p.fillStyle=side<0?'#dfd4bd':'#e0d7c2';
+      p.beginPath();p.roundRect(0,0,512,480,14);p.fill();
+      if(side<0){
+        p.fillStyle='#514b3d';p.font='bold 14px serif';p.fillText('体重秤示数',22,36);
+        p.font='italic 13px Georgia';p.fillText('N = m (g + a)',22,55);
+      }
+    });
+    inset.scale.set(5.98,5.73,1);inset.rotation.x=-Math.PI/2;inset.position.set(side*3.21,.123,0);
+    inset.castShadow=false;scene.add(inset);
   }
+  const fixed = new Set(scene.children);
+  // Two cream-edged sheets overlap like the tabs of a theatre book.
+  const backTown=paperPrint(950,256,p=>townStrip(p,[
+    [12,65,102,'flat','#ba903e'],[74,72,131,'steps','#665746'],[170,85,70,'gable','#bb7842'],
+    [244,99,123,'dome','#c69c55'],[333,72,130,'flat','#b19154'],[397,73,102,'gable','#915c39'],
+    [465,91,85,'steps','#a37b4e'],[550,97,128,'dome','#cba05b'],[657,53,130,'gable','#906538'],
+    [723,85,88,'steps','#84734f'],[812,86,116,'flat','#ae874d']]));
+  backTown.scale.set(10.9,3,1);backTown.position.set(2.75,1.57,-2.42);scene.add(backTown);
+  const frontTown=paperPrint(950,256,p=>townStrip(p,[
+    [4,81,45,'gable','#645443'],[81,82,61,'gable','#87603c'],[160,67,46,'flat','#c49754'],
+    [226,91,48,'gable','#574b3c'],[312,76,57,'gable','#845437'],[385,79,43,'flat','#be9456'],
+    [458,86,67,'gable','#715a40'],[541,96,57,'gable','#9c754d'],[633,83,73,'gable','#514a40'],
+    [716,75,49,'gable','#b77c43'],[790,93,56,'gable','#835938'],[880,60,48,'gable','#674933']]));
+  frontTown.scale.set(10.9,3,1);frontTown.position.set(2.44,1.58,-2.1);scene.add(frontTown);
+  box(0xc5bca8,3.2,.131,1.85,5.9,.02,.41);
+  for(let x=.52;x<6;x+=.62) box(0xfff1d5,x,.15,1.85,.27,.012,.033);
   for(const [x,z] of [[-5.4,-1.7],[.9,1.9],[5.5,1.7]]){
     box(0x705034,x,.4,z,.14,.6,.14);
+    if(x<0){
+      for(let layer=0;layer<3;layer++) mesh(new T.ConeGeometry(.36-layer*.07,.55,5),[0x536f49,0x627e51,0x72905c][layer],x,.53+layer*.26,z);
+      continue;
+    }
     mesh(new T.IcosahedronGeometry(.52),0x80964e,x,.99,z);
   }
   const brass=0x996a3a, ink=0x26483e;
   for(const x of [2,3.72]) for(const z of [-.64,.65]) box(brass,x,2.55,z,.11,4.9,.11);
   for(const y of [.24,2.55,4.88]) box(brass,2.86,y,-.64,1.82,.12,.11);
   const roof=mesh(new T.ConeGeometry(1.64,1.03,4),0xcd6238,2.86,5.51,0);
-  roof.rotation.y=Math.PI/4;
+  roof.rotation.y=Math.PI/4+.22;
+  roof.material.flatShading=true;
+  roof.scale.set(1.09,1,.94);
   const car=new T.Group();
   car.position.x=2.86;
   scene.add(car);
@@ -70,30 +88,26 @@ function createBook(canvas) {
   box(0x3d8071,0,.68,-.53,1.56,1.28,.1,car);
   box(ink,0,1.38,0,1.56,.10,.72,car);
   for(const x of [-.72,.72]) box(0x56867b,x,.69,.49,.07,1.32,.07,car);
-  for(const x of [-.1,.1]) box(0x323f45,x,.34,.38,.14,.38,.16,car);
-  box(0x365c77,0,.71,.38,.45,.44,.22,car);
-  mesh(new T.SphereGeometry(.18,10,8),0xe7ba8e,0,1.07,.38,car);
-  for(const side of [-1,1]){
-    const sleeve=box(0x5f88a6,side*.29,.78,.39,.13,.38,.15,car);
-    sleeve.rotation.z=side*.78;
-    mesh(new T.SphereGeometry(.07,8,6),0xe7ba8e,side*.41,.67,.39,car);
-    box(0xe5dbc3,side*.10,.17,.42,.15,.07,.22,car);
-  }
-  mesh(new T.SphereGeometry(.185,10,6,0,Math.PI*2,0,1.1),0x42342a,0,1.08,.38,car);
+  const person=paperPrint(180,180,passengerPrint);
+  person.scale.set(1.13,1.13,1);person.position.set(0,.72,.51);
+  person.material.emissive.setHex(0x4b443d);
+  car.add(person);
+  box(0xd1c7af,2.86,2.55,-.72,1.68,4.78,.05);
+  for(const y of [1.94,3.20]) box(brass,2.86,y,.65,1.8,.065,.08);
   const cable=box(ink,2.86,3,0,.04,1,.04);
   const dialX=-3.12, dialZ=.65;
-  mesh(new T.CylinderGeometry(1.68,1.72,.14,80),brass,dialX,.21,dialZ);
-  mesh(new T.CylinderGeometry(1.60,1.60,.07,80),0xfff1cf,dialX,.31,dialZ);
+  mesh(new T.CylinderGeometry(1.59,1.60,.025,80),0x594c3e,dialX,.15,dialZ);
+  mesh(new T.CylinderGeometry(1.57,1.57,.02,80),0xeee6d6,dialX,.173,dialZ);
   for(let i=0;i<=24;i++){
     const a=(i/24-.5)*Math.PI*1.5;
-    const tick=box(ink,dialX+1.42*Math.sin(a),.36,dialZ-1.42*Math.cos(a),.03,.02,i%4?.12:.23);
+    const tick=box(ink,dialX+1.42*Math.sin(a),.195,dialZ-1.42*Math.cos(a),.03,.02,i%4?.12:.23);
     tick.rotation.y=-a;
   }
   const needle=new T.Group();
-  needle.position.set(dialX,.40,dialZ);
+  needle.position.set(dialX,.23,dialZ);
   scene.add(needle);
   box(0xb74726,0,0,-.65,.065,.04,1.36,needle);
-  mesh(new T.CylinderGeometry(.1,.1,.07,16),ink,dialX,.46,dialZ);
+  mesh(new T.CylinderGeometry(.1,.1,.07,16),ink,dialX,.25,dialZ);
   const face = document.createElement('canvas');
   face.width=face.height=512;
   const print = face.getContext('2d');
@@ -101,7 +115,7 @@ function createBook(canvas) {
   texture.colorSpace=T.SRGBColorSpace;
   const plate = new T.Mesh(new T.PlaneGeometry(3.15,3.15),new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false}));
   plate.rotation.x=-Math.PI/2;
-  plate.position.set(dialX,.376,dialZ);
+  plate.position.set(dialX,.205,dialZ);
   scene.add(plate);
   const tag=document.createElement('canvas');
   tag.width=320; tag.height=92;
@@ -139,8 +153,8 @@ function createBook(canvas) {
   for(const [x,height] of [[-.9,3.4],[4.9,4.1]]){
     box(0xc6b88d,x,height/2,-2.55,.026,height,.026);
     for(const [dx,dy,r] of [[-.3,0,.28],[0,.12,.36],[.33,0,.26]]){
-      const puff=mesh(new T.SphereGeometry(r,12,8),0xfff0cf,x+dx,height+dy,-2.55);
-      puff.scale.z=.18;
+      const puff=mesh(new T.SphereGeometry(r,20,12),0xece4d2,x+dx,height+dy,-2.55);
+      puff.scale.z=.10; puff.material.flatShading=false;
     }
   }
   for(const item of [...scene.children]) if(!fixed.has(item)) inserts[5].add(item);
@@ -247,13 +261,13 @@ function createBook(canvas) {
     satellite.rotation.y=-time;
     render();
   }
-  let yaw=.13, pitch=.47;
+  let yaw=-.045, pitch=.50;
   function render(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w || !h) return;
     if(renderer.domElement.width!==Math.floor(w*renderer.getPixelRatio()) || renderer.domElement.height!==Math.floor(h*renderer.getPixelRatio())) renderer.setSize(w,h,false);
     camera.aspect=w/h;
-    const distance=Math.max(14.3,26/camera.aspect);
+    const distance=Math.max(14.5,26.4/camera.aspect);
     camera.position.set(distance*Math.sin(yaw)*Math.cos(pitch),2.12+distance*Math.sin(pitch),distance*Math.cos(yaw)*Math.cos(pitch));
     camera.lookAt(0,2.12,0);
     camera.updateProjectionMatrix();
@@ -287,7 +301,7 @@ function createBook(canvas) {
     }
   };
   canvas.onlostpointercapture=()=>{drag=null;};
-  canvas.ondblclick=()=>{yaw=.13;pitch=.47;render();};
+  canvas.ondblclick=()=>{yaw=-.045;pitch=.50;render();};
   canvas.onkeydown=e=>{
     const step={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[e.key];
     if(step){e.preventDefault();rotate(...step);}

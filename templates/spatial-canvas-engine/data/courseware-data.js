@@ -4,8 +4,7 @@
 const STORY_CHAPTERS=[
   {part:'PART 01 / EXPLORE',title:'幻境肖像档案',body:'在同一块底板上独立展开并对照三张肖像。',focus:'galleryPanel',target:[11.15,.25,.35],view:'ground',distance:19,fov:38},
   {part:'PART 02 / MOTION',title:'卡片与面板动画',body:'查看卡片与面板的九种动画演示。',focus:'motionPanel',target:[22,.25,.35],distance:16},
-  {part:'PART 03 / MULTIMEDIA',title:'多媒体技术演示',body:'对照代码、实录视频和演示数据，观察三路信号如何汇聚。',focus:'multimediaPanel',target:[35.4,.25,.35],distance:29},
-  {part:'PART 04 / HOLOGRAPHIC',title:'全息空间展示',body:'平视内凹弧形屏，并在平面屏中操作网页。',focus:'holographicPanel',target:[52.8,3.12,.35],view:'front'}
+  {part:'PART 03 / HOLOGRAPHIC',title:'全息空间展示',body:'平视内凹弧形屏，并在平面屏中操作网页。',focus:'holographicPanel',target:[37,3.12,.35],view:'front'}
 ];
 const PANEL_MOTIONS=[
   ['stack','叠卡展开','Stack Reveal','三张叠放的卡片依次展开，露出各自的标题。'],
@@ -53,33 +52,26 @@ CONTENT_OBJECTS.push({
 });
 
 CONTENT_OBJECTS.push({
-  id:'multimedia-demo',icon:'03',label:'多媒体技术演示',meta:'代码 · 视频 · 数据',kind:'multimedia',focus:'multimediaPanel',
-  desc:'对照发出、等待与合流的实现代码和实际运行画面。',
-  points:['播放或拖动视频时，代码与指标同步。','数据来自当前课件的信号演示。'],children:[]
-});
-
-CONTENT_OBJECTS.push({
-  id:'holographic-space',icon:'04',label:'全息空间展示',meta:'内凹弧形屏 · 平面网页',kind:'holographic',focus:'holographicPanel',
-  desc:'平视读取弧屏内容，切换鸟瞰观察两翼前伸的结构。平面网页可点击和滚动。',children:[]
+  id:'holographic-space',icon:'03',label:'全息空间展示',meta:'内凹弧形屏 · 平面网页',kind:'holographic',focus:'holographicPanel',
+  desc:'鸟瞰选择内容，地面视角观察内容抬升与粒子汇聚，平视阅读弧屏或操作平面网页。',children:[]
 });
 
 const COURSEWARE_LAYOUT = {
   panels:{
     galleryPanel:{id:'galleryPanel',x:11.15,z:.35,width:8.9,depth:8.2,title:'幻境肖像档案',center:[11.15,.2,.35]},
     motionPanel:{id:'motionPanel',x:22,z:.35,width:9,depth:6,title:'卡片与面板动画',center:[22,.2,.35]},
-    multimediaPanel:{id:'multimediaPanel',x:35.4,z:.35,width:14,depth:8.7,title:'多媒体技术演示',center:[35.4,.2,.35]},
-    holographicPanel:{id:'holographicPanel',x:52.8,z:.35,width:15.8,depth:7.6,title:'全息空间展示',center:[52.8,3.12,.35],height:5.45,radius:11.8,screenY:3.05,screenZ:-.65}
+    holographicPanel:{id:'holographicPanel',x:37,z:.35,width:15.8,depth:7.6,title:'全息空间展示',center:[37,3.12,.35],height:5.45,radius:11.8,screenY:3.05,screenZ:-.65}
   },
-  chapterAxis:{id:'chapterAxis',startX:6.3,endX:56.4,z:-5,lineY:.23,nodeY:.27,labelY:.78,labelZOffset:-.1,arrowY:.35,center:[31.35,.25,-5]},
+  chapterAxis:{id:'chapterAxis',startX:6.3,endX:40.6,z:-5,lineY:.23,nodeY:.27,labelY:.78,labelZOffset:-.1,arrowY:.35,center:[23.45,.25,-5]},
   modules:{},
   cards:Object.fromEntries(PORTRAITS.map(portrait=>[portrait.id,{
     ...portrait,z:.55,center:[portrait.x,2,.55]
   }]))
 };
-const COURSEWARE_CAMERA={initial:{target:[31.35,.25,.35],azimuth:0,elevation:88,distance:65,fov:42,mode:'bird'}};
+const COURSEWARE_CAMERA={initial:{target:[21.25,.25,.35],azimuth:0,elevation:88,distance:58,fov:42,mode:'bird'}};
 global.SPATIAL_COURSEWARE_CONFIG={
- schemaVersion:1,configVersion:'1.0.0',
- meta:{id:'audio-input-and-model-capabilities',title:'幻境肖像与空间演示',description:'包含幻境肖像档案、卡片与面板动画、多媒体技术演示和全息空间展示。',language:'zh-CN'},
+ schemaVersion:1,configVersion:'1.0.1',
+ meta:{id:'audio-input-and-model-capabilities',title:'幻境肖像与空间演示',description:'包含幻境肖像档案、卡片与面板动画和全息空间展示。',language:'zh-CN'},
  initialState:{activeChapter:0,storyMode:'browse',activeContentParent:'model-gallery',activeContentChild:null,activeContentBranch:null,activeRelationExample:null,expandedContentParents:['model-gallery'],expandedContentChildren:[]},
  camera:COURSEWARE_CAMERA,layout:COURSEWARE_LAYOUT,chapters:STORY_CHAPTERS,relationExamples:{},contentObjects:CONTENT_OBJECTS,relationGraph:{},relationLayouts:{}
 };

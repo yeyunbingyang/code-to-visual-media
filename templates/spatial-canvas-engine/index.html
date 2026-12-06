@@ -167,8 +167,7 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
 
 </style>
 <link rel="stylesheet" href="./app/panel-motions.css">
-<link rel="stylesheet" href="./app/multimedia-panel.css">
-<link rel="stylesheet" href="./app/holographic-panel.css">
+<link rel="stylesheet" href="./app/holographic-panel.css?v=1.0.1">
 <link rel="stylesheet" href="./app/panel-composition.css">
 <link rel="stylesheet" href="./app/course-navigation.css">
 <link rel="stylesheet" href="./app/course-neon.css">
@@ -354,12 +353,11 @@ if(!window.THREE){
   document.head.appendChild(fallback);
 }
 </script>
-<script src="./data/courseware-data.js"></script>
+<script src="./data/courseware-data.js?v=1.0.1"></script>
 <script src="./app/panel-motions.js"></script>
 <script src="./app/color-navigation.js"></script>
-<script src="./app/multimedia-panel.js"></script>
 <script src="./app/holographic-choreography.js"></script>
-<script src="./app/holographic-panel.js"></script>
+<script src="./app/holographic-panel.js?v=1.0.1"></script>
 <script src="./app/panel-composition.js"></script>
 <script src="./app/gallery-lesson.js"></script>
 <script>
@@ -671,8 +669,6 @@ function init(){
   const motionPanel=motionPanelLayout&&createGroundPanel(motionPanelLayout.id,motionPanelLayout.x,motionPanelLayout.z,motionPanelLayout.width,motionPanelLayout.depth,motionPanelLayout.title);
   const colorNavBoard=SCENE_LAYOUT.panels.colorNavPanel;
   const colorNavPanel=colorNavBoard&&createGroundPanel(colorNavBoard.id,colorNavBoard.x,colorNavBoard.z,colorNavBoard.width,colorNavBoard.depth,colorNavBoard.title);
-  const multimediaLayout=SCENE_LAYOUT.panels.multimediaPanel;
-  const multimediaBoard=multimediaLayout&&createGroundPanel(multimediaLayout.id,multimediaLayout.x,multimediaLayout.z,multimediaLayout.width,multimediaLayout.depth,multimediaLayout.title);
   const holographicLayout=SCENE_LAYOUT.panels.holographicPanel;
   const holographicBoard=holographicLayout&&createGroundPanel(
     holographicLayout.id,holographicLayout.x,holographicLayout.z,holographicLayout.width,holographicLayout.depth,holographicLayout.title,false,
@@ -687,7 +683,7 @@ function init(){
   const colorNavConfig=SCENE_LAYOUT.colorNavigation;
   const colorNavigation=createColorNavigation({THREE,scene,board:colorNavBoard,config:colorNavConfig,addBox,addPick,makeGroundLabel,makeSprite});
   const mainline=CONTENT_OBJECTS.filter(parent=>parent.kind==='composition'||(parent.kind!=='relations'&&
-    ['audioPanel','galleryPanel','motionPanel','colorNavPanel','multimediaPanel','holographicPanel'].includes(parent.focus)))
+    ['audioPanel','galleryPanel','motionPanel','colorNavPanel','holographicPanel'].includes(parent.focus)))
     .map(parent=>({parent,layout:SCENE_LAYOUT.panels[parent.focus]}))
     .filter(item=>item.layout)
     .sort((a,b)=>a.layout.x-b.layout.x);
@@ -894,7 +890,6 @@ function init(){
     ...Object.fromEntries(compositionBoards),
     ...audioScene?.objects,
     ...(holographicBoard&&{holographicPanel:{group:holographicBoard,center:new THREE.Vector3(...holographicLayout.center),type:'ground'}}),
-    ...(multimediaBoard&&{multimediaPanel:{group:multimediaBoard,center:new THREE.Vector3(...multimediaLayout.center),type:'ground'}}),
     ...(colorNavPanel&&{colorNavPanel:{group:colorNavPanel,center:new THREE.Vector3(...colorNavBoard.center),type:'ground'}}),
     ...colorNavigation?.objects,
     ...(motionPanel&&{motionPanel:{group:motionPanel,center:new THREE.Vector3(...motionPanelLayout.center),type:'ground'}}),
@@ -1109,7 +1104,6 @@ function init(){
       return poseForView(obj.center,16,mode);
     }
     if(id===holographicLayout?.id)return holographicPose('front');
-    if(id==='multimediaPanel')return poseForView(obj.center,Math.max(27,28/camera.aspect),mode);
     if(id==='colorNavPanel'||obj.type==='color-nav-tile'){
       const center=new THREE.Vector3(...colorNavBoard.center);
       if(obj.type==='color-nav-tile')center.lerp(obj.center,.14);
@@ -1311,8 +1305,6 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     expandedContentParents.add(id);
   }
   const motionShowcase=createPanelMotionShowcase(selectContentChild,selectContentParent,motionPanelLayout);
-  const multimediaShowcase=createMultimediaPanel(multimediaLayout);
-  const multimediaParent=CONTENT_OBJECTS.find(parent=>parent.kind==='multimedia');
   const holographicParent=CONTENT_OBJECTS.find(parent=>parent.focus===holographicLayout?.id);
   const holographicShowcase=holographicBoard&&createHolographicPanel(
     holographicLayout,holographicBoard,renderer.domElement,reducedMotion,
@@ -1472,7 +1464,6 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const child=findContentChild(parent,activeContentChild);
     const branch=findContentBranch(child,activeContentBranch);
     if(courseSection!=='templates'||parent!==galleryContent)galleryLesson?.stop();
-    multimediaShowcase?.setActive(courseSection==='templates'&&parent===multimediaParent);
     const holographicActive=String(courseSection==='templates'&&parent===holographicParent);
     if(document.body.dataset.holographicActive!==holographicActive){
       document.body.dataset.holographicActive=holographicActive;
@@ -1687,9 +1678,8 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       renderContentNavigation();
       return;
     }
-    const mediaParent=[multimediaParent,holographicParent].find(parent=>parent?.focus===id);
-    if(mediaParent){
-      openContentParent(mediaParent.id);
+    if(id===holographicParent?.focus){
+      openContentParent(holographicParent.id);
       activeContentChild=null;
       activeContentBranch=null;
       renderContentNavigation();
@@ -2437,7 +2427,6 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     projectGalleryMarker();
     colorZoom.render(camera,renderer.domElement);
     motionShowcase.project(camera,renderer.domElement);
-    multimediaShowcase?.project(camera,renderer.domElement);
     if(holographicShowcase&&activeContentParent===holographicParent?.id){
       const left=chapterPanel.hidden?0:chapterPanel.getBoundingClientRect().right;
       const bottom=courseDock.hidden?14:innerHeight-courseDock.getBoundingClientRect().top+10;

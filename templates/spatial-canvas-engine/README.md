@@ -21,17 +21,26 @@ py -m http.server 8769 --bind 127.0.0.1
 | `app/` | 课件共用的脚本和样式 |
 | [data/courseware-data.js](data/courseware-data.js) | 章节、面板、关系、布局和镜头初始配置 |
 | [examples/panel-templates/](examples/panel-templates/index.html) | 六套独立面板示例，每套示例目录就近维护页面、脚本和样式 |
-| `docs/` | [实现架构](docs/ARCHITECTURE.md)、[配置字段](docs/COURSEWARE_SCHEMA.md)及[功能说明](docs/FUNCTIONS.md) |
+| `docs/` | [目标架构](docs/ARCHITECTURE.md)、[空间模板组件库](docs/COMPONENT_LIBRARY_PLAN.md)、[动画状态](docs/ANIMATION_STATUS.md)、[配置字段](docs/COURSEWARE_SCHEMA.md)及[功能说明](docs/FUNCTIONS.md) |
 | `scripts/` | 启动及维护脚本 |
 | [archive/空间课件预览.html](archive/空间课件预览.html) | 较早版本的独立预览快照 |
 
 新增共用逻辑放入 `app/`，课件内容与布局配置放入 `data/`。独立示例放入 `examples/<示例名>/`。需要共享的外置图片、字体或音效时，再建立 `assets/`。
 
+
+## 当前产品方向
+
+Spatial Canvas Engine 以面板对象为主要内容单位。鸟瞰是默认视角，面板像 PPT 页面一样横向铺开；导航中的一级对象是完整面板，组件和组件内部讲解分支作为下级入口。面板之间通过主线、分支、并列、依赖和交叉引用建立关系。
+
+只保留鸟瞰、地面 45°、平视三个固定视角。地面用于少数需要观察空间厚度或前后关系的场景，平视最少使用。默认优先保证面板文字、媒体和组件内容清晰，不让三维模型主导页面。
+
+空间模板组件库属于模板内部，按空间布局、信息表达、媒体展示、结构与数据、辅助展示五类组织。先实现可复用组件，再由组件组合成面板对象；配置负责引用与组织，不负责从任意数据自动生成页面。目标架构见 [ARCHITECTURE.md](docs/ARCHITECTURE.md)。
+
 ## 空间动效与预览
 
 [六类动画状态表](docs/ANIMATION_STATUS.md)记录每项动画的实现状态、体验入口和验收方式。
 
-[视觉组件库计划](docs/COMPONENT_LIBRARY_PLAN.md)记录五类共 20 个可组合组件，目前处于待规划阶段。
+[空间模板组件库计划](docs/COMPONENT_LIBRARY_PLAN.md)记录五类共 20 个可组合组件、六种面板版式、动画组合模式和实现契约。概念分类已明确，组件标准化实现按阶段推进。
 
 ### 彩色空间导航
 

@@ -179,3 +179,49 @@ body[data-course-section="objects"] .course-toolbar { padding-inline-end: 16px; 
 @media (max-width: 760px) {
   body[data-course-section="templates"] { --course-toolbar: 143px; }
 }
+
+.gallery-flower-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 1px 4px 6px;
+  border-bottom: 1px solid var(--course-border);
+}
+.gallery-flower-picker > span {
+  margin-inline-end: 3px;
+  color: var(--course-muted);
+  font-size: 13px;
+}
+.gallery-flower-picker label { position: relative; cursor: pointer; }
+.gallery-flower-picker input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.gallery-flower-picker label > span {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 30px;
+  padding-inline: 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--course-muted);
+  font-weight: 650;
+}
+.gallery-flower-picker label:hover > span { background: var(--course-subtle); }
+.gallery-flower-picker input:checked + span {
+  border-color: var(--course-accent);
+  background: var(--course-accent-soft);
+  color: var(--course-ink);
+}
+.gallery-flower-picker input:focus-visible + span {
+  outline: 2px solid var(--neon-focus, var(--course-accent));
+  outline-offset: 2px;
+}

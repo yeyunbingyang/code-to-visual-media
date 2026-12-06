@@ -108,16 +108,17 @@ function createGalleryLesson({layouts,cards,controls,captionsRoot,focusFront,sel
     const spacing=Math.min(...anchors.slice(1).map((point,i)=>point.x-anchors[i].x));
     const columnWidth=Math.min(176,Math.floor(spacing-10));
     const nameWidth=Math.min(86,Math.floor(spacing-4));
-    const front=bird?project(board.x,.24,board.z+board.depth/2):null;
+    const front=project(board.x,.24,board.z+board.depth/2);
     const lastCaptionTop=Math.max(...anchors.map(point=>point.y));
     const details=bird&&spacing>=110&&front.visible&&lastCaptionTop+DETAIL_HEIGHT<=Math.min(bottom-90,front.y+6)&&
       anchors.every(({x,y,visible})=>visible&&y>=top+8&&x-columnWidth/2>=left+8&&x+columnWidth/2<=right-8);
 
     controls.hidden=false;
+    controls.style.maxWidth=Math.min(450,Math.max(150,right-left-16))+'px';
     context.hidden=details||index<0;
     const width=controls.offsetWidth,height=controls.offsetHeight;
     const captionBottom=lastCaptionTop+(details?DETAIL_HEIGHT:32);
-    const fitsBoard=bird&&front.visible&&front.x-width/2>=left+8&&front.x+width/2<=right-8&&
+    const fitsBoard=front.visible&&front.x-width/2>=left+8&&front.x+width/2<=right-8&&
       front.y+8>=Math.max(top+8,captionBottom)&&front.y+height+16<=bottom;
     const controlsTop=fitsBoard?front.y+8:Math.max(top+8,bottom-height-8);
 

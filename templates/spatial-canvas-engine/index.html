@@ -172,7 +172,7 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
 <link rel="stylesheet" href="./app/panel-composition.css">
 <link rel="stylesheet" href="./app/course-navigation.css">
 <link rel="stylesheet" href="./app/course-neon.css">
-<link rel="stylesheet" href="./app/gallery-presentation.css">
+<link rel="stylesheet" href="./app/gallery-presentation.css?v=1.0.3">
 </head>
 <body data-course-mode="browse" data-course-section="templates">
 <div id="stage" aria-label="三维空间画布"></div>
@@ -254,7 +254,13 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
   <span id="galleryMarkerSubtitle">点击底座展开图片</span>
 </div>
 <div id="galleryCaptions"></div>
-<div class="gallery-lesson" id="galleryLesson" role="group" aria-label="肖像讲解" hidden>
+<div class="gallery-lesson" id="galleryLesson" role="group" aria-label="花毯与肖像讲解" hidden>
+  <div class="gallery-flower-picker" id="galleryFlowerPicker" role="radiogroup" aria-label="花毯材质">
+    <span aria-hidden="true">花毯</span>
+    <label><input type="radio" name="gallery-flowers" value="natural" checked><span>真花</span></label>
+    <label><input type="radio" name="gallery-flowers" value="porcelain"><span>瓷雕</span></label>
+    <label><input type="radio" name="gallery-flowers" value="crystal"><span>水晶</span></label>
+  </div>
   <p class="gallery-lesson-hint">点击底座展开图片，再点收回</p>
   <p id="galleryLessonContext" hidden></p>
   <div class="gallery-lesson-actions">
@@ -365,14 +371,15 @@ if(!window.THREE){
 }
 </script>
 <script src="./data/courseware-data.js?v=1.0.1"></script>
-<script src="./data/component-details-data.js"></script>
+<script src="./data/component-details-data.js?v=1.0.1"></script>
 <script src="./app/component-details.js"></script>
 <script src="./app/panel-motions.js"></script>
 <script src="./app/color-navigation.js"></script>
 <script src="./app/holographic-choreography.js?v=1.0.2"></script>
 <script src="./app/holographic-panel.js?v=1.0.2"></script>
 <script src="./app/panel-composition.js"></script>
-<script src="./app/gallery-lesson.js?v=1.0.2"></script>
+<script src="./app/gallery-lesson.js?v=1.0.3"></script>
+<script src="./app/gallery-flowers.js?v=1.0.2"></script>
 <script>
 (() => {
 'use strict';
@@ -677,7 +684,7 @@ function init(){
   }
 
   const galleryPanelLayout=SCENE_LAYOUT.panels.galleryPanel;
-  const galleryPanel=createGroundPanel(galleryPanelLayout.id,galleryPanelLayout.x,galleryPanelLayout.z,galleryPanelLayout.width,galleryPanelLayout.depth,galleryPanelLayout.title);
+  const galleryPanel=createGroundPanel(galleryPanelLayout.id,galleryPanelLayout.x,galleryPanelLayout.z,galleryPanelLayout.width,galleryPanelLayout.depth,galleryPanelLayout.title,false);
   const motionPanelLayout=SCENE_LAYOUT.panels.motionPanel;
   const motionPanel=motionPanelLayout&&createGroundPanel(motionPanelLayout.id,motionPanelLayout.x,motionPanelLayout.z,motionPanelLayout.width,motionPanelLayout.depth,motionPanelLayout.title);
   const colorNavBoard=SCENE_LAYOUT.panels.colorNavPanel;
@@ -887,7 +894,7 @@ function init(){
         color:hasGalleryLesson ? '#253b3d' : accent,texW:1200,texH:180});
     const hint=hasGalleryLesson?null:makeSprite('点击底座展开',[x,.29,z+.78],
       {w:1.75,h:.28,fontSize:40,color:'#6f8580',texW:1000,texH:160});
-    const item={id,label,g,solidBase,footprint,cardRoot,leaves,progress:0,labelSprite,hint,revealed:false,baseTop:.95,cardH};
+    const item={id,label,g,solidBase,footprint,cardRoot,leaves,progress:0,labelSprite,hint,revealed:false,baseTop:.95,cardH,baseSize:base.geometry.parameters};
     g.userData.cardItem=item;
     addPick(g,'pedestal',id,`${label} 图片底座`,'点击底座，竖直图片卡片会从插槽中向上升起；卡片保持世界空间垂直。');
     addPick(cardRoot,'card',id,`${label} 图片卡片`,'竖直图片平面，底边锚定在实体底座上。');
@@ -1329,6 +1336,11 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   const galleryContent=CONTENT_OBJECTS.find(parent=>parent.focus===galleryPanelLayout.id);
   const galleryMarker=document.getElementById('galleryMarker');
   const galleryLessonControls=document.getElementById('galleryLesson');
+  const flowerPedestals=[...galleryCards.values()].map(({g,baseSize})=>({
+    x:g.position.x-galleryPanelLayout.x,z:g.position.z-galleryPanelLayout.z,
+    width:baseSize.width,depth:baseSize.depth
+  }));
+  createGalleryFlowers(galleryPanel,galleryPanelLayout,flowerPedestals,document.getElementById('galleryFlowerPicker'));
   const galleryLesson=hasGalleryLesson?createGalleryLesson({
     layouts:galleryLayouts,cards:galleryCards,controls:galleryLessonControls,
     captionsRoot:document.getElementById('galleryCaptions'),
@@ -2395,7 +2407,6 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       y>=toolbarHeight+59&&y<=dockTop-14;
     galleryMarker.hidden=!visible;
     if(galleryAxisLabel)galleryAxisLabel.visible=!visible;
-    if(galleryPanel.userData.titleMesh)galleryPanel.userData.titleMesh.visible=!visible;
     if(visible){
       galleryMarker.style.left=x+'px';
       galleryMarker.style.top=y+'px';

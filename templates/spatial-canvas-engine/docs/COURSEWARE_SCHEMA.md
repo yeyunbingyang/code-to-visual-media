@@ -147,11 +147,11 @@ serial: {
 
 ## 空间面板组合模板
 
-主轴第六个节点使用 `kind: 'composition'`。新增同类案例时，在 `data/courseware-data.js` 中复制三个条目。
+组合面板使用 `kind: 'composition'`。新增同类案例时，在 `data/courseware-data.js` 中同时登记底板、章节和内容对象。
 
-1. 在 `layout.panels` 中复制 `signalCompositionPanel` 底板，修改键、`id`、`x` 与 `center[0]`。主轴按 `x` 排列。将新底板设在原底板右边，并按宽度留出连接线空间。
-2. 在 `chapters` 中复制 `PART 07` 条目，设置新标题和讲解文本，将 `focus` 与 `target` 指向新底板的 `id` 和 `center`。
-3. 复制 `signal-composition` 内容对象。替换父级、所有步骤和分支的导航 ID，设置 `focus` 指向新底板。改写 `composition.title`、`composition.summary` 和 `composition.signal`，再按需要调整 `children` 的顺序。
+1. 在 `layout.panels` 新增底板，为键和 `id` 使用唯一标识。设置 `x` 和 `center[0]`；主轴按 `x` 排列。
+2. 在 `chapters` 新增章节，设置标题和讲解文本，用底板的 `id` 和 `center` 填写 `focus` 和 `target`。
+3. 新增内容对象，为父级、步骤和分支设置唯一导航 ID，让 `focus` 指向新底板。填写 `composition.title`、`composition.summary` 和 `composition.signal`，按讲解顺序配置 `children`。
 
 | 配置 | 含义 |
 | --- | --- |

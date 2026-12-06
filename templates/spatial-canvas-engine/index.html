@@ -818,12 +818,29 @@ function init(){
   const hasGalleryLesson=galleryLayouts.length>0&&galleryLayouts.every(card=>card.observation?.trim());
   function createPedestal({id,x,z,label,tag,image,accent}){
     const g=new THREE.Group();g.position.set(x,.19,z);scene.add(g);
-    const base=addBox(g,[2.15,.62,1.42],[0,.31,0],mat(0xdce4e1,.72,.04));
+    const solidBase=new THREE.Group();g.add(solidBase);
+    const base=addBox(solidBase,[2.15,.62,1.42],[0,.31,0],mat(0xdce4e1,.72,.04));
     addOutline(base,0x607477,.72);
-    const top=addBox(g,[2.12,.11,1.4],[0,.665,0],mat(0xffffff,.42,.03));
+    const top=addBox(solidBase,[2.12,.11,1.4],[0,.665,0],mat(0xffffff,.42,.03));
     addOutline(top,0x8c9d99,.55);
     // A narrow dark slot makes the card's insertion point visible.
-    addBox(g,[1.75,.07,.34],[0,.755,-.03],mat(0x26383b,.55));
+    addBox(solidBase,[1.75,.07,.34],[0,.755,-.03],mat(0x26383b,.55));
+    let footprint=null;
+    if(hasGalleryLesson){
+      // 用实体底座的世界坐标和占地尺寸制作无光照的鸟瞰轮廓。
+      const {width,depth}=base.geometry.parameters;
+      const geometry=new THREE.PlaneGeometry(width,depth);
+      geometry.rotateX(-Math.PI/2);
+      const edge=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({color:0x536970,toneMapped:false}));
+      edge.name='鸟瞰底座轮廓';
+      edge.position.y=.055;
+      edge.visible=false;
+      g.add(edge);
+      const inset=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({color:0xe6e4eb,toneMapped:false}));
+      inset.position.y=.002;
+      edge.add(inset);
+      footprint={edge,inset};
+    }
     const cardRoot=new THREE.Group();cardRoot.position.set(0,.76,.08);cardRoot.visible=false;g.add(cardRoot);
     const cardW=1.42,cardH=1.98;
     const leaves=[0,1].map(i=>{
@@ -860,7 +877,7 @@ function init(){
         color:hasGalleryLesson ? '#253b3d' : accent,texW:1200,texH:180});
     const hint=hasGalleryLesson?null:makeSprite('点击底座展开',[x,.29,z+.78],
       {w:1.75,h:.28,fontSize:40,color:'#6f8580',texW:1000,texH:160});
-    const item={id,label,g,cardRoot,leaves,progress:0,labelSprite,hint,revealed:false,baseTop:.95,cardH};
+    const item={id,label,g,solidBase,footprint,cardRoot,leaves,progress:0,labelSprite,hint,revealed:false,baseTop:.95,cardH};
     g.userData.cardItem=item;
     addPick(g,'pedestal',id,`${label} 图片底座`,'点击底座，竖直图片卡片会从插槽中向上升起；卡片保持世界空间垂直。');
     addPick(cardRoot,'card',id,`${label} 图片卡片`,'竖直图片平面，底边锚定在实体底座上。');
@@ -1213,13 +1230,12 @@ function init(){
     selectObject(id,false,syncContent);
     const obj=sceneObjects[id];
     const item=obj.group.userData.cardItem;
-    if(item&&!item.revealed){
+    if(item?.footprint&&(cameraState.mode==='bird'||!item.revealed)){
       item.revealed=true;
-      if(galleryLesson){
-        focusGalleryFront(buildFocusPose(id,'front'));
-        return;
-      }
+      focusGalleryFront(buildFocusPose(id,'front'));
+      return;
     }
+    if(item)item.revealed=true;
     const pose=buildFocusPose(id);
     if(!pose)return;
     moveCamera(finalizePose(pose),950,pose.mode,push);
@@ -2036,7 +2052,8 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   relationTargetHelper.material.depthWrite=false;relationTargetHelper.visible=false;scene.add(relationTargetHelper);
   function updateObjectBox(helper,object){
     // 底板包含辅助网格，立体包围框会跨出板面。底板与彩色小面板各有自己的导航高亮。
-    helper.visible=!!object?.group.visible&&object.type!=='ground'&&object.type!=='color-nav-tile';
+    const flatPedestal=object?.group.userData.cardItem?.footprint&&cameraState.mode==='bird';
+    helper.visible=!!object?.group.visible&&!flatPedestal&&object.type!=='ground'&&object.type!=='color-nav-tile';
     if(helper.visible)helper.setFromObject(object.group);
   }
   function selectObject(id,preserveRelation=false,syncContent=true,fromGalleryLesson=false){
@@ -2148,17 +2165,21 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
           return;
         }
         selectObject(picked.id);
+        const pedestal=picked.type==='pedestal'?galleryCards.get(picked.id):null;
+        if(pedestal?.footprint&&cameraState.mode==='bird'){
+          if(pedestal.revealed)focusGalleryFront();
+          else toggleCard(pedestal);
+          lastClick=0;lastPick=null;
+          return;
+        }
         if(isDouble){
-          if(picked.type==='pedestal'){
-            const item=galleryCards.get(picked.id);
-            if(item&&!galleryLesson)item.revealed=true;
-          }
+          if(pedestal&&!galleryLesson)pedestal.revealed=true;
           focusObject(picked.id,true);
           lastClick=0;lastPick=null;
           return;
         }
-        if(picked.type==='pedestal'){
-          toggleCard(galleryCards.get(picked.id));
+        if(pedestal){
+          toggleCard(pedestal);
         }else if(picked.type==='card'){
           showToast(`已选择：${picked.title} · 双击聚焦阅读`);
         }else if(picked.type==='panel'){
@@ -2337,11 +2358,20 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   }
   function animateCards(dt){
     for(const item of galleryCards.values()){
-      if(galleryLesson)item.labelSprite.visible=cameraState.mode!=='bird';
+      const flat=!!item.footprint&&cameraState.mode==='bird';
+      if(item.footprint){
+        const {edge,inset}=item.footprint;
+        edge.visible=flat;
+        item.solidBase.visible=!flat;
+        item.labelSprite.visible=!flat;
+        if(flat){
+          inset.scale.set(item.revealed ? .87 : .96,1,item.revealed ? .80 : .94);
+        }
+      }
       const target=item.revealed?(transition?.galleryFront?item.progress:1):0;
       const progress=reducedMotion.matches?target:THREE.MathUtils.damp(item.progress,target,motion.revealRate,dt);
       item.progress=progress;
-      item.cardRoot.visible=progress>.001;
+      item.cardRoot.visible=!flat&&progress>.001;
       item.cardRoot.position.y=.76-(1-progress)*(item.cardH+.1);
       item.leaves.forEach((leaf,i)=>{
         const spread=THREE.MathUtils.smoothstep(progress,.38+i*.22,1)*(i+1);

@@ -5,6 +5,7 @@ function createGalleryLesson({layouts,cards,controls,captionsRoot,focusFront,sel
   const DETAIL_HEIGHT=112;
   const actions=Object.fromEntries([...controls.querySelectorAll('[data-gallery-action]')]
     .map(button=>[button.dataset.galleryAction,button]));
+  const hint=controls.querySelector('.gallery-lesson-hint');
   const context=controls.querySelector('#galleryLessonContext');
   const progress=controls.querySelector('#galleryLessonProgress');
   const announcement=controls.querySelector('#galleryLessonAnnouncement');
@@ -101,6 +102,8 @@ function createGalleryLesson({layouts,cards,controls,captionsRoot,focusFront,sel
 
   function project({active,bird,left,top,bottom,board,project}){
     if(!active){hide();return false;}
+    const hintText=bird?'点击底座切到平视查看':'点击底座展开图片，再点收回';
+    if(hint.textContent!==hintText)hint.textContent=hintText;
     const right=window.innerWidth;
     const anchors=bird?captions.map(({layout})=>project(layout.x,.24,layout.z+.92)):[];
     const spacing=Math.min(...anchors.slice(1).map((point,i)=>point.x-anchors[i].x));

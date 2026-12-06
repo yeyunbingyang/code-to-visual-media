@@ -215,7 +215,7 @@ function createGalleryFlowers(board, layout, pedestals, picker) {
   try { saved = localStorage.getItem(storageKey); } catch {
     // 浏览器禁用存储时仍可在本次打开期间切换。
   }
-  const initial = Object.hasOwn(styles,saved) ? saved : 'natural';
+  const initial = Object.hasOwn(styles,saved) ? saved : 'crystal';
   const inputs = [...picker.querySelectorAll('input')];
   for (const input of inputs) input.checked = input.value === initial;
   apply(initial);

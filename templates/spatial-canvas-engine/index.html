@@ -257,9 +257,9 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
 <div class="gallery-lesson" id="galleryLesson" role="group" aria-label="花毯与肖像讲解" hidden>
   <div class="gallery-flower-picker" id="galleryFlowerPicker" role="radiogroup" aria-label="花毯材质">
     <span aria-hidden="true">花毯</span>
-    <label><input type="radio" name="gallery-flowers" value="natural" checked><span>真花</span></label>
+    <label><input type="radio" name="gallery-flowers" value="natural"><span>真花</span></label>
     <label><input type="radio" name="gallery-flowers" value="porcelain"><span>瓷雕</span></label>
-    <label><input type="radio" name="gallery-flowers" value="crystal"><span>水晶</span></label>
+    <label><input type="radio" name="gallery-flowers" value="crystal" checked><span>水晶</span></label>
   </div>
   <p class="gallery-lesson-hint">点击底座展开图片，再点收回</p>
   <p id="galleryLessonContext" hidden></p>
@@ -371,7 +371,7 @@ if(!window.THREE){
 }
 </script>
 <script src="./data/courseware-data.js?v=1.0.1"></script>
-<script src="./data/component-details-data.js?v=1.0.2"></script>
+<script src="./data/component-details-data.js?v=1.0.4"></script>
 <script src="./app/component-details.js"></script>
 <script src="./app/panel-motions.js"></script>
 <script src="./app/color-navigation.js"></script>
@@ -379,7 +379,7 @@ if(!window.THREE){
 <script src="./app/holographic-panel.js?v=1.0.2"></script>
 <script src="./app/panel-composition.js"></script>
 <script src="./app/gallery-lesson.js?v=1.0.3"></script>
-<script src="./app/gallery-flowers.js?v=1.0.2"></script>
+<script src="./app/gallery-flowers.js?v=1.0.3"></script>
 <script>
 (() => {
 'use strict';
@@ -834,17 +834,61 @@ function init(){
   const galleryLayouts=Object.values(SCENE_LAYOUT.cards);
   const hasGalleryLesson=galleryLayouts.length>0&&galleryLayouts.every(card=>card.observation?.trim());
   const gallerySeatSize={width:2.15,depth:1.42};
-  const seatBody=mat(0x34283c,.52,.22);
-  const seatTrim=mat(0x6c526e,.37,.36);
-  const seatRim=mat(0x4c3856,.31,.35);
-  const seatBevel=mat(0xa087a7,.36,.38);
-  const seatLining=mat(0xc1b6cc,.78,0);
+  // 水晶反射使用独立的冷色灯带，随切面方向呈现不同位置的高光。
+  const seatReflection=makeCanvasTexture((ctx,w,h)=>{
+    const background=ctx.createLinearGradient(0,0,0,h);
+    background.addColorStop(0,'#202641');
+    background.addColorStop(.5,'#353145');
+    background.addColorStop(1,'#101424');
+    ctx.fillStyle=background;
+    ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#eaf4ff';
+    ctx.fillRect(w*.08,h*.10,w*.065,h*.59);
+    ctx.fillRect(w*.53,h*.04,w*.24,h*.19);
+    ctx.fillStyle='#a7c7ff';
+    ctx.fillRect(w*.86,h*.18,w*.025,h*.64);
+    ctx.fillStyle='#dcd4ff';
+    ctx.fillRect(w*.26,h*.70,w*.10,h*.17);
+  },512,256);
+  seatReflection.mapping=THREE.EquirectangularReflectionMapping;
+  const seatBody=new THREE.MeshPhysicalMaterial({
+    color:0xc4b8ef,roughness:.115,transmission:.81,thickness:.34,ior:1.48,
+    attenuationColor:0xb496e2,attenuationDistance:.92,clearcoat:.9,clearcoatRoughness:.1,flatShading:true,
+    envMap:seatReflection,envMapIntensity:1.05
+  });
+  const seatFacet=seatBody.clone();
+  seatFacet.color.setHex(0xb6d1ff);
+  seatFacet.roughness=.085;
+  seatFacet.transmission=.70;
+  seatFacet.metalness=.13;
+  seatFacet.envMapIntensity=1.55;
+  seatFacet.thickness=.15;
+  const seatTrim=mat(0x70618e,.29,.34);
+  const seatRim=new THREE.MeshPhysicalMaterial({
+    color:0x4e376f,roughness:.25,transmission:.20,thickness:.14,ior:1.48,
+    clearcoat:.95,clearcoatRoughness:.12
+  });
+  const seatBevel=new THREE.MeshPhysicalMaterial({
+    color:0xaac6f4,roughness:.21,metalness:.17,clearcoat:.9,clearcoatRoughness:.12,
+    iridescence:.23,iridescenceIOR:1.33
+  });
+  const seatLining=mat(0xc4cce9,.68,0);
   const seatSocket=mat(0x211b2c,.88,0);
   const seatPlate=mat(0x2e2438,.53,.19);
 
-  function seatMesh(shape, depth, bevel, material, parent, name){
+  function seatOctagon(width, height, cut){
+    const x=width/2,y=height/2;
+    return new THREE.Shape([
+      new THREE.Vector2(-x+cut,-y),new THREE.Vector2(x-cut,-y),
+      new THREE.Vector2(x,-y+cut),new THREE.Vector2(x,y-cut),
+      new THREE.Vector2(x-cut,y),new THREE.Vector2(-x+cut,y),
+      new THREE.Vector2(-x,y-cut),new THREE.Vector2(-x,-y+cut)
+    ]);
+  }
+
+  function seatMesh(shape, depth, bevel, material, parent, name, bevelSegments=3){
     const geometry=new THREE.ExtrudeGeometry(shape,{
-      depth,bevelEnabled:true,bevelThickness:bevel,bevelSize:bevel,bevelSegments:3,curveSegments:5
+      depth,bevelEnabled:true,bevelThickness:bevel,bevelSize:bevel,bevelSegments,curveSegments:5
     });
     const mesh=new THREE.Mesh(geometry,material);
     mesh.name=name;
@@ -853,14 +897,14 @@ function init(){
     return mesh;
   }
 
-  function horizontalSeat(parent,name,w,d,depth,y,bevel,material,hole){
-    const shape=roundedShape(w,d,.065);
+  function horizontalSeat(parent,name,w,d,depth,y,bevel,material,hole,cut=0){
+    const shape=cut ? seatOctagon(w,d,cut) : roundedShape(w,d,.065);
     if(hole){
       const opening=roundedShape(hole.width,hole.depth,hole.radius);
       const path=hole.z ? new THREE.Path(opening.getPoints(5).map(point=>new THREE.Vector2(point.x,point.y-hole.z))) : opening;
       shape.holes.push(path);
     }
-    const mesh=seatMesh(shape,depth,bevel,material,parent,name);
+    const mesh=seatMesh(shape,depth,bevel,material,parent,name,cut?1:3);
     mesh.rotation.x=-Math.PI/2;
     mesh.position.y=y;
     return mesh;
@@ -869,13 +913,30 @@ function init(){
   function createPedestal({id,x,z,label,tag,image}){
     const g=new THREE.Group();g.position.set(x,.19,z);scene.add(g);
     const solidBase=new THREE.Group();solidBase.name='肖像立体底座';g.add(solidBase);
-    // 斜切边由挤出几何接光，内衬上的开口通向下方的深色槽底。
-    horizontalSeat(solidBase,'深紫座体',2.08,1.35,.586,.020,.028,[seatSocket,seatBody]);
-    horizontalSeat(solidBase,'底部饰线',2.10,1.37,.035,.041,.019,[seatTrim,seatTrim]);
+    // 八边形截面挤出后，上下两圈宽斜面和四角的竖直切面分别接光。
+    const crystal=horizontalSeat(solidBase,'半透水晶座体',1.93,1.20,.40,.125,.109,
+      [seatSocket,seatBody,seatFacet],null,.155);
+    const geometry=crystal.geometry;
+    const normals=geometry.attributes.normal;
+    const faceIndices=[[],[],[]];
+    for(const {start,count,materialIndex} of geometry.groups){
+      for(let i=start;i<start+count;i+=3){
+        const x=Math.abs(normals.getX(i)),y=Math.abs(normals.getY(i)),z=Math.abs(normals.getZ(i));
+        const cut=(x>.2&&y>.2)||(z>.2&&z<.95);
+        faceIndices[materialIndex&&cut?2:materialIndex].push(i,i+1,i+2);
+      }
+    }
+    geometry.clearGroups();
+    let facetOffset=0;
+    faceIndices.forEach((indices,index)=>{
+      if(indices.length)geometry.addGroup(facetOffset,indices.length,index);
+      facetOffset+=indices.length;
+    });
+    geometry.setIndex(faceIndices.flat());
     horizontalSeat(solidBase,'浅色内衬',1.99,1.26,.028,.634,.012,[seatLining,seatSocket],
       {width:1.87,depth:.43,radius:.024,z:.045});
     horizontalSeat(solidBase,'上口斜面',2.11,1.38,.085,.650,.02,[seatRim,seatBevel],
-      {width:1.95,depth:1.21,radius:.045});
+      {width:1.95,depth:1.21,radius:.045},.12);
 
     const plaque=seatMesh(roundedShape(1.26,.235,.056),.019,.012,[seatPlate,seatTrim],solidBase,'铭牌');
     plaque.position.set(0,.36,.695);
@@ -895,7 +956,7 @@ function init(){
       g.add(edge);
       horizontalSeat(edge,'内槽底',2.105,1.373,.02,.047,.011,[seatSocket,seatSocket]);
       horizontalSeat(edge,'内槽斜面',2.11,1.38,.05,.062,.019,[seatRim,seatBevel],
-        {width:1.932,depth:1.197,radius:.044});
+        {width:1.932,depth:1.197,radius:.044},.12);
       const inset=horizontalSeat(edge,'浅色内衬',1.912,1.177,.018,.061,.009,[seatLining,seatTrim]);
       footprint={edge,inset};
     }

@@ -17,3 +17,4 @@ footer{margin-top:auto;border-top:1px solid #82917b;padding-top:9px;display:flex
 output{font:italic bold 28px Georgia,serif}nav{display:flex;align-items:center;gap:12px}nav button{font-size:17px}
 @media(max-width:760px){main{height:auto;min-height:100svh;padding:20px;overflow:visible}.title{margin-top:20px}.title h1{font-size:40px}.title br{display:none}.title i{font-size:18px}canvas{position:static;order:0;width:100%;height:auto;z-index:0}form{position:static;width:100%;margin:8px 0 18px}footer{margin-top:auto}}
 @media(max-width:760px){canvas{aspect-ratio:1200/560}}
+canvas{z-index:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}header,.title,form,footer{z-index:1}.camera-tip{font-size:12px;color:#e0d8bc}

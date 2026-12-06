@@ -4,6 +4,14 @@ const experiments = [
   {name:'减速上升', acceleration:-2, direction:'向下', prediction:'变小'}
 ];
 const canvas = document.querySelector('canvas');
+let updateBook;
+try {
+  updateBook = createBook(canvas);
+} catch (error) {
+  document.querySelector(".camera-tip").textContent = "三维场景需要支持 WebGL 的浏览器";
+  console.error(error);
+  updateBook = () => {};
+}
 const form = document.querySelector('form');
 const output = document.querySelector('output');
 const statusText = document.querySelector('#result');
@@ -40,7 +48,7 @@ function resetReading() {
   lift = 0;
   force = 600;
   output.value = force+' N';
-  drawBook(canvas,lift,force);
+  updateBook(lift,force);
 }
 function selectExperiment(index) {
   active = index;
@@ -72,10 +80,10 @@ form.onsubmit = event => {
     if (experiment.acceleration > 0) lift = t*t;
     else if (experiment.acceleration < 0) lift = t*(2-t);
     else lift = t;
-    drawBook(canvas,lift,force);
+    updateBook(lift,force);
     if (t < 1) frame = requestAnimationFrame(animate);
   }
   frame = requestAnimationFrame(animate);
 };
-new ResizeObserver(() => drawBook(canvas,lift,force)).observe(canvas);
+new ResizeObserver(() => updateBook(lift,force)).observe(canvas);
 selectExperiment(0);

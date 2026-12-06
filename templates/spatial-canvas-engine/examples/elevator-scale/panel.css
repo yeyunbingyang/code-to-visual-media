@@ -1,0 +1,19 @@
+*{box-sizing:border-box}
+body{margin:0;color:#f6edda;background:#182c26;font-family:"Noto Serif CJK SC","Songti SC",serif}
+main{isolation:isolate;position:relative;max-width:1700px;margin:auto;min-height:680px;height:100svh;padding:4vh 5vw;display:flex;flex-direction:column;background:radial-gradient(ellipse at 52% 55%,#577064 0,#324a3e 48%,#192e27 88%);overflow:hidden}
+header{display:flex;align-items:center;gap:13px;font-size:22px;font-weight:bold}
+.seal{border-radius:9px;background:#ebc784;color:#334034;padding:7px 12px}
+small,.title p,#count{display:block;font:600 11px/1.6 monospace;letter-spacing:.15em;color:#e0c794}
+.title{margin-top:5vh;pointer-events:none}
+.title p{margin:0 0 .7em}.title h1{font-size:clamp(46px,5vw,82px);line-height:1.08;margin:0 0 .2em}.title i{color:#d6dac6;font:italic 24px Georgia,serif}
+canvas{position:absolute;z-index:-1;bottom:10%;left:1%;width:93%;height:69%;object-fit:fill}
+form{position:absolute;right:4%;top:15%;width:min(300px,29%);padding:19px;background:#172a23f2;border:1px solid #75816a;border-radius:14px}
+fieldset{padding:0;border:0;margin:0 0 14px}legend{font-size:14px;margin:0 0 7px;color:#e5cc9d}
+button{color:inherit;background:transparent;border:1px solid #829183;border-radius:20px;padding:7px 10px;cursor:pointer;font:inherit;font-size:13px}
+fieldset div{display:flex;flex-wrap:wrap;gap:5px}
+button[aria-pressed=true],.run{background:#edcf90;color:#24392f;border-color:#edcf90}.run:disabled,button:disabled{opacity:.55;cursor:default}
+button:focus-visible{outline:3px solid #ffce72;outline-offset:2px}#result{font-size:14px;line-height:1.55;margin:12px 0 0}
+footer{margin-top:auto;border-top:1px solid #82917b;padding-top:9px;display:flex;align-items:center;justify-content:space-between}
+output{font:italic bold 28px Georgia,serif}nav{display:flex;align-items:center;gap:12px}nav button{font-size:17px}
+@media(max-width:760px){main{height:auto;min-height:100svh;padding:20px;overflow:visible}.title{margin-top:20px}.title h1{font-size:40px}.title br{display:none}.title i{font-size:18px}canvas{position:static;order:0;width:100%;height:auto;z-index:0}form{position:static;width:100%;margin:8px 0 18px}footer{margin-top:auto}}
+@media(max-width:760px){canvas{aspect-ratio:1200/560}}

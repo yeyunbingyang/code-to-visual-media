@@ -16,7 +16,6 @@ const STORY_CHAPTERS=[
 const RELATION_EXAMPLES={
     serial:{id:'serial',label:'串联组合',meta:'SEQUENTIAL / A → B → C',sourceLabel:'声音输入组件',targetLabel:'信号阻断组件 → LLM 模型组件',direction:'→ 单向顺序传递',kind:'SERIAL · 顺序流程',lineStyle:'实线 + 方向箭头',desc:'多个内容对象按照先后顺序连接，前一个对象的输出进入下一个对象。适合解释流程、步骤和因果链。',focus:'speaker',target:[-.3,1.2,.25],distance:18,points:['声音输入 → 信号阻断 → LLM 模型，形成单一路径。','实线与箭头共同表达方向和先后顺序。','适合流程讲解、处理管线和阶段递进。']},
     branch:{id:'branch',label:'分支组合',meta:'ONE-TO-MANY / PARENT → CHILDREN',sourceLabel:'音频输入链路（父级）',targetLabel:'声音输入 / 信号阻断 / LLM 模型',direction:'↗ 一对多分支',kind:'BRANCH · 父子组成',lineStyle:'分叉实线 + 箭头',desc:'一个父级内容对象向多个子对象分支展开。父级负责总览，子对象分别承担不同知识点或组件说明。',focus:'audioPanel',target:[-.8,1.15,.1],distance:20,points:['一个父对象作为分支起点。','每条分支指向一个独立子对象或组件。','适合概念拆解、模块组成和多分支知识讲解。']},
-    parallel:{id:'parallel',label:'并联组合',meta:'PARALLEL / MULTIPLE OBJECTS',sourceLabel:'模型资料展示（父级）',targetLabel:'Claude 图片卡片 / Gemini 图片卡片',direction:'⇉ 多条独立并行路径',kind:'PARALLEL · 同级并列',lineStyle:'独立实线 + 箭头',desc:'多个同级内容对象并列展示，各自拥有独立内容与讲解入口。它们不必按顺序依次经过。',focus:'galleryPanel',target:[11.1,1.2,.4],distance:18,points:['Claude 与 Gemini 作为同级子对象并列展示。','每条路径独立指向自己的内容卡片。','适合方案对比、多模型展示和并行模块说明。']},
     dependency:{id:'dependency',label:'依赖关联',meta:'DEPENDENCY / DASHED LINK',sourceLabel:'问题知识面板',targetLabel:'LLM 模型能力说明',direction:'┄ 非流程型关联',kind:'DEPENDENCY · 说明依赖',lineStyle:'虚线 + 关系标签',desc:'使用虚线表达说明、引用或依赖关系。它与顺序流程不同，不代表对象之间一定发生数据传递。',focus:'llm',target:[1.1,1.0,.2],distance:20,points:['知识面板与模型对象之间建立说明关联。','虚线用于区别主流程的实线连接。','适合补充说明、引用、约束和依赖关系。']},
     cross:{id:'cross',label:'交叉关联',meta:'CROSS-LINK / MANY-TO-MANY',sourceLabel:'音频输入链路',targetLabel:'模型资料展示及其子对象',direction:'⤢ 跨父级引用',kind:'CROSS-LINK · 交叉引用',lineStyle:'跨区域虚线 + 标签',desc:'不同内容对象之间建立跨层级的交叉引用。它可以连接非相邻对象，但需要通过颜色、线型和标签避免关系混淆。',focus:'llm',target:[3.4,1.1,.2],distance:22,points:['连接跨区域、跨父对象的内容节点。','使用虚线或不同颜色区分交叉引用。','适合知识关联、概念映射和多对象引用。']}
   };
@@ -61,7 +60,7 @@ const CONTENT_OBJECTS=[
     {
       id:'model-gallery',icon:'02',label:'模型资料展示',meta:'SPECIAL COURSEWARE PAGE',kind:'page',focus:'galleryPanel',chapter:3,
       desc:'由资料展示面板、Claude 图片卡片和 Gemini 图片卡片组成的并列展示课件页，用于说明多个内容对象如何共享一个父级展示区域。',
-      points:['父级对象：模型资料展示。','子对象：资料展示区、Claude 卡片和 Gemini 卡片。','分支：卡片容器、图片内容、模型标识和展开状态。','多个同级对象可以独立选择，也可以作为并联组合示例。'],
+      points:['父级对象：模型资料展示。','子对象：资料展示区、Claude 卡片和 Gemini 卡片。','分支：卡片容器、图片内容、模型标识和展开状态。','多个同级对象可以独立选择和展开。'],
       children:[
         {id:'galleryPanel',sceneId:'galleryPanel',icon:'▤',label:'资料展示区域',meta:'GROUND PANEL',desc:'水平面板为多个模型资料对象提供共同的空间容器和展示范围。',points:['统一的展示区域。','容纳多个同级资料卡片。','为并列对象提供共同父级。'],branches:[
           {id:'gallery-layout',label:'展示区域',desc:'面板定义资料对象的共同展示范围。',points:['多个对象位于同一个展示区域。','父级区域不等于某一个具体资料卡片。'],sceneId:'galleryPanel'},
@@ -82,11 +81,10 @@ const CONTENT_OBJECTS=[
     {
       id:'composition-examples',icon:'03',label:'对象组合与连线',meta:'RELATION PATTERN LIBRARY',kind:'relations',focus:'audioPanel',defaultRelation:'serial',
       desc:'通过三维连线展示不同内容对象之间的组织方式。选择不同关系示例，可切换实际的空间连接线、箭头、标签和对应讲解。',
-      points:['串联组合：A → B → C，表达先后顺序。','分支组合：一个父对象连接多个子对象。','并联组合：多个同级对象并列展示。','依赖关联：虚线表达说明、引用或依赖。','交叉关联：跨区域内容对象之间的引用关系。'],
+      points:['串联组合：A → B → C，表达先后顺序。','分支组合：一个父对象连接多个子对象。','依赖关联：虚线表达说明、引用或依赖。','交叉关联：跨区域内容对象之间的引用关系。'],
       children:[
         {id:'relation-serial',relation:'serial',icon:'→',label:'串联组合',meta:'A → B → C',desc:RELATION_EXAMPLES.serial.desc,points:RELATION_EXAMPLES.serial.points},
         {id:'relation-branch',relation:'branch',icon:'⑂',label:'分支组合',meta:'PARENT → CHILDREN',desc:RELATION_EXAMPLES.branch.desc,points:RELATION_EXAMPLES.branch.points},
-        {id:'relation-parallel',relation:'parallel',icon:'Ⅱ',label:'并联组合',meta:'PARALLEL OBJECTS',desc:RELATION_EXAMPLES.parallel.desc,points:RELATION_EXAMPLES.parallel.points},
         {id:'relation-dependency',relation:'dependency',icon:'┄',label:'依赖关联',meta:'DASHED DEPENDENCY',desc:RELATION_EXAMPLES.dependency.desc,points:RELATION_EXAMPLES.dependency.points},
         {id:'relation-cross',relation:'cross',icon:'⌘',label:'交叉关联',meta:'CROSS-LINK',desc:RELATION_EXAMPLES.cross.desc,points:RELATION_EXAMPLES.cross.points}
       ]
@@ -101,10 +99,6 @@ const RELATION_GRAPH={
       {id:'branch-audio-speaker',relationId:'branch',source:'audioPanel',target:'speaker',label:'父级 → 声音输入',explanation:'父级音频输入链路向声音输入组件展开第一个子对象分支。'},
       {id:'branch-audio-barrier',relationId:'branch',source:'audioPanel',target:'barrier',label:'父级 → 信号阻断',explanation:'同一个父级对象继续展开信号阻断组件，展示第二个组成部分。'},
       {id:'branch-audio-llm',relationId:'branch',source:'audioPanel',target:'llm',label:'父级 → LLM 模型',explanation:'第三条分支指向 LLM 模型组件。多个子对象共同组成一个完整的特殊课件讲解页。'}
-    ],
-    parallel:[
-      {id:'parallel-gallery-claude',relationId:'parallel',source:'galleryPanel',target:'claudePedestal',label:'展示区域 → Claude 卡片',explanation:'资料展示区域包含 Claude 卡片。它拥有独立的底座、图片内容和展开状态。'},
-      {id:'parallel-gallery-gemini',relationId:'parallel',source:'galleryPanel',target:'geminiPedestal',label:'展示区域 → Gemini 卡片',explanation:'同一个展示区域还包含 Gemini 卡片。两个卡片是同级对象，可以分别展开和讲解。'}
     ],
     dependency:[
       {id:'dependency-audio-llm',relationId:'dependency',source:'audioPanel',target:'llm',label:'问题面板 ┄ LLM 能力边界',explanation:'问题知识面板与 LLM 能力说明之间存在解释和依赖关系。虚线不表示实际的数据传输。'}
@@ -235,13 +229,6 @@ const RELATION_LAYOUTS={
       {edgeId:'branch-audio-llm',points:[[-1.55,2.82,-1.45],[.3,2.8,-1.1],[2.5,2.5,-.5],[4.1,.9,.25]],color:0x7469a4,label:'LLM 模型组件',labelPosition:[2.4,3.05,-.9],directed:true}
     ],
     annotations:[{text:'父对象 → 多个子对象',position:[-1.55,3.48,-1.45],options:{w:3.5,h:.44,fontSize:46,color:'#5d568a'}}]
-  },
-  parallel:{
-    paths:[
-      {edgeId:'parallel-gallery-claude',points:[[8.2,1.25,-.8],[8.55,1.65,-.1],[9.25,2,.55]],color:0x3b82a1,label:'并行路径 A · Claude',labelPosition:[9,2.85,-.35],directed:true},
-      {edgeId:'parallel-gallery-gemini',points:[[11.95,1.25,-.8],[12.35,1.65,-.1],[13,2,.55]],color:0x3b82a1,label:'并行路径 B · Gemini',labelPosition:[13,2.85,-.35],directed:true}
-    ],
-    annotations:[{text:'并联 · 同级对象独立展示',position:[11.1,3.65,-1.35],options:{w:4,h:.44,fontSize:44,color:'#346d86'}}]
   },
   dependency:{paths:[
     {edgeId:'dependency-audio-llm',points:[[-1.55,.45,1.6],[-.1,1.75,1.6],[2,1.9,1.6],[4.1,1,.25]],color:0x9b7b45,label:'虚线 · 说明 / 依赖',labelPosition:[1.25,2.9,1.6],dashed:true,directed:false}

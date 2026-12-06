@@ -136,8 +136,6 @@ button{font:inherit;cursor:pointer}
 .line-swatch.solid-arrow:after{content:"";position:absolute;right:0;top:0;border-left:5px solid #218f80;border-top:4px solid transparent;border-bottom:4px solid transparent}
 .line-swatch.branch-line:before{left:2px;right:2px;top:3px;border-top:1.5px solid #7469a4}
 .line-swatch.branch-line:after{content:"";position:absolute;left:9px;top:0;width:7px;height:7px;border-left:1.5px solid #7469a4;border-right:1.5px solid #7469a4;border-top:1.5px solid #7469a4;transform:translateY(-2px)}
-.line-swatch.parallel-line:before{top:1px;border-top:1.5px solid #3b82a1}
-.line-swatch.parallel-line:after{content:"";position:absolute;left:0;right:4px;top:6px;border-top:1.5px solid #3b82a1}
 .line-swatch.dashed-line:before{border-top:2px dashed #9b7b45}
 .line-swatch.cross-line:before{border-top:2px dashed #8a6da8;transform:rotate(16deg)}
 .toast{
@@ -253,7 +251,6 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
     <div class="relation-legend-grid">
       <span><i class="line-swatch solid-arrow"></i>顺序流程</span>
       <span><i class="line-swatch branch-line"></i>父子分支</span>
-      <span><i class="line-swatch parallel-line"></i>同级并联</span>
       <span><i class="line-swatch dashed-line"></i>依赖引用</span>
       <span><i class="line-swatch cross-line"></i>交叉关联</span>
     </div>
@@ -792,6 +789,7 @@ function init(){
   }
   const claudeLayout=SCENE_LAYOUT.cards.claude;
   const geminiLayout=SCENE_LAYOUT.cards.gemini;
+  const modelGallerySceneIds=new Set([galleryPanelLayout.id,claudeLayout.id,geminiLayout.id]);
   const claudePedestal=createPedestal(claudeLayout.id,claudeLayout.x,claudeLayout.z,claudeLayout.label,claudeLayout.tag,CLAUDE_IMAGE,claudeLayout.accent);
   const geminiPedestal=createPedestal(geminiLayout.id,geminiLayout.x,geminiLayout.z,geminiLayout.label,geminiLayout.tag,GEMINI_IMAGE,geminiLayout.accent);
 
@@ -1460,8 +1458,11 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     relationSourceHelper.visible=false;
     relationTargetHelper.visible=false;
   }
+  function touchesModelGallery(edge){
+    return modelGallerySceneIds.has(edge.source)||modelGallerySceneIds.has(edge.target);
+  }
   function highlightRelationsForObject(id){
-    const edges=allRelationEdges().filter(edge=>edge.source===id||edge.target===id);
+    const edges=allRelationEdges().filter(edge=>(edge.source===id||edge.target===id)&&!touchesModelGallery(edge));
     const visibleRelations=new Set(edges.map(edge=>edge.relationId));
     Object.keys(relationVisuals).forEach(key=>relationVisuals[key].visible=visibleRelations.has(key));
     highlightedRelationEdgeIds=new Set(edges.map(edge=>edge.id));
@@ -2066,16 +2067,17 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   }
   function animateConnections(now){
     for(const edge of Object.values(relationEdgeVisuals)){
-      if(!edge.group.visible){
+      const id=edge.meta.relationId;
+      const inExample=activeRelationExample===id;
+      if(!edge.group.visible||(!inExample&&touchesModelGallery(edge.meta))){
+        edge.parent.visible=false;
         edge.started=null;
         continue;
       }
-      const id=edge.meta.relationId;
       const edges=RELATION_GRAPH[id];
       const index=edges.findIndex(entry=>entry.id===edge.meta.id);
       const mode=COURSEWARE_CONFIG.relationLayouts[id].motion?.mode || 'simultaneous';
       const selected=edges.findIndex(entry=>entry.id===selectedRelationEdgeId);
-      const inExample=activeRelationExample===id;
       if(edge.started===null)edge.started=now;
       let elapsed=now-(inExample?relationStart:edge.started);
       if(inExample && selected>=0){

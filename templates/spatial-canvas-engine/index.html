@@ -167,7 +167,8 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
 
 </style>
 <link rel="stylesheet" href="./app/panel-motions.css">
-<link rel="stylesheet" href="./app/holographic-panel.css?v=1.0.1">
+<link rel="stylesheet" href="./app/holographic-panel.css?v=1.0.2">
+<link rel="stylesheet" href="./app/component-details.css">
 <link rel="stylesheet" href="./app/panel-composition.css">
 <link rel="stylesheet" href="./app/course-navigation.css">
 <link rel="stylesheet" href="./app/course-neon.css">
@@ -220,22 +221,32 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
   <div class="nav-panel-head">
     <h2 id="courseSideTitle">课件目录</h2>
   </div>
-  <div class="gallery-side-controls" id="gallerySideControls" role="group" aria-label="侧栏内容" hidden>
-    <button type="button" data-gallery-pane="directory" aria-controls="leftNavContent" aria-pressed="false">目录</button>
-    <button type="button" data-gallery-pane="detail" aria-controls="galleryDetail" aria-pressed="true">详情</button>
-  </div>
   <nav class="nav-content" id="leftNavContent" aria-label="课件目录"></nav>
-  <section class="nav-content gallery-detail" id="galleryDetail" aria-labelledby="galleryDetailTitle" hidden>
-    <header aria-live="polite">
-      <h3 id="galleryDetailTitle"></h3>
-      <p id="galleryDetailSummary"></p>
-    </header>
-    <dl>
-      <div><dt>底板与底座</dt><dd id="galleryBaseExplanation"></dd></div>
-      <div><dt>画像与层次</dt><dd>把画像作为纹理贴在竖直平面上。背后的两层衬卡与画像保持不同的深度。</dd></div>
-      <div><dt>升起与收回</dt><dd>点击底座后，卡片沿 Y 轴升起，衬卡随之错开。插槽处的裁剪平面遮住尚未升起的部分。</dd></div>
-    </dl>
-  </section>
+</aside>
+
+<button class="component-details-trigger" id="openComponentDetails" type="button" aria-controls="componentDetails" aria-expanded="false" hidden>组件详情</button>
+<aside class="component-details" id="componentDetails" aria-label="组件详情" hidden>
+  <header class="component-details-header">
+    <div class="component-details-topline">
+      <span>组件详情</span>
+      <button class="component-details-close" id="closeComponentDetails" type="button" aria-label="收起组件详情">收起</button>
+    </div>
+    <h2 id="componentDetailsTitle" aria-live="polite"></h2>
+    <p id="componentDetailsSummary"></p>
+    <p id="componentDetailsContext" hidden></p>
+  </header>
+  <div class="component-details-tabs" role="tablist" aria-label="详情主题">
+    <button type="button" role="tab" id="detailsTab-structure" data-details-tab="structure" aria-controls="detailsPanel-structure" aria-selected="false" tabindex="-1">结构</button>
+    <button type="button" role="tab" id="detailsTab-technology" data-details-tab="technology" aria-controls="detailsPanel-technology" aria-selected="false" tabindex="-1">技术</button>
+    <button type="button" role="tab" id="detailsTab-animation" data-details-tab="animation" aria-controls="detailsPanel-animation" aria-selected="true" tabindex="0">动画</button>
+    <button type="button" role="tab" id="detailsTab-interaction" data-details-tab="interaction" aria-controls="detailsPanel-interaction" aria-selected="false" tabindex="-1">交互</button>
+  </div>
+  <div class="component-details-scroll">
+    <section id="detailsPanel-structure" data-details-section="structure" role="tabpanel" aria-labelledby="detailsTab-structure" tabindex="0" hidden></section>
+    <section id="detailsPanel-technology" data-details-section="technology" role="tabpanel" aria-labelledby="detailsTab-technology" tabindex="0" hidden></section>
+    <section id="detailsPanel-animation" data-details-section="animation" role="tabpanel" aria-labelledby="detailsTab-animation" tabindex="0"></section>
+    <section id="detailsPanel-interaction" data-details-section="interaction" role="tabpanel" aria-labelledby="detailsTab-interaction" tabindex="0" hidden></section>
+  </div>
 </aside>
 
 <div class="gallery-marker" id="galleryMarker" aria-hidden="true" hidden>
@@ -354,12 +365,14 @@ if(!window.THREE){
 }
 </script>
 <script src="./data/courseware-data.js?v=1.0.1"></script>
+<script src="./data/component-details-data.js"></script>
+<script src="./app/component-details.js"></script>
 <script src="./app/panel-motions.js"></script>
 <script src="./app/color-navigation.js"></script>
-<script src="./app/holographic-choreography.js"></script>
-<script src="./app/holographic-panel.js?v=1.0.1"></script>
+<script src="./app/holographic-choreography.js?v=1.0.2"></script>
+<script src="./app/holographic-panel.js?v=1.0.2"></script>
 <script src="./app/panel-composition.js"></script>
-<script src="./app/gallery-lesson.js"></script>
+<script src="./app/gallery-lesson.js?v=1.0.2"></script>
 <script>
 (() => {
 'use strict';
@@ -1270,14 +1283,13 @@ function init(){
 
     let activeChapter=Number.isInteger(INITIAL_STATE.activeChapter)?Math.max(0,Math.min(STORY_CHAPTERS.length-1,INITIAL_STATE.activeChapter)):0;
   let courseMode='browse', previousCourseMode='browse';
-  let courseSection='templates', galleryPane='detail';
+  let courseSection='templates';
   let directoryOpen=true, immersiveDockOpen=false;
   const chapterPanel=document.getElementById('chapterPanel');
   const directoryContent=document.getElementById('leftNavContent');
-  const gallerySideControls=document.getElementById('gallerySideControls');
-  const galleryDetail=document.getElementById('galleryDetail');
-  const galleryDetailTitle=document.getElementById('galleryDetailTitle');
-  const galleryDetailSummary=document.getElementById('galleryDetailSummary');
+  const componentDetails=createComponentDetails();
+  const canvasInsetProjection=new THREE.Matrix4();
+  let currentHolographicSegment;
   const objectSystemPlaceholder=document.getElementById('objectSystemPlaceholder');
   const courseSectionButtons=document.querySelectorAll('[data-course-section-choice]');
   const directoryToggle=document.getElementById('directoryToggle');
@@ -1308,7 +1320,11 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   const holographicParent=CONTENT_OBJECTS.find(parent=>parent.focus===holographicLayout?.id);
   const holographicShowcase=holographicBoard&&createHolographicPanel(
     holographicLayout,holographicBoard,renderer.domElement,reducedMotion,
-    (push=false)=>moveCamera(holographicPose('front'),850,'front',push),orbitHolographic
+    (push=false)=>moveCamera(holographicPose('front'),850,'front',push),orbitHolographic,
+    (index,label)=>{
+      currentHolographicSegment={index,label};
+      componentDetails.setSegment(index,label);
+    }
   );
   const galleryContent=CONTENT_OBJECTS.find(parent=>parent.focus===galleryPanelLayout.id);
   const galleryMarker=document.getElementById('galleryMarker');
@@ -1325,8 +1341,6 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   const galleryMarkerHalfWidth=parseFloat(getComputedStyle(galleryMarker).width)/2;
   document.getElementById('galleryMarkerTitle').textContent=galleryContent?.label||galleryPanelLayout.title;
   if(galleryLesson)document.getElementById('galleryMarkerSubtitle').textContent='观察材质、光线与纹样';
-  document.getElementById('galleryBaseExplanation').textContent=
-    '一块有厚度的 3D 底板承载 '+galleryCards.size+' 个独立底座。每个底座都有自己的插槽和卡片容器。';
   const compositionPanels=new Map([...compositionBoards.values()].map(({parent,layout,group})=>{
     function setBoardExpansion(progress){
       const depthScale=.34+.66*progress;
@@ -1470,11 +1484,9 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       updateGround();
     }
     holographicShowcase?.setActive(holographicActive==='true');
-    if(parent===galleryContent){
-      const title=child?(branch?child.label+' · '+branch.label:child.label):parent.label;
-      const summary=branch?.desc||child?.desc||parent.desc||'';
-      if(galleryDetailTitle.textContent!==title)galleryDetailTitle.textContent=title;
-      if(galleryDetailSummary.textContent!==summary)galleryDetailSummary.textContent=summary;
+    componentDetails.render(parent,child,branch,SCENE_LAYOUT.cards[child?.id]?.observation);
+    if(parent===holographicParent&&currentHolographicSegment){
+      componentDetails.setSegment(currentHolographicSegment.index,currentHolographicSegment.label);
     }
     for(const [id,panel] of compositionPanels){
       const active=id===parent.id;
@@ -1915,20 +1927,15 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const immersive=showTemplates&&courseMode==='immersive';
     const browse=showTemplates&&courseMode==='browse';
     const parent=findContentParent(activeContentParent);
-    const showGalleryOptions=browse&&parent===galleryContent;
-    const showGalleryDetail=showGalleryOptions&&galleryPane==='detail';
     document.body.dataset.courseMode=courseMode;
     document.body.dataset.courseSection=courseSection;
     document.body.dataset.directoryOpen=String(browse&&directoryOpen);
     document.getElementById('courseToolbar').hidden=immersive;
     objectSystemPlaceholder.hidden=showTemplates;
     chapterPanel.hidden=!(browse&&directoryOpen);
-    gallerySideControls.hidden=!showGalleryOptions;
-    galleryDetail.hidden=!showGalleryDetail;
-    directoryContent.hidden=showGalleryDetail;
-    document.getElementById('courseSideTitle').textContent=showGalleryDetail?'实现说明':'课件目录';
+    componentDetails.sync(showTemplates,immersive);
     directoryToggle.hidden=!browse;
-    directoryToggle.textContent=(directoryOpen?'收起':'展开')+(showGalleryOptions?'侧栏':'目录');
+    directoryToggle.textContent=(directoryOpen?'收起':'展开')+'目录';
     directoryToggle.setAttribute('aria-expanded',String(directoryOpen));
     document.getElementById('courseDockMain').hidden=browse;
     subnav.hidden=parent.children.length===0;
@@ -2113,7 +2120,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     if(right.lengthSq()<1e-8 || screenUp.lengthSq()<1e-8)return;
     right.normalize();screenUp.normalize();
     const distance=camera.position.distanceTo(cameraState.target);
-    const unitsPerPixel=(2*distance*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)))/Math.max(1,canvas.clientHeight);
+    const unitsPerPixel=2*distance/(camera.projectionMatrix.elements[5]*Math.max(1,canvas.clientHeight));
     const delta=right.multiplyScalar(-dx*unitsPerPixel).add(screenUp.multiplyScalar(-dy*unitsPerPixel));
     camera.position.add(delta);
     cameraState.target.add(delta);
@@ -2218,16 +2225,6 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   for(const button of courseSectionButtons){
     button.addEventListener('click',()=>setCourseSection(button.dataset.courseSectionChoice));
   }
-  gallerySideControls.addEventListener('click',event=>{
-    const button=event.target.closest('[data-gallery-pane]');
-    if(!button)return;
-    galleryPane=button.dataset.galleryPane;
-    for(const option of gallerySideControls.querySelectorAll('button')){
-      option.setAttribute('aria-pressed',String(option===button));
-    }
-    syncCourseChrome();
-    scrollDirectoryToCurrent();
-  });
   enterImmersive.addEventListener('click',()=>setImmersive(true));
   exitImmersive.addEventListener('click',()=>setImmersive(false));
   showCourseDock.addEventListener('click',()=>setImmersiveDock(true));
@@ -2268,6 +2265,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     if(courseSection!=='templates')return;
     if(groundControls.matches(':popover-open')||relationControls.matches(':popover-open'))return;
     if(event.key==='Escape'){
+      if(componentDetails.closeFromKeyboard(event.target)){event.preventDefault();return;}
       if(colorZoom.close(true)||compositionPanels.get(activeContentParent)?.closeBranch()){
         event.preventDefault();
         return;
@@ -2279,7 +2277,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       }
       if(courseMode==='immersive'){setImmersive(false);event.preventDefault();return;}
     }
-    if(document.activeElement?.closest('input,textarea,select,video,[contenteditable]'))return;
+    if(document.activeElement?.closest('#componentDetails,input,textarea,select,video,[contenteditable]'))return;
     const view={1:'front',2:'ground',3:'bird'}[event.key];
     if(view){cameraPreset(view);event.preventDefault();return;}
     if(event.key==='0'&&courseMode!=='immersive')resetToDefaultView();
@@ -2375,13 +2373,12 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       audioScene.waveGroup.scale.set(pulse,1,pulse);
     }
   }
-  function projectGalleryMarker(){
-    const sidebarWidth=chapterPanel.hidden?0:chapterPanel.getBoundingClientRect().right;
+  function projectGalleryMarker(sidebarWidth,right){
     const toolbarHeight=courseMode==='immersive'?0:document.getElementById('courseToolbar').offsetHeight;
     const dockTop=courseDock.hidden?innerHeight-8:courseDock.getBoundingClientRect().top;
     const bird=cameraState.mode==='bird';
     const lessonVisible=galleryLesson&&activeContentParent===galleryContent?.id;
-    const details=galleryLesson?.project({active:lessonVisible,bird,left:sidebarWidth,top:toolbarHeight,bottom:dockTop,
+    const details=galleryLesson?.project({active:lessonVisible,bird,left:sidebarWidth,right,top:toolbarHeight,bottom:dockTop,
       board:galleryPanelLayout,
       project(x,y,z){
         const point=galleryScreenPoint.set(x,y,z).project(camera);
@@ -2394,7 +2391,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const x=Math.round((point.x+1)*innerWidth/2);
     const y=Math.round((1-point.y)*innerHeight/2);
     const visible=bird&&point.z>-1&&point.z<1&&
-      x>=sidebarWidth+galleryMarkerHalfWidth+8&&x<=innerWidth-galleryMarkerHalfWidth-8&&
+      x>=sidebarWidth+galleryMarkerHalfWidth+8&&x<=right-galleryMarkerHalfWidth-8&&
       y>=toolbarHeight+59&&y<=dockTop-14;
     galleryMarker.hidden=!visible;
     if(galleryAxisLabel)galleryAxisLabel.visible=!visible;
@@ -2423,14 +2420,25 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       updateObjectBox(relationTargetHelper,target);
     }
     holographicShowcase?.advance(cameraState.mode,!!transition,dt);
+    const left=chapterPanel.hidden?0:chapterPanel.getBoundingClientRect().right;
+    const right=innerWidth-componentDetails.inset;
+    // 将投影缩到右侧栏以外，保持相机姿态与场景坐标。
+    camera.updateProjectionMatrix();
+    const reserved=componentDetails.reserved;
+    if(reserved){
+      const scale=1-reserved/(innerWidth-left);
+      const offset=(1-scale)*(2*left/innerWidth-1);
+      canvasInsetProjection.set(scale,0,0,offset,0,scale,0,0,0,0,1,0,0,0,0,1);
+      camera.projectionMatrix.premultiply(canvasInsetProjection);
+      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    }
     renderer.render(scene,camera);
-    projectGalleryMarker();
+    projectGalleryMarker(left,right);
     colorZoom.render(camera,renderer.domElement);
     motionShowcase.project(camera,renderer.domElement);
     if(holographicShowcase&&activeContentParent===holographicParent?.id){
-      const left=chapterPanel.hidden?0:chapterPanel.getBoundingClientRect().right;
       const bottom=courseDock.hidden?14:innerHeight-courseDock.getBoundingClientRect().top+10;
-      holographicShowcase.render(camera,cameraState.mode,!!transition,left,bottom,dt);
+      holographicShowcase.render(camera,cameraState.mode,!!transition,left,right,bottom,dt);
     }
     for(const panel of compositionPanels.values())panel.project(camera,renderer.domElement,cameraState.mode);
   }

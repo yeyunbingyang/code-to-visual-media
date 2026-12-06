@@ -1,4 +1,4 @@
-function createHolographicPanel(layout, group, canvas, reducedMotion, resetCamera, orbitCamera) {
+function createHolographicPanel(layout, group, canvas, reducedMotion, resetCamera, orbitCamera, onSegment) {
   const {width, height, radius, screenY, screenZ} = layout;
   const items = [
    ['01','SPATIAL INTERFACE','空间展示系统','将数字内容置于沉浸式三维空间，以空间化界面呈现信息。','SPATIAL DISPLAY'],
@@ -301,6 +301,7 @@ function createHolographicPanel(layout, group, canvas, reducedMotion, resetCamer
   function announce() {
     const index = currentIndex();
     choreography.select(index);
+    onSegment(index,items[index][2]);
     currentText.hidden = selectedScreen !== 'arc' || mode === 'bird';
     if (!currentText.hidden) {
       const description = items[index][2] + ' · ' + items[index][3];
@@ -548,7 +549,7 @@ function createHolographicPanel(layout, group, canvas, reducedMotion, resetCamer
       const delta = Math.sin(orbitTime * .65) - Math.sin(current * .65);
       orbitCamera(delta * 23, delta * 5);
     },
-    render(viewCamera, view, transitioning, left, bottom, dt) {
+    render(viewCamera, view, transitioning, left, right, bottom, dt) {
       if (!active) return;
       camera = viewCamera;
       if (mode !== view) {
@@ -574,7 +575,7 @@ function createHolographicPanel(layout, group, canvas, reducedMotion, resetCamer
       identity.hidden = !visible || transitioning;
       controls.hidden = identity.hidden || bird || lift < .97;
       frame.hidden = controls.hidden || !flat.visible || view !== 'front';
-      choreography.project(camera, canvas, bird && visible && !transitioning && lift < .035, left, bottom);
+      choreography.project(camera, canvas, bird && visible && !transitioning && lift < .035, left, right, bottom);
       if (identity.hidden) return;
       identity.style.left = left + 20 + 'px';
       controls.style.bottom = bottom + 'px';

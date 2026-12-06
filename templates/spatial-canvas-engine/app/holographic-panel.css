@@ -68,7 +68,7 @@
 
 .holographic-controls {
   position: fixed;
-  right: 24px;
+  right: calc(var(--component-details-inset) + 24px);
   z-index: 8;
   width: 236px;
   padding: 11px 12px;
@@ -131,7 +131,7 @@
 }
 
 @media (max-width: 1050px), (max-height: 730px) {
-  .holographic-controls { right: 12px; width: 196px; }
+  .holographic-controls { right: calc(var(--component-details-inset) + 12px); width: 196px; }
   .holographic-identity { top: 75px; }
 }
 

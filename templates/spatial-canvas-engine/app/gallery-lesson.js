@@ -100,11 +100,10 @@ function createGalleryLesson({layouts,cards,controls,captionsRoot,focusFront,sel
     captions.forEach(({caption})=>{caption.hidden=true;});
   }
 
-  function project({active,bird,left,top,bottom,board,project}){
+  function project({active,bird,left,right,top,bottom,board,project}){
     if(!active){hide();return false;}
     const hintText=bird?'点击底座切到平视查看':'点击底座展开图片，再点收回';
     if(hint.textContent!==hintText)hint.textContent=hintText;
-    const right=window.innerWidth;
     const anchors=bird?captions.map(({layout})=>project(layout.x,.24,layout.z+.92)):[];
     const spacing=Math.min(...anchors.slice(1).map((point,i)=>point.x-anchors[i].x));
     const columnWidth=Math.min(176,Math.floor(spacing-10));

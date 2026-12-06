@@ -1,7 +1,6 @@
 .course-toolbar .brand { flex: 0 0 auto; }
 
-.course-section-switch,
-.gallery-side-controls {
+.course-section-switch {
   display: flex;
   gap: 4px;
   padding: 3px;
@@ -11,8 +10,6 @@
 }
 
 .course-section-switch { margin-inline-end: auto; }
-.gallery-side-controls { margin: 10px 12px 0; }
-.gallery-side-controls[hidden],
 .course-directory [hidden],
 .gallery-marker[hidden],
 .gallery-caption[hidden],
@@ -21,7 +18,7 @@
 .gallery-lesson [hidden],
 .course-placeholder[hidden] { display: none; }
 
-:is(.course-section-switch, .gallery-side-controls) button {
+.course-section-switch button {
   min-height: 33px;
   padding: 0 8px;
   border: 1px solid transparent;
@@ -33,48 +30,15 @@
   white-space: nowrap;
 }
 
-.gallery-side-controls button { flex: 1; }
-
-:is(.course-section-switch, .gallery-side-controls) button[aria-pressed="true"] {
+.course-section-switch button[aria-pressed="true"] {
   border-color: var(--course-accent);
   background: var(--course-accent-soft);
   color: var(--course-ink);
 }
 
-:is(.course-section-switch, .gallery-side-controls) button:focus-visible {
+.course-section-switch button:focus-visible {
   outline: 2px solid var(--neon-focus, var(--course-accent));
   outline-offset: -2px;
-}
-
-.course-directory .gallery-detail {
-  padding: 19px 15px 23px;
-  color: var(--course-ink);
-}
-
-.gallery-detail h3 {
-  margin: 0 0 7px;
-  font-size: 18px;
-  line-height: 1.35;
-}
-
-.gallery-detail p,
-.gallery-detail dd {
-  margin: 0;
-  color: var(--course-muted);
-  font-size: 13px;
-  line-height: 1.65;
-}
-
-.gallery-detail dl { margin: 16px 0 0; }
-.gallery-detail dl div {
-  padding: 12px 0;
-  border-top: 1px solid var(--course-border);
-}
-
-.gallery-detail dt {
-  margin-bottom: 4px;
-  font-size: 13px;
-  font-weight: 750;
 }
 
 .gallery-marker {

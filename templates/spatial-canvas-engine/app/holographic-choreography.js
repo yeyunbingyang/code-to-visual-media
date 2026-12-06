@@ -184,7 +184,7 @@ function createHolographicChoreography(layout, group, items, glowMap, beltTextur
       flash.scale.setScalar(.55 + pulse * 1.35);
       flash.material.opacity = pulse * .78;
     },
-    project(camera, canvas, visible, left, bottom) {
+    project(camera, canvas, visible, left, right, bottom) {
       labels.hidden = !visible;
       if (!visible) return;
       const width = canvas.clientWidth;
@@ -202,7 +202,7 @@ function createHolographicChoreography(layout, group, items, glowMap, beltTextur
         const y = (1 - point.y) * height / 2;
         const boxWidth = Math.abs(corner.x - point.x) * width;
         label.hidden = point.z < -1 || point.z > 1 || x - boxWidth / 2 < left + 4 ||
-          x + boxWidth / 2 > width - 4 || y < 87 || y > height - bottom - 21 || boxWidth < 54;
+          x + boxWidth / 2 > right - 4 || y < 87 || y > height - bottom - 21 || boxWidth < 54;
         if (label.hidden) continue;
         label.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
         label.style.width = Math.floor(boxWidth - 10) + 'px';

@@ -103,7 +103,7 @@
 - **空间模板组件库：** [COMPONENT_LIBRARY_PLAN.md](./templates/spatial-canvas-engine/docs/COMPONENT_LIBRARY_PLAN.md)
 - **功能说明书：** [FUNCTIONS.md](./templates/spatial-canvas-engine/docs/FUNCTIONS.md)
 - **动画状态：** [ANIMATION_STATUS.md](./templates/spatial-canvas-engine/docs/ANIMATION_STATUS.md)
-- **交互式 HTML：** [index.html](./templates/spatial-canvas-engine/index.html)
+- **交互式 HTML：** [index.html](./templates/spatial-canvas-engine/index.html)\n- **P1 面板对象系统预览：** [index.html](./templates/spatial-canvas-engine/examples/panel-object-system/index.html)\n- **P1 面板对象系统说明：** [PANEL_OBJECT_SYSTEM.md](./templates/spatial-canvas-engine/docs/PANEL_OBJECT_SYSTEM.md)
 - **六种面板版式示例：** [panel-templates](./templates/spatial-canvas-engine/examples/panel-templates/)
 
 当前 Three.js 原型仍作为现行预览和回归样本；目标面板优先架构与五类组件库按阶段建设。文档会明确区分当前已实现能力与后续规划，不把概念计划标记为已完成。

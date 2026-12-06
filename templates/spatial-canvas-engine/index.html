@@ -593,7 +593,6 @@ function init(){
 
   // ---------- GROUND PANELS ----------
   const panelOutlines=[];
-  const panelGrids=[];
   function createGroundPanel(id,cx,cz,w,d,titleText,showTitle=true){
     const group=new THREE.Group();group.position.set(cx,0,cz);scene.add(group);
     const geometry=new THREE.ExtrudeGeometry(roundedShape(w,d,.22),{
@@ -605,10 +604,6 @@ function init(){
     const outline=new THREE.LineSegments(new THREE.EdgesGeometry(geometry),new THREE.LineBasicMaterial({color:0x1e3034,transparent:true,opacity:.88}));
     outline.position.copy(panel.position);group.add(outline);
     panelOutlines.push(outline.material);
-    const localGrid=new THREE.GridHelper(Math.max(w,d)-.8,Math.round(Math.max(w,d)*2),0xc1d1cc,0xe0e8e4);
-    localGrid.position.set(0,.198,0);localGrid.material.transparent=true;localGrid.material.opacity=.44;
-    localGrid.material.depthWrite=false;group.add(localGrid);
-    panelGrids.push(localGrid.material);
     if(showTitle){
       const titleTex=makeCanvasTexture((ctx,cw,ch)=>{
         ctx.clearRect(0,0,cw,ch);
@@ -1405,10 +1400,6 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     mats.panelTop.color.setHex(neon?0xd8c6e1:0xffffff);
     mats.panelSide.color.setHex(neon?0x8a6eaa:0xd5dfdc);
     for(const outline of panelOutlines)outline.color.setHex(neon?0xb967ff:0x1e3034);
-    for(const grid of panelGrids){
-      grid.color.setHex(neon?0x745b9d:0xffffff);
-      grid.opacity=neon?.27:.44;
-    }
     const routeColor=new THREE.Color(neon?0x42b4d5:0x26998e);
     axisRail.color.copy(routeColor);
     axisTick.color.setHex(neon?0x75569c:0x18292d);

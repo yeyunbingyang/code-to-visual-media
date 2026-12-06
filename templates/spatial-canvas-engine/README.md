@@ -29,6 +29,8 @@ py -m http.server 8769 --bind 127.0.0.1
 
 ## 空间动效与预览
 
+[空间模板概念图解](docs/SPATIAL_TEMPLATE_GUIDE.md)用课件实拍图说明空间画布、主线、视角、面板组件和面板内分支。
+
 [六类动画状态表](docs/ANIMATION_STATUS.md)记录每项动画的实现状态、体验入口和验收方式。
 
 [视觉组件库计划](docs/COMPONENT_LIBRARY_PLAN.md)记录五类共 20 个组件的建设范围，以及已接入主课件的组合模板。

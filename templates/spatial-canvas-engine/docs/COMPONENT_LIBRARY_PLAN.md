@@ -239,13 +239,13 @@
 
 | 项目 | 可借鉴的部分 | 不直接替代的部分 |
 |---|---|---|
-| HyperFrames | HTML/CSS/JavaScript 场景、时间定位动画、逐帧渲染 | 面板对象层级和空间导航 |
-| Remotion | 组件化画面、帧驱动动画、参数化视频合成 | 空间画布与面板连接系统 |
-| Motion Canvas | 代码编排动画、顺序与并行动作 | 五类空间模板组件库 |
-| OpenDesign | 设计规范、视觉规则和模板复用 | 空间对象与三视角运行机制 |
-| OpenMontage | 制作流程、任务编排和成片验收 | 面板对象的交互与导航 |
-| MCP for Blender | 特殊三维场景、模型、材质和镜头的 Agent 操作 | 鸟瞰优先的日常面板展示 |
-| FFmpeg | 视频编码、音频混合、字幕和成片检查 | 页面组件、空间布局和交互 |
+| [HyperFrames](https://github.com/heygen-com/hyperframes) | HTML/CSS/JavaScript 场景、时间定位动画、逐帧渲染 | 面板对象层级和空间导航 |
+| [Remotion](https://github.com/remotion-dev/remotion) | 组件化画面、帧驱动动画、参数化视频合成 | 空间画布与面板连接系统 |
+| [Motion Canvas](https://github.com/motion-canvas/motion-canvas) | 代码编排动画、顺序与并行动作 | 五类空间模板组件库 |
+| [OpenDesign](https://github.com/nexu-io/open-design) | 设计规范、视觉规则和模板复用 | 空间对象与三视角运行机制 |
+| [OpenMontage](https://github.com/OpenMontageInc/OpenMontage) | 制作流程、任务编排和成片验收 | 面板对象的交互与导航 |
+| [MCP for Blender](https://github.com/ahujasid/mcp-for-blender) | 特殊三维场景、模型、材质和镜头的 Agent 操作 | 鸟瞰优先的日常面板展示 |
+| [FFmpeg](https://github.com/FFmpeg/FFmpeg) | 视频编码、音频混合、字幕和成片检查 | 页面组件、空间布局和交互 |
 
 这些项目是不同层面的实现参考。Spatial Canvas Engine 的产品结构仍以面板对象和空间模板组件为核心；需要视频导出或复杂三维场景时，再调用相应工具链。
 

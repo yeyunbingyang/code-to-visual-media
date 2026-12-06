@@ -84,30 +84,35 @@
 
 ## 可复用模板：Spatial Canvas Engine
 
-**Spatial Canvas Engine** 是一个基于 Three.js 的交互式三维空间课件与动画叙事模板。每个内容对象是一张由多个组件组成的特殊课件讲解页，导航采用“父级内容对象 → 组件子对象 → 子对象分支”三级结构，并提供串联、分支、并联、依赖和交叉关联的三维连线示例。
+**Spatial Canvas Engine** 是面向空间课件、动画组件展示和内容讲解的空间模板。它以面板对象为主要内容单位：每个面板是一张由多个视觉组件组成的特殊课件讲解页，面板沿主线横向铺开，并可通过分支、并列、依赖和交叉引用建立联系。
+
+### 产品方向
+
+- 默认鸟瞰，面板像 PPT 一样水平铺开，便于总览和顺序讲解。
+- 只保留鸟瞰、地面 45°、平视三个固定视角；地面用于特殊空间展示，平视最少使用。
+- 一级导航是面板对象，组件及其讲解分支作为下级导航。
+- 空间模板组件库分为五类、共 20 个组件：空间布局、信息表达、媒体展示、结构与数据、辅助展示。
+- 动画是组件和面板的行为层；面板版式是多个组件的组合方式，二者都不与组件类别混为一谈。
+- 观看和讲解优先，不默认建设复杂场景编辑器或数据驱动的自动页面生成系统。
+
+### 文档与预览入口
 
 - **在线源码入口：** [templates/spatial-canvas-engine](./templates/spatial-canvas-engine/)
-- **课件主说明：** [README.md](./templates/spatial-canvas-engine/README.md)
+- **课件说明：** [README.md](./templates/spatial-canvas-engine/README.md)
+- **目标架构：** [ARCHITECTURE.md](./templates/spatial-canvas-engine/docs/ARCHITECTURE.md)
+- **空间模板组件库：** [COMPONENT_LIBRARY_PLAN.md](./templates/spatial-canvas-engine/docs/COMPONENT_LIBRARY_PLAN.md)
 - **功能说明书：** [FUNCTIONS.md](./templates/spatial-canvas-engine/docs/FUNCTIONS.md)
+- **动画状态：** [ANIMATION_STATUS.md](./templates/spatial-canvas-engine/docs/ANIMATION_STATUS.md)
 - **交互式 HTML：** [index.html](./templates/spatial-canvas-engine/index.html)
-- **Windows 启动脚本：** [start.bat](./templates/spatial-canvas-engine/scripts/start.bat)
+- **六种面板版式示例：** [panel-templates](./templates/spatial-canvas-engine/examples/panel-templates/)
+
+当前 Three.js 原型仍作为现行预览和回归样本；目标面板优先架构与五类组件库按阶段建设。文档会明确区分当前已实现能力与后续规划，不把概念计划标记为已完成。
 
 ### 本地预览
 
 1. 克隆仓库。
-2. 进入 `templates/spatial-canvas-engine`。
-3. Windows 双击运行 `scripts/start.bat`，或在当前课件目录执行 `py -m http.server 8769 --bind 127.0.0.1`。
-4. 浏览器访问 `http://127.0.0.1:8769/`。
+2. 进入 templates/spatial-canvas-engine。
+3. Windows 双击运行 scripts/start.bat，或在当前课件目录执行 py -m http.server 8769 --bind 127.0.0.1。
+4. 浏览器访问 http://127.0.0.1:8769/。
 
-模板通过 jsDelivr CDN 加载 Three.js，首次预览需要网络连接。详细概念、交互规则、技术结构和当前功能边界见模板功能说明书。
-
-
-### V8.1.1 内容对象与关系讲解完善
-
-模板导航采用三级内容对象结构：父级内容对象（特殊课件讲解页）→ 组件子对象 → 子对象分支。子对象分支可独立展开 / 收起；右侧同步展示当前对象讲解，底部导航随层级切换同级入口。
-
-完善五种三维关系示例：串联与分支使用方向箭头，并联展示两条独立同级路径，依赖和交叉引用使用无箭头虚线。增加连线图例，并将自由浏览与章节讲解拆分为两个独立模式。
-
-- [内容对象模板](./templates/spatial-canvas-engine/)
-- [交互式 HTML](./templates/spatial-canvas-engine/index.html)
-- [功能说明书](./templates/spatial-canvas-engine/docs/FUNCTIONS.md)
+模板通过 jsDelivr CDN 加载 Three.js，首次预览需要网络连接。

@@ -130,23 +130,9 @@ body[data-course-mode="immersive"] :is(.hint, .toast) {
 
 .course-view-tools #exitImmersive {
   position: absolute;
-  top: 100%;
+  top: calc(100% + 3px);
   right: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-
-@media (hover: hover) {
-  .course-view-tools:hover #exitImmersive {
-    opacity: 1;
-    pointer-events: auto;
-  }
-}
-
-.course-view-tools :is(#exitImmersive:focus-visible),
-.course-view-tools.show-exit #exitImmersive {
-  opacity: 1;
-  pointer-events: auto;
+  border-color: #7c9d90;
 }
 
 #exitImmersive kbd {

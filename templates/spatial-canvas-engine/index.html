@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Spatial Canvas Engine · V8.4.0</title>
+<script>
+  try {
+    if(localStorage.getItem('spatial-course-style')==='classic')document.documentElement.dataset.courseStyle='classic';
+  } catch {}
+</script>
 <style>
 :root{
   --ink:#1c3034;--muted:#718589;--teal:#218f80;--teal2:#43b5a3;
@@ -167,6 +172,7 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
 <link rel="stylesheet" href="./app/multimedia-panel.css">
 <link rel="stylesheet" href="./app/panel-composition.css">
 <link rel="stylesheet" href="./app/course-navigation.css">
+<link rel="stylesheet" href="./app/course-neon.css">
 </head>
 <body data-course-mode="browse">
 <div id="stage" aria-label="三维空间画布"></div>
@@ -188,7 +194,8 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
     <button class="tool-btn" popovertarget="groundSettings">场景设置</button>
     <fieldset popover id="groundSettings">
       <legend>场景设置</legend>
-      <label>场景风格<select id="groundTheme"><option value="light">浅色</option><option value="dark">暗色</option></select></label>
+      <label>界面风格<select id="courseStyle"><option value="neon">霓虹</option><option value="classic">清润</option></select></label>
+      <label>地面风格<select id="groundTheme"><option value="auto">跟随界面</option><option value="light">浅色</option><option value="dark">暗色</option></select></label>
       <label>显示网格<input id="groundVisible" type="checkbox" checked></label>
       <label>网格强度 <input id="groundStrength" type="range" min="0" max="100" value="80"></label>
       <label>网格间距<select id="groundSpacing"><option value="0.5">紧密</option><option value="1" selected>标准</option><option value="2">宽松</option></select></label>
@@ -285,7 +292,7 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
     <button type="button" data-mode="ground" aria-pressed="false" aria-keyshortcuts="2">地面</button>
     <button type="button" data-mode="front" aria-pressed="false" aria-keyshortcuts="1">平视</button>
   </div>
-  <button type="button" id="exitImmersive" hidden>退出沉浸 <kbd>Esc</kbd></button>
+  <button type="button" id="exitImmersive" aria-keyshortcuts="Escape" hidden>退出沉浸 <kbd>Esc</kbd></button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -464,12 +471,15 @@ function init(){
 
   const groundStyles={
     light:{sky:0xeaf1ef,floor:0xf5f8f6,major:0x416a67,minor:0x77948d},
-    dark:{sky:0x15242d,floor:0x17282f,major:0x8bbdbd,minor:0x587b81}
+    dark:{sky:0x15242d,floor:0x17282f,major:0x8bbdbd,minor:0x587b81},
+    neon:{sky:0x10071f,floor:0x150a29,major:0x456489,minor:0x42275f}
   };
   const groundControls=document.getElementById('groundSettings');
   const relationControls=document.getElementById('relationControls');
   const relationControlsToggle=document.getElementById('relationControlsToggle');
   const theme=document.getElementById('groundTheme');
+  const courseStyle=document.getElementById('courseStyle');
+  courseStyle.value=document.documentElement.dataset.courseStyle==='classic'?'classic':'neon';
   const visible=document.getElementById('groundVisible');
   const strength=document.getElementById('groundStrength');
   const spacing=document.getElementById('groundSpacing');
@@ -488,8 +498,9 @@ function init(){
   const minorLines=groundLines(180,.008);
   const majorLines=groundLines(36,.012);
   function updateGround(){
-    const style=groundStyles[theme.value];
-    document.body.dataset.groundTheme=theme.value;
+    const groundTheme=theme.value==='auto'?(courseStyle.value==='neon'?'neon':'light'):theme.value;
+    const style=groundStyles[groundTheme];
+    document.body.dataset.groundTheme=groundTheme;
     scene.background.setHex(style.sky);
     scene.fog.color.copy(scene.background);
     mats.floor.color.setHex(style.floor);
@@ -501,7 +512,9 @@ function init(){
     gridGroup.scale.set(Number(spacing.value),1,Number(spacing.value));
     strength.disabled=spacing.disabled=!visible.checked;
   }
-  groundControls.addEventListener('input',updateGround);
+  groundControls.addEventListener('input',event=>{
+    if(event.target!==courseStyle)updateGround();
+  });
   updateGround();
 
   // ---------- HELPERS ----------
@@ -579,6 +592,8 @@ function init(){
   }
 
   // ---------- GROUND PANELS ----------
+  const panelOutlines=[];
+  const panelGrids=[];
   function createGroundPanel(id,cx,cz,w,d,titleText,showTitle=true){
     const group=new THREE.Group();group.position.set(cx,0,cz);scene.add(group);
     const geometry=new THREE.ExtrudeGeometry(roundedShape(w,d,.22),{
@@ -589,9 +604,11 @@ function init(){
     panel.position.y=.015;panel.castShadow=true;panel.receiveShadow=true;group.add(panel);
     const outline=new THREE.LineSegments(new THREE.EdgesGeometry(geometry),new THREE.LineBasicMaterial({color:0x1e3034,transparent:true,opacity:.88}));
     outline.position.copy(panel.position);group.add(outline);
+    panelOutlines.push(outline.material);
     const localGrid=new THREE.GridHelper(Math.max(w,d)-.8,Math.round(Math.max(w,d)*2),0xc1d1cc,0xe0e8e4);
     localGrid.position.set(0,.198,0);localGrid.material.transparent=true;localGrid.material.opacity=.44;
     localGrid.material.depthWrite=false;group.add(localGrid);
+    panelGrids.push(localGrid.material);
     if(showTitle){
       const titleTex=makeCanvasTexture((ctx,cw,ch)=>{
         ctx.clearRect(0,0,cw,ch);
@@ -644,15 +661,17 @@ function init(){
   // ---------- CHAPTER AXIS ----------
   const axisLayout=SCENE_LAYOUT.chapterAxis;
   const axisGroup=new THREE.Group();scene.add(axisGroup);
+  const axisRail=mats.teal.clone();
+  const axisTick=mats.ink.clone();
   const axisStart=Math.min(axisLayout.startX,mainlinePanels[0]?.x??axisLayout.startX);
   const axisEnd=Math.max(axisLayout.endX,(mainlinePanels.at(-1)?.x??axisLayout.endX)+1.8);
-  addCylinderBetween(axisGroup,[axisStart,axisLayout.lineY,axisLayout.z],[axisEnd,axisLayout.lineY,axisLayout.z],.035,mats.teal,12);
+  addCylinderBetween(axisGroup,[axisStart,axisLayout.lineY,axisLayout.z],[axisEnd,axisLayout.lineY,axisLayout.z],.035,axisRail,12);
   const mainlineNodes=mainline.map(({parent,layout})=>{
     const x=layout.x;
     const node=new THREE.Mesh(new THREE.SphereGeometry(.095,18,14),new THREE.MeshStandardMaterial({color:0x26383b,roughness:.48,metalness:.02}));
     node.position.set(x,axisLayout.nodeY,axisLayout.z);node.castShadow=true;axisGroup.add(node);
-    const tick=addCylinderBetween(axisGroup,[x,axisLayout.lineY,axisLayout.z],[x,axisLayout.lineY,layout.z-layout.depth/2],.018,mats.ink,8);
-    const label=makeSprite(parent.label,[x,axisLayout.labelY,axisLayout.z+axisLayout.labelZOffset],{w:3.5,h:.55,fontSize:78,color:'#37534d',texW:1000,texH:180});
+    const tick=addCylinderBetween(axisGroup,[x,axisLayout.lineY,axisLayout.z],[x,axisLayout.lineY,layout.z-layout.depth/2],.018,axisTick,8);
+    const label=makeSprite(parent.label,[x,axisLayout.labelY,axisLayout.z+axisLayout.labelZOffset],{w:3.5,h:.55,fontSize:78,color:'#ffffff',texW:1000,texH:180});
     axisGroup.add(label);
     return {id:parent.id,node,tick,label};
   });
@@ -662,9 +681,9 @@ function init(){
     base.castShadow=true;addOutline(base,0x52676a,.6);
     const arrow=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(-.16,.25,.02),.34,0x26998e,.16,.12);
     g.add(arrow);
-    return g;
+    return arrow;
   }
-  arrowBlock(axisStart);arrowBlock(axisEnd);
+  const axisArrows=[arrowBlock(axisStart),arrowBlock(axisEnd)];
   addPick(axisGroup,'axis','chapterAxis','章节主轴','贴近地面的章节路线，节点、连接线和箭头方块共享世界坐标。');
   for(const {id,node,tick,label} of mainlineNodes){
     const pick={type:'mainline',id};
@@ -1122,7 +1141,6 @@ function init(){
   const hideCourseDock=document.getElementById('hideCourseDock');
   const enterImmersive=document.getElementById('enterImmersive');
   const exitImmersive=document.getElementById('exitImmersive');
-  const courseViewTools=document.getElementById('courseViewTools');
   let activeContentParent=INITIAL_STATE.activeContentParent||CONTENT_OBJECTS[0].id;
   let activeContentChild=INITIAL_STATE.activeContentChild||null;
   let activeContentBranch=INITIAL_STATE.activeContentBranch||null;
@@ -1371,16 +1389,41 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     current?.scrollIntoView({block:'nearest',inline:'nearest'});
   }
 
+  function updateSceneNavigation(){
+    const neon=courseStyle.value==='neon';
+    for(const {id,node} of mainlineNodes){
+      const active=id===activeContentParent;
+      node.scale.setScalar(active?1.75:1);
+      node.material.color.setHex(neon?(active?0xff71ce:0x7293b7):(active?0x218f80:0x26383b));
+    }
+  }
+
+  function applyCourseStyle(){
+    const neon=courseStyle.value==='neon';
+    document.documentElement.dataset.courseStyle=courseStyle.value;
+    updateGround();
+    mats.panelTop.color.setHex(neon?0xd8c6e1:0xffffff);
+    mats.panelSide.color.setHex(neon?0x8a6eaa:0xd5dfdc);
+    for(const outline of panelOutlines)outline.color.setHex(neon?0xb967ff:0x1e3034);
+    for(const grid of panelGrids){
+      grid.color.setHex(neon?0x745b9d:0xffffff);
+      grid.opacity=neon?.27:.44;
+    }
+    const routeColor=new THREE.Color(neon?0x42b4d5:0x26998e);
+    axisRail.color.copy(routeColor);
+    axisTick.color.setHex(neon?0x75569c:0x18292d);
+    mainlineMaterial.color.setHex(neon?0x5791b8:0x588f80);
+    for(const arrow of axisArrows)arrow.setColor(routeColor);
+    for(const {label} of mainlineNodes)label.material.color.setHex(neon?0xc3e9fc:0x37534d);
+    updateSceneNavigation();
+  }
+
   function updateNavigationActive(){
     const colorActive=activeContentParent===colorNavParent?.id;
     colorZoom.keepFor(colorActive?activeContentChild:null);
     if(!colorActive)stopColorSignal();
     colorNavigation?.select(colorActive?activeContentChild:null);
-    for(const {id,node} of mainlineNodes){
-      const active=id===activeContentParent;
-      node.scale.setScalar(active?1.75:1);
-      node.material.color.setHex(active?0x218f80:0x26383b);
-    }
+    updateSceneNavigation();
     document.querySelectorAll('[data-content-parent],[data-content-child],[data-content-branch]').forEach(button=>{
       const {contentParent,contentChild,contentBranch}=button.dataset;
       const active=contentParent===activeContentParent&&!button.classList.contains('course-overview')||
@@ -1715,7 +1758,6 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     if(!['browse','page'].includes(mode))return;
     courseMode=mode==='page'?'course':'browse';
     immersiveDockOpen=false;
-    courseViewTools.classList.remove('show-exit');
     syncCourseChrome();
     updateNavigationActive();
     scrollDirectoryToCurrent();
@@ -1953,11 +1995,13 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   exitImmersive.addEventListener('click',()=>setImmersive(false));
   showCourseDock.addEventListener('click',()=>setImmersiveDock(true));
   hideCourseDock.addEventListener('click',()=>setImmersiveDock(false));
-  courseViewTools.addEventListener('pointerdown',event=>{
-    if(courseMode==='immersive'&&event.pointerType==='touch')courseViewTools.classList.add('show-exit');
-  });
-  document.addEventListener('pointerdown',event=>{
-    if(!courseViewTools.contains(event.target))courseViewTools.classList.remove('show-exit');
+  courseStyle.addEventListener('change',()=>{
+    applyCourseStyle();
+    try {
+      localStorage.setItem('spatial-course-style',courseStyle.value);
+    } catch {
+      // 存储不可用时，本次打开仍可切换风格。
+    }
   });
   document.getElementById('leftNavContent').addEventListener('click',event=>{
     const target=event.target.closest('button');
@@ -2143,6 +2187,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   setRelationExample(null);
   renderContentNavigation();
   setModeButtons(initialPose.mode);
+  applyCourseStyle();
   setStoryMode(INITIAL_STATE.storyMode||'browse');
   loading.style.display='none';
   showToast('V8.4.0 数据驱动空间课件已就绪');

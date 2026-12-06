@@ -772,7 +772,7 @@ async function loadMotionLibrary(){
     })));
   }catch(err){
     setStatus('模型清单读取失败（models/catalog.json）：'+
-      (err?.message||String(err))+'。请用启动脚本打开。','err');
+      (err?.message||String(err))+'。请检查清单，并通过本地 HTTP 服务打开页面。','err');
   }
 })();
 </script>

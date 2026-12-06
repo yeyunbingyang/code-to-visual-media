@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模型预览</title>
+<style>
+:root{color-scheme:dark;--bg:#080d17;--panel:#101a2b;--panel2:#16243a;--line:#2b405e;--text:#edf5ff;--muted:#93a8c4;--cyan:#76d8e8;--violet:#9a8cff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 72% 0%,#1a2d48 0%,#0b1220 38%,#080c15 100%);color:var(--text);font:14px/1.5 Inter,"Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+.app{display:grid;grid-template-columns:320px minmax(0,1fr);min-height:100vh}
+aside{padding:20px;border-right:1px solid var(--line);background:rgba(8,13,24,.82);backdrop-filter:blur(16px);display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 0 8px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#54d7e5,#8579ff);display:grid;place-items:center;color:#07111d;font-weight:900;font-size:18px}
+h1{font-size:17px;margin:0;letter-spacing:.04em}.sub{color:var(--muted);font-size:12px}
+.section{border:1px solid var(--line);background:linear-gradient(180deg,rgba(23,35,56,.92),rgba(15,24,40,.88));border-radius:14px;padding:13px}
+.section h2{font-size:11px;letter-spacing:.13em;color:#a9bedb;margin:0 0 10px}
+button,select{font:inherit}
+button{border:1px solid #344b6d;background:#1a2a42;color:var(--text);border-radius:9px;padding:9px 12px;cursor:pointer;transition:.18s ease}
+button:hover{border-color:var(--cyan);background:#203650}
+button.primary{background:linear-gradient(120deg,#24556b,#403b78);border-color:#75d9e8}
+button:disabled{opacity:.4;cursor:not-allowed}
+select{width:100%;background:#0d1727;color:var(--text);border:1px solid #344b6d;border-radius:9px;padding:10px;outline:none}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.small{font-size:12px;color:var(--muted)}
+.status{padding:10px 11px;border-radius:9px;background:#0b1524;border:1px solid #253a56;color:#a9c2df;font-size:12px;min-height:42px;overflow-wrap:anywhere}
+.status.ok{border-color:#28675d;color:#9de4ce}.status.err{border-color:#8d4852;color:#ffb8c0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:#0b1524;border:1px solid #253a56;border-radius:9px;padding:9px}
+.stat b{display:block;font-size:18px;color:#eafaff}.stat span{font-size:11px;color:var(--muted)}
+.camera-row{display:flex;gap:7px}.camera-row button{flex:1;padding:8px 5px}
+.camera-row button.active{background:linear-gradient(120deg,#24556b,#403b78);border-color:#75d9e8}
+.morphbox{display:flex;flex-direction:column;gap:8px}
+input[type=range]{width:100%;accent-color:var(--cyan)}
+main{position:relative;min-width:0;min-height:100vh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 20px;border-bottom:1px solid rgba(58,79,111,.5);background:rgba(9,14,25,.42)}
+.topbar strong{font-size:13px;letter-spacing:.08em}
+.pills{display:flex;gap:7px;flex-wrap:wrap}.pill{border:1px solid #31425e;border-radius:999px;padding:4px 9px;color:#b4c6df;font-size:11px}
+.viewport{position:relative;flex:1;min-height:540px;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:26px;pointer-events:none}
+.emptycard{max-width:490px;padding:26px;border:1px solid #304562;border-radius:18px;background:rgba(12,21,36,.88);box-shadow:0 24px 80px #0008;pointer-events:auto}
+.emptycard h2{margin:0 0 8px;font-size:20px}.emptycard p{margin:7px 0;color:var(--muted)}
+.emptycard button{margin-top:12px}
+.footer{padding:9px 20px;color:#7186a4;font-size:11px;border-top:1px solid rgba(58,79,111,.45);background:rgba(8,13,24,.5)}
+.morph-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+@media(max-width:850px){.app{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}main{min-height:65vh}.viewport{min-height:60vh}.topbar{align-items:flex-start;flex-direction:column}}
+#editBones{width:100%;margin-top:8px}
+#boneEditor:not([hidden]){display:grid;gap:9px;margin-top:12px}
+#boneEditor label{display:grid;gap:4px;color:var(--muted);font-size:12px}
+.bone-axes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.bone-frame{display:grid;grid-template-columns:auto 75px 1fr;align-items:center;gap:8px}
+#boneEditor input[type=number]{width:100%;min-width:0;padding:7px 5px;border:1px solid #344b6d;border-radius:7px;background:#0d1727;color:var(--text);font:inherit}
+#boneEditor :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#boneEditor p,#boneTimeline{margin:0}
+@media(min-width:851px){.app{height:100dvh;min-height:0}aside{overflow:auto;min-height:0}main,.viewport{min-height:0}}
+.face-window{position:absolute;z-index:1;top:14px;right:14px;width:clamp(174px,30%,284px);border:1px solid #46627f;border-radius:10px;overflow:hidden}
+.face-window[hidden]{display:none}
+.face-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 4px 10px;background:#101a2b;font-size:13px}
+.face-header button{font-size:12px;padding:4px 9px}
+.face-image{aspect-ratio:5/4;background:transparent;pointer-events:none;position:relative}
+@media(max-width:850px){.face-window{top:8px;right:8px;width:clamp(130px,37%,220px)}}
+.morph-search{width:100%;font:inherit;color:var(--text);background:#0d1727;border:1px solid #344b6d;border-radius:8px;padding:8px 9px}
+.morph-list{max-height:156px;overflow:auto;display:grid;gap:2px;padding:3px;background:#0d1727;border:1px solid #344b6d;border-radius:8px}
+.morph-list button{text-align:left;padding:6px 8px;border-color:transparent;border-radius:5px;background:transparent;min-height:30px}
+.morph-list button:hover,.morph-list button:focus-visible{background:#203650;border-color:#76d8e8}
+.morph-list button[aria-pressed="true"]{background:#24445a;border-color:#548ba4}
+.morph-list p{margin:5px 8px}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><div class="logo">3D</div><div><h1>模型预览</h1><div class="sub">MMD / PMX · 本地模型库</div></div></div>
+
+  <section class="section">
+    <h2>01 / 角色与版本</h2>
+    <select id="modelSelect" disabled><option>正在读取模型库</option></select>
+    <div id="status" class="status" role="status" style="margin-top:9px">正在读取本地模型库…</div>
+  </section>
+
+  <section class="section">
+    <h2>02 / 摄像机视角</h2>
+    <div class="camera-row">
+      <button class="camera active" data-view="front">平视</button>
+      <button class="camera" data-view="ground">地面</button>
+      <button class="camera" data-view="top">鸟瞰</button>
+    </div>
+    <button id="resetBtn" disabled style="margin-top:9px">重置视图</button>
+    <p class="small" style="margin:9px 0 0">左键拖动旋转，右键拖动平移，滚轮缩放。</p>
+  </section>
+
+  <section class="section">
+    <h2>03 / 动作</h2>
+    <select id="motionSelect" aria-label="通用动作" disabled><option>正在读取动作库</option></select>
+    <p id="motionStatus" class="small" role="status">载入角色后显示可用动作。</p>
+    <div class="row">
+      <button id="playMotion" disabled>播放</button>
+      <button id="restartMotion" disabled>重播</button>
+    </div>
+    <button id="editBones" type="button" aria-controls="boneEditor" aria-expanded="false" disabled>编辑骨骼</button>
+    <div id="boneEditor" hidden>
+      <p class="small">点选视口中的关节，拖动旋转环调整姿势。</p>
+      <label>骨骼<select id="boneSelect"></select></label>
+      <div class="bone-axes">
+        <label>X 旋转（°）<input id="boneX" type="number" step="1" min="-180" max="180"></label>
+        <label>Y 旋转（°）<input id="boneY" type="number" step="1" min="-180" max="180"></label>
+        <label>Z 旋转（°）<input id="boneZ" type="number" step="1" min="-180" max="180"></label>
+      </div>
+      <div class="bone-frame">
+        <label for="boneFrame">当前帧</label>
+        <input id="boneFrame" type="number" value="0" min="0" max="18000" step="1">
+        <span class="small">30 帧/秒</span>
+      </div>
+      <input id="boneTimeline" type="range" aria-label="浏览关键帧时间轴" min="0" max="150" value="0">
+      <label>所选骨骼的关键帧<select id="boneKeys"></select></label>
+      <p id="boneStatus" role="status" class="small"></p>
+      <div class="row"><button id="saveBoneFrame">记录整帧</button><button id="deleteBoneFrame">删除骨骼帧</button></div>
+      <div class="row"><button id="previewBoneMotion">预览</button><button id="exportBoneMotion">导出 VMD</button></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>04 / 表情预览</h2>
+    <div id="morphControls" class="morphbox small">载入角色后显示表情控制。</div>
+  </section>
+
+  <section class="section">
+    <h2>05 / 模型结构</h2>
+    <div class="stats">
+      <div class="stat"><b id="vertices">—</b><span>顶点数</span></div>
+      <div class="stat"><b id="bones">—</b><span>骨骼数</span></div>
+      <div class="stat"><b id="materials">—</b><span>材质数</span></div>
+      <div class="stat"><b id="morphs">—</b><span>表情 Morph</span></div>
+    </div>
+    <p class="small" id="modelName" style="margin:9px 0 0">尚未载入模型</p>
+  </section>
+
+
+</aside>
+
+<main>
+  <div class="topbar">
+    <strong>模型视口</strong>
+    <div class="pills"><span class="pill">PMX 2.0</span><span class="pill" id="catalogCount">V0.5</span><span class="pill">本地处理</span></div>
+  </div>
+  <div id="viewport" class="viewport">
+    <section id="faceWindow" class="face-window" aria-label="表情特写" hidden>
+      <div class="face-header"><strong>表情特写</strong><button id="closeFace" type="button">关闭</button></div>
+      <div id="faceImage" class="face-image" aria-hidden="true"></div>
+    </section>
+    <div id="empty" class="empty">
+      <div class="emptycard">
+        <h2>本地模型库</h2>
+        <p>正在读取模型。请在左侧查看载入状态。</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer">Three.js + MMDLoader · 渲染依赖通过 CDN 加载，模型资源在本机读取。</div>
+</main>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { MMDLoader } from 'three/addons/loaders/MMDLoader.js';
+import { MMDAnimationHelper } from 'three/addons/animation/MMDAnimationHelper.js';
+import { createBoneEditor } from './bone-editor.js';
+
+const $ = id => document.getElementById(id);
+const viewport = $('viewport');
+const faceWindow = $('faceWindow');
+const faceImage = $('faceImage');
+const faceCamera = new THREE.OrthographicCamera();
+const faceTarget = new THREE.Vector3();
+const faceForward = new THREE.Vector3();
+const faceRotation = new THREE.Quaternion();
+let faceRig = null;
+let faceOpen = false;
+let faceHover = false;
+const statusEl = $('status');
+const modelSelect = $('modelSelect');
+const resetBtn = $('resetBtn');
+const empty = $('empty');
+const motionSelect = $('motionSelect');
+const motionStatus = $('motionStatus');
+const playMotion = $('playMotion');
+const restartMotion = $('restartMotion');
+const motionHelper = new MMDAnimationHelper({sync:false,pmxAnimation:true});
+const clock = new THREE.Clock();
+let currentMotion = null;
+let motions = [];
+let motionRevision = 0;
+let motionLibraryError = '';
+let motionAction = null;
+
+let currentMesh = null;
+let currentHeight = 18;
+let currentCenter = new THREE.Vector3(0,9,0);
+let catalog = [];
+let loadQueue = Promise.resolve();
+let loadRevision = 0;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1422);
+scene.fog = new THREE.Fog(0x0b1422,60,220);
+
+const camera = new THREE.PerspectiveCamera(34,1,0.01,3000);
+camera.position.set(0,9,-48);
+
+const renderer = new THREE.WebGLRenderer({antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+viewport.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera,renderer.domElement);
+controls.enableRotate = true;
+controls.enablePan = true;
+controls.enableZoom = true;
+controls.screenSpacePanning = true;
+controls.mouseButtons = {LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};
+controls.minDistance = 0.2;
+controls.maxDistance = 1200;
+controls.enableDamping = true;
+controls.dampingFactor = 0.075;
+
+scene.add(new THREE.HemisphereLight(0xd8edff,0x28354a,2.15));
+const keyLight = new THREE.DirectionalLight(0xffffff,2.0);
+keyLight.position.set(-8,22,-25); keyLight.castShadow=true; scene.add(keyLight);
+const fillLight = new THREE.DirectionalLight(0x91aaff,0.9);
+fillLight.position.set(18,12,18); scene.add(fillLight);
+const rimLight = new THREE.DirectionalLight(0x8ce8ff,0.45);
+rimLight.position.set(-14,16,24); scene.add(rimLight);
+
+const grid = new THREE.GridHelper(90,45,0x3c5b78,0x23364d);
+grid.position.y=0; scene.add(grid);
+
+const boneEditor=createBoneEditor(scene,camera,renderer.domElement,controls,editing=>{
+  setMotion(editing?null:motions[Number(motionSelect.value)]??null,
+    editing?'正在编辑骨骼。':motionLibraryError||undefined);
+});
+
+function setStatus(message,kind=''){
+  statusEl.textContent=message;
+  statusEl.className='status'+(kind?' '+kind:'');
+}
+function clearModel(){
+  faceRig=null;
+  faceHover=false;
+  syncFaceWindow();
+  if(currentMesh){
+    clearMotion();
+    scene.remove(currentMesh);
+    currentMesh.traverse(o=>{
+      if(o.geometry)o.geometry.dispose();
+      if(o.material){
+        const mats=Array.isArray(o.material)?o.material:[o.material];
+        for(const m of mats){
+          for(const v of Object.values(m)) if(v&&v.isTexture)v.dispose();
+          m.dispose();
+        }
+      }
+    });
+    currentMesh=null;
+  }
+}
+function modelUrl(path){
+  return './models/'+path.split('/').map(encodeURIComponent).join('/');
+}
+
+function selectModel(index){
+  const item=catalog[index];
+  if(!item)return;
+  const revision=++loadRevision;
+  boneEditor.setModel(null);
+  setMotion(null,'正在载入角色…');
+  setStatus('正在载入 '+item.label+'…');
+  loadQueue=loadQueue.then(()=>{
+    if(revision===loadRevision)return loadModel(item,revision);
+  });
+  return loadQueue;
+}
+
+async function loadModel(item,revision){
+  const isCurrent=()=>revision===loadRevision;
+  try{
+    clearModel();
+    empty.style.display='';
+    resetBtn.disabled=true;
+    const manager=new THREE.LoadingManager();
+    let failedResource='';
+    let ready=false;
+    let finished=false;
+    function updateLoadStatus(){
+      if(!isCurrent()||!ready)return;
+      if(failedResource){
+        let path=failedResource;
+        try{path=decodeURIComponent(path)}catch{}
+        setStatus(item.label+' 的贴图读取失败：'+path,'err');
+      }else if(finished){
+        setStatus(item.label+' 已载入，模型与贴图读取完成。','ok');
+      }
+    }
+    manager.onLoad=()=>{finished=true;updateLoadStatus()};
+    manager.onError=url=>{failedResource=url;updateLoadStatus()};
+    const loader=new MMDLoader(manager);
+    const url=modelUrl(item.pmx);
+    if(!isCurrent())return;
+    const mesh=await new Promise((resolve,reject)=>{
+      loader.load(url,resolve,undefined,reject);
+    });
+    if(!isCurrent()){
+      currentMesh=mesh;
+      clearModel();
+      return;
+    }
+    if(!mesh || !mesh.isObject3D){
+      throw new Error('MMDLoader 未返回有效模型对象。请检查 PMX 文件或浏览器控制台。');
+    }
+    mesh.frustumCulled=false;
+    mesh.castShadow=true;
+    mesh.receiveShadow=true;
+    scene.add(mesh);
+    mesh.updateMatrixWorld(true);
+    const box=new THREE.Box3().setFromObject(mesh);
+    if(!Number.isFinite(box.min.y)||!Number.isFinite(box.max.y))throw new Error('无法计算模型边界，请检查 PMX 文件。');
+    const center=box.getCenter(new THREE.Vector3());
+    const height=Math.max(box.max.y-box.min.y,1);
+    mesh.position.x-=center.x;
+    mesh.position.z-=center.z;
+    mesh.position.y-=box.min.y;
+    mesh.updateMatrixWorld(true);
+    currentMesh=mesh;
+    currentHeight=height;
+    currentCenter.set(0,height*0.5,0);
+    grid.scale.setScalar(Math.max(0.6,height/18));
+    updateStats(mesh,item);
+    configureFaceCamera(mesh,height);
+    buildMorphControls(mesh);
+    syncFaceWindow();
+    empty.style.display='none';
+    setCamera('front');
+    resetBtn.disabled=false;
+    setMotion(motions[Number(motionSelect.value)]??null,motionLibraryError||undefined);
+    boneEditor.setModel(mesh,item.pmx);
+    ready=true;
+    setStatus(item.label+' 已载入，正在读取贴图…','ok');
+    updateLoadStatus();
+  }catch(err){
+    console.error(err);
+    if(isCurrent()){
+      setStatus('载入失败：'+item.pmx+'。'+(err?.message||String(err)),'err');
+      setMotion(null,'角色载入失败。');
+    }
+  }
+}
+
+function clearMotion(){
+  if(!motionAction)return;
+  motionAction.stop();
+  motionHelper.remove(currentMesh);
+  currentMesh.pose();
+  currentMesh.updateMatrixWorld(true);
+  motionAction=null;
+}
+
+function setMotion(motion,message){
+  ++motionRevision;
+  clearMotion();
+  currentMotion=motion;
+  motionSelect.disabled=!motion;
+  playMotion.textContent='播放';
+  playMotion.disabled=!motion;
+  restartMotion.disabled=true;
+  motionStatus.textContent=message??(motion?.name||'暂无通用动作。');
+}
+
+async function toggleMotion(){
+  const mesh=currentMesh;
+  const motion=currentMotion;
+  const revision=motionRevision;
+  if(!mesh||!motion)return;
+  if(motionAction){
+    if(motionAction.paused&&motionAction.time>=motionAction.getClip().duration){
+      restartCurrentMotion();
+    }else{
+      motionAction.paused=!motionAction.paused;
+      playMotion.textContent=motionAction.paused?'继续':'暂停';
+    }
+    return;
+  }
+  playMotion.disabled=true;
+  motionStatus.textContent='正在读取 '+motion.name+'…';
+  try{
+    const url=modelUrl(motion.vmd);
+    const loader=new MMDLoader();
+    const clip=await new Promise((resolve,reject)=>loader.loadAnimation(url,mesh,resolve,undefined,reject));
+    if(revision!==motionRevision||mesh!==currentMesh)return;
+    if(!clip.tracks.length||!(clip.duration>0))throw new Error('动作没有可用于此模型的关键帧');
+    scaleStepTranslations(clip,mesh,motion.legLength);
+    motionHelper.add(mesh,{animation:clip,physics:false});
+    const mixer=motionHelper.objects.get(mesh).mixer;
+    motionAction=mixer.clipAction(clip).setLoop(THREE.LoopOnce,1);
+    motionAction.clampWhenFinished=true;
+    mixer.addEventListener('finished',()=>{playMotion.textContent='播放'});
+    motionStatus.textContent=motion.name;
+    restartMotion.disabled=false;
+    restartCurrentMotion();
+  }catch(error){
+    if(revision!==motionRevision)return;
+    motionStatus.textContent='动作读取失败：'+motion.vmd+'。'+(error?.message||error?.type||String(error));
+  }finally{
+    if(revision===motionRevision)playMotion.disabled=false;
+  }
+}
+
+function scaleStepTranslations(clip,mesh,referenceLength){
+  if(!referenceLength)return;
+  const knee=mesh.skeleton.getBoneByName('右ひざ');
+  const ankle=mesh.skeleton.getBoneByName('右足首');
+  if(!knee||!ankle)return;
+  const scale=(knee.position.length()+ankle.position.length())/referenceLength;
+  for(const track of clip.tracks){
+    const match=/^\.bones\[(.+)\]\.position$/.exec(track.name);
+    if(!match)continue;
+    const rest=mesh.skeleton.getBoneByName(match[1]).position.toArray();
+    for(let index=0;index<track.values.length;index++){
+      const axis=index%3;
+      track.values[index]=rest[axis]+(track.values[index]-rest[axis])*scale;
+    }
+  }
+}
+
+function restartCurrentMotion(){
+  if(!motionAction||!currentMotion)return;
+  motionAction.reset().play();
+  motionHelper.update(0);
+  playMotion.textContent='暂停';
+}
+
+function updateStats(mesh,item){
+  const geo=mesh.geometry;
+  $('vertices').textContent=geo?.attributes?.position?.count?.toLocaleString('zh-CN')||'—';
+  $('bones').textContent=mesh.skeleton?.bones?.length?.toLocaleString('zh-CN')||'—';
+  $('materials').textContent=Array.isArray(mesh.material)?mesh.material.length:(mesh.material?1:0);
+  $('morphs').textContent=Object.keys(mesh.morphTargetDictionary||{}).length;
+  $('modelName').textContent=item.label;
+}
+const morphLabels={
+  'にこり':'舒展眉','悲し':'悲伤眉','怒り':'皱眉','前':'眉毛前移','上':'抬眉','下':'压眉',
+  '真面目':'严肃眉','困る':'苦恼眉','にっこり':'放松眉',
+  'はばたき幅大':'大幅振翼','はばたき幅小':'小幅振翼','はばたき速度':'振翼速度','翼初期角度':'翅膀初始角度',
+  'まばたき':'眨眼','笑い':'笑眼','びっくり':'惊讶睁眼','ウィンク':'单眼眨','ウィンク２':'单眼眨 2',
+  'ｳｨﾝｸ２右':'右眼眨 2','じと目':'半眯眼','怒り目２':'锐利眼神','怒り目':'生气眼神','悲しむ':'悲伤眼神',
+  '眼角下':'眼角下垂','下眼上':'抬下眼睑','喜び':'喜悦眼神','ｷﾘｯ':'锐利眼神',
+  'あ':'啊口型','い':'衣口型','う':'乌口型','え':'诶口型','お':'哦口型',
+  'ワ':'张嘴笑','歯上':'牙齿上移','歯下':'牙齿下移','口上':'嘴巴上移','口下':'嘴巴下移',
+  '口右':'嘴巴右移','口左':'嘴巴左移','口横広げ':'横向拉宽嘴巴','口横狭め':'横向收窄嘴巴',
+  '口角下げ':'压低嘴角','口角上げ':'抬起嘴角','□':'方形张口',
+  'あ2':'啊口型 2','ワ2':'张嘴笑 2','え2':'诶口型 2','にやり':'得意笑','ワ２':'张嘴笑 2',
+  '披风消':'隐藏披风','隐藏面纱':'隐藏面纱'
+};
+
+function morphLabel(name){
+  if(Object.hasOwn(morphLabels,name))return morphLabels[name];
+  const side=name.at(-1);
+  const base=name.slice(0,-1);
+  if((side==='左'||side==='右')&&Object.hasOwn(morphLabels,base)){
+    if(base==='ウィンク'||base==='ウィンク２')return side+'眼眨'+(base.endsWith('２')?' 2':'');
+    return side+'侧'+morphLabels[base];
+  }
+  return name;
+}
+
+function buildMorphControls(mesh){
+  const host=$('morphControls');
+  host.replaceChildren();
+  const entries=Object.entries(mesh.morphTargetDictionary||{}).map(([name,index])=>({name,index,label:morphLabel(name)}));
+  const influences=mesh.morphTargetInfluences||[];
+  if(!entries.length){host.textContent='该模型没有可用的 Morph 表情目标。';return;}
+
+  const search=document.createElement('input');
+  search.type='search';
+  search.className='morph-search';
+  search.placeholder='搜索表情';
+  search.setAttribute('aria-label','搜索表情');
+  const list=document.createElement('div');
+  list.className='morph-list';
+  list.setAttribute('role','group');
+  list.setAttribute('aria-label','选择表情，悬停可预览');
+  const range=document.createElement('input');
+  range.type='range';range.min='0';range.max='1';range.step='0.01';range.value='0';range.disabled=true;
+  range.setAttribute('aria-label','所选表情强度');
+  const value=document.createElement('div');
+  value.className='morph-line small';
+  const reset=document.createElement('button');
+  reset.textContent='清除表情';
+  const faceToggle=document.createElement('button');
+  faceToggle.id='toggleFace';
+  faceToggle.setAttribute('aria-controls','faceWindow');
+  faceToggle.disabled=!faceRig;
+  const row=document.createElement('div');
+  row.className='row';
+  row.append(reset,faceToggle);
+  let selected=null, hovered=null;
+
+  function applyExpression(){
+    influences.fill(0);
+    if(hovered){
+      influences[hovered.index]=1;
+    }else if(selected){
+      influences[selected.index]=Number(range.value);
+    }
+    faceHover=Boolean(hovered);
+    syncFaceWindow();
+  }
+
+  function updateSelection(){
+    value.textContent=selected?selected.label+' · '+Math.round(Number(range.value)*100)+'%':'未选择表情';
+    for(const button of list.querySelectorAll('button')){
+      button.setAttribute('aria-pressed',String(selected?.index===Number(button.dataset.index)));
+    }
+    applyExpression();
+  }
+
+  function preview(entry){
+    if(currentMesh!==mesh)return;
+    hovered=entry;
+    applyExpression();
+  }
+
+  function drawList(){
+    hovered=null;
+    const query=search.value.trim().toLowerCase();
+    const matches=entries.filter(entry=>entry.label.includes(query)||entry.name.toLowerCase().includes(query));
+    list.replaceChildren();
+    for(const entry of matches){
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=entry.label;
+      button.title=entry.label===entry.name?entry.label:entry.label+'（'+entry.name+'）';
+      button.dataset.index=String(entry.index);
+      button.addEventListener('pointerenter',event=>{
+        if(event.pointerType!=='touch')preview(entry);
+      });
+      button.addEventListener('pointerleave',()=>{
+        if(hovered===entry)preview(null);
+      });
+      button.addEventListener('focus',()=>{
+        if(button.matches(':focus-visible'))preview(entry);
+      });
+      button.addEventListener('blur',()=>{
+        if(hovered===entry)preview(null);
+      });
+      button.addEventListener('click',()=>{
+        if(currentMesh!==mesh)return;
+        selected=entry;
+        hovered=null;
+        range.value='1';
+        range.disabled=false;
+        faceOpen=true;
+        updateSelection();
+      });
+      list.append(button);
+    }
+    if(!matches.length){
+      const empty=document.createElement('p');
+      empty.textContent='没有匹配的表情。';
+      list.append(empty);
+    }
+    updateSelection();
+  }
+
+  list.addEventListener('pointerleave',()=>preview(null));
+  search.addEventListener('input',drawList);
+  range.addEventListener('input',()=>{
+    hovered=null;
+    updateSelection();
+  });
+  reset.addEventListener('click',()=>{
+    selected=null;
+    hovered=null;
+    range.value='0';
+    range.disabled=true;
+    updateSelection();
+  });
+  faceToggle.addEventListener('click',()=>{
+    faceOpen=faceWindow.hidden;
+    hovered=null;
+    applyExpression();
+  });
+  host.append(search,list,range,value,row);
+  drawList();
+}
+
+function configureFaceCamera(mesh,height){
+  const skeleton=mesh.skeleton;
+  const head=skeleton?.getBoneByName('頭');
+  if(!head)return;
+  const left=skeleton.getBoneByName('左目');
+  const right=skeleton.getBoneByName('右目');
+  const offset=new THREE.Vector3(0,height*.025,0);
+  let halfHeight=height*.059;
+  if(left&&right){
+    const a=head.worldToLocal(left.getWorldPosition(new THREE.Vector3()));
+    const b=head.worldToLocal(right.getWorldPosition(new THREE.Vector3()));
+    const eyeWidth=a.distanceTo(b);
+    offset.copy(a).add(b).multiplyScalar(.5);
+    offset.y-=eyeWidth*.13;
+    halfHeight=Math.max(eyeWidth*1.85,height*.049);
+  }
+  faceRig={head,offset,halfHeight};
+}
+
+function syncFaceWindow(){
+  faceWindow.hidden=!faceRig||!(faceOpen||faceHover);
+  const button=$('toggleFace');
+  if(button){
+    button.textContent=faceWindow.hidden?'显示特写':'隐藏特写';
+    button.setAttribute('aria-expanded',String(!faceWindow.hidden));
+  }
+}
+
+$('closeFace').addEventListener('click',()=>{
+  faceOpen=false;
+  syncFaceWindow();
+  $('toggleFace')?.focus({preventScroll:true});
+});
+
+function renderFace(){
+  if(faceWindow.hidden)return;
+  const bounds=renderer.domElement.getBoundingClientRect();
+  const inset=faceImage.getBoundingClientRect();
+  const w=inset.width,h=inset.height;
+  if(!w||!h)return;
+  const x=inset.left-bounds.left,y=bounds.bottom-inset.bottom;
+  const {head,offset,halfHeight}=faceRig;
+  faceTarget.copy(offset);
+  head.localToWorld(faceTarget);
+  head.getWorldQuaternion(faceRotation);
+  faceForward.set(0,0,1).applyQuaternion(faceRotation);
+  faceCamera.up.set(0,1,0).applyQuaternion(faceRotation);
+  faceCamera.position.copy(faceTarget).addScaledVector(faceForward,halfHeight*5);
+  faceCamera.lookAt(faceTarget);
+  faceCamera.top=halfHeight;
+  faceCamera.bottom=-halfHeight;
+  faceCamera.left=-halfHeight*w/h;
+  faceCamera.right=-faceCamera.left;
+  faceCamera.near=.01;
+  faceCamera.far=halfHeight*12;
+  faceCamera.updateProjectionMatrix();
+
+  const updateShadows=renderer.shadowMap.autoUpdate;
+  try{
+    boneEditor.guides.visible=false;
+    renderer.shadowMap.autoUpdate=false;
+    renderer.setViewport(x,y,w,h);
+    renderer.setScissor(x,y,w,h);
+    renderer.setScissorTest(true);
+    renderer.render(scene,faceCamera);
+  }finally{
+    renderer.setScissorTest(false);
+    renderer.setViewport(0,0,viewport.clientWidth,viewport.clientHeight);
+    renderer.shadowMap.autoUpdate=updateShadows;
+    boneEditor.guides.visible=true;
+  }
+}
+
+function setCamera(view){
+  if(!currentMesh)return;
+  const h=Math.max(currentHeight,1),c=currentCenter.clone();
+  camera.up.set(0,1,0);
+  if(view==='front')camera.position.set(c.x,c.y,c.z+h*2.8);
+  else if(view==='ground')camera.position.set(c.x,Math.max(.08,h*.16),c.z+h*2.6);
+  else{camera.up.set(0,0,1);camera.position.set(c.x,c.y+h*2.8,c.z);}
+  camera.lookAt(c);controls.target.copy(c);controls.update();
+  document.querySelectorAll('.camera').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+}
+function resize(){
+  const w=viewport.clientWidth,h=viewport.clientHeight;
+  camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix();renderer.setSize(w,h,false);
+}
+new ResizeObserver(resize).observe(viewport);resize();
+function animate(){
+  requestAnimationFrame(animate);
+  const delta=clock.getDelta();
+  boneEditor.update(delta);
+  if(motionAction&&currentMotion&&!motionAction.paused)motionHelper.update(delta);
+  if(controls.enabled)controls.update();
+  renderer.render(scene,camera);
+  renderFace();
+}
+animate();
+
+function showCatalog(items){
+  catalog=items;
+  modelSelect.replaceChildren();
+  const groups=new Map();
+  items.forEach((item,index)=>{
+    const option=new Option(item.version,String(index));
+    if(!groups.has(item.character)){
+      const group=document.createElement('optgroup');
+      group.label=item.character;
+      groups.set(item.character,group);
+      modelSelect.append(group);
+    }
+    groups.get(item.character).append(option);
+  });
+  $('catalogCount').textContent=items.length+' 个角色版本 · V0.5';
+  modelSelect.disabled=false;
+  return selectModel(0);
+}
+
+modelSelect.addEventListener('change',()=>selectModel(Number(modelSelect.value)));
+resetBtn.addEventListener('click',()=>setCamera('front'));
+motionSelect.addEventListener('change',()=>{
+  if(currentMesh)setMotion(motions[Number(motionSelect.value)]??null);
+});
+playMotion.addEventListener('click',toggleMotion);
+restartMotion.addEventListener('click',restartCurrentMotion);
+document.querySelectorAll('.camera').forEach(b=>b.addEventListener('click',()=>setCamera(b.dataset.view)));
+
+function isModelPath(value,extension){
+  return typeof value==='string'&&value.endsWith(extension)&&
+    value.split('/').every(part=>part&&part!=='.'&&part!=='..'&&!part.includes('\\'));
+}
+
+async function loadMotionLibrary(){
+  try{
+    const response=await fetch('./models/motions/catalog.json',{cache:'no-cache'});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const items=await response.json();
+    if(!Array.isArray(items)||items.some(item=>
+      !item||typeof item.name!=='string'||!item.name||!isModelPath(item.vmd,'.vmd')||
+      (item.legLength!==undefined&&(!Number.isFinite(item.legLength)||item.legLength<=0))
+    ))throw new Error('清单格式无效');
+    motions=items;
+    if(items.length){
+      motionSelect.replaceChildren(...items.map((item,index)=>new Option(item.name,String(index))));
+    }else{
+      motionSelect.replaceChildren(new Option('暂无动作'));
+    }
+  }catch(error){
+    motionLibraryError='动作清单读取失败（models/motions/catalog.json）：'+(error?.message||String(error));
+    motionSelect.replaceChildren(new Option('动作库不可用'));
+  }
+}
+
+(async()=>{
+  const motionLibrary=loadMotionLibrary();
+  try{
+    const response=await fetch('./models/catalog.json',{cache:'no-cache'});
+    if(response.status===404){
+      modelSelect.replaceChildren(new Option('模型库未配置'));
+      document.querySelector('#empty p').textContent='请按模板说明，将本地 models 目录复制到模板目录，再刷新页面。';
+      setStatus('缺少 models/catalog.json。','err');
+      return;
+    }
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const items=await response.json();
+    if(!Array.isArray(items)||!items.length||items.some(item=>
+      !item||!item.character||!item.version||!isModelPath(item.pmx,'.pmx')
+    ))throw new Error('清单格式无效');
+    await motionLibrary;
+    await showCatalog(items.map(item=>({
+      ...item,label:item.character+' · '+item.version
+    })));
+  }catch(err){
+    setStatus('模型清单读取失败（models/catalog.json）：'+
+      (err?.message||String(err))+'。请用启动脚本打开。','err');
+  }
+})();
+</script>
+</body>
+</html>

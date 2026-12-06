@@ -115,3 +115,12 @@
 - [内容对象模板](./templates/spatial-canvas-engine/)
 - [交互式 HTML](./templates/spatial-canvas-engine/index.html)
 - [功能说明书](./templates/spatial-canvas-engine/docs/FUNCTIONS.md)
+
+---
+
+## 可复用模板：模型预览
+
+用于在浏览器中查看本地 MMD / PMX 三维模型，支持切换角色、相机视角、动作播放、表情特写和骨骼关键帧编辑。Windows 双击启动脚本即可打开。首次克隆请按模板说明准备本地模型库。
+
+- [模板说明](./templates/模型预览/README.md)
+- [Windows 启动脚本](./templates/模型预览/启动预览器.bat)

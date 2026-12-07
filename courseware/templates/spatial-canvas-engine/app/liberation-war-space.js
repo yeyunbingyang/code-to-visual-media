@@ -114,15 +114,19 @@ function createLiberationWarSpace({
         vec3 terr = mix(tA, tB, uTerrMix);
 
         // Authentic @Redinho vintage war-map palette multiplied over SRTM hillshade
-        vec3 colRed = vec3(0.80, 0.25, 0.19);
-        vec3 colNeutral = vec3(0.67, 0.59, 0.47);
-        vec3 colBlue = vec3(0.19, 0.40, 0.66);
+        vec3 colRed = vec3(0.84, 0.24, 0.17);
+        vec3 colNeutral = vec3(0.70, 0.61, 0.48);
+        vec3 colBlue = vec3(0.16, 0.39, 0.68);
 
         float sumT = max(0.0001, terr.r + terr.g + terr.b);
         vec3 tint = (terr.r * colRed + terr.g * colNeutral + terr.b * colBlue) / sumT;
         float shadeLuma = dot(baseCol, vec3(0.299, 0.587, 0.114));
         // Preserve SRTM mountain hillshade richness beneath red/blue ink
-        vec3 chinaColored = tint * (0.58 + 0.62 * shadeLuma);
+        vec3 chinaColored = tint * (0.54 + 0.68 * shadeLuma);
+
+        // Subtle darkened ink frontline border where Red territory meets Blue/Neutral
+        float frontEdge = smoothstep(0.18, 0.48, terr.r * (1.0 - terr.r) * 4.0);
+        chinaColored = mix(chinaColored, chinaColored * 0.62, frontEdge * 0.48);
 
         vec3 color = mix(baseCol, chinaColored, smoothstep(0.15, 0.72, china));
 
@@ -131,8 +135,8 @@ function createLiberationWarSpace({
         float ao = texture2D(uJigsawAO, jUv).r;
         vec3 jNorm = texture2D(uJigsawNorm, jUv).rgb * 2.0 - 1.0;
         vec3 lightDir = normalize(vec3(-0.55, 0.65, 0.52));
-        float bevel = clamp(dot(normalize(jNorm), lightDir), 0.72, 1.24);
-        float jigsawFactor = mix(1.0, ao * bevel, china * 0.85);
+        float bevel = clamp(dot(normalize(jNorm), lightDir), 0.66, 1.28);
+        float jigsawFactor = mix(1.0, ao * bevel, china * 0.88);
         color *= jigsawFactor;
 
         // Subtle continental ridge sunlit boost
@@ -193,8 +197,8 @@ function createLiberationWarSpace({
   shaanbeiMesh.renderOrder = 2;
   root.add(shaanbeiMesh);
 
-  // 3B. Menglianggu True SRTM 3D Multi-Peak Mountain (117.90-118.38E, 35.42-35.74N)
-  const mlgCenter = lonLatToWorld(118.14, 35.57, 0);
+  // 3B. Menglianggu True SRTM 3D Multi-Peak Granite Mountain (118.14-118.35E, 35.47-35.64N)
+  const mlgCenter = lonLatToWorld(118.245, 35.555, 0);
   const mengliangguGroup = new T.Group();
   mengliangguGroup.position.set(mlgCenter[0], 0.16, mlgCenter[2]);
   root.add(mengliangguGroup);
@@ -202,14 +206,14 @@ function createLiberationWarSpace({
   const mlgMat = new T.MeshStandardMaterial({
     map: loadTex('dem/menglianggu_albedo.webp'),
     displacementMap: loadTex('dem/menglianggu_height.png', { linear: true }),
-    displacementScale: 1.55,
-    roughness: 0.88,
-    metalness: 0.04,
+    displacementScale: 1.75,
+    roughness: 0.86,
+    metalness: 0.05,
     transparent: true,
     opacity: 0.0,
     depthWrite: true
   });
-  const mlgMesh = new T.Mesh(new T.PlaneGeometry(4.6, 3.8, 96, 96), mlgMat);
+  const mlgMesh = new T.Mesh(new T.PlaneGeometry(4.4, 3.6, 96, 96), mlgMat);
   mlgMesh.rotation.x = -Math.PI / 2;
   mlgMesh.receiveShadow = true;
   mlgMesh.castShadow = true;
@@ -261,13 +265,22 @@ function createLiberationWarSpace({
   innerTrench.position.y = 0.035;
   sjzGroup.add(outerTrench, innerTrench);
 
-  const bunkerGeo = new T.CylinderGeometry(0.08, 0.11, 0.11, 10);
-  const bunkerMat = new T.MeshStandardMaterial({ color: 0xd2c7b4, roughness: 0.85, transparent: true, opacity: 0.0 });
+  const bunkerGeo = new T.CylinderGeometry(0.085, 0.125, 0.11, 8);
+  const bunkerSlitGeo = new T.CylinderGeometry(0.088, 0.088, 0.025, 8);
+  const bunkerCapGeo = new T.CylinderGeometry(0.06, 0.095, 0.04, 8);
+  const bunkerMat = new T.MeshStandardMaterial({ color: 0xd6cbb8, roughness: 0.82, transparent: true, opacity: 0.0 });
+  const bunkerSlitMat = new T.MeshStandardMaterial({ color: 0x26201b, roughness: 0.9, transparent: true, opacity: 0.0 });
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2;
+    const bx = Math.cos(a) * 1.18;
+    const bz = Math.sin(a) * 1.18;
     const b = new T.Mesh(bunkerGeo, bunkerMat);
-    b.position.set(Math.cos(a) * 1.18, 0.06, Math.sin(a) * 1.18);
-    sjzGroup.add(b);
+    b.position.set(bx, 0.055, bz);
+    const slit = new T.Mesh(bunkerSlitGeo, bunkerSlitMat);
+    slit.position.set(bx, 0.095, bz);
+    const cap = new T.Mesh(bunkerCapGeo, bunkerMat);
+    cap.position.set(bx, 0.125, bz);
+    sjzGroup.add(b, slit, cap);
   }
 
   function makeFlatStandee(spriteName, w, h, x, y, z) {
@@ -283,8 +296,8 @@ function createLiberationWarSpace({
     mesh.rotation.x = -0.22;
     return mesh;
   }
-  const sjzStation = makeFlatStandee('landmark_shijiazhuang_station', 0.92, 0.62, 0, 0.04, -0.18);
-  const sjzBridge = makeFlatStandee('landmark_shijiazhuang_bridge', 0.82, 0.54, 0, 0.04, 0.24);
+  const sjzStation = makeFlatStandee('landmark_shijiazhuang_station', 1.18, 0.78, -0.05, 0.05, -0.22);
+  const sjzBridge = makeFlatStandee('landmark_shijiazhuang_bridge', 1.04, 0.68, 0.08, 0.05, 0.30);
   sjzGroup.add(sjzStation, sjzBridge);
 
   // ---------- 4. BILINGUAL HISTORICAL CITY & REGION MAP LABELS ----------
@@ -366,31 +379,110 @@ function createLiberationWarSpace({
     return spriteCache.get(name);
   }
 
-  function createCalloutPlate(text, faction) {
+  const portraitImgCache = new Map();
+  function loadPortraitImage(spriteName, onReady) {
+    const relPath = `portraits/${spriteName}.webp`;
+    if (portraitImgCache.has(spriteName)) {
+      const cached = portraitImgCache.get(spriteName);
+      if (cached.complete && cached.naturalWidth > 0) onReady(cached);
+      else cached.addEventListener('load', () => onReady(cached), { once: true });
+      return;
+    }
+    const inlineMap = global.LIBERATION_WAR_INLINE_ASSETS;
+    const src = (inlineMap && inlineMap[relPath]) ? inlineMap[relPath] : `${ROOT_ASSET}/${relPath}`;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.addEventListener('load', () => onReady(img), { once: true });
+    img.src = src;
+    portraitImgCache.set(spriteName, img);
+  }
+
+  function createCalloutPlate(text, faction, spriteName) {
+    const hasPortrait = Boolean(spriteName && spriteName.startsWith('cmd_'));
     const c = document.createElement('canvas');
-    c.width = 512;
-    c.height = 96;
+    c.width = hasPortrait ? 580 : 512;
+    c.height = hasPortrait ? 124 : 96;
     const ctx = c.getContext('2d');
     const pad = 10;
     const borderCol = faction === 'red' ? '#a62a21' : '#24548f';
-    ctx.fillStyle = 'rgba(252, 248, 238, 0.96)';
-    ctx.strokeStyle = borderCol;
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.roundRect(pad, pad, c.width - pad * 2, c.height - pad * 2, 12);
-    ctx.fill();
-    ctx.stroke();
 
-    ctx.fillStyle = '#1b1d1c';
-    ctx.font = '700 32px "Songti SC","Microsoft YaHei",serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, c.width / 2, c.height / 2 + 1, c.width - 42);
+    function drawPlaque(portraitImg) {
+      ctx.clearRect(0, 0, c.width, c.height);
+      // Warm antique archival card with faction border & subtle inner rule
+      ctx.fillStyle = 'rgba(252, 248, 238, 0.97)';
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, c.width - pad * 2, c.height - pad * 2, 14);
+      ctx.fill();
+      ctx.stroke();
 
+      ctx.strokeStyle = 'rgba(130, 108, 78, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(pad + 6, pad + 6, c.width - (pad + 6) * 2, c.height - (pad + 6) * 2, 10);
+      ctx.stroke();
+
+      if (hasPortrait) {
+        const px = pad + 12;
+        const py = pad + 10;
+        const pSize = c.height - (pad + 10) * 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(px, py, pSize, pSize, 8);
+        ctx.clip();
+        if (portraitImg) {
+          ctx.drawImage(portraitImg, px, py, pSize, pSize);
+        } else {
+          ctx.fillStyle = '#ece2cc';
+          ctx.fillRect(px, py, pSize, pSize);
+        }
+        ctx.restore();
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(px, py, pSize, pSize, 8);
+        ctx.stroke();
+
+        const txCenter = px + pSize + (c.width - pad - (px + pSize)) * 0.5;
+        const maxTw = c.width - pad - (px + pSize) - 24;
+        const parts = text.split('·');
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (parts.length >= 2) {
+          ctx.fillStyle = borderCol;
+          ctx.font = '800 38px "Songti SC","Noto Serif CJK SC","Microsoft YaHei",serif';
+          ctx.fillText(parts[0].trim(), txCenter, c.height * 0.36, maxTw);
+          ctx.fillStyle = '#191613';
+          ctx.font = '700 29px "Songti SC","Microsoft YaHei",serif';
+          ctx.fillText(parts.slice(1).join('·').trim(), txCenter, c.height * 0.72, maxTw);
+        } else {
+          ctx.fillStyle = '#1b1d1c';
+          ctx.font = '800 38px "Songti SC","Noto Serif CJK SC","Microsoft YaHei",serif';
+          ctx.fillText(text, txCenter, c.height * 0.52, maxTw);
+        }
+      } else {
+        ctx.fillStyle = '#1b1d1c';
+        ctx.font = '700 32px "Songti SC","Microsoft YaHei",serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, c.width / 2, c.height / 2 + 1, c.width - 42);
+      }
+    }
+
+    drawPlaque(null);
     const tex = new T.CanvasTexture(c);
     tex.colorSpace = T.SRGBColorSpace;
+    tex.anisotropy = maxAniso;
+    if (hasPortrait) {
+      loadPortraitImage(spriteName, img => {
+        drawPlaque(img);
+        tex.needsUpdate = true;
+      });
+    }
     const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-    sp.scale.set(2.55, 0.48, 1);
+    sp.userData.hasPortrait = hasPortrait;
+    sp.scale.set(hasPortrait ? 2.75 : 2.35, hasPortrait ? 0.59 : 0.44, 1);
     sp.renderOrder = 14;
     return sp;
   }
@@ -425,9 +517,10 @@ function createLiberationWarSpace({
       const g = new T.Group();
       g.position.set(worldPos[0], worldPos[1], worldPos[2]);
 
-      const isLandmark = s.sprite.startsWith('landmark_') || s.sprite.startsWith('unit_');
-      const aspect = isLandmark ? 1.32 : 0.80;
-      const h = (s.scale || 1.8) * (isLandmark ? 0.78 : 1.0);
+      const isLandmark = s.sprite.startsWith('landmark_');
+      const isUnit = s.sprite.startsWith('unit_');
+      const aspect = isLandmark ? 1.42 : (isUnit ? 1.31 : 0.824);
+      const h = (s.scale || 1.85) * (isLandmark ? 0.80 : (isUnit ? 0.82 : 1.08));
       const w = h * aspect;
 
       // Ground contact shadow + faction ring base
@@ -458,8 +551,8 @@ function createLiberationWarSpace({
       g.add(card);
 
       if (s.label) {
-        const plate = createCalloutPlate(s.label, s.faction);
-        plate.position.y = h + 0.32;
+        const plate = createCalloutPlate(s.label, s.faction, s.sprite);
+        plate.position.y = h + 0.34;
         plate.userData.baseH = h;
         g.add(plate);
         animatedStandees.push({ group: g, card, plate, baseY: worldPos[1], baseScale: 1.0, phase: idx * 1.15 });
@@ -784,6 +877,7 @@ function createLiberationWarSpace({
     sjzGroundMat.opacity = sjzOpacity;
     trenchMat.opacity = sjzOpacity;
     bunkerMat.opacity = sjzOpacity;
+    bunkerSlitMat.opacity = sjzOpacity;
     sjzStation.material.opacity = sjzOpacity;
     sjzBridge.material.opacity = sjzOpacity;
     sjzGroup.visible = sjzOpacity > 0.02;
@@ -803,7 +897,11 @@ function createLiberationWarSpace({
       if (item.plate) {
         const dToCam = camera.position.distanceTo(item.group.position);
         const sFactor = T.MathUtils.clamp(dToCam / 31.0, 0.28, 1.05) * (item.baseScale || 1.0);
-        item.plate.scale.set(2.35 * sFactor, 0.44 * sFactor, 1);
+        if (item.plate.userData.hasPortrait) {
+          item.plate.scale.set(2.75 * sFactor, 0.59 * sFactor, 1);
+        } else {
+          item.plate.scale.set(2.35 * sFactor, 0.44 * sFactor, 1);
+        }
       }
     });
 

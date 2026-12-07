@@ -390,8 +390,8 @@ const WAR_NODES = [
     distance: 11.5,
     microFocus: 'menglianggu',
     standees: [
-      { sprite: 'cmd_zhanglingfu', lon: 118.14, lat: 35.57, yOffset: 0.62, scale: 1.15, label: '整编第74师 · 孟良崮主峰', faction: 'blue' },
-      { sprite: 'cmd_chenyi', lon: 117.78, lat: 36.02, yOffset: 0.16, scale: 1.25, label: '陈毅 · 粟裕 华野指挥', faction: 'red' },
+      { sprite: 'cmd_zhanglingfu', lon: 118.245, lat: 35.555, yOffset: 0.72, scale: 1.15, label: '整编第74师 · 孟良崮主峰', faction: 'blue' },
+      { sprite: 'cmd_chenyi', lon: 117.42, lat: 36.14, yOffset: 0.16, scale: 1.25, label: '陈毅 · 粟裕 华野指挥', faction: 'red' },
       { sprite: 'unit_red_infantry', lon: 118.16, lat: 35.14, yOffset: 0.14, scale: 1.05, label: '垛庄 · 退路切断', faction: 'red' },
       { sprite: 'unit_red_artillery', lon: 118.62, lat: 35.95, yOffset: 0.16, scale: 1.05, label: '600高地炮群', faction: 'red' },
       { sprite: 'unit_blue_infantry', lon: 117.32, lat: 35.42, yOffset: 0.12, scale: 1.05, label: '援军 · 整编第25师', faction: 'blue' },

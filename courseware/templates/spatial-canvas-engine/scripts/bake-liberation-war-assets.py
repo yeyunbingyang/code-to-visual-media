@@ -149,24 +149,25 @@ def draw_geojson_lines(canvas, features, w, h, color, thickness=2, min_scalerank
             cv2.polylines(canvas, [pts], False, color, thickness=thickness, lineType=cv2.LINE_AA)
 
 
-def draw_railway_sleeper_line(canvas, coords_lonlat, w, h, width_outer=5, dash_px=12):
-    """Draw vintage alternating black/cream railway track matching the video."""
+def draw_railway_sleeper_line(canvas, coords_lonlat, w, h, width_outer=3, dash_px=7):
+    """Draw refined vintage railway track (delicate dark bed + crisp cream sleepers matching video)."""
     pts = [lonlat_to_px(lon, lat, w, h) for lon, lat in coords_lonlat]
-    # Sample equidistant points along polyline
     sampled = []
     for i in range(len(pts) - 1):
         x0, y0 = pts[i]
         x1, y1 = pts[i + 1]
         dist = math.hypot(x1 - x0, y1 - y0)
-        steps = max(1, int(dist / 3.0))
+        steps = max(1, int(dist / 2.0))
         for s in range(steps):
             t = s / steps
             sampled.append((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t))
     sampled.append(pts[-1])
     arr = np.array(sampled, dtype=np.int32)
-    # Dark rail bed
-    cv2.polylines(canvas, [arr], False, (36, 33, 28, 235), thickness=width_outer, lineType=cv2.LINE_AA)
-    # Alternating warm-cream sleeper segments
+    # Soft rail drop shadow
+    cv2.polylines(canvas, [arr], False, (24, 21, 18, 125), thickness=width_outer + 2, lineType=cv2.LINE_AA)
+    # Crisp dark railbed
+    cv2.polylines(canvas, [arr], False, (36, 31, 26, 240), thickness=width_outer, lineType=cv2.LINE_AA)
+    # Delicate alternating warm-cream sleeper dashes
     accum = 0.0
     for i in range(len(sampled) - 1):
         p0, p1 = sampled[i], sampled[i + 1]
@@ -176,7 +177,7 @@ def draw_railway_sleeper_line(canvas, coords_lonlat, w, h, width_outer=5, dash_p
                 canvas,
                 (int(round(p0[0])), int(round(p0[1]))),
                 (int(round(p1[0])), int(round(p1[1]))),
-                (238, 230, 206, 245),
+                (236, 224, 192, 235),
                 thickness=max(1, width_outer - 2),
                 lineType=cv2.LINE_AA,
             )
@@ -248,7 +249,7 @@ def bake_jigsaw_textures(out_dir, size=1024, cells=6):
             draw_wavy_edge((c * cell, r * cell), (c * cell, (r + 1) * cell), sgn_v, vertical=True)
 
     # Smooth groove heightfield (1.0 flat top, dipping to 0.0 inside cut groove)
-    groove = cv2.GaussianBlur(seam, (9, 9), 1.8)
+    groove = cv2.GaussianBlur(seam, (7, 7), 1.35)
     groove = np.clip(groove / max(1e-5, groove.max()), 0.0, 1.0)
     height = 1.0 - groove
 
@@ -256,7 +257,7 @@ def bake_jigsaw_textures(out_dir, size=1024, cells=6):
     padded = np.pad(height, 1, mode="wrap")
     gx = (padded[1:-1, 2:] - padded[1:-1, :-2]) * 0.5
     gy = (padded[2:, 1:-1] - padded[:-2, 1:-1]) * 0.5
-    strength = 4.2
+    strength = 6.2
     nx = -gx * strength
     ny = gy * strength
     nz = np.ones_like(height)
@@ -267,7 +268,7 @@ def bake_jigsaw_textures(out_dir, size=1024, cells=6):
         (nz / norm * 0.5 + 0.5) * 255.0,
     ], axis=-1).astype(np.uint8)
 
-    ao = np.clip((1.0 - groove * 0.42) * 255.0, 0, 255).astype(np.uint8)
+    ao = np.clip((1.0 - groove * 0.52) * 255.0, 0, 255).astype(np.uint8)
     # Add subtle vintage archival paper grain into AO
     noise = rng.normal(0.0, 5.0, (size, size)).astype(np.float32)
     ao = np.clip(ao.astype(np.float32) + noise, 0, 255).astype(np.uint8)
@@ -288,15 +289,15 @@ def bake_territory_stages(china_mask_small, out_dir):
     w, h = W_TERR, H_TERR
     mask_f = cv2.resize(china_mask_small, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
 
-    # Organic domain warp field so borders look like authentic hand-painted war maps
+    # Multi-scale organic domain warp so war-map frontlines are crisp & naturally jagged (not blurry balls!)
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     rng = np.random.default_rng(1947)
-    n1 = cv2.GaussianBlur(rng.normal(0, 1, (h // 8, w // 8)).astype(np.float32), (11, 11), 3.0)
-    n2 = cv2.GaussianBlur(rng.normal(0, 1, (h // 8, w // 8)).astype(np.float32), (11, 11), 3.0)
-    n1 = cv2.resize(n1, (w, h), interpolation=cv2.INTER_CUBIC)
-    n2 = cv2.resize(n2, (w, h), interpolation=cv2.INTER_CUBIC)
-    map_x = np.clip(xx + n1 * 9.5, 0, w - 1).astype(np.float32)
-    map_y = np.clip(yy + n2 * 9.5, 0, h - 1).astype(np.float32)
+    n1 = cv2.resize(cv2.GaussianBlur(rng.normal(0, 1, (h // 10, w // 10)).astype(np.float32), (9, 9), 2.4), (w, h), interpolation=cv2.INTER_CUBIC)
+    n2 = cv2.resize(cv2.GaussianBlur(rng.normal(0, 1, (h // 10, w // 10)).astype(np.float32), (9, 9), 2.4), (w, h), interpolation=cv2.INTER_CUBIC)
+    f1 = cv2.resize(cv2.GaussianBlur(rng.normal(0, 1, (h // 3, w // 3)).astype(np.float32), (5, 5), 1.2), (w, h), interpolation=cv2.INTER_CUBIC)
+    f2 = cv2.resize(cv2.GaussianBlur(rng.normal(0, 1, (h // 3, w // 3)).astype(np.float32), (5, 5), 1.2), (w, h), interpolation=cv2.INTER_CUBIC)
+    map_x = np.clip(xx + n1 * 13.0 + f1 * 4.2, 0, w - 1).astype(np.float32)
+    map_y = np.clip(yy + n2 * 13.0 + f2 * 4.2, 0, h - 1).astype(np.float32)
 
     def paint_blobs(blobs):
         layer = np.zeros((h, w), dtype=np.float32)
@@ -309,7 +310,9 @@ def bake_territory_stages(china_mask_small, out_dir):
                 cx, cy = lonlat_to_px(lon, lat, w, h)
                 cv2.ellipse(layer, (int(cx), int(cy)), (int(rx), int(ry)), ang, 0, 360, 1.0, -1, lineType=cv2.LINE_AA)
         warped = cv2.remap(layer, map_x, map_y, interpolation=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-        return cv2.GaussianBlur(warped, (9, 9), 2.2)
+        # Crisp cartographic edge (smoothstep over narrow band instead of wide airbrush blur!)
+        soft = cv2.GaussianBlur(warped, (5, 5), 1.0)
+        return np.clip((soft - 0.36) / 0.24, 0.0, 1.0)
 
     # Reusable regional polygons (lon, lat)
     NE_ALL = ("poly", [(118.0, 53.5), (135.2, 48.5), (131.5, 42.3), (124.2, 39.8), (121.0, 39.0), (119.8, 40.2), (117.5, 42.5), (115.0, 48.0)])
@@ -397,31 +400,35 @@ def bake_territory_stages(china_mask_small, out_dir):
 
 def bake_micro_dems(cache_dir, dem_out_dir):
     """Bake real SRTM micro-scale relief textures: Menglianggu 3D peaks, Shaanbei Loess gullies, Shijiazhuang double-trench fortress."""
-    # 1. Menglianggu true SRTM 3D heightmap + rocky mountain albedo
+    # 1. Menglianggu true SRTM 3D heightmap + rocky mountain albedo (centered squarely on Menglianggu massif)
     mlg_elev = stitch_terrarium_dem(
         os.path.join(cache_dir, "dem", "menglianggu_z11"),
-        11, 117.90, 35.42, 118.38, 35.74, 512, 512
+        11, 118.14, 35.47, 118.35, 35.64, 512, 512
     )
-    e_min, e_max = float(np.percentile(mlg_elev, 2)), float(np.percentile(mlg_elev, 99.5))
+    e_min, e_max = float(np.percentile(mlg_elev, 4)), float(np.percentile(mlg_elev, 99.5))
     norm_h = np.clip((mlg_elev - e_min) / max(1.0, e_max - e_min), 0.0, 1.0)
     # Soft circular radial falloff at borders so it blends seamlessly into Shandong basemap!
     yy, xx = np.mgrid[-1:1:512j, -1:1:512j]
     rad = np.sqrt(xx * xx + yy * yy)
-    falloff = np.clip((1.0 - np.clip((rad - 0.62) / 0.36, 0.0, 1.0)) ** 1.6, 0.0, 1.0)
+    falloff = np.clip((1.0 - np.clip((rad - 0.56) / 0.42, 0.0, 1.0)) ** 1.7, 0.0, 1.0)
     height_out = (norm_h * falloff * 255.0).astype(np.uint8)
     Image.fromarray(height_out, "L").save(os.path.join(dem_out_dir, "menglianggu_height.png"))
 
-    # Albedo texture matching video's dramatic rocky grey-brown peaks surrounded by terracotta liberated red
+    # Albedo texture matching video's dramatic rocky granite peaks surrounded by burnt-terracotta foothills
     mlg_hi = cv2.resize(mlg_elev, (1024, 1024), interpolation=cv2.INTER_CUBIC)
-    hs = compute_hillshade(mlg_hi, z_factor=0.045, azimuth_deg=315, altitude_deg=38)
+    hs = compute_hillshade(mlg_hi, z_factor=0.065, azimuth_deg=312, altitude_deg=35)
+    # Local ridge crevices for crisp craggy mountain look
+    ridge = np.clip(0.5 + (mlg_hi - cv2.GaussianBlur(mlg_hi, (13, 13), 3.0)) * 0.016, 0.15, 1.0)
     nh_hi = cv2.resize(norm_h, (1024, 1024), interpolation=cv2.INTER_CUBIC)
     fo_hi = cv2.resize(falloff, (1024, 1024), interpolation=cv2.INTER_CUBIC)
 
-    # Lowlands: warm terracotta red (#c44f38); mid-slopes: ochre rock (#ad7753); summits: exposed grey-white limestone (#8b877e -> #cfc9bc)
-    r = np.where(nh_hi > 0.55, 130 + (nh_hi - 0.55) * 185, 196 - nh_hi * 45)
-    g = np.where(nh_hi > 0.55, 124 + (nh_hi - 0.55) * 180, 82 + nh_hi * 70)
-    b = np.where(nh_hi > 0.55, 114 + (nh_hi - 0.55) * 165, 58 + nh_hi * 65)
-    shade = 0.42 + 0.78 * hs
+    # Smooth blend: terracotta valley (#bd4930) -> warm ochre slope (#a87450) -> cool silver-grey rocky peaks (#9b9890 -> #dedad0)
+    rock_t = np.clip((nh_hi - 0.30) / 0.30, 0.0, 1.0)
+    summit_t = np.clip((nh_hi - 0.58) / 0.32, 0.0, 1.0)
+    r = (192 * (1 - rock_t) + 148 * rock_t) * (1 - summit_t) + 220 * summit_t
+    g = (72 * (1 - rock_t) + 138 * rock_t) * (1 - summit_t) + 214 * summit_t
+    b = (48 * (1 - rock_t) + 124 * rock_t) * (1 - summit_t) + 200 * summit_t
+    shade = 0.36 + 0.56 * hs + 0.28 * ridge
     rgba = np.zeros((1024, 1024, 4), dtype=np.uint8)
     rgba[:, :, 0] = np.clip(r * shade, 0, 255).astype(np.uint8)
     rgba[:, :, 1] = np.clip(g * shade, 0, 255).astype(np.uint8)
@@ -650,7 +657,7 @@ def main():
         [(112.94, 28.23), (112.57, 26.89), (113.26, 23.13)],
     ]
     for rail in railways:
-        draw_railway_sleeper_line(overlay, rail, W_BASE, H_BASE, width_outer=5, dash_px=13)
+        draw_railway_sleeper_line(overlay, rail, W_BASE, H_BASE, width_outer=3, dash_px=7)
 
     Image.fromarray(overlay, "RGBA").save(os.path.join(maps_dir, "rivers_railways_overlay.png"))
     print("Baked rivers_railways_overlay.png")

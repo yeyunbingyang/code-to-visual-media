@@ -9,7 +9,7 @@
 | 方向 | 入口 | 核心模板 / 内容 | 本地预览端口 |
 | --- | --- | --- | --- |
 | **图片与图形** | [images/README.md](images/README.md) | [代码绘画实验室](images/templates/code-art-lab/README.md)（Canvas/SVG 双渲染像素画、手绘流程图、AI 图表研究） | `8771` |
-| **可视化交互课件** | [courseware/README.md](courseware/README.md) | [Spatial Canvas Engine](courseware/templates/spatial-canvas-engine/README.md)（空间画布课件） · [力学立体书](courseware/templates/elevator-scale-panel/README.md)（三维翻页实验） | `8769` / `8770` |
+| **可视化交互课件** | [courseware/README.md](courseware/README.md) | [Spatial Canvas Engine](courseware/templates/spatial-canvas-engine/README.md)（空间画布课件，内置力学立体书等四块三维面板） | `8769` |
 | **代码视频场景** | [video/README.md](video/README.md) | [代码视频场景研究](video/docs/video-scenes.md)（HyperFrames、Remotion、Motion Canvas、FFmpeg、OpenDesign、OpenMontage、MCP for Blender） | — |
 | **3D 模型与展厅** | [models/README.md](models/README.md) | [MMD 模型预览器](models/templates/mmd-model-viewer/README.md)（PMX/VMD 三维展厅、表情与骨骼关键帧编辑） | `8765` |
 

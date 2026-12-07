@@ -13,7 +13,9 @@
 - 所有空间演示类视频案例均需在真实三维场景中复现对象坐标、深度与遮挡关系（详见 [AGENTS.md](../AGENTS.md#案例制作与验收)）。
 - 成片交付前需执行 `ffprobe` 参数校验、关键时间点抽帧对照、音轨与字幕质检。
 
-## 关联技能
+## 关联模板与技能
 
+- 视频前期站位、机位与画幅预演：[3D 分镜站位工作台](../models/templates/scene-blocking-studio/README.md)（端口 `8773`）
 - 视觉排版与界面设计：[impeccable](../.agents/skills/impeccable/SKILL.md)
 - 代码审查与提交：[check](../.agents/skills/check/SKILL.md)
+- 3D 分镜站位工作台开发：[scene-blocking-studio](../.agents/skills/scene-blocking-studio/SKILL.md)

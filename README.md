@@ -11,7 +11,7 @@
 | **图片与图形** | [images/README.md](images/README.md) | [代码绘画实验室](images/templates/code-art-lab/README.md)（Canvas/SVG 双渲染像素画、手绘流程图、AI 图表研究） | `8771` |
 | **可视化交互课件** | [courseware/README.md](courseware/README.md) | [Spatial Canvas Engine](courseware/templates/spatial-canvas-engine/README.md)（空间画布课件，内置力学立体书等四块三维面板） | `8769` |
 | **代码视频场景** | [video/README.md](video/README.md) | [代码视频场景研究](video/docs/video-scenes.md)（HyperFrames、Remotion、Motion Canvas、FFmpeg、OpenDesign、OpenMontage、MCP for Blender） | — |
-| **3D 模型与展厅** | [models/README.md](models/README.md) | [MMD 模型预览器](models/templates/mmd-model-viewer/README.md)（PMX/VMD 三维展厅、表情与骨骼关键帧编辑） | `8765` |
+| **3D 模型与展厅** | [models/README.md](models/README.md) | [MMD 模型预览器](models/templates/mmd-model-viewer/README.md)（PMX/VMD 三维展厅） · [3D 分镜站位工作台](models/templates/scene-blocking-studio/README.md)（多镜头站位、机位与角色姿势预演） | `8765` / `8773` |
 
 ## 方法论与协作规范
 
@@ -26,6 +26,7 @@
 | --- | --- | --- |
 | [impeccable](.agents/skills/impeccable/SKILL.md) | 通用 · 前端 / 空间面板 / 动效 | 界面设计、多方案对比、视觉与交互验收 |
 | [check](.agents/skills/check/SKILL.md) | 通用 · 工程治理 | 代码审查、工作区与差异核对、发布前检查 |
+| [scene-blocking-studio](.agents/skills/scene-blocking-studio/SKILL.md) | 模型 / 视频前期 · 分镜站位 | 3D 分镜站位工作台的镜头、角色空间姿势、骨骼与本地服务开发指引 |
 
 ## 仓库目录总览
 

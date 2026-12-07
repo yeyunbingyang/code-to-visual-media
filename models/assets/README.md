@@ -17,4 +17,7 @@ models/assets/mmd-library/
 
 ## 版本控制说明
 
-本目录的 `.gitignore` 默认忽略 `mmd-library/` 及常见大体积模型/纹理二进制文件，避免将几百 MB 的版权模型提交到 Git 仓库。克隆仓库后，请将本地模型库放入 `models/assets/mmd-library/` 即可被 [mmd-model-viewer](../templates/mmd-model-viewer/README.md) 自动读取。
+本目录的 `.gitignore` 默认忽略 `mmd-library/` 及常见大体积模型/纹理二进制文件（包括 `*.glb`），避免将几百 MB 的模型提交到 Git 仓库。克隆仓库后，请按需准备对应子目录：
+
+- MMD 角色库：放入 `models/assets/mmd-library/`，由 [mmd-model-viewer](../templates/mmd-model-viewer/README.md) 自动读取。
+- Grab3D 角色库（10 个 CC0 带骨骼 GLB）：见 [grab3d-characters/README.md](grab3d-characters/README.md)，由 [scene-blocking-studio](../templates/scene-blocking-studio/README.md) 自动读取。

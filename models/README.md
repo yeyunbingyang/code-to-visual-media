@@ -13,8 +13,10 @@
 | 模板 | 说明 | 入口与预览 |
 | --- | --- | --- |
 | [mmd-model-viewer](templates/mmd-model-viewer/README.md) | 基于 Vite + Three.js + MMDLoader 的本地 PMX/VMD 3D 角色展厅，支持头像网格、表情特写画中画、VMD 进度/倍速控制与骨骼关键帧编辑 | 端口 `8765` · `npm run dev` |
+| [scene-blocking-studio](templates/scene-blocking-studio/README.md) | 基于 React + Three.js 的本地 3D 分镜站位工作台，用于视频生成前期规划多镜头机位、画幅比例、演员站位与角色空间姿势，支持导出 1920 参考图 | 端口 `8773` · `scripts/start.bat` |
 
 ## 关联技能
 
 - 展厅 UI 布局、交互与视觉验收：[impeccable](../.agents/skills/impeccable/SKILL.md)
 - 代码审查与提交：[check](../.agents/skills/check/SKILL.md)
+- 3D 分镜站位工作台开发：[scene-blocking-studio](../.agents/skills/scene-blocking-studio/SKILL.md)

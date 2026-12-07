@@ -392,7 +392,7 @@ if(!window.THREE){
 <script src="./app/holographic-choreography.js?v=1.0.2"></script>
 <script src="./app/holographic-panel.js?v=1.0.2"></script>
 <script src="./app/mechanics-book-panel.js?v=1.0.0"></script>
-<script src="./app/liberation-war-space.js?v=1.0.0"></script>
+<script src="./app/liberation-war-space.js?v=1.0.1"></script>
 <script src="./app/panel-composition.js"></script>
 <script src="./app/gallery-lesson.js?v=1.0.3"></script>
 <script src="./app/gallery-flowers.js?v=1.0.3"></script>
@@ -474,6 +474,18 @@ if(COURSEWARE_CONFIG_ERRORS.length){
  return;
 }
 
+function bootScene(){
+  if(location.protocol==='file:'&&ACTIVE_SPACE?.id==='liberation-war'&&!window.LIBERATION_WAR_INLINE_ASSETS){
+    const s=document.createElement('script');
+    s.src='./assets/liberation-war/offline-bundle.js';
+    s.onload=()=>init();
+    s.onerror=()=>init();
+    document.head.appendChild(s);
+    return;
+  }
+  init();
+}
+
 if(!window.THREE){
   setTimeout(() => {
     if(!window.THREE){
@@ -481,12 +493,12 @@ if(!window.THREE){
     }
   }, 2200);
   const waitForThree = setInterval(() => {
-    if(window.THREE){ clearInterval(waitForThree); init(); }
+    if(window.THREE){ clearInterval(waitForThree); bootScene(); }
   }, 100);
   setTimeout(() => clearInterval(waitForThree), 12000);
   return;
 }
-init();
+bootScene();
 
 function init(){
   if(init.done) return;

@@ -26,7 +26,9 @@ function createLiberationWarSpace({
   const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4);
 
   function loadTex(relPath, opts = {}) {
-    const tex = loader.load(`${ROOT_ASSET}/${relPath}`);
+    const inlineMap = global.LIBERATION_WAR_INLINE_ASSETS;
+    const src = (inlineMap && inlineMap[relPath]) ? inlineMap[relPath] : `${ROOT_ASSET}/${relPath}`;
+    const tex = loader.load(src);
     tex.colorSpace = opts.linear ? T.NoColorSpace : T.SRGBColorSpace;
     tex.anisotropy = maxAniso;
     if (opts.repeat) {

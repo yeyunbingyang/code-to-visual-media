@@ -1,7 +1,5 @@
 import { STAGE_PRESETS } from '../scene/stage.js';
 
-const PRESET_ORDER = ['studio-light', 'studio-dark', 'studio-rim'];
-
 export function createStagePanel(stage) {
   const presetGrid = document.getElementById('stagePresetGrid');
   const themeLabel = document.getElementById('stageThemeLabel');
@@ -12,25 +10,25 @@ export function createStagePanel(stage) {
   const shadowToggle = document.getElementById('shadowToggle');
   const gridToggle = document.getElementById('gridToggle');
   const resetBtn = document.getElementById('resetStageBtn');
-  const dockStageBtn = document.getElementById('dockStageBtn');
-  const dockStageLabel = document.getElementById('dockStageLabel');
+  const utilGridBtn = document.getElementById('utilGridBtn');
+  const utilThemeBtn = document.getElementById('utilThemeBtn');
 
   function syncUI() {
-    const state = stage.getState();
-    const { presetId, preset, keyIntensity, rimIntensity, shadowEnabled, gridVisible } = state;
+    const { presetId, preset, keyIntensity, rimIntensity, shadowEnabled, gridVisible } = stage.getState();
 
     for (const btn of presetGrid.querySelectorAll('[data-preset]')) {
       btn.setAttribute('aria-pressed', String(btn.dataset.preset === presetId));
     }
 
     themeLabel.textContent = preset.theme === 'light' ? '亮色主题' : '暗色主题';
-    dockStageLabel.textContent = preset.name;
     keySlider.value = String(keyIntensity);
     keyVal.textContent = keyIntensity.toFixed(2);
     rimSlider.value = String(rimIntensity);
     rimVal.textContent = rimIntensity.toFixed(2);
     shadowToggle.checked = shadowEnabled;
     gridToggle.checked = gridVisible;
+    utilGridBtn.classList.toggle('active', gridVisible);
+    utilThemeBtn.classList.toggle('active', preset.theme === 'light');
   }
 
   function selectPreset(id) {
@@ -42,10 +40,15 @@ export function createStagePanel(stage) {
     btn.addEventListener('click', () => selectPreset(btn.dataset.preset));
   }
 
-  dockStageBtn.addEventListener('click', () => {
-    const currentId = stage.getState().presetId;
-    const nextIdx = (PRESET_ORDER.indexOf(currentId) + 1) % PRESET_ORDER.length;
-    selectPreset(PRESET_ORDER[nextIdx]);
+  utilThemeBtn.addEventListener('click', () => {
+    const { preset } = stage.getState();
+    selectPreset(preset.theme === 'dark' ? 'studio-light' : 'studio-dark');
+  });
+
+  utilGridBtn.addEventListener('click', () => {
+    const { gridVisible } = stage.getState();
+    stage.setGridVisible(!gridVisible);
+    syncUI();
   });
 
   keySlider.addEventListener('input', () => {
@@ -66,6 +69,7 @@ export function createStagePanel(stage) {
 
   gridToggle.addEventListener('change', () => {
     stage.setGridVisible(gridToggle.checked);
+    syncUI();
   });
 
   resetBtn.addEventListener('click', () => {

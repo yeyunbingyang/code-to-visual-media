@@ -11,75 +11,120 @@ import { createBoneEditor } from './scene/bone-editor.js';
 import { createCharacterPanel } from './ui/character-panel.js';
 import { createStagePanel } from './ui/stage-panel.js';
 import { createMorphPanel } from './ui/morph-panel.js';
+import { createMotionPanel } from './ui/motion-panel.js';
+import { createAxisGizmo } from './ui/axis-gizmo.js';
 
 const $ = id => document.getElementById(id);
 
 const appShell = $('appShell');
 const viewport = $('viewport');
+const captureFlash = $('captureFlash');
 const faceWindow = $('faceWindow');
 const faceImage = $('faceImage');
 const emptyOverlay = $('emptyOverlay');
 const emptyTitle = $('emptyTitle');
 const emptyMessage = $('emptyMessage');
 
-const resetViewBtn = $('resetViewBtn');
-const dockPlayBtn = $('dockPlayBtn');
-const dockPlayLabel = $('dockPlayLabel');
-const dockBoneBtn = $('dockBoneBtn');
-const dockFaceBtn = $('dockFaceBtn');
-const drawerToggleBtn = $('drawerToggleBtn');
-const drawerToggleLabel = $('drawerToggleLabel');
+const panelHeaderTabs = $('panelHeaderTabs');
+const panelCloseBtn = $('panelCloseBtn');
+const moduleButtons = [...document.querySelectorAll('[data-module]')];
+const panelViews = {
+  model: $('view-model'),
+  morph: $('view-morph'),
+  motion: $('view-motion'),
+  bone: $('view-bone'),
+  light: $('view-light'),
+  display: $('view-display')
+};
 
-const motionSelect = $('motionSelect');
-const motionStatus = $('motionStatus');
-const playMotionBtn = $('playMotion');
-const restartMotionBtn = $('restartMotion');
+const MODULE_HEADER_CONFIG = {
+  model: [{ id: 'model', label: '角色库' }],
+  morph: [{ id: 'morph', label: '表情控制' }],
+  motion: [
+    { id: 'motion', label: '动画' },
+    { id: 'bone', label: '摆姿势' }
+  ],
+  bone: [
+    { id: 'motion', label: '动画' },
+    { id: 'bone', label: '摆姿势' }
+  ],
+  light: [{ id: 'light', label: '影棚与灯光' }],
+  display: [{ id: 'display', label: '显示与结构' }]
+};
 
 const stage = createStage(viewport);
 const cameraRig = createCameraRig(viewport, stage.renderer);
 createStagePanel(stage);
 
-let catalog = [];
-let motions = [];
-let motionLibraryError = '';
-const clock = new THREE.Clock();
-
-// Drawer Tabs
-const tabButtons = [...document.querySelectorAll('.tab-btn')];
-const tabPanels = [...document.querySelectorAll('.tab-panel')];
-
-function activateTab(tabName) {
-  for (const btn of tabButtons) {
-    const active = btn.dataset.tab === tabName;
-    btn.setAttribute('aria-selected', String(active));
+const axisGizmo = createAxisGizmo({
+  canvas: $('axisGizmoCanvas'),
+  onSelectAxis: axis => {
+    if (!modelLoader.getCurrentMesh()) return;
+    cameraRig.setAxisView(axis);
+    syncCameraButtons(cameraRig.getActiveView());
   }
-  for (const panel of tabPanels) {
-    panel.hidden = panel.id !== `panel-${tabName}`;
-  }
-}
-
-for (const btn of tabButtons) {
-  btn.addEventListener('click', () => activateTab(btn.dataset.tab));
-}
-
-function setDrawerCollapsed(collapsed) {
-  appShell.classList.toggle('drawer-collapsed', collapsed);
-  drawerToggleBtn.setAttribute('aria-expanded', String(!collapsed));
-  drawerToggleBtn.classList.toggle('toggled', !collapsed);
-  drawerToggleLabel.textContent = collapsed ? '展开面板' : '收起面板';
-}
-
-drawerToggleBtn.addEventListener('click', () => {
-  setDrawerCollapsed(!appShell.classList.contains('drawer-collapsed'));
 });
 
-// Face PiP Synchronization
+let catalog = [];
+let activeModule = 'model';
+let panelOpen = true;
+const clock = new THREE.Clock();
+
+// Left Panel & Module Navigation
+function renderPanelHeader(mod) {
+  const tabs = MODULE_HEADER_CONFIG[mod] || [{ id: mod, label: mod }];
+  panelHeaderTabs.replaceChildren();
+  for (const tab of tabs) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'panel-tab-btn';
+    btn.textContent = tab.label;
+    btn.setAttribute('aria-selected', String(tab.id === mod));
+    btn.addEventListener('click', () => openModule(tab.id));
+    panelHeaderTabs.append(btn);
+  }
+}
+
+function setPanelOpen(open) {
+  panelOpen = open;
+  appShell.classList.toggle('panel-collapsed', !open);
+  for (const btn of moduleButtons) {
+    btn.classList.toggle('active', open && btn.dataset.module === activeModule);
+  }
+}
+
+function openModule(mod) {
+  activeModule = mod;
+  for (const [key, el] of Object.entries(panelViews)) {
+    el.hidden = key !== mod;
+  }
+  renderPanelHeader(mod);
+  setPanelOpen(true);
+}
+
+for (const btn of moduleButtons) {
+  btn.addEventListener('click', () => {
+    const mod = btn.dataset.module;
+    if (panelOpen && activeModule === mod) {
+      setPanelOpen(false);
+    } else {
+      openModule(mod);
+    }
+  });
+}
+
+panelCloseBtn.addEventListener('click', () => setPanelOpen(false));
+openModule('model');
+
+// Face Close-up PiP
+const quickFaceBtn = $('quickFaceBtn');
+
 function syncFaceWindow() {
   const canShow = cameraRig.hasFaceRig();
   const visible = canShow && (morphPanel.isFaceOpen() || morphPanel.isFaceHover());
   faceWindow.hidden = !visible;
-  dockFaceBtn.disabled = !canShow;
-  dockFaceBtn.classList.toggle('toggled', visible);
+  quickFaceBtn.disabled = !canShow;
+  quickFaceBtn.classList.toggle('active', visible);
   morphPanel.syncToggleButton(visible);
 }
 
@@ -92,29 +137,20 @@ const morphPanel = createMorphPanel({
 $('closeFace').addEventListener('click', () => {
   morphPanel.setFaceOpen(false);
   syncFaceWindow();
-  dockFaceBtn.focus({ preventScroll: true });
 });
 
-dockFaceBtn.addEventListener('click', () => {
+quickFaceBtn.addEventListener('click', () => {
   if (!cameraRig.hasFaceRig()) return;
   morphPanel.setFaceOpen(faceWindow.hidden);
   syncFaceWindow();
 });
 
-// Motion Player
-const motionPlayer = createMotionPlayer({
-  onStateChange({ hasMotion, hasAction, isPlaying, isPaused, statusText }) {
-    motionSelect.disabled = !hasMotion || boneEditor.isOpen();
-    playMotionBtn.disabled = !hasMotion || boneEditor.isOpen();
-    restartMotionBtn.disabled = !hasAction || boneEditor.isOpen();
-    dockPlayBtn.disabled = !hasMotion || boneEditor.isOpen();
+// Motion Player & Motion Panel
+let motionPanel = null;
 
-    const label = isPlaying ? '暂停' : isPaused ? '继续' : '播放';
-    playMotionBtn.textContent = label;
-    dockPlayLabel.textContent = isPlaying ? '暂停动作' : isPaused ? '继续动作' : '播放动作';
-    dockPlayBtn.classList.toggle('toggled', isPlaying);
-    motionStatus.textContent = statusText;
-  }
+const motionPlayer = createMotionPlayer({
+  onStateChange: state => motionPanel?.syncPlayerState(state),
+  onTick: tick => motionPanel?.syncTick(tick)
 });
 
 // Bone Editor
@@ -124,21 +160,17 @@ const boneEditor = createBoneEditor(
   stage.renderer.domElement,
   cameraRig.controls,
   editing => {
-    dockBoneBtn.classList.toggle('toggled', editing);
+    const activeMotion = motionPanel?.getActiveMotion() ?? null;
     motionPlayer.setMotion(
-      editing ? null : motions[Number(motionSelect.value)] ?? null,
-      editing ? '正在编辑骨骼（动作播放已暂停）。' : motionLibraryError || undefined
+      editing ? null : activeMotion,
+      editing ? '正在编辑骨骼（动作播放已暂停）。' : undefined
     );
   }
 );
 
-dockBoneBtn.addEventListener('click', () => {
-  if (!boneEditor.hasBones()) return;
-  if (!boneEditor.isOpen()) {
-    setDrawerCollapsed(false);
-    activateTab('motion');
-  }
-  boneEditor.toggleOpen();
+motionPanel = createMotionPanel({
+  motionPlayer,
+  isBoneEditing: () => boneEditor.isOpen()
 });
 
 // Character Panel & Model Loader
@@ -148,12 +180,11 @@ const characterPanel = createCharacterPanel({
     if (!item) return;
     characterPanel.setActive(index);
     boneEditor.setModel(null);
-    dockBoneBtn.disabled = true;
-    dockBoneBtn.classList.remove('toggled');
     motionPlayer.setModel(null);
     motionPlayer.setMotion(null, '正在载入角色…');
     modelLoader.select(item);
-  }
+  },
+  onOpenModelPanel: () => openModule('model')
 });
 
 const modelLoader = createModelLoader({
@@ -165,7 +196,6 @@ const modelLoader = createModelLoader({
     emptyTitle.textContent = item.label;
     emptyMessage.textContent = '正在载入模型与贴图资源…';
     emptyOverlay.hidden = false;
-    resetViewBtn.disabled = true;
   },
   onLoaded({ mesh, item, height, center }) {
     stage.fitToHeight(height);
@@ -179,16 +209,22 @@ const modelLoader = createModelLoader({
     syncFaceWindow();
 
     motionPlayer.setModel(mesh);
-    motionPlayer.setMotion(motions[Number(motionSelect.value)] ?? null, motionLibraryError || undefined);
+    motionPanel.setModelReady(true);
 
     boneEditor.setModel(mesh, item.pmx);
-    dockBoneBtn.disabled = !boneEditor.hasBones();
-
-    resetViewBtn.disabled = false;
     emptyOverlay.hidden = true;
   },
   onStatus(message, kind) {
     characterPanel.setStatus(message, kind);
+    if (kind === 'ok' && message.includes('贴图读取完成')) {
+      const activeItem = characterPanel.getActiveItem();
+      if (activeItem && cameraRig.hasFaceRig()) {
+        requestAnimationFrame(() => {
+          const avatarUrl = cameraRig.captureFaceAvatar(stage.scene, boneEditor.guides);
+          if (avatarUrl) characterPanel.setAvatar(activeItem.pmx, avatarUrl);
+        });
+      }
+    }
   },
   onError(item, err) {
     const msg = `载入失败：${item.pmx}。${err?.message || String(err)}`;
@@ -200,7 +236,7 @@ const modelLoader = createModelLoader({
   }
 });
 
-// Camera View Controls
+// Top-Left Camera Views
 const viewButtons = [...document.querySelectorAll('[data-view]')];
 
 function syncCameraButtons(view) {
@@ -219,43 +255,65 @@ for (const btn of viewButtons) {
   btn.addEventListener('click', () => switchView(btn.dataset.view));
 }
 
-resetViewBtn.addEventListener('click', () => switchView('front'));
+// Top-Right Utility Controls
+$('utilResetBtn').addEventListener('click', () => switchView('front'));
 
-motionSelect.addEventListener('change', () => {
-  if (modelLoader.getCurrentMesh() && !boneEditor.isOpen()) {
-    motionPlayer.setMotion(motions[Number(motionSelect.value)] ?? null);
+$('utilFullBtn').addEventListener('click', () => {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen?.().catch(() => {});
+  } else {
+    document.exitFullscreen?.().catch(() => {});
   }
 });
-playMotionBtn.addEventListener('click', () => motionPlayer.toggle());
-dockPlayBtn.addEventListener('click', () => motionPlayer.toggle());
-restartMotionBtn.addEventListener('click', () => motionPlayer.restart());
+
+function setZenMode(enabled) {
+  appShell.classList.toggle('zen-mode', enabled);
+}
+
+$('utilZenBtn').addEventListener('click', () => setZenMode(true));
+$('zenRestoreBtn').addEventListener('click', () => setZenMode(false));
+$('utilInfoBtn').addEventListener('click', () => openModule('display'));
+
+// Photography Shutter Snapshot
+function takeSnapshot() {
+  if (!modelLoader.getCurrentMesh()) return;
+  captureFlash.classList.add('active');
+  requestAnimationFrame(() => {
+    const dataUrl = stage.captureSnapshot(cameraRig.camera, boneEditor.guides);
+    setTimeout(() => captureFlash.classList.remove('active'), 40);
+    const active = characterPanel.getActiveItem();
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = `${active?.character || 'model'}-${active?.version || 'shot'}-${stamp}.png`;
+    link.click();
+  });
+}
+
+$('quickSnapBtn').addEventListener('click', takeSnapshot);
+$('shutterBtn').addEventListener('click', takeSnapshot);
 
 // Keyboard Shortcuts
 document.addEventListener('keydown', event => {
   const tag = event.target?.tagName;
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
 
-  if (event.key === '1') {
-    switchView('front');
-  } else if (event.key === '2') {
-    switchView('ground');
-  } else if (event.key === '3') {
-    switchView('top');
-  } else if (event.key === 'r' || event.key === 'R') {
-    switchView('front');
-  } else if (event.key === 'f' || event.key === 'F') {
+  if (event.key === '1') switchView('front');
+  else if (event.key === '2') switchView('ground');
+  else if (event.key === '3') switchView('top');
+  else if (event.key === 'r' || event.key === 'R') switchView('front');
+  else if (event.key === 'h' || event.key === 'H') setZenMode(!appShell.classList.contains('zen-mode'));
+  else if (event.key === 'f' || event.key === 'F') {
     if (cameraRig.hasFaceRig()) {
       morphPanel.setFaceOpen(faceWindow.hidden);
       syncFaceWindow();
     }
   } else if (event.key === ' ') {
-    if (!dockPlayBtn.disabled) {
-      event.preventDefault();
-      motionPlayer.toggle();
-    }
+    event.preventDefault();
+    motionPlayer.toggle();
   } else if (event.key === 'Tab' && !event.ctrlKey && !event.altKey && !event.metaKey) {
     event.preventDefault();
-    setDrawerCollapsed(!appShell.classList.contains('drawer-collapsed'));
+    setPanelOpen(!panelOpen);
   }
 });
 
@@ -268,10 +326,11 @@ function animate() {
   cameraRig.update();
   stage.renderer.render(stage.scene, cameraRig.camera);
   cameraRig.renderFace(stage.scene, faceWindow, faceImage, boneEditor.guides);
+  axisGizmo.update(cameraRig.camera);
 }
 animate();
 
-// Load Motion & Character Catalogs
+// Bootstrap Catalogs
 async function loadMotionLibrary() {
   try {
     const response = await fetch('./models/motions/catalog.json', { cache: 'no-cache' });
@@ -290,15 +349,10 @@ async function loadMotionLibrary() {
     ) {
       throw new Error('清单格式无效');
     }
-    motions = items;
-    if (items.length) {
-      motionSelect.replaceChildren(...items.map((item, idx) => new Option(item.name, String(idx))));
-    } else {
-      motionSelect.replaceChildren(new Option('暂无动作'));
-    }
+    motionPanel.setMotions(items);
   } catch (error) {
-    motionLibraryError = `动作清单读取失败（models/motions/catalog.json）：${error?.message || String(error)}`;
-    motionSelect.replaceChildren(new Option('动作库不可用'));
+    motionPanel.setMotions([]);
+    $('motionStatus').textContent = `动作清单读取失败：${error?.message || String(error)}`;
   }
 }
 
@@ -330,7 +384,7 @@ async function loadMotionLibrary() {
     characterPanel.setActive(0);
     await modelLoader.select(catalog[0]);
   } catch (err) {
-    const msg = `模型清单读取失败（models/catalog.json）：${err?.message || String(err)}。请通过 npm run dev 启动本地服务后打开页面。`;
+    const msg = `模型清单读取失败：${err?.message || String(err)}。请通过 npm run dev 启动本地服务后打开页面。`;
     emptyTitle.textContent = '无法读取模型库';
     emptyMessage.textContent = msg;
     characterPanel.setStatus(msg, 'err');

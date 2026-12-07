@@ -128,7 +128,6 @@ export function createMorphPanel({ getCurrentMesh, hasFaceRig, onFaceStateChange
       return;
     }
 
-    // Top search section (Concept C structure)
     const top = document.createElement('div');
     top.className = 'morph-top';
 
@@ -136,7 +135,7 @@ export function createMorphPanel({ getCurrentMesh, hasFaceRig, onFaceStateChange
     head.className = 'block-head';
     const title = document.createElement('h2');
     title.className = 'block-title';
-    title.textContent = '表情控制';
+    title.textContent = '表情列表';
     const count = document.createElement('span');
     count.className = 'block-meta';
     count.textContent = `${entries.length} 项`;
@@ -149,13 +148,11 @@ export function createMorphPanel({ getCurrentMesh, hasFaceRig, onFaceStateChange
     search.setAttribute('aria-label', '搜索表情');
     top.append(head, search);
 
-    // Middle scrollable row list (Concept C: left Chinese label + right original name or %)
     const list = document.createElement('div');
     list.className = 'morph-scroll';
     list.setAttribute('role', 'group');
     list.setAttribute('aria-label', '选择表情，悬停可临时预览');
 
-    // Bottom pinned strength footer (Concept C)
     const footer = document.createElement('div');
     footer.className = 'morph-pinned-footer';
 
@@ -187,7 +184,7 @@ export function createMorphPanel({ getCurrentMesh, hasFaceRig, onFaceStateChange
     const faceToggle = document.createElement('button');
     faceToggle.type = 'button';
     faceToggle.id = 'toggleFace';
-    faceToggle.className = 'btn soft-accent';
+    faceToggle.className = 'btn soft-gold';
     faceToggle.setAttribute('aria-controls', 'faceWindow');
     faceToggle.disabled = !hasFaceRig();
     toggleFaceBtn = faceToggle;

@@ -1,6 +1,30 @@
 import * as THREE from 'three';
 
 export const STAGE_PRESETS = {
+  'studio-dark': {
+    id: 'studio-dark',
+    name: '暗夜棚',
+    theme: 'dark',
+    bgTop: '#232428',
+    bgMid: '#1d1e22',
+    bgBottom: '#151619',
+    fogColor: 0x1a1b1f,
+    hemiSky: 0xe6ecf5,
+    hemiGround: 0x22242a,
+    hemiIntensity: 1.55,
+    keyColor: 0xfffdf8,
+    keyIntensity: 1.9,
+    keyPos: [-10, 24, 24],
+    fillColor: 0xa2b6db,
+    fillIntensity: 0.72,
+    fillPos: [18, 12, 16],
+    rimColor: 0xf6dfba,
+    rimIntensity: 0.88,
+    rimPos: [-14, 18, -22],
+    shadowOpacity: 0.36,
+    gridCenter: 0x4b4e57,
+    gridLines: 0x2c2e35
+  },
   'studio-light': {
     id: 'studio-light',
     name: '柔光棚',
@@ -25,35 +49,11 @@ export const STAGE_PRESETS = {
     gridCenter: 0xbeb6aa,
     gridLines: 0xd8d2c7
   },
-  'studio-dark': {
-    id: 'studio-dark',
-    name: '暗夜棚',
-    theme: 'dark',
-    bgTop: '#24262b',
-    bgMid: '#181a1e',
-    bgBottom: '#111215',
-    fogColor: 0x15171b,
-    hemiSky: 0xdbe6f6,
-    hemiGround: 0x20232a,
-    hemiIntensity: 1.55,
-    keyColor: 0xfffdf8,
-    keyIntensity: 1.95,
-    keyPos: [-10, 24, 24],
-    fillColor: 0x8ca8d8,
-    fillIntensity: 0.78,
-    fillPos: [18, 12, 16],
-    rimColor: 0xf4dec0,
-    rimIntensity: 0.85,
-    rimPos: [-14, 18, -22],
-    shadowOpacity: 0.38,
-    gridCenter: 0x454a54,
-    gridLines: 0x2a2d34
-  },
   'studio-rim': {
     id: 'studio-rim',
     name: '轮廓光',
     theme: 'dark',
-    bgTop: '#29242a',
+    bgTop: '#282429',
     bgMid: '#1b181d',
     bgBottom: '#121014',
     fogColor: 0x171419,
@@ -89,7 +89,7 @@ function createCycloramaTexture(top, mid, bottom) {
   ctx.fillRect(0, 0, 512, 512);
 
   const glow = ctx.createRadialGradient(256, 210, 20, 256, 210, 260);
-  glow.addColorStop(0, 'rgba(255,255,255,0.16)');
+  glow.addColorStop(0, 'rgba(255,255,255,0.08)');
   glow.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, 512, 512);
@@ -101,17 +101,21 @@ function createCycloramaTexture(top, mid, bottom) {
 
 export function createStage(viewport) {
   const scene = new THREE.Scene();
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: false,
+    powerPreference: 'high-performance'
+  });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   viewport.appendChild(renderer.domElement);
 
-  const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd9d0c5, 1.75);
+  const hemiLight = new THREE.HemisphereLight(0xe6ecf5, 0x22242a, 1.55);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfffaf2, 1.75);
+  const keyLight = new THREE.DirectionalLight(0xfffdf8, 1.9);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(2048, 2048);
   keyLight.shadow.bias = -0.0004;
@@ -119,13 +123,13 @@ export function createStage(viewport) {
   keyLight.shadow.radius = 3.5;
   scene.add(keyLight);
 
-  const fillLight = new THREE.DirectionalLight(0xdce8f8, 0.72);
+  const fillLight = new THREE.DirectionalLight(0xa2b6db, 0.72);
   scene.add(fillLight);
 
-  const rimLight = new THREE.DirectionalLight(0xfff0dc, 0.55);
+  const rimLight = new THREE.DirectionalLight(0xf6dfba, 0.88);
   scene.add(rimLight);
 
-  const shadowMaterial = new THREE.ShadowMaterial({ opacity: 0.16 });
+  const shadowMaterial = new THREE.ShadowMaterial({ opacity: 0.36 });
   const shadowFloor = new THREE.Mesh(new THREE.CircleGeometry(46, 64), shadowMaterial);
   shadowFloor.rotation.x = -Math.PI / 2;
   shadowFloor.position.y = 0.001;
@@ -136,7 +140,7 @@ export function createStage(viewport) {
   let gridVisible = false;
   let shadowEnabled = true;
   let backdropTexture = null;
-  let currentPresetId = 'studio-light';
+  let currentPresetId = 'studio-dark';
   let currentScale = 1;
 
   function rebuildGrid(preset) {
@@ -154,7 +158,7 @@ export function createStage(viewport) {
   }
 
   function applyPreset(presetId) {
-    const preset = STAGE_PRESETS[presetId] || STAGE_PRESETS['studio-light'];
+    const preset = STAGE_PRESETS[presetId] || STAGE_PRESETS['studio-dark'];
     currentPresetId = preset.id;
 
     if (backdropTexture) backdropTexture.dispose();
@@ -221,6 +225,17 @@ export function createStage(viewport) {
     if (grid) grid.visible = gridVisible;
   }
 
+  function captureSnapshot(camera, guides) {
+    const prevVisible = guides ? guides.visible : true;
+    try {
+      if (guides) guides.visible = false;
+      renderer.render(scene, camera);
+      return renderer.domElement.toDataURL('image/png');
+    } finally {
+      if (guides) guides.visible = prevVisible;
+    }
+  }
+
   function getState() {
     const preset = STAGE_PRESETS[currentPresetId];
     return {
@@ -233,7 +248,7 @@ export function createStage(viewport) {
     };
   }
 
-  applyPreset('studio-light');
+  applyPreset('studio-dark');
   fitToHeight(18);
 
   return {
@@ -245,6 +260,7 @@ export function createStage(viewport) {
     setRimIntensity,
     setGroundShadow,
     setGridVisible,
+    captureSnapshot,
     getState
   };
 }

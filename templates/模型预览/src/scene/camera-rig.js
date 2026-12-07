@@ -45,6 +45,28 @@ export function createCameraRig(viewport, renderer) {
 
   controls.addEventListener('start', cancelTransition);
 
+  function animateToPose(pos, target, up, immediate = false) {
+    if (immediate || reducedMotionQuery.matches) {
+      cancelTransition();
+      camera.up.copy(up);
+      camera.position.copy(pos);
+      controls.target.copy(target);
+      camera.lookAt(target);
+      controls.update();
+      return;
+    }
+
+    transition = {
+      startTime: performance.now(),
+      fromPos: camera.position.clone(),
+      toPos: pos.clone(),
+      fromTarget: controls.target.clone(),
+      toTarget: target.clone(),
+      fromUp: camera.up.clone(),
+      toUp: up.clone()
+    };
+  }
+
   function computeViewPose(view) {
     const h = Math.max(currentHeight, 1);
     const target = currentCenter.clone();
@@ -70,25 +92,29 @@ export function createCameraRig(viewport, renderer) {
   function setView(view, { immediate = false } = {}) {
     activeView = view;
     const goal = computeViewPose(view);
-    if (immediate || reducedMotionQuery.matches) {
-      cancelTransition();
-      camera.up.copy(goal.up);
-      camera.position.copy(goal.pos);
-      controls.target.copy(goal.target);
-      camera.lookAt(goal.target);
-      controls.update();
-      return;
-    }
+    animateToPose(goal.pos, goal.target, goal.up, immediate);
+  }
 
-    transition = {
-      startTime: performance.now(),
-      fromPos: camera.position.clone(),
-      toPos: goal.pos,
-      fromTarget: controls.target.clone(),
-      toTarget: goal.target,
-      fromUp: camera.up.clone(),
-      toUp: goal.up
-    };
+  function setAxisView(axis) {
+    const h = Math.max(currentHeight, 1);
+    const dist = h * 2.8;
+    const target = currentCenter.clone();
+    const up = new THREE.Vector3(0, 1, 0);
+    const pos = target.clone();
+
+    if (axis === '+x') pos.x += dist;
+    else if (axis === '-x') pos.x -= dist;
+    else if (axis === '+y') {
+      up.set(0, 0, 1);
+      pos.y += dist;
+    } else if (axis === '-y') {
+      up.set(0, 0, -1);
+      pos.y -= dist;
+    } else if (axis === '-z') pos.z -= dist;
+    else pos.z += dist;
+
+    activeView = axis === '+z' ? 'front' : axis === '+y' ? 'top' : '';
+    animateToPose(pos, target, up, false);
   }
 
   function configureFaceCamera(mesh, height) {
@@ -112,6 +138,25 @@ export function createCameraRig(viewport, renderer) {
     return true;
   }
 
+  function updateFaceCameraTransform(aspect) {
+    const { head, offset, halfHeight } = faceRig;
+    faceTarget.copy(offset);
+    head.localToWorld(faceTarget);
+    head.getWorldQuaternion(faceRotation);
+    faceForward.set(0, 0, 1).applyQuaternion(faceRotation);
+    faceCamera.up.set(0, 1, 0).applyQuaternion(faceRotation);
+    faceCamera.position.copy(faceTarget).addScaledVector(faceForward, halfHeight * 5);
+    faceCamera.lookAt(faceTarget);
+
+    faceCamera.top = halfHeight;
+    faceCamera.bottom = -halfHeight;
+    faceCamera.left = -halfHeight * aspect;
+    faceCamera.right = halfHeight * aspect;
+    faceCamera.near = 0.01;
+    faceCamera.far = halfHeight * 12;
+    faceCamera.updateProjectionMatrix();
+  }
+
   function clearFaceCamera() {
     faceRig = null;
   }
@@ -130,23 +175,7 @@ export function createCameraRig(viewport, renderer) {
 
     const x = inset.left - bounds.left;
     const y = bounds.bottom - inset.bottom;
-    const { head, offset, halfHeight } = faceRig;
-
-    faceTarget.copy(offset);
-    head.localToWorld(faceTarget);
-    head.getWorldQuaternion(faceRotation);
-    faceForward.set(0, 0, 1).applyQuaternion(faceRotation);
-    faceCamera.up.set(0, 1, 0).applyQuaternion(faceRotation);
-    faceCamera.position.copy(faceTarget).addScaledVector(faceForward, halfHeight * 5);
-    faceCamera.lookAt(faceTarget);
-
-    faceCamera.top = halfHeight;
-    faceCamera.bottom = -halfHeight;
-    faceCamera.left = (-halfHeight * w) / h;
-    faceCamera.right = -faceCamera.left;
-    faceCamera.near = 0.01;
-    faceCamera.far = halfHeight * 12;
-    faceCamera.updateProjectionMatrix();
+    updateFaceCameraTransform(w / h);
 
     const updateShadows = renderer.shadowMap.autoUpdate;
     const prevGuidesVisible = guides ? guides.visible : true;
@@ -162,6 +191,48 @@ export function createCameraRig(viewport, renderer) {
       renderer.setViewport(0, 0, viewport.clientWidth, viewport.clientHeight);
       renderer.shadowMap.autoUpdate = updateShadows;
       if (guides) guides.visible = prevGuidesVisible;
+    }
+  }
+
+  function captureFaceAvatar(scene, guides, size = 160) {
+    if (!faceRig) return null;
+    updateFaceCameraTransform(1);
+    const rt = new THREE.WebGLRenderTarget(size, size, {
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      format: THREE.RGBAFormat
+    });
+    const prevTarget = renderer.getRenderTarget();
+    const prevShadows = renderer.shadowMap.autoUpdate;
+    const prevGuides = guides ? guides.visible : true;
+
+    try {
+      if (guides) guides.visible = false;
+      renderer.shadowMap.autoUpdate = false;
+      renderer.setRenderTarget(rt);
+      renderer.render(scene, faceCamera);
+
+      const pixels = new Uint8Array(size * size * 4);
+      renderer.readRenderTargetPixels(rt, 0, 0, size, size, pixels);
+
+      const out = document.createElement('canvas');
+      out.width = size;
+      out.height = size;
+      const ctx = out.getContext('2d');
+      const img = ctx.createImageData(size, size);
+      for (let row = 0; row < size; row++) {
+        const srcRow = size - 1 - row;
+        img.data.set(pixels.subarray(srcRow * size * 4, (srcRow + 1) * size * 4), row * size * 4);
+      }
+      ctx.putImageData(img, 0, 0);
+      return out.toDataURL('image/webp', 0.86);
+    } catch {
+      return null;
+    } finally {
+      renderer.setRenderTarget(prevTarget);
+      renderer.shadowMap.autoUpdate = prevShadows;
+      if (guides) guides.visible = prevGuides;
+      rt.dispose();
     }
   }
 
@@ -199,11 +270,13 @@ export function createCameraRig(viewport, renderer) {
     controls,
     setModelMetrics,
     setView,
+    setAxisView,
     getActiveView: () => activeView,
     configureFaceCamera,
     clearFaceCamera,
     hasFaceRig,
     renderFace,
+    captureFaceAvatar,
     resize,
     update
   };

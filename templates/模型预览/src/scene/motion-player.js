@@ -22,30 +22,39 @@ function scaleStepTranslations(clip, mesh, referenceLength) {
   }
 }
 
-export function createMotionPlayer({ onStateChange }) {
+export function createMotionPlayer({ onStateChange, onTick }) {
   const helper = new MMDAnimationHelper({ sync: false, pmxAnimation: true });
   let mesh = null;
   let currentMotion = null;
   let action = null;
+  let clipDuration = 0;
+  let timeScale = 1;
+  let loopEnabled = true;
   let revision = 0;
   let statusText = '载入角色后显示可用动作。';
+  let lastTickEmit = 0;
 
   function emit() {
     const isPlaying = Boolean(action && !action.paused);
-    const isPaused = Boolean(action && action.paused && action.time < action.getClip().duration);
+    const isPaused = Boolean(action && action.paused && (loopEnabled || action.time < clipDuration));
     onStateChange?.({
       hasMotion: Boolean(currentMotion && mesh),
       hasAction: Boolean(action),
       isPlaying,
       isPaused,
       statusText,
-      motionName: currentMotion?.name || ''
+      motionName: currentMotion?.name || '',
+      currentTime: action ? action.time : 0,
+      duration: clipDuration,
+      timeScale,
+      loopEnabled
     });
   }
 
   function clear() {
     if (!action || !mesh) {
       action = null;
+      clipDuration = 0;
       return;
     }
     action.stop();
@@ -53,6 +62,18 @@ export function createMotionPlayer({ onStateChange }) {
     mesh.pose();
     mesh.updateMatrixWorld(true);
     action = null;
+    clipDuration = 0;
+  }
+
+  function applyLoopMode() {
+    if (!action) return;
+    if (loopEnabled) {
+      action.setLoop(THREE.LoopRepeat, Infinity);
+      action.clampWhenFinished = false;
+    } else {
+      action.setLoop(THREE.LoopOnce, 1);
+      action.clampWhenFinished = true;
+    }
   }
 
   function setModel(nextMesh) {
@@ -71,35 +92,30 @@ export function createMotionPlayer({ onStateChange }) {
 
   function restart() {
     if (!action || !currentMotion) return;
-    action.reset().play();
+    action.reset();
+    applyLoopMode();
+    action.setEffectiveTimeScale(timeScale);
+    action.play();
     helper.update(0);
     statusText = `正在播放：${currentMotion.name}`;
     emit();
   }
 
-  async function toggle() {
+  async function loadAndPlay(motion, autoPlay = true) {
     const activeMesh = mesh;
-    const motion = currentMotion;
-    const rev = revision;
+    const rev = ++revision;
     if (!activeMesh || !motion) return;
 
-    if (action) {
-      if (action.paused && action.time >= action.getClip().duration) {
-        restart();
-      } else {
-        action.paused = !action.paused;
-        statusText = action.paused ? `已暂停：${motion.name}` : `正在播放：${motion.name}`;
-        emit();
-      }
-      return;
-    }
-
+    clear();
+    currentMotion = motion;
     statusText = `正在读取 ${motion.name}…`;
     emit();
+
     try {
       const loader = new MMDLoader();
+      const url = motion.objectUrl || modelUrl(motion.vmd);
       const clip = await new Promise((resolve, reject) =>
-        loader.loadAnimation(modelUrl(motion.vmd), activeMesh, resolve, undefined, reject)
+        loader.loadAnimation(url, activeMesh, resolve, undefined, reject)
       );
       if (rev !== revision || activeMesh !== mesh) return;
       if (!clip.tracks.length || !(clip.duration > 0)) {
@@ -108,32 +124,90 @@ export function createMotionPlayer({ onStateChange }) {
       scaleStepTranslations(clip, activeMesh, motion.legLength);
       helper.add(activeMesh, { animation: clip, physics: false });
       const mixer = helper.objects.get(activeMesh).mixer;
-      action = mixer.clipAction(clip).setLoop(THREE.LoopOnce, 1);
-      action.clampWhenFinished = true;
+      action = mixer.clipAction(clip);
+      clipDuration = clip.duration;
+      applyLoopMode();
+      action.setEffectiveTimeScale(timeScale);
       mixer.addEventListener('finished', () => {
         statusText = `播放完成：${motion.name}`;
         emit();
       });
-      restart();
+      if (autoPlay) {
+        restart();
+      } else {
+        action.play();
+        action.paused = true;
+        helper.update(0);
+        statusText = `已就绪：${motion.name}`;
+        emit();
+      }
     } catch (error) {
       if (rev !== revision) return;
-      statusText = `动作读取失败：${motion.vmd}（${error?.message || error?.type || String(error)}）`;
+      statusText = `动作读取失败：${motion.name}（${error?.message || error?.type || String(error)}）`;
       emit();
     }
+  }
+
+  async function toggle() {
+    if (!mesh || !currentMotion) return;
+    if (action) {
+      if (!loopEnabled && action.paused && action.time >= clipDuration) {
+        restart();
+      } else {
+        action.paused = !action.paused;
+        statusText = action.paused ? `已暂停：${currentMotion.name}` : `正在播放：${currentMotion.name}`;
+        emit();
+      }
+      return;
+    }
+    await loadAndPlay(currentMotion, true);
+  }
+
+  function seek(seconds) {
+    if (!action || !mesh || !clipDuration) return;
+    const clamped = THREE.MathUtils.clamp(Number(seconds) || 0, 0, clipDuration);
+    const wasPaused = action.paused;
+    action.paused = false;
+    action.time = clamped;
+    helper.update(0);
+    action.paused = wasPaused;
+    onTick?.({ currentTime: action.time, duration: clipDuration });
+  }
+
+  function setTimeScale(scale) {
+    timeScale = Number(scale) || 1;
+    if (action) action.setEffectiveTimeScale(timeScale);
+    emit();
+  }
+
+  function setLoop(enabled) {
+    loopEnabled = Boolean(enabled);
+    applyLoopMode();
+    emit();
   }
 
   function update(delta) {
     if (action && currentMotion && !action.paused) {
       helper.update(delta);
+      const now = performance.now();
+      if (now - lastTickEmit >= 50) {
+        lastTickEmit = now;
+        onTick?.({ currentTime: action.time, duration: clipDuration });
+      }
     }
   }
 
   return {
     setModel,
     setMotion,
+    loadAndPlay,
     clear,
     toggle,
     restart,
-    update
+    seek,
+    setTimeScale,
+    setLoop,
+    update,
+    getDuration: () => clipDuration
   };
 }

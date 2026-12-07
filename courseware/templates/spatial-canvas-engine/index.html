@@ -178,6 +178,8 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
 <link rel="stylesheet" href="./app/gallery-presentation.css?v=1.0.3">
 <link rel="stylesheet" href="./app/mechanics-book-panel.css?v=1.0.0">
 <link rel="stylesheet" href="./app/course-atelier.css?v=1.0.0">
+<link rel="stylesheet" href="./app/space-rail.css?v=1.0.0">
+<link rel="stylesheet" href="./app/liberation-war-space.css?v=1.0.0">
 </head>
 <body data-course-mode="browse" data-course-section="templates">
 <div id="stage" aria-label="三维空间画布"></div>
@@ -381,13 +383,16 @@ if(!window.THREE){
 }
 </script>
 <script src="./data/courseware-data.js?v=1.1.0"></script>
+<script src="./data/liberation-war-data.js?v=1.0.0"></script>
 <script src="./data/component-details-data.js?v=1.1.0"></script>
+<script src="./app/space-registry.js?v=1.0.0"></script>
 <script src="./app/component-details.js?v=1.1.0"></script>
 <script src="./app/panel-motions.js"></script>
 <script src="./app/color-navigation.js"></script>
 <script src="./app/holographic-choreography.js?v=1.0.2"></script>
 <script src="./app/holographic-panel.js?v=1.0.2"></script>
 <script src="./app/mechanics-book-panel.js?v=1.0.0"></script>
+<script src="./app/liberation-war-space.js?v=1.0.0"></script>
 <script src="./app/panel-composition.js"></script>
 <script src="./app/gallery-lesson.js?v=1.0.3"></script>
 <script src="./app/gallery-flowers.js?v=1.0.3"></script>
@@ -397,7 +402,15 @@ if(!window.THREE){
 const loading = document.getElementById('loading');
 const stage = document.getElementById('stage');
 const toastEl = document.getElementById('toast');
-const COURSEWARE_CONFIG=window.SPATIAL_COURSEWARE_CONFIG;
+const SPACE_REGISTRY = window.SPATIAL_SPACE_REGISTRY;
+SPACE_REGISTRY?.mountSpaceRail();
+const ACTIVE_SPACE = SPACE_REGISTRY?.getActiveSpace();
+const COURSEWARE_CONFIG = ACTIVE_SPACE ? ACTIVE_SPACE.getConfig() : window.SPATIAL_COURSEWARE_CONFIG;
+if(ACTIVE_SPACE&&ACTIVE_SPACE.id!=='default'){
+  document.title=ACTIVE_SPACE.title+' · Spatial Canvas Engine';
+  const brandNameEl=document.querySelector('.brand-name');
+  if(brandNameEl)brandNameEl.textContent=ACTIVE_SPACE.title;
+}
 function validateCoursewareConfig(config){
  const errors=[];
  if(!config||config.schemaVersion!==1)return ['课件配置缺失或 schemaVersion 不受支持'];
@@ -573,11 +586,25 @@ function init(){
   }
   const minorLines=groundLines(180,.008);
   const majorLines=groundLines(36,.012);
+  const isLiberationWarSpace=COURSEWARE_CONFIG.spaceType==='liberation-war';
+  let liberationWarShowcase=null;
   function updateGround(){
     const groundTheme=theme.value==='auto'?courseStyle.value:theme.value;
     const holographic=document.body.dataset.holographicActive==='true';
-    const style=groundStyles[holographic?'holographic':groundTheme]||groundStyles.atelier;
     document.body.dataset.groundTheme=groundTheme;
+    if(isLiberationWarSpace){
+      ground.visible=false;
+      gridGroup.visible=false;
+      liberationWarShowcase?.applyTheme(groundTheme);
+      if(!liberationWarShowcase){
+        const hex=(groundTheme==='dark'||groundTheme==='neon')?0x1b2b29:0x334843;
+        scene.background.setHex(hex);
+        scene.fog.color.setHex(hex);
+      }
+      return;
+    }
+    ground.visible=true;
+    const style=groundStyles[holographic?'holographic':groundTheme]||groundStyles.atelier;
     scene.background.setHex(style.sky);
     scene.fog.color.copy(scene.background);
     mats.floor.color.setHex(style.floor);
@@ -696,8 +723,11 @@ function init(){
     return group;
   }
 
-  const galleryPanelLayout=SCENE_LAYOUT.panels.galleryPanel;
-  const galleryPanel=createGroundPanel(galleryPanelLayout.id,galleryPanelLayout.x,galleryPanelLayout.z,galleryPanelLayout.width,galleryPanelLayout.depth,galleryPanelLayout.title,false);
+  const galleryPanelLayout=SCENE_LAYOUT.panels.galleryPanel||null;
+  const galleryPanel=galleryPanelLayout&&createGroundPanel(galleryPanelLayout.id,galleryPanelLayout.x,galleryPanelLayout.z,galleryPanelLayout.width,galleryPanelLayout.depth,galleryPanelLayout.title,false);
+  const warMapLayout=SCENE_LAYOUT.panels.liberationWarMap||null;
+  const warMapAnchor=warMapLayout?new THREE.Group():null;
+  if(warMapAnchor){warMapAnchor.name=warMapLayout.title;scene.add(warMapAnchor);}
   const motionPanelLayout=SCENE_LAYOUT.panels.motionPanel;
   const motionPanel=motionPanelLayout&&createGroundPanel(motionPanelLayout.id,motionPanelLayout.x,motionPanelLayout.z,motionPanelLayout.width,motionPanelLayout.depth,motionPanelLayout.title);
   const colorNavBoard=SCENE_LAYOUT.panels.colorNavPanel;
@@ -741,7 +771,7 @@ function init(){
 
   // ---------- CHAPTER AXIS ----------
   const axisLayout=SCENE_LAYOUT.chapterAxis;
-  const axisGroup=new THREE.Group();scene.add(axisGroup);
+  const axisGroup=new THREE.Group();axisGroup.visible=!axisLayout.hidden;scene.add(axisGroup);
   const axisRail=mats.teal.clone();
   const axisTick=mats.ink.clone();
   const axisStart=Math.min(axisLayout.startX,mainlinePanels[0]?.x??axisLayout.startX);
@@ -1020,7 +1050,7 @@ function init(){
   const legacyImages={claudePedestal:CLAUDE_IMAGE,geminiPedestal:GEMINI_IMAGE};
   const galleryCards=new Map(galleryLayouts.map(layout=>[layout.id,
     createPedestal({...layout,image:layout.image||legacyImages[layout.id]})]));
-  const modelGallerySceneIds=new Set([galleryPanelLayout.id,...galleryCards.keys()]);
+  const modelGallerySceneIds=new Set([...(galleryPanelLayout?[galleryPanelLayout.id]:[]),...galleryCards.keys()]);
 
   // The two panels and their spatial anchors are selectable as a hierarchy.
   const sceneObjects={
@@ -1031,7 +1061,8 @@ function init(){
     ...(colorNavPanel&&{colorNavPanel:{group:colorNavPanel,center:new THREE.Vector3(...colorNavBoard.center),type:'ground'}}),
     ...colorNavigation?.objects,
     ...(motionPanel&&{motionPanel:{group:motionPanel,center:new THREE.Vector3(...motionPanelLayout.center),type:'ground'}}),
-    galleryPanel:{group:galleryPanel,center:new THREE.Vector3(...galleryPanelLayout.center),type:'ground'},
+    ...(galleryPanel&&{galleryPanel:{group:galleryPanel,center:new THREE.Vector3(...galleryPanelLayout.center),type:'ground'}}),
+    ...(warMapAnchor&&{liberationWarMap:{group:warMapAnchor,center:new THREE.Vector3(...warMapLayout.center),type:'ground'}}),
     chapterAxis:{group:axisGroup,center:new THREE.Vector3(...axisLayout.center),type:'axis'},
     ...Object.fromEntries(galleryLayouts.map(layout=>[layout.id,{
       group:galleryCards.get(layout.id).g,center:new THREE.Vector3(...layout.center),type:'card'
@@ -1236,7 +1267,15 @@ function init(){
   function buildFocusPose(id,mode=cameraState.mode){
     const obj=sceneObjects[id];
     if(!obj)return null;
-    if(id===galleryPanelLayout.id)return galleryOverviewPose(mode);
+    if(galleryPanelLayout&&id===galleryPanelLayout.id)return galleryOverviewPose(mode);
+    if(warMapLayout&&id===warMapLayout.id){
+      const elev={bird:62,ground:36,front:15}[mode]||36;
+      const dist={bird:62,ground:32,front:22}[mode]||32;
+      const up=mode==='bird'?[0,0,-1]:[0,1,0];
+      const p=poseFromOrbit(new THREE.Vector3(...warMapLayout.center),0,elev,dist,VIEW_FOV[mode],up);
+      p.mode=mode;
+      return p;
+    }
     if(compositionBoards.has(id))return poseForView(obj.center,compositionDistance(id,mode),mode);
     if(id==='motionPanel'){
       return poseForView(obj.center,16,mode);
@@ -1358,9 +1397,19 @@ function init(){
       syncCourseChrome();
       return;
     }
+    if(isLiberationWarSpace){
+      const elev={bird:66,ground:36,front:15}[mode]||36;
+      const curDist=camera.position.distanceTo(cameraState.target);
+      const dist=mode==='bird'?Math.max(curDist,48):THREE.MathUtils.clamp(curDist,10,mode==='front'?28:46);
+      const up=mode==='bird'?[0,0,-1]:[0,1,0];
+      const p=poseFromOrbit(cameraState.target.clone(),cameraState.azimuth||0,elev,dist,VIEW_FOV[mode],up);
+      p.mode=mode;
+      moveCamera(p,820,mode,push);
+      return;
+    }
     const target=cameraState.target.clone();
     // 总览以底板为观察点，卡片聚焦和手动平移沿用当前观察点。
-    if(activeContentParent===galleryContent?.id&&
+    if(galleryPanelLayout&&activeContentParent===galleryContent?.id&&
       Math.abs(target.x-galleryPanelLayout.x)<.02&&Math.abs(target.z-galleryPanelLayout.z)<.02){
       moveCamera(galleryOverviewPose(mode),850,mode,push);
       return;
@@ -1493,25 +1542,51 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       componentDetails.setSegment(index,label);
     }
   );
-  const galleryContent=CONTENT_OBJECTS.find(parent=>parent.focus===galleryPanelLayout.id);
+  if(isLiberationWarSpace&&window.createLiberationWarSpace){
+    liberationWarShowcase=createLiberationWarSpace({
+      THREE,
+      scene,
+      renderer,
+      camera,
+      reducedMotion,
+      onNodeChange(node){
+        activeContentParent=node.stageId;
+        expandedContentParents.clear();
+        expandedContentParents.add(node.stageId);
+        activeContentChild=node.id;
+        activeChapter=node.stageIndex;
+        renderContentNavigation();
+      },
+      onFocusNodeCamera(targetArr,distance,microFocus){
+        const mode=cameraState.mode==='front'?'front':'ground';
+        const elev=mode==='front'?15:(microFocus?34:40);
+        const target=new THREE.Vector3(targetArr[0],targetArr[1],targetArr[2]);
+        const p=poseFromOrbit(target,microFocus==='menglianggu'?-12:0,elev,distance,38,[0,1,0]);
+        p.mode=mode;
+        moveCamera(p,950,mode,true);
+      }
+    });
+    updateGround();
+  }
+  const galleryContent=galleryPanelLayout?CONTENT_OBJECTS.find(parent=>parent.focus===galleryPanelLayout.id):null;
   const galleryMarker=document.getElementById('galleryMarker');
   const galleryLessonControls=document.getElementById('galleryLesson');
-  const flowerPedestals=[...galleryCards.values()].map(({g,baseSize})=>({
+  const flowerPedestals=galleryPanelLayout?[...galleryCards.values()].map(({g,baseSize})=>({
     x:g.position.x-galleryPanelLayout.x,z:g.position.z-galleryPanelLayout.z,
     width:baseSize.width,depth:baseSize.depth
-  }));
-  createGalleryFlowers(galleryPanel,galleryPanelLayout,flowerPedestals,document.getElementById('galleryFlowerPicker'));
-  const galleryLesson=hasGalleryLesson?createGalleryLesson({
+  })):[];
+  if(galleryPanel&&galleryPanelLayout)createGalleryFlowers(galleryPanel,galleryPanelLayout,flowerPedestals,document.getElementById('galleryFlowerPicker'));
+  const galleryLesson=hasGalleryLesson&&galleryPanelLayout?createGalleryLesson({
     layouts:galleryLayouts,cards:galleryCards,controls:galleryLessonControls,
     captionsRoot:document.getElementById('galleryCaptions'),
     focusFront:()=>focusGalleryFront(),
     select: id=>selectObject(id,false,true,true)
   }):null;
-  const galleryAxisLabel=mainlineNodes.find(node=>node.id===galleryContent?.id)?.label;
-  const galleryAnchor=new THREE.Vector3(galleryPanelLayout.x,.23,galleryPanelLayout.z-galleryPanelLayout.depth/2-.25);
+  const galleryAxisLabel=galleryContent?mainlineNodes.find(node=>node.id===galleryContent?.id)?.label:null;
+  const galleryAnchor=galleryPanelLayout?new THREE.Vector3(galleryPanelLayout.x,.23,galleryPanelLayout.z-galleryPanelLayout.depth/2-.25):new THREE.Vector3();
   const galleryScreenPoint=new THREE.Vector3();
   const galleryMarkerHalfWidth=parseFloat(getComputedStyle(galleryMarker).width)/2;
-  document.getElementById('galleryMarkerTitle').textContent=galleryContent?.label||galleryPanelLayout.title;
+  if(galleryPanelLayout)document.getElementById('galleryMarkerTitle').textContent=galleryContent?.label||galleryPanelLayout.title;
   if(galleryLesson)document.getElementById('galleryMarkerSubtitle').textContent='观察材质、光线与纹样';
   const compositionPanels=new Map([...compositionBoards.values()].map(({parent,layout,group})=>{
     function setBoardExpansion(progress){
@@ -2053,6 +2128,11 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
 
   function selectContentParent(id){
     const parent=findContentParent(id);
+    if(parent.kind==='war-chronicle'&&liberationWarShowcase){
+      openContentParent(parent.id);
+      liberationWarShowcase.goToStage(parent.id,true);
+      return;
+    }
     const sameComposition=parent.kind==='composition'&&activeContentParent===parent.id&&selectedId===parent.focus;
     openContentParent(parent.id);
     activeContentChild=parent.kind==='mechanics-book'?(mechanicsBookShowcase?.chapters[mechanicsBookShowcase.currentChapter]?.id||null):null;
@@ -2062,12 +2142,17 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       setRelationExample(null);
       if(parent.focus&&!sameComposition)focusObject(parent.focus,true,false);
     }
+    SPACE_REGISTRY?.saveSpaceProgress('default',{label:parent.label});
     renderContentNavigation();
   }
 
   function selectContentChild(id){
     const parent=CONTENT_OBJECTS.find(item=>item.children.some(child=>child.id===id));
     if(!parent)return;
+    if(parent.kind==='war-chronicle'&&liberationWarShowcase){
+      liberationWarShowcase.goToNodeById(id,true);
+      return;
+    }
     galleryLesson?.stop();
     const child=findContentChild(parent,id);
     const needsParentFocus=(parent.kind==='motion'||parent.kind==='composition'||parent.kind==='mechanics-book')&&selectedId!==parent.focus;
@@ -2077,6 +2162,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       setRelationExample(null);
       mechanicsBookShowcase?.goToChapterById(child.id);
       if(needsParentFocus||cameraState.mode==='bird')focusObject(parent.focus,true,false);
+      SPACE_REGISTRY?.saveSpaceProgress('default',{label:`力学立体书 · ${child.label}`});
     }else if(child.relation)focusContentRelation(child.relation);
     else{
       setRelationExample(null);
@@ -2218,7 +2304,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const chapter=STORY_CHAPTERS[next];
     const galleryCard=galleryCards.get(chapter.focus);
     if(galleryCard)galleryCard.revealed=true;
-    if(chapter.focus===galleryPanelLayout.id&&!galleryLesson){
+    if(galleryPanelLayout&&chapter.focus===galleryPanelLayout.id&&!galleryLesson){
       for(const card of galleryCards.values())card.revealed=true;
     }
     selectObject(chapter.focus);
@@ -2227,7 +2313,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       return;
     }
     const distance=compositionBoards.has(chapter.focus)?compositionDistance(chapter.focus,cameraState.mode):chapter.distance;
-    const pose=chapter.focus===galleryPanelLayout.id?galleryOverviewPose(cameraState.mode):
+    const pose=(galleryPanelLayout&&chapter.focus===galleryPanelLayout.id)?galleryOverviewPose(cameraState.mode):
       poseForView(new THREE.Vector3(...chapter.target),distance);
     moveCamera(pose,motion.chapterMs,pose.mode,source!=='scroll');
   }
@@ -2252,7 +2338,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   }
   function selectObject(id,preserveRelation=false,syncContent=true,fromGalleryLesson=false){
     if(!sceneObjects[id])return;
-    if(!fromGalleryLesson&&id!==galleryPanelLayout.id)galleryLesson?.stop();
+    if(!fromGalleryLesson&&id!==galleryPanelLayout?.id)galleryLesson?.stop();
     if(!preserveRelation){
       pauseRelationPlayback();
       setRelationExample(null);
@@ -2262,7 +2348,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const obj=sceneObjects[id];
     if(!preserveRelation&&syncContent)syncContentSelectionForSceneObject(id);
     const chapterFocus={
-      card:galleryPanelLayout.id,
+      card:galleryPanelLayout?.id,
       'color-nav-tile':colorNavParent?.focus
     }[obj.type]??(id==='speaker'?SCENE_LAYOUT.panels.audioPanel?.id:id);
     const objectChapter=STORY_CHAPTERS.findIndex(chapter=>chapter.focus===chapterFocus);
@@ -2606,6 +2692,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     }
   }
   function projectGalleryMarker(sidebarWidth,right){
+    if(!galleryPanelLayout){galleryMarker.hidden=true;return;}
     const toolbarHeight=courseMode==='immersive'?0:document.getElementById('courseToolbar').offsetHeight;
     const dockTop=courseDock.hidden?innerHeight-8:courseDock.getBoundingClientRect().top;
     const bird=cameraState.mode==='bird';
@@ -2652,8 +2739,10 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     }
     holographicShowcase?.advance(cameraState.mode,!!transition,dt);
     mechanicsBookShowcase?.advance(now,dt);
+    liberationWarShowcase?.advance(now,dt);
     const left=chapterPanel.hidden?0:chapterPanel.getBoundingClientRect().right;
     const right=innerWidth-componentDetails.inset;
+    liberationWarShowcase?.syncLayout(left,componentDetails.inset,courseMode);
     // 将投影缩到右侧栏以外，保持相机姿态与场景坐标。
     camera.updateProjectionMatrix();
     const reserved=componentDetails.reserved;

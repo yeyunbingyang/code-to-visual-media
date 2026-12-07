@@ -1,0 +1,17 @@
+{
+  "name": "mmd-model-preview",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 8765",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 8765"
+  },
+  "dependencies": {
+    "three": "0.160.0"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}

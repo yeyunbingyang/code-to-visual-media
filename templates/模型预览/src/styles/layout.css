@@ -1,0 +1,393 @@
+.app-shell {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.viewport {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.viewport canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Top-left floating Character Pill */
+.top-left-bar {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.char-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px 7px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-float);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+
+.char-pill:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-strong);
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg-canvas);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.char-pill-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.char-pill-ver {
+  font-size: 13px;
+  color: var(--text-muted);
+  background: var(--surface-sub);
+  border: 1px solid var(--border);
+  padding: 1px 9px;
+  border-radius: var(--radius-pill);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  flex-shrink: 0;
+}
+.status-dot.ok {
+  background: #2f9b69;
+}
+.status-dot.loading {
+  background: var(--accent);
+}
+.status-dot.err {
+  background: #d14242;
+}
+
+.char-popover {
+  width: 300px;
+  max-height: min(64dvh, 460px);
+  overflow-y: auto;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface-strong);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-popover);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.char-popover[hidden] {
+  display: none;
+}
+
+/* Face Close-up PiP */
+.face-pip {
+  position: absolute;
+  top: 20px;
+  right: calc(var(--drawer-w) + 36px);
+  z-index: 15;
+  width: clamp(188px, 19vw, 244px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+  transition: right var(--dur-mid) var(--ease-out);
+}
+
+.app-shell.drawer-collapsed .face-pip {
+  right: 20px;
+}
+
+.face-pip[hidden] {
+  display: none;
+}
+
+.face-pip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px 7px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-strong);
+  backdrop-filter: blur(16px);
+  font-size: 13px;
+}
+
+.face-pip-head strong {
+  font-weight: 600;
+}
+
+.face-pip-image {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  background: transparent;
+  pointer-events: none;
+}
+
+.face-pip-badge {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 2;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text);
+  pointer-events: none;
+}
+
+.face-pip-badge[hidden] {
+  display: none;
+}
+
+/* Bottom Floating Studio Dock */
+.studio-dock {
+  position: absolute;
+  bottom: 22px;
+  left: calc((100% - var(--drawer-w) - 20px) / 2);
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-float);
+  max-width: calc(100vw - var(--drawer-w) - 56px);
+  transition: left var(--dur-mid) var(--ease-out), max-width var(--dur-mid) var(--ease-out);
+}
+
+.app-shell.drawer-collapsed .studio-dock {
+  left: 50%;
+  max-width: calc(100vw - 40px);
+}
+
+.dock-group {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.dock-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--border);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+/* Viewport helper hint */
+.viewport-hint {
+  position: absolute;
+  bottom: 26px;
+  left: 20px;
+  z-index: 10;
+  font-size: 13px;
+  color: var(--text-muted);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Right Collapsible Inspector Drawer */
+.inspector-drawer {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  bottom: 20px;
+  width: var(--drawer-w);
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  backdrop-filter: blur(22px);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+  transition: transform var(--dur-mid) var(--ease-out), opacity var(--dur-mid) var(--ease-out);
+}
+
+.app-shell.drawer-collapsed .inspector-drawer {
+  transform: translateX(calc(100% + 28px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.drawer-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 10px 10px 8px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.drawer-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tab-panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tab-panel[hidden] {
+  display: none;
+}
+
+/* Morph tab uses flex-column so bottom strength bar stays pinned */
+.tab-panel.morph-panel-host {
+  overflow: hidden;
+  padding: 0;
+  gap: 0;
+}
+
+.drawer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-sub);
+  font-size: 13px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+/* Empty / Loading Overlay */
+.empty-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  pointer-events: none;
+}
+
+.empty-overlay[hidden] {
+  display: none;
+}
+
+.empty-card {
+  max-width: 420px;
+  padding: 24px 28px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface-strong);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-popover);
+  text-align: center;
+  pointer-events: auto;
+}
+
+.empty-card h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.empty-card p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+/* Narrow desktop / tablet adaptation */
+@media (max-width: 1120px) {
+  .viewport-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  :root {
+    --drawer-w: 288px;
+  }
+
+  .top-left-bar {
+    top: 12px;
+    left: 12px;
+  }
+
+  .inspector-drawer {
+    top: 12px;
+    right: 12px;
+    bottom: 74px;
+  }
+
+  .face-pip {
+    top: 68px;
+    left: 12px;
+    right: auto;
+    width: 176px;
+  }
+
+  .app-shell.drawer-collapsed .face-pip {
+    top: 12px;
+    left: auto;
+    right: 12px;
+  }
+
+  .studio-dock,
+  .app-shell.drawer-collapsed .studio-dock {
+    left: 50%;
+    bottom: 12px;
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+    padding: 5px;
+  }
+}

@@ -123,3 +123,12 @@
 用于在浏览器中查看本地 MMD / PMX 三维模型，支持切换角色、相机视角、动作播放、表情特写和骨骼关键帧编辑。首次克隆请按模板说明准备本地模型库并开启预览。
 
 - [模板说明](./templates/模型预览/README.md)
+
+---
+
+## 可复用模板：力学立体书
+
+独立的 Three.js 翻页网页，以《电梯里的体重秤》为默认章节，内含七个三维力学实验。
+
+- [模板说明](./templates/elevator-scale-panel/README.md)
+- [网页入口](./templates/elevator-scale-panel/index.html)

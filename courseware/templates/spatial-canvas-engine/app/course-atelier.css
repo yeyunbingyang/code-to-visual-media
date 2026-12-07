@@ -51,6 +51,49 @@
   --component-details-path: #4db6ac;
 }
 
+:root[data-course-style="neon"] {
+  color-scheme: dark;
+  --course-bg: #0d0221;
+  --course-surface: #190e2b;
+  --course-surface-glass: rgba(25, 14, 43, 0.92);
+  --course-subtle: #271642;
+  --course-control-bg: #311d4d;
+  --course-accent: #ff71ce;
+  --course-accent-hover: #e858b6;
+  --course-accent-soft: #462357;
+  --course-brass: #01cdfe;
+  --course-brass-soft: #1d3c52;
+  --course-brass-ink: #d5f8ff;
+  --course-border: rgba(132, 114, 186, 0.45);
+  --course-ink: #f6e8fa;
+  --course-muted: #c7b4d6;
+  --course-shadow-soft: 0 10px 28px rgba(4, 0, 14, 0.5);
+  --course-shadow-elevated: 0 16px 42px rgba(4, 0, 14, 0.62);
+  --component-details-bg: rgba(25, 14, 43, 0.95);
+  --component-details-line: rgba(132, 114, 186, 0.36);
+  --component-details-path: #01cdfe;
+}
+
+:root[data-course-style="neon"] .gallery-lesson,
+:root[data-course-style="neon"] .gallery-marker,
+:root[data-course-style="neon"] .gallery-caption {
+  color: var(--course-ink);
+}
+
+:root[data-course-style="neon"] .gallery-flower-picker label span,
+:root[data-course-style="neon"] .gallery-lesson-hint,
+:root[data-course-style="neon"] .gallery-lesson button {
+  color: var(--course-ink);
+}
+
+:root[data-course-style="neon"] .course-directory .content-tree :is(.content-tree-parent, .content-tree-child, .content-tree-branch) {
+  color: var(--course-ink);
+}
+
+:root[data-course-style="neon"] .course-directory .content-tree-toggle {
+  color: var(--course-muted);
+}
+
 :root[data-course-style="atelier"] body,
 :root:not([data-course-style]) body,
 :root[data-course-style="dark"] body {

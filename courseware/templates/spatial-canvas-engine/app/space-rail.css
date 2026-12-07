@@ -218,15 +218,13 @@ body[data-course-mode="immersive"] .space-rail {
 /* Offset existing left-aligned chrome cleanly beside the Scheme B rail */
 .topbar.course-toolbar {
   left: calc(16px + var(--space-rail-offset)) !important;
+  right: 16px !important;
+  max-width: calc(100vw - 32px - var(--space-rail-offset));
 }
 
 .course-directory,
 .chapter-panel.course-directory {
   left: calc(16px + var(--space-rail-offset)) !important;
-}
-
-.hint {
-  left: calc(18px + var(--space-rail-offset)) !important;
 }
 
 /* Smooth Warm-Paper / Dark Space Transition Curtain */
@@ -288,8 +286,55 @@ body[data-course-mode="immersive"] .space-rail {
 }
 
 :root[data-course-style="neon"] .space-rail {
-  background: rgba(20, 12, 38, 0.9);
-  border-color: rgba(108, 174, 212, 0.34);
+  background: rgba(25, 14, 43, 0.94);
+  border-color: rgba(132, 114, 186, 0.48);
+  box-shadow: 0 12px 30px rgba(4, 0, 14, 0.55);
+}
+
+:root[data-course-style="neon"] .space-rail-head {
+  color: #c7b4d6;
+  border-bottom-color: rgba(132, 114, 186, 0.36);
+}
+
+:root[data-course-style="neon"] .space-rail-btn:not(.is-active) {
+  background: #311d4d;
+  border-color: #585078;
+  color: #f6e8fa;
+}
+
+:root[data-course-style="neon"] .space-rail-btn:not(.is-active):hover {
+  background: #462357;
+  border-color: #01cdfe;
+  color: #ffffff;
+}
+
+:root[data-course-style="neon"] .space-rail-preview {
+  background: #190e2b;
+  border-color: #585078;
+  color: #f6e8fa;
+}
+
+:root[data-course-style="neon"] .space-preview-copy strong {
+  color: #ff9bd9;
+}
+
+:root[data-course-style="neon"] .space-preview-copy p,
+:root[data-course-style="neon"] .space-preview-progress {
+  color: #c7b4d6;
+}
+
+:root[data-course-style="neon"] .space-preview-btn:not(.primary) {
+  background: #311d4d;
+  border-color: #585078;
+  color: #f6e8fa;
+}
+
+@media (max-width: 1120px) {
+  .topbar.course-toolbar {
+    left: calc(10px + var(--space-rail-offset)) !important;
+    right: 10px !important;
+    max-width: calc(100vw - 20px - var(--space-rail-offset));
+  }
 }
 
 @media (max-width: 1080px) {

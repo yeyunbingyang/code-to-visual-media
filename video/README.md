@@ -1,0 +1,19 @@
+# 代码视频场景（Video）
+
+研究如何通过编码 Agent 将自然语言脚本转化为可编辑的三维/动效场景、可定位的时间轴与可验收的视频成片。
+
+## 目录结构
+
+- `docs/`：[代码视频场景研究资料](docs/video-scenes.md)（七大开源路线对比与后续验证题目）
+- `templates/`：视频工程模板（规划接入 HyperFrames / Remotion / Motion Canvas / MCP for Blender）
+- `assets/`：跨视频模板复用的字体、片头、BGM、字幕样式与转场素材
+
+## 核心要求
+
+- 所有空间演示类视频案例均需在真实三维场景中复现对象坐标、深度与遮挡关系（详见 [AGENTS.md](../AGENTS.md#案例制作与验收)）。
+- 成片交付前需执行 `ffprobe` 参数校验、关键时间点抽帧对照、音轨与字幕质检。
+
+## 关联技能
+
+- 视觉排版与界面设计：[impeccable](../.agents/skills/impeccable/SKILL.md)
+- 代码审查与提交：[check](../.agents/skills/check/SKILL.md)

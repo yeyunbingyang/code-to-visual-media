@@ -18,7 +18,7 @@ npm run build
 npm run preview
 ```
 
-页面从 `models/catalog.json` 读取角色清单，`vite.config.js` 会直接将 `/models/*` 映射到本目录下的 `models/`，无需移动模型文件。
+页面从 `/models/catalog.json` 读取角色清单，`vite.config.js` 会按顺序自动将 `/models/*` 映射到环境变量 `MODELS_DIR`、本目录下的 `models/`，或默认映射到方向共享素材库 [models/assets/mmd-library/](../../assets/README.md)。
 
 ## 界面分区与核心功能
 
@@ -43,6 +43,6 @@ npm run preview
 
 ## 复用模板与目录结构
 
-程序源于挽昼模型预览器 V0.5 并完成前端重构。首次克隆后，将原预览器的 `models/` 整个目录复制到本模板目录，再运行 `npm install && npm run dev`。`models/`、`node_modules/` 与 `dist/` 已加入 Git 忽略规则。
+程序源于挽昼模型预览器 V0.5 并完成前端重构。首次克隆后，将原预览器的模型库目录放到 `models/assets/mmd-library/`（或复制到本模板目录的 `models/`），再运行 `npm install && npm run dev`。`models/assets/mmd-library/` 以及本目录下的 `models/`、`node_modules/` 与 `dist/` 均已加入 Git 忽略规则。
 
-也可以用自己的 PMX 模型建立本地模型库：创建 `models/catalog.json`，例如 `[{"character":"示例角色","version":"原版","pmx":"示例角色/原版/角色.pmx"}]`，并在对应目录放入 PMX 和贴图。没有动作时，在 `models/motions/catalog.json` 填入 `[]`。
+也可以用自己的 PMX 模型建立本地模型库：在 `models/assets/mmd-library/`（或本目录 `models/`）下创建 `catalog.json`，例如 `[{"character":"示例角色","version":"原版","pmx":"示例角色/原版/角色.pmx"}]`，并在对应目录放入 PMX 和贴图。没有动作时，在 `motions/catalog.json` 填入 `[]`。

@@ -1,0 +1,10 @@
+# 忽略大体积本地模型库与二进制模型资产
+/mmd-library/
+*.pmx
+*.pmd
+*.vmd
+*.glb
+*.gltf
+*.fbx
+*.obj
+*.blend

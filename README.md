@@ -1,19 +1,42 @@
-# 代码到视觉媒体
+# 代码到视觉媒体（Code to Visual Media）
 
-这个项目收录可交互的三维课件、用代码绘制的图形，以及代码生成视频场景的研究资料。
+本项目围绕 **图片、课件、视频、模型** 四大视觉媒体方向，系统沉淀用代码与 Agent 驱动视觉内容生产所需的 **方法论、可复用模板、素材规范与 Agent 技能**。
 
-## 可视化交互课件
+## 四大研究方向
 
-- [Spatial Canvas Engine](templates/spatial-canvas-engine/README.md) · 在三维空间组织课件、面板和讲解路线。[网页入口](templates/spatial-canvas-engine/index.html) · [功能说明](templates/spatial-canvas-engine/docs/FUNCTIONS.md) · [Windows 启动脚本](templates/spatial-canvas-engine/scripts/start.bat)
-- [力学立体书](templates/elevator-scale-panel/README.md) · 可翻页、旋转视角并操作实验的三维课件。[网页入口](templates/elevator-scale-panel/index.html)
-- [模型预览](templates/模型预览/README.md) · 查看本地 MMD / PMX 模型、播放动作并编辑骨骼关键帧。
+每个方向统一采用 `docs/`（文档与方法论）、`templates/`（可运行模板）、`assets/`（方向级共享素材）三分骨架：
 
-## 代码绘画与图形
+| 方向 | 入口 | 核心模板 / 内容 | 本地预览端口 |
+| --- | --- | --- | --- |
+| **图片与图形** | [images/README.md](images/README.md) | [代码绘画实验室](images/templates/code-art-lab/README.md)（Canvas/SVG 双渲染像素画、手绘流程图、AI 图表研究） | `8771` |
+| **可视化交互课件** | [courseware/README.md](courseware/README.md) | [Spatial Canvas Engine](courseware/templates/spatial-canvas-engine/README.md)（空间画布课件） · [力学立体书](courseware/templates/elevator-scale-panel/README.md)（三维翻页实验） | `8769` / `8770` |
+| **代码视频场景** | [video/README.md](video/README.md) | [代码视频场景研究](video/docs/video-scenes.md)（HyperFrames、Remotion、Motion Canvas、FFmpeg、OpenDesign、OpenMontage、MCP for Blender） | — |
+| **3D 模型与展厅** | [models/README.md](models/README.md) | [MMD 模型预览器](models/templates/mmd-model-viewer/README.md)（PMX/VMD 三维展厅、表情与骨骼关键帧编辑） | `8765` |
 
-[代码绘画实验室](templates/code-art-lab/README.md)提供 Canvas 与 SVG 双渲染像素画、可调整笔触的手绘流程图，以及 AI 图表研究入口。示例包含源码、图形数据和导出功能。
+## 方法论与协作规范
 
-## 代码视频场景
+- [跨方向制作方法论](docs/METHODOLOGY.md) · 从需求调研、3D 空间建模、模板沉淀到视觉验收的通用闭环。
+- [项目协作与案例验收规则](AGENTS.md) · 3D 复现红线、前端视觉验收标准、目录结构规范与 Git 提交约束。
 
-[代码视频场景研究](docs/video-scenes/README.md)整理了 HyperFrames、Remotion、Motion Canvas、FFmpeg、OpenDesign、OpenMontage 和 MCP for Blender 的能力、技术路线与后续验证题目。
+## 项目技能（`.agents/skills/`）
 
-[项目协作与案例验收规则](AGENTS.md)
+所有项目级 Agent 技能统一维护在 `.agents/skills/` 目录下，便于工具链自动发现，并在各方向 README 中按场景索引：
+
+| 技能 | 适用范围 | 说明 |
+| --- | --- | --- |
+| [impeccable](.agents/skills/impeccable/SKILL.md) | 通用 · 前端 / 空间面板 / 动效 | 界面设计、多方案对比、视觉与交互验收 |
+| [check](.agents/skills/check/SKILL.md) | 通用 · 工程治理 | 代码审查、工作区与差异核对、发布前检查 |
+
+## 仓库目录总览
+
+```text
+code-to-visual-media/
+├── AGENTS.md           # 全局协作规范与项目结构约定
+├── README.md           # 仓库总导航
+├── .agents/skills/     # 项目维护的 Agent 技能
+├── docs/               # 跨方向方法论与通用规范
+├── images/             # 方向 1：图片与图形（docs / templates / assets）
+├── courseware/         # 方向 2：可视化交互课件（docs / templates / assets）
+├── video/              # 方向 3：代码视频场景（docs / templates / assets）
+└── models/             # 方向 4：3D 模型与角色展示（docs / templates / assets）
+```

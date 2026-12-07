@@ -4,7 +4,11 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
-const modelsRoot = path.resolve(rootDir, 'models');
+const localModelsDir = path.resolve(rootDir, 'models');
+const sharedModelsDir = path.resolve(rootDir, '../../assets/mmd-library');
+const modelsRoot = process.env.MODELS_DIR
+  ? path.resolve(process.env.MODELS_DIR)
+  : (fs.existsSync(localModelsDir) ? localModelsDir : sharedModelsDir);
 
 const MIME_TYPES = {
   '.json': 'application/json; charset=utf-8',

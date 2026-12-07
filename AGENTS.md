@@ -1,5 +1,13 @@
 # 项目协作说明
 
+## 项目结构规范
+
+仓库按 **图片（`images/`）、课件（`courseware/`）、视频（`video/`）、模型（`models/`）** 四大视觉媒体方向组织，顶层另设跨方向方法论 `docs/` 与项目技能 `.agents/skills/`：
+
+- 每个方向目录统一包含 `README.md`、`docs/`（方法论与调研文档）、`templates/`（可独立运行的模板工程）与 `assets/`（方向级共享素材）。
+- 新增模板目录统一使用英文 `kebab-case` 命名，模板内部自包含运行所需的源码、配置与局部静态资源；跨模板复用的大体积二进制素材（如 PMX 模型库、长视频、音频包）放入对应方向的 `assets/`，并在该目录的 `.gitignore` 中忽略二进制大文件、仅提交说明文档与样例清单。
+- 项目维护的 Agent 技能统一放在 `.agents/skills/`（确保工具自动发现），并在根 [README.md](README.md) 及对应方向的 `README.md` 中登记索引。
+
 ## 项目技能
 
 - 前端页面、空间面板、动效和视觉验收使用 [impeccable](.agents/skills/impeccable/SKILL.md)。从仓库读取本地副本与所需引用文件。Windows 启动器是 `.agents/skills/impeccable/scripts/impeccable.cmd`。
@@ -18,11 +26,11 @@
 
 - 涉及新布局、重要交互方向或需要比较多种做法时，默认用 `impeccable` 提供三套有实际差异的方案，每套附效果图。仅请求方案时，交付方案和效果图即可。需要实现时，在方向确定后动手。范围明确的小改动可直接实现。
 - 前端改动完成后，用 Google Chrome（谷歌浏览器）打开实际运行的页面，在常规和较窄的桌面窗口检查布局、交互和键盘操作。交付时附上两种窗口尺寸下的实测截图，截图存放在仓库之外。
-- 涉及动效的改动，还要检查鸟瞰、地面、平视三种视角，以及开启「减少动态效果」后的表现，并同步更新[动画状态表](templates/spatial-canvas-engine/docs/ANIMATION_STATUS.md)和相关说明。
+- 涉及动效的改动，还要检查鸟瞰、地面、平视三种视角，以及开启「减少动态效果」后的表现，并同步更新[动画状态表](courseware/templates/spatial-canvas-engine/docs/ANIMATION_STATUS.md)和相关说明。
 - 空间面板的说明文字按屏幕上的实际尺寸验收。鸟瞰的名称和说明使用同一个屏幕标注，远景可只保留名称，正文至少 13 CSS 像素且对比度至少 4.5:1。在两种窗口尺寸、各视角及主题下检查名称、正文、相邻列和底部控件之间的间距与遮挡。
 
 ## 文件与预览
 
-- [空间课件目录](templates/spatial-canvas-engine/README.md)顶层保留 `index.html` 和 `README.md`。共用脚本与样式进 `app/`，课件配置进 `data/`，独立示例进 `examples/`，文档进 `docs/`。
-- Windows 从 [scripts/start.bat](templates/spatial-canvas-engine/scripts/start.bat) 启动，本机预览地址为 `http://127.0.0.1:8769/`。
+- [空间课件目录](courseware/templates/spatial-canvas-engine/README.md)顶层保留 `index.html` 和 `README.md`。共用脚本与样式进 `app/`，课件配置进 `data/`，独立示例进 `examples/`，文档进 `docs/`。
+- Windows 从 [scripts/start.bat](courseware/templates/spatial-canvas-engine/scripts/start.bat) 启动，本机预览地址为 `http://127.0.0.1:8769/`。
 - 历史离线快照放在 `archive/`。

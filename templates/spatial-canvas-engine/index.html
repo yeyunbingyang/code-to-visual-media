@@ -6,8 +6,11 @@
 <title>Spatial Canvas Engine · V8.4.0</title>
 <script>
   try {
-    if(localStorage.getItem('spatial-course-style')==='classic')document.documentElement.dataset.courseStyle='classic';
-  } catch {}
+    const saved=localStorage.getItem('spatial-course-style');
+    document.documentElement.dataset.courseStyle=(saved==='dark'||saved==='neon'||saved==='atelier')?saved:'atelier';
+  } catch {
+    document.documentElement.dataset.courseStyle='atelier';
+  }
 </script>
 <style>
 :root{
@@ -173,42 +176,48 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
 <link rel="stylesheet" href="./app/course-navigation.css">
 <link rel="stylesheet" href="./app/course-neon.css">
 <link rel="stylesheet" href="./app/gallery-presentation.css?v=1.0.3">
+<link rel="stylesheet" href="./app/mechanics-book-panel.css?v=1.0.0">
+<link rel="stylesheet" href="./app/course-atelier.css?v=1.0.0">
 </head>
 <body data-course-mode="browse" data-course-section="templates">
 <div id="stage" aria-label="三维空间画布"></div>
 
 <header class="topbar course-toolbar" id="courseToolbar">
-  <div class="brand">
-    <div class="brand-mark">S</div>
-    <div>
-      <div class="brand-name">空间课件</div>
+  <div class="course-island">
+    <div class="brand">
+      <div class="brand-mark">空</div>
+      <div>
+        <div class="brand-name">空间课件</div>
+      </div>
     </div>
   </div>
-  <div class="course-section-switch" role="group" aria-label="课件分区">
+  <div class="course-section-switch" role="group" aria-label="课件分区" hidden>
     <button type="button" data-course-section-choice="objects" aria-controls="objectSystemPlaceholder" aria-pressed="false">面板对象系统</button>
     <button type="button" data-course-section-choice="templates" aria-controls="stage" aria-pressed="true">3D 面板模板</button>
   </div>
-  <div class="course-modes" role="group" aria-label="课件模式">
-    <button type="button" data-story-mode="browse" aria-pressed="true">浏览</button>
-    <button type="button" data-story-mode="page" aria-pressed="false">课件</button>
-    <button type="button" id="enterImmersive">进入沉浸</button>
-  </div>
-  <div class="top-actions">
-    <button class="tool-btn" type="button" id="directoryToggle" aria-expanded="true" aria-controls="chapterPanel">收起目录</button>
-    <button class="tool-btn" popovertarget="groundSettings">场景设置</button>
-    <fieldset popover id="groundSettings">
-      <legend>场景设置</legend>
-      <label>界面风格<select id="courseStyle"><option value="neon">霓虹</option><option value="classic">清润</option></select></label>
-      <label>地面风格<select id="groundTheme"><option value="auto">跟随界面</option><option value="light">浅色</option><option value="dark">暗色</option></select></label>
-      <label>显示网格<input id="groundVisible" type="checkbox" checked></label>
-      <label>网格强度 <input id="groundStrength" type="range" min="0" max="100" value="80"></label>
-      <label>网格间距<select id="groundSpacing"><option value="0.5">紧密</option><option value="1" selected>标准</option><option value="2">宽松</option></select></label>
-      <div class="scene-actions">
-        <button class="tool-btn" id="previousBtn" type="button">上个位置</button>
-        <button class="tool-btn" id="resetBtn" type="button">回到总览</button>
-      </div>
-    </fieldset>
-    <button class="tool-btn" id="relationControlsToggle" type="button" popovertarget="relationControls" hidden>关系讲解</button>
+  <div class="course-island">
+    <div class="course-modes" role="group" aria-label="课件模式">
+      <button type="button" data-story-mode="browse" aria-pressed="true">浏览</button>
+      <button type="button" data-story-mode="page" aria-pressed="false">课件</button>
+      <button type="button" id="enterImmersive">沉浸</button>
+    </div>
+    <div class="top-actions">
+      <button class="tool-btn" type="button" id="directoryToggle" aria-expanded="true" aria-controls="chapterPanel">收起目录</button>
+      <button class="tool-btn" popovertarget="groundSettings">设置</button>
+      <fieldset popover id="groundSettings">
+        <legend>场景设置</legend>
+        <label>界面风格<select id="courseStyle"><option value="atelier">暖纸博物</option><option value="dark">展厅暗色</option><option value="neon">霓虹（兼容）</option></select></label>
+        <label>地面风格<select id="groundTheme"><option value="auto">跟随界面</option><option value="atelier">暖纸</option><option value="light">浅色</option><option value="dark">暗色</option></select></label>
+        <label>显示网格<input id="groundVisible" type="checkbox" checked></label>
+        <label>网格强度 <input id="groundStrength" type="range" min="0" max="100" value="72"></label>
+        <label>网格间距<select id="groundSpacing"><option value="0.5">紧密</option><option value="1" selected>标准</option><option value="2">宽松</option></select></label>
+        <div class="scene-actions">
+          <button class="tool-btn" id="previousBtn" type="button">上个位置</button>
+          <button class="tool-btn" id="resetBtn" type="button">回到总览</button>
+        </div>
+      </fieldset>
+      <button class="tool-btn" id="relationControlsToggle" type="button" popovertarget="relationControls" hidden>关系讲解</button>
+    </div>
   </div>
 </header>
 
@@ -317,7 +326,7 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
   </div>
 </div>
 
-<div class="hint"><b>拖动</b> 平移画布　·　<b>滚轮</b> 缩放远近　·　<b>双击</b> 聚焦对象</div>
+<div class="hint"><b>左键</b> 平移画布　·　<b>右键 / Alt</b> 环视旋转　·　<b>滚轮</b> 缩放远近　·　<b>双击</b> 聚焦对象</div>
 
 <button class="course-dock-trigger" id="showCourseDock" type="button" aria-controls="bottomNavigation" aria-expanded="false" hidden>课件导航 ↑</button>
 <nav class="course-dock" id="bottomNavigation" aria-label="课件导航" hidden>
@@ -344,7 +353,8 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
 </section>
 
 <div class="course-view-tools" id="courseViewTools">
-  <div class="course-views" role="group" aria-label="视角">
+  <div class="course-views" role="group" aria-label="视角与总览">
+    <button type="button" class="view-overview-btn" id="quickOverviewBtn" aria-keyshortcuts="0">回到总览</button>
     <button type="button" data-mode="bird" aria-pressed="true" aria-keyshortcuts="3">鸟瞰</button>
     <button type="button" data-mode="ground" aria-pressed="false" aria-keyshortcuts="2">地面</button>
     <button type="button" data-mode="front" aria-pressed="false" aria-keyshortcuts="1">平视</button>
@@ -370,13 +380,14 @@ if(!window.THREE){
   document.head.appendChild(fallback);
 }
 </script>
-<script src="./data/courseware-data.js?v=1.0.1"></script>
-<script src="./data/component-details-data.js?v=1.0.4"></script>
-<script src="./app/component-details.js"></script>
+<script src="./data/courseware-data.js?v=1.1.0"></script>
+<script src="./data/component-details-data.js?v=1.1.0"></script>
+<script src="./app/component-details.js?v=1.1.0"></script>
 <script src="./app/panel-motions.js"></script>
 <script src="./app/color-navigation.js"></script>
 <script src="./app/holographic-choreography.js?v=1.0.2"></script>
 <script src="./app/holographic-panel.js?v=1.0.2"></script>
+<script src="./app/mechanics-book-panel.js?v=1.0.0"></script>
 <script src="./app/panel-composition.js"></script>
 <script src="./app/gallery-lesson.js?v=1.0.3"></script>
 <script src="./app/gallery-flowers.js?v=1.0.3"></script>
@@ -532,8 +543,9 @@ function init(){
   scene.add(ground);
 
   const groundStyles={
+    atelier:{sky:0xf3eee2,floor:0xefe8d8,major:0x8a7d66,minor:0xc9bfa9},
     light:{sky:0xeaf1ef,floor:0xf5f8f6,major:0x416a67,minor:0x77948d},
-    dark:{sky:0x15242d,floor:0x17282f,major:0x8bbdbd,minor:0x587b81},
+    dark:{sky:0x0f1419,floor:0x131a22,major:0x4e6478,minor:0x273544},
     neon:{sky:0x10071f,floor:0x150a29,major:0x456489,minor:0x42275f},
     holographic:{sky:0x030a15,floor:0x061725,major:0x2e637e,minor:0x16374f}
   };
@@ -542,7 +554,8 @@ function init(){
   const relationControlsToggle=document.getElementById('relationControlsToggle');
   const theme=document.getElementById('groundTheme');
   const courseStyle=document.getElementById('courseStyle');
-  courseStyle.value=document.documentElement.dataset.courseStyle==='classic'?'classic':'neon';
+  const initStyle=document.documentElement.dataset.courseStyle;
+  courseStyle.value=(initStyle==='dark'||initStyle==='neon'||initStyle==='atelier')?initStyle:'atelier';
   const visible=document.getElementById('groundVisible');
   const strength=document.getElementById('groundStrength');
   const spacing=document.getElementById('groundSpacing');
@@ -561,9 +574,9 @@ function init(){
   const minorLines=groundLines(180,.008);
   const majorLines=groundLines(36,.012);
   function updateGround(){
-    const groundTheme=theme.value==='auto'?(courseStyle.value==='neon'?'neon':'light'):theme.value;
+    const groundTheme=theme.value==='auto'?courseStyle.value:theme.value;
     const holographic=document.body.dataset.holographicActive==='true';
-    const style=groundStyles[holographic?'holographic':groundTheme];
+    const style=groundStyles[holographic?'holographic':groundTheme]||groundStyles.atelier;
     document.body.dataset.groundTheme=groundTheme;
     scene.background.setHex(style.sky);
     scene.fog.color.copy(scene.background);
@@ -695,6 +708,12 @@ function init(){
     [mat(0x101e30,.9),mat(0x0e354d,.82)]
   );
   if(holographicBoard)holographicBoard.name=holographicLayout.title;
+  const mechanicsBookLayout=SCENE_LAYOUT.panels.mechanicsBookPanel;
+  const mechanicsBookBoard=mechanicsBookLayout&&createGroundPanel(
+    mechanicsBookLayout.id,mechanicsBookLayout.x,mechanicsBookLayout.z,mechanicsBookLayout.width,mechanicsBookLayout.depth,mechanicsBookLayout.title,false,
+    [mat(0xfaf5e9,.92),mat(0xded4c0,.86)]
+  );
+  if(mechanicsBookBoard)mechanicsBookBoard.name=mechanicsBookLayout.title;
   const compositionBoards=new Map(CONTENT_OBJECTS.filter(parent=>parent.kind==='composition').map(parent=>{
     const layout=SCENE_LAYOUT.panels[parent.focus];
     const group=createGroundPanel(layout.id,layout.x,layout.z,layout.width,layout.depth,layout.title||parent.label,false);
@@ -703,7 +722,7 @@ function init(){
   const colorNavConfig=SCENE_LAYOUT.colorNavigation;
   const colorNavigation=createColorNavigation({THREE,scene,board:colorNavBoard,config:colorNavConfig,addBox,addPick,makeGroundLabel,makeSprite});
   const mainline=CONTENT_OBJECTS.filter(parent=>parent.kind==='composition'||(parent.kind!=='relations'&&
-    ['audioPanel','galleryPanel','motionPanel','colorNavPanel','holographicPanel'].includes(parent.focus)))
+    ['audioPanel','galleryPanel','motionPanel','colorNavPanel','holographicPanel','mechanicsBookPanel'].includes(parent.focus)))
     .map(parent=>({parent,layout:SCENE_LAYOUT.panels[parent.focus]}))
     .filter(item=>item.layout)
     .sort((a,b)=>a.layout.x-b.layout.x);
@@ -1008,6 +1027,7 @@ function init(){
     ...Object.fromEntries(compositionBoards),
     ...audioScene?.objects,
     ...(holographicBoard&&{holographicPanel:{group:holographicBoard,center:new THREE.Vector3(...holographicLayout.center),type:'ground'}}),
+    ...(mechanicsBookBoard&&{mechanicsBookPanel:{group:mechanicsBookBoard,center:new THREE.Vector3(...mechanicsBookLayout.center),type:'ground'}}),
     ...(colorNavPanel&&{colorNavPanel:{group:colorNavPanel,center:new THREE.Vector3(...colorNavBoard.center),type:'ground'}}),
     ...colorNavigation?.objects,
     ...(motionPanel&&{motionPanel:{group:motionPanel,center:new THREE.Vector3(...motionPanelLayout.center),type:'ground'}}),
@@ -1222,6 +1242,7 @@ function init(){
       return poseForView(obj.center,16,mode);
     }
     if(id===holographicLayout?.id)return holographicPose('front');
+    if(id===mechanicsBookLayout?.id)return mechanicsBookPose(mode==='bird'?'ground':mode);
     if(id==='colorNavPanel'||obj.type==='color-nav-tile'){
       const center=new THREE.Vector3(...colorNavBoard.center);
       if(obj.type==='color-nav-tile')center.lerp(obj.center,.14);
@@ -1255,6 +1276,21 @@ function init(){
     const pose=poseFromOrbit(target,0,VIEW_ELEVATION[mode],distance,VIEW_FOV[mode],up);
     pose.mode=mode;
     return pose;
+  }
+
+  function mechanicsBookPose(mode){
+    const target=new THREE.Vector3(mechanicsBookLayout.x,mode==='bird'?.3:1.45,mechanicsBookLayout.z+(mode==='bird'?0:.15));
+    if(mode==='bird'){
+      const p=poseFromOrbit(target,0,88,16.5,42,[0,0,-1]);
+      p.mode='bird';
+      return p;
+    }
+    const elevation=mode==='front'?16:33;
+    const distance=mode==='front'?14.4:13.8;
+    const fov=mode==='front'?34:36;
+    const p=poseFromOrbit(target,-3,elevation,distance,fov,[0,1,0]);
+    p.mode=mode;
+    return p;
   }
 
   function holographicPose(mode){
@@ -1315,6 +1351,11 @@ function init(){
     if(transition)transition=null;
     if(selectedId===holographicLayout?.id){
       moveCamera(holographicPose(mode),850,mode,push);
+      return;
+    }
+    if(selectedId===mechanicsBookLayout?.id){
+      moveCamera(mechanicsBookPose(mode),850,mode,push);
+      syncCourseChrome();
       return;
     }
     const target=cameraState.target.clone();
@@ -1423,6 +1464,27 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   }
   const motionShowcase=createPanelMotionShowcase(selectContentChild,selectContentParent,motionPanelLayout);
   const holographicParent=CONTENT_OBJECTS.find(parent=>parent.focus===holographicLayout?.id);
+  const mechanicsBookParent=CONTENT_OBJECTS.find(parent=>parent.kind==='mechanics-book'&&parent.focus===mechanicsBookLayout?.id);
+  const mechanicsBookShowcase=mechanicsBookBoard&&createMechanicsBookPanel({
+    THREE,
+    layout:mechanicsBookLayout,
+    boardGroup:mechanicsBookBoard,
+    reducedMotion,
+    onChapterChange(pageIndex,chapter){
+      if(activeContentParent===mechanicsBookParent?.id){
+        activeContentChild=chapter.id;
+        renderContentNavigation();
+      }
+    },
+    onOrbitStep(dir){
+      orbitCameraByAngles(dir*0.28,0);
+    },
+    onOrbitReset(){
+      if(mechanicsBookLayout){
+        moveCamera(mechanicsBookPose(cameraState.mode==='bird'?'ground':cameraState.mode),650,cameraState.mode==='bird'?'ground':cameraState.mode,false);
+      }
+    }
+  });
   const holographicShowcase=holographicBoard&&createHolographicPanel(
     holographicLayout,holographicBoard,renderer.domElement,reducedMotion,
     (push=false)=>moveCamera(holographicPose('front'),850,'front',push),orbitHolographic,
@@ -1594,6 +1656,8 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       updateGround();
     }
     holographicShowcase?.setActive(holographicActive==='true');
+    const bookActive=courseSection==='templates'&&parent===mechanicsBookParent;
+    mechanicsBookShowcase?.setActive(bookActive,cameraState.mode);
     componentDetails.render(parent,child,branch,SCENE_LAYOUT.cards[child?.id]?.observation);
     if(parent===holographicParent&&currentHolographicSegment){
       componentDetails.setSegment(currentHolographicSegment.index,currentHolographicSegment.label);
@@ -1691,27 +1755,35 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   }
 
   function updateSceneNavigation(){
-    const neon=courseStyle.value==='neon';
+    const style=courseStyle.value;
+    const neon=style==='neon';
+    const dark=style==='dark';
     for(const {id,node} of mainlineNodes){
       const active=id===activeContentParent;
       node.scale.setScalar(active?1.75:1);
-      node.material.color.setHex(neon?(active?0xff71ce:0x7293b7):(active?0x218f80:0x26383b));
+      node.material.color.setHex(
+        neon?(active?0xff71ce:0x7293b7):
+        dark?(active?0xe0a96d:0x587187):
+        (active?0x1c6b5a:0x8a7d66)
+      );
     }
   }
 
   function applyCourseStyle(){
-    const neon=courseStyle.value==='neon';
-    document.documentElement.dataset.courseStyle=courseStyle.value;
+    const style=courseStyle.value;
+    const neon=style==='neon';
+    const dark=style==='dark';
+    document.documentElement.dataset.courseStyle=style;
     updateGround();
-    mats.panelTop.color.setHex(neon?0xd8c6e1:0xffffff);
-    mats.panelSide.color.setHex(neon?0x8a6eaa:0xd5dfdc);
-    for(const outline of panelOutlines)outline.color.setHex(neon?0xb967ff:0x1e3034);
-    const routeColor=new THREE.Color(neon?0x42b4d5:0x26998e);
+    mats.panelTop.color.setHex(neon?0xd8c6e1:dark?0x1b242e:0xfbf8f1);
+    mats.panelSide.color.setHex(neon?0x8a6eaa:dark?0x121820:0xded5c4);
+    for(const outline of panelOutlines)outline.color.setHex(neon?0xb967ff:dark?0x50657a:0x9c8e76);
+    const routeColor=new THREE.Color(neon?0x42b4d5:dark?0x4db6ac:0x1c6b5a);
     axisRail.color.copy(routeColor);
-    axisTick.color.setHex(neon?0x75569c:0x18292d);
-    mainlineMaterial.color.setHex(neon?0x5791b8:0x588f80);
+    axisTick.color.setHex(neon?0x75569c:dark?0x495b6e:0x8e8068);
+    mainlineMaterial.color.setHex(neon?0x5791b8:dark?0x4db6ac:0x1c6b5a);
     for(const arrow of axisArrows)arrow.setColor(routeColor);
-    for(const {label} of mainlineNodes)label.material.color.setHex(neon?0xc3e9fc:0x37534d);
+    for(const {label} of mainlineNodes)label.material.color.setHex(neon?0xc3e9fc:dark?0xd6e4f0:0x2b3e36);
     updateSceneNavigation();
   }
 
@@ -1810,6 +1882,14 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     if(id===colorNavParent?.focus){
       openContentParent(colorNavParent.id);
       activeContentChild=null;
+      activeContentBranch=null;
+      renderContentNavigation();
+      return;
+    }
+    if(id===mechanicsBookLayout?.id){
+      openContentParent(mechanicsBookParent.id);
+      const currentBookChapter=mechanicsBookShowcase?.chapters[mechanicsBookShowcase.currentChapter];
+      activeContentChild=currentBookChapter?.id||null;
       activeContentBranch=null;
       renderContentNavigation();
       return;
@@ -1975,7 +2055,8 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const parent=findContentParent(id);
     const sameComposition=parent.kind==='composition'&&activeContentParent===parent.id&&selectedId===parent.focus;
     openContentParent(parent.id);
-    activeContentChild=null;activeContentBranch=null;
+    activeContentChild=parent.kind==='mechanics-book'?(mechanicsBookShowcase?.chapters[mechanicsBookShowcase.currentChapter]?.id||null):null;
+    activeContentBranch=null;
     if(parent.kind==='relations')focusContentRelation(parent.defaultRelation||'serial');
     else{
       setRelationExample(null);
@@ -1989,10 +2070,14 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     if(!parent)return;
     galleryLesson?.stop();
     const child=findContentChild(parent,id);
-    const needsParentFocus=(parent.kind==='motion'||parent.kind==='composition')&&selectedId!==parent.focus;
+    const needsParentFocus=(parent.kind==='motion'||parent.kind==='composition'||parent.kind==='mechanics-book')&&selectedId!==parent.focus;
     openContentParent(parent.id);
     activeContentChild=child.id;activeContentBranch=null;
-    if(child.relation)focusContentRelation(child.relation);
+    if(parent.kind==='mechanics-book'){
+      setRelationExample(null);
+      mechanicsBookShowcase?.goToChapterById(child.id);
+      if(needsParentFocus||cameraState.mode==='bird')focusObject(parent.focus,true,false);
+    }else if(child.relation)focusContentRelation(child.relation);
     else{
       setRelationExample(null);
       if(needsParentFocus)focusObject(parent.focus,true,false);
@@ -2049,7 +2134,8 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     directoryToggle.setAttribute('aria-expanded',String(directoryOpen));
     document.getElementById('courseDockMain').hidden=browse;
     subnav.hidden=parent.children.length===0;
-    courseDock.hidden=!showTemplates||(immersive?!immersiveDockOpen:browse&&!activeContentChild);
+    const hasBookDock=showTemplates&&parent===mechanicsBookParent&&cameraState.mode!=='bird';
+    courseDock.hidden=!showTemplates||hasBookDock||(immersive?!immersiveDockOpen:browse&&!activeContentChild);
     showCourseDock.hidden=!immersive||immersiveDockOpen;
     showCourseDock.setAttribute('aria-expanded',String(immersiveDockOpen));
     hideCourseDock.hidden=!immersive;
@@ -2236,11 +2322,31 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     cameraState.target.add(delta);
   }
 
+  function orbitCameraByAngles(dYaw,dPitch){
+    if(transition)transition=null;
+    const offset=camera.position.clone().sub(cameraState.target);
+    const sph=new THREE.Spherical().setFromVector3(offset);
+    sph.theta-=dYaw;
+    sph.phi=THREE.MathUtils.clamp(sph.phi-dPitch,THREE.MathUtils.degToRad(6),THREE.MathUtils.degToRad(84));
+    offset.setFromSpherical(sph);
+    camera.position.copy(cameraState.target).add(offset);
+    camera.up.set(0,1,0);
+    camera.lookAt(cameraState.target);
+  }
+
   canvas.addEventListener('pointerdown',e=>{
-    if(e.button!==0)return;
-    pointerState={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};
+    const isOrbit=e.button===2||(e.button===0&&e.altKey);
+    if(e.button!==0&&!isOrbit)return;
+    let bookEdge=0;
+    if(!isOrbit&&activeContentParent===mechanicsBookParent?.id&&mechanicsBookShowcase){
+      const rect=canvas.getBoundingClientRect();
+      ndc.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);
+      raycaster.setFromCamera(ndc,camera);
+      bookEdge=mechanicsBookShowcase.detectPageEdge(raycaster);
+    }
+    pointerState={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false,orbit:isOrbit,bookEdge};
     canvas.setPointerCapture(e.pointerId);
-    canvas.style.cursor='grabbing';
+    canvas.style.cursor=isOrbit?'move':'grabbing';
     if(transition)transition=null;
   });
   canvas.addEventListener('pointermove',e=>{
@@ -2251,12 +2357,21 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     }
     const dx=e.clientX-pointerState.lastX,dy=e.clientY-pointerState.lastY;
     if(Math.abs(e.clientX-pointerState.x)+Math.abs(e.clientY-pointerState.y)>4)pointerState.moved=true;
-    if(pointerState.moved)panCameraByPixels(dx,dy);
+    if(pointerState.bookEdge)return;
+    if(pointerState.moved){
+      if(pointerState.orbit)orbitCameraByAngles(dx*.0065,dy*.0055);
+      else panCameraByPixels(dx,dy);
+    }
     pointerState.lastX=e.clientX;pointerState.lastY=e.clientY;
   });
   canvas.addEventListener('pointerup',e=>{
     if(!pointerState)return;
     const state=pointerState;pointerState=null;canvas.style.cursor='grab';
+    if(state.bookEdge&&(state.x-e.clientX)*state.bookEdge>28){
+      mechanicsBookShowcase?.flipBy(state.bookEdge);
+      return;
+    }
+    if(state.orbit)return;
     if(!state.moved){
       const picked=pickAt(e.clientX,e.clientY);
       if(picked){
@@ -2370,6 +2485,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   document.getElementById('relationPlayToggle').addEventListener('click',()=>{
     if(relationPlaybackRunning)pauseRelationPlayback();else startRelationPlayback();
   });
+  document.getElementById('quickOverviewBtn')?.addEventListener('click',()=>resetToDefaultView());
   window.addEventListener('keydown',event=>{
     if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey)return;
     if(courseSection!=='templates')return;
@@ -2387,10 +2503,17 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       }
       if(courseMode==='immersive'){setImmersive(false);event.preventDefault();return;}
     }
-    if(document.activeElement?.closest('#componentDetails,input,textarea,select,video,[contenteditable]'))return;
+    if(document.activeElement?.closest('#componentDetails,.mechanics-book-dock,input,textarea,select,video,[contenteditable]'))return;
     const view={1:'front',2:'ground',3:'bird'}[event.key];
     if(view){cameraPreset(view);event.preventDefault();return;}
     if(event.key==='0'&&courseMode!=='immersive')resetToDefaultView();
+    if(event.key.toLowerCase()==='i'&&!event.repeat){
+      const openBtn=document.getElementById('openComponentDetails');
+      const closeBtn=document.getElementById('closeComponentDetails');
+      if(!openBtn.hidden)openBtn.click();else if(!document.getElementById('componentDetails').hidden)closeBtn.click();
+      event.preventDefault();
+      return;
+    }
     if(event.key.toLowerCase()==='n'&&!event.repeat){
       if(courseMode==='browse')toggleDirectory();
       if(courseMode==='immersive')setImmersiveDock(!immersiveDockOpen);
@@ -2528,6 +2651,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       updateObjectBox(relationTargetHelper,target);
     }
     holographicShowcase?.advance(cameraState.mode,!!transition,dt);
+    mechanicsBookShowcase?.advance(now,dt);
     const left=chapterPanel.hidden?0:chapterPanel.getBoundingClientRect().right;
     const right=innerWidth-componentDetails.inset;
     // 将投影缩到右侧栏以外，保持相机姿态与场景坐标。
@@ -2547,6 +2671,12 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     if(holographicShowcase&&activeContentParent===holographicParent?.id){
       const bottom=courseDock.hidden?14:innerHeight-courseDock.getBoundingClientRect().top+10;
       holographicShowcase.render(camera,cameraState.mode,!!transition,left,right,bottom,dt);
+    }
+    if(mechanicsBookShowcase){
+      const bookActive=courseSection==='templates'&&activeContentParent===mechanicsBookParent?.id;
+      const rightInset=componentDetails.inset?componentDetails.inset+24:16;
+      const leftInset=left?left+12:16;
+      mechanicsBookShowcase.syncLayout(bookActive,cameraState.mode,leftInset,rightInset,18);
     }
     for(const panel of compositionPanels.values())panel.project(camera,renderer.domElement,cameraState.mode);
   }

@@ -9,7 +9,7 @@ function createComponentDetails() {
   const sections = Object.fromEntries([...panel.querySelectorAll('[role="tabpanel"]')]
     .map(section => [section.dataset.detailsSection, section]));
   const wide = matchMedia('(min-width: 1280px)');
-  const openByMode = {wide:true, narrow:false, immersive:false};
+  const openByMode = {wide:false, narrow:false, immersive:false};
   let supported = false;
   let enabled = true;
   let immersive = false;

@@ -1,0 +1,521 @@
+/* Spatial Canvas Engine · Scheme B: Warm Paper Atelier (Default) + Dark Gallery Theme */
+:root {
+  --course-bg: #f3eee2;
+  --course-surface: #fcfaf4;
+  --course-surface-glass: rgba(252, 250, 244, 0.92);
+  --course-subtle: #efe8da;
+  --course-control-bg: #ffffff;
+  --course-accent: #1c6b5a;
+  --course-accent-hover: #145446;
+  --course-accent-soft: #e2f0eb;
+  --course-brass: #b47e36;
+  --course-brass-soft: #f4e6cb;
+  --course-brass-ink: #643f0e;
+  --course-border: rgba(122, 106, 80, 0.24);
+  --course-ink: #1d2c26;
+  --course-muted: #55625b;
+  --course-directory: 238px;
+  --course-toolbar: 70px;
+  --course-radius-sm: 8px;
+  --course-radius-md: 12px;
+  --course-radius-lg: 16px;
+  --course-shadow-soft: 0 10px 26px rgba(58, 46, 26, 0.08);
+  --course-shadow-elevated: 0 16px 40px rgba(58, 46, 26, 0.13);
+  --course-display-font: "Songti SC", "Noto Serif CJK SC", "STSong", Georgia, serif;
+  --component-details-width: min(332px, calc(100vw - 24px));
+  --component-details-bg: rgba(252, 250, 244, 0.95);
+  --component-details-line: rgba(122, 106, 80, 0.22);
+  --component-details-path: #1c6b5a;
+}
+
+:root[data-course-style="dark"] {
+  color-scheme: dark;
+  --course-bg: #0f1419;
+  --course-surface: #151c23;
+  --course-surface-glass: rgba(20, 27, 34, 0.90);
+  --course-subtle: #1e2833;
+  --course-control-bg: rgba(255, 255, 255, 0.04);
+  --course-accent: #4db6ac;
+  --course-accent-hover: #3ca399;
+  --course-accent-soft: rgba(77, 182, 172, 0.16);
+  --course-brass: #e0a96d;
+  --course-brass-soft: rgba(224, 169, 109, 0.17);
+  --course-brass-ink: #fae1c3;
+  --course-border: rgba(148, 174, 198, 0.2);
+  --course-ink: #eef3f8;
+  --course-muted: #9eb0c2;
+  --course-shadow-soft: 0 12px 30px rgba(0, 0, 0, 0.34);
+  --course-shadow-elevated: 0 18px 44px rgba(0, 0, 0, 0.44);
+  --component-details-bg: rgba(20, 27, 34, 0.94);
+  --component-details-line: rgba(148, 174, 198, 0.2);
+  --component-details-path: #4db6ac;
+}
+
+:root[data-course-style="atelier"] body,
+:root:not([data-course-style]) body,
+:root[data-course-style="dark"] body {
+  background: var(--course-bg);
+  color: var(--course-ink);
+  font-family: "PingFang SC", "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--course-accent-soft);
+  color: var(--course-ink);
+}
+
+/* ---------- FLOATING CAPSULE ISLANDS TOPBAR ---------- */
+.topbar.course-toolbar {
+  position: fixed;
+  z-index: 12;
+  inset: 14px 16px auto 16px;
+  height: auto;
+  padding: 0;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  pointer-events: none;
+}
+
+.topbar.course-toolbar > * {
+  pointer-events: auto;
+}
+
+.course-island {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid var(--course-border);
+  border-radius: 99px;
+  background: var(--course-surface-glass);
+  box-shadow: var(--course-shadow-soft);
+  backdrop-filter: blur(14px);
+}
+
+.course-toolbar .brand {
+  min-width: 0;
+  flex: 0 0 auto;
+  gap: 9px;
+  padding-inline: 4px 10px;
+}
+
+.course-toolbar .brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #c9974c, #9f6d2b);
+  color: #fffaf0;
+  font-family: var(--course-display-font);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.course-toolbar .brand-name {
+  font-family: var(--course-display-font);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--course-ink);
+}
+
+/* Hide unfinished placeholder section switch to keep topbar clean */
+.course-section-switch {
+  display: none !important;
+}
+
+.course-modes,
+.course-toolbar .top-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.course-island button,
+.course-view-tools button {
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--course-muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.14s, color 0.14s, border-color 0.14s;
+}
+
+.course-island button:hover:not(:disabled),
+.course-view-tools button:hover:not(:disabled) {
+  background: var(--course-subtle);
+  color: var(--course-ink);
+}
+
+.course-island button[aria-pressed="true"],
+.course-island button[aria-expanded="true"].is-pill-active,
+.course-views button[aria-pressed="true"] {
+  border-color: var(--course-accent);
+  background: var(--course-accent);
+  color: #ffffff;
+}
+
+.course-island button[aria-pressed="true"]:hover,
+.course-views button[aria-pressed="true"]:hover {
+  background: var(--course-accent-hover);
+  color: #ffffff;
+}
+
+.course-island .tool-btn {
+  border-color: transparent;
+  background: transparent;
+  color: var(--course-ink);
+}
+
+.course-island .tool-btn:hover {
+  border-color: var(--course-border);
+  background: var(--course-subtle);
+}
+
+/* ---------- CENTER FLOATING VIEW ISLAND ---------- */
+.course-view-tools {
+  position: fixed;
+  z-index: 14;
+  top: 14px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.course-views {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 8px;
+  border: 1px solid var(--course-border);
+  border-radius: 99px;
+  background: var(--course-surface-glass);
+  box-shadow: var(--course-shadow-soft);
+  backdrop-filter: blur(14px);
+}
+
+.course-views button {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 12px;
+}
+
+.course-views .view-overview-btn {
+  background: var(--course-subtle);
+  color: var(--course-ink);
+  margin-inline-end: 4px;
+}
+
+.course-views .view-overview-btn:hover {
+  border-color: var(--course-border);
+  background: var(--course-brass-soft);
+  color: var(--course-brass-ink);
+}
+
+.course-view-tools #exitImmersive {
+  position: static;
+  padding: 0 14px;
+  border: 1px solid var(--course-border);
+  background: var(--course-surface-glass);
+  color: var(--course-ink);
+  box-shadow: var(--course-shadow-soft);
+  backdrop-filter: blur(12px);
+}
+
+/* ---------- DETACHED FLOATING EDITORIAL DIRECTORY ---------- */
+.course-directory {
+  position: fixed;
+  z-index: 10;
+  inset: 72px auto auto 16px;
+  width: var(--course-directory);
+  max-height: calc(100dvh - 148px);
+  border: 1px solid var(--course-border);
+  border-radius: var(--course-radius-lg);
+  background: var(--course-surface-glass);
+  box-shadow: var(--course-shadow-elevated);
+  backdrop-filter: blur(14px);
+  overflow: hidden;
+}
+
+.course-directory .nav-panel-head {
+  padding: 13px 15px 11px;
+  border-bottom: 1px solid var(--course-border);
+}
+
+.course-directory h2 {
+  font-family: var(--course-display-font);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--course-ink);
+}
+
+.course-directory .nav-content {
+  padding: 8px;
+  scrollbar-color: var(--course-border) transparent;
+}
+
+.course-directory .content-tree {
+  gap: 3px;
+}
+
+.course-directory .content-tree-parent-row {
+  padding: 2px 0;
+}
+
+.course-directory .content-tree :is(.content-tree-parent, .content-tree-child, .content-tree-branch) {
+  min-height: 35px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--course-ink);
+}
+
+.course-directory .content-tree :is(.content-tree-parent, .content-tree-child, .content-tree-branch):hover {
+  background: var(--course-subtle);
+  color: var(--course-ink);
+}
+
+.course-directory .content-tree .content-tree-parent.active {
+  background: var(--course-accent-soft);
+  color: var(--course-accent);
+}
+
+.course-directory .content-tree .content-tree-child.active,
+.course-directory .content-tree .content-tree-branch.active {
+  background: var(--course-brass-soft);
+  color: var(--course-brass-ink);
+  font-weight: 700;
+}
+
+.course-directory .content-tree-number {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  font: 700 11px ui-monospace, Consolas, monospace;
+  color: var(--course-brass);
+  background: transparent;
+}
+
+.course-directory .content-tree-parent strong,
+.course-directory .content-tree-child strong,
+.course-directory .content-tree-branch strong {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.course-directory .content-tree-parent small,
+.course-directory .content-tree-child small,
+.course-directory .content-tree-branch small {
+  font-size: 11.5px;
+  color: var(--course-muted);
+}
+
+.course-directory .content-tree-children {
+  border-left: 1.5px solid color-mix(in srgb, var(--course-brass) 35%, transparent);
+  margin: 2px 0 6px 15px;
+  padding-left: 9px;
+  gap: 2px;
+}
+
+.course-directory .content-tree-toggle {
+  min-height: 32px;
+  border-radius: 8px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--course-muted);
+}
+
+.course-directory .content-tree-toggle:hover {
+  background: var(--course-subtle);
+  color: var(--course-ink);
+}
+
+/* ---------- RIGHT COMPONENT DETAILS FLOATING SHEET ---------- */
+.component-details {
+  inset: 72px 16px 18px auto;
+  border: 1px solid var(--course-border);
+  border-radius: var(--course-radius-lg);
+  background: var(--component-details-bg);
+  box-shadow: var(--course-shadow-elevated);
+  backdrop-filter: blur(16px);
+}
+
+.component-details-trigger {
+  top: 72px;
+  right: 16px;
+  border-radius: 99px;
+  padding: 6px 14px;
+  border: 1px solid var(--course-border);
+  background: var(--course-surface-glass);
+  box-shadow: var(--course-shadow-soft);
+  backdrop-filter: blur(12px);
+  font-weight: 600;
+}
+
+.component-details h2 {
+  font-family: var(--course-display-font);
+  font-size: 20px;
+}
+
+.component-details-close {
+  border-radius: 99px;
+  padding: 4px 12px;
+}
+
+/* ---------- BOTTOM COURSE DOCK & HINT ---------- */
+.course-dock {
+  inset: auto 18px 18px;
+  border: 1px solid var(--course-border);
+  border-radius: var(--course-radius-lg);
+  background: var(--course-surface-glass);
+  box-shadow: var(--course-shadow-elevated);
+  backdrop-filter: blur(14px);
+}
+
+.course-dock-main {
+  background: color-mix(in srgb, var(--course-subtle) 72%, transparent);
+  border-radius: var(--course-radius-lg) var(--course-radius-lg) 0 0;
+}
+
+.course-dock button {
+  border-radius: 99px;
+}
+
+.course-dock-trigger {
+  border-radius: 99px;
+  background: var(--course-surface-glass);
+  box-shadow: var(--course-shadow-soft);
+  backdrop-filter: blur(12px);
+}
+
+.hint {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 16px;
+  padding: 7px 14px;
+  border-radius: 99px;
+  border: 1px solid var(--course-border);
+  background: var(--course-surface-glass);
+  color: var(--course-muted);
+  font: 500 12.5px/1.3 "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  box-shadow: var(--course-shadow-soft);
+  backdrop-filter: blur(10px);
+  white-space: nowrap;
+}
+
+.hint b {
+  color: var(--course-ink);
+  font-weight: 700;
+}
+
+body:has(.course-dock:not([hidden])) .hint,
+body:has(.mechanics-book-dock:not([hidden])) .hint,
+body:has(.gallery-lesson:not([hidden])) .hint {
+  display: none;
+}
+
+/* ---------- SCENE SETTINGS POPOVER ---------- */
+#groundSettings {
+  inset: 68px 16px auto auto;
+  border: 1px solid var(--course-border);
+  border-radius: var(--course-radius-md);
+  background: var(--course-surface-glass);
+  color: var(--course-ink);
+  box-shadow: var(--course-shadow-elevated);
+  backdrop-filter: blur(16px);
+}
+
+#groundSettings select {
+  border: 1px solid var(--course-border);
+  border-radius: 8px;
+  background: var(--course-control-bg);
+  color: var(--course-ink);
+}
+
+/* ---------- GALLERY OVERLAY REFINEMENT ---------- */
+.gallery-marker,
+.gallery-caption,
+.gallery-lesson {
+  border: 1px solid var(--course-border);
+  border-radius: var(--course-radius-md);
+  background: var(--course-surface-glass);
+  box-shadow: var(--course-shadow-soft);
+  backdrop-filter: blur(12px);
+}
+
+.gallery-lesson button {
+  border-radius: 99px;
+}
+
+/* ---------- RESPONSIVE BREAKPOINTS ---------- */
+@media (max-width: 1120px) {
+  :root { --course-directory: 214px; }
+  .topbar.course-toolbar {
+    inset: 10px 10px auto 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .course-view-tools {
+    top: 64px;
+  }
+  body[data-course-mode="immersive"] .course-view-tools {
+    top: 12px;
+  }
+  .course-directory {
+    top: 114px;
+    left: 10px;
+    max-height: calc(100dvh - 196px);
+  }
+  .component-details {
+    top: 114px;
+    right: 10px;
+  }
+  .component-details-trigger {
+    top: 114px;
+    right: 10px;
+  }
+  #groundSettings {
+    top: 62px;
+    right: 10px;
+  }
+}
+
+@media (max-width: 760px) {
+  .course-island {
+    padding: 4px 6px;
+    gap: 3px;
+  }
+  .course-island button,
+  .course-view-tools button {
+    min-height: 30px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .course-toolbar .brand-name {
+    font-size: 14px;
+  }
+  .course-directory {
+    width: min(230px, calc(100vw - 20px));
+    max-height: 46dvh;
+  }
+  .hint {
+    display: none;
+  }
+}

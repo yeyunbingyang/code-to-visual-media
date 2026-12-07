@@ -5,7 +5,7 @@
   --component-details-line: #c9dcd6;
   --component-details-path: #087b6c;
 }
-:root:not([data-course-style="classic"]) {
+:root[data-course-style="neon"] {
   --component-details-bg: #151023;
   --component-details-line: #3f374f;
   --component-details-path: #6ddce9;

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>手绘流程图 · 代码绘画与图形</title>
+  <link rel="stylesheet" href="lab.css">
+  <script type="module" src="sketch.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="绘画实验">
+      <a href="pixel.html">像素画</a>
+      <a href="sketch.html" aria-current="page">手绘流程图</a>
+    </nav>
+    <header>
+      <h1>从数据到图形</h1>
+      <p>节点和关系来自数据。粗糙度改变笔触，同一种子可以复现同一组笔迹。</p>
+    </header>
+    <div class="controls">
+      <label for="roughness">粗糙度 <output id="roughness-value" for="roughness">5</output></label>
+      <input id="roughness" type="range" min="0" max="12" value="5">
+      <label for="seed">种子</label>
+      <input id="seed" type="number" min="0" max="4294967295" step="1" value="42" required>
+      <div class="downloads"><button type="button" id="svg" disabled>导出 SVG</button></div>
+    </div>
+    <p id="status" role="status">正在读取流程数据…</p>
+    <figure class="diagram" hidden>
+      <figcaption>绘画工作流</figcaption>
+      <div id="diagram"></div>
+    </figure>
+  </main>
+</body>
+</html>

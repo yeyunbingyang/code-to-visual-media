@@ -1,0 +1,13 @@
+{
+  "nodes": [
+    {"id":"data", "label":"定义图形数据", "column":0, "row":1},
+    {"id":"layout", "label":"布置节点", "column":1, "row":1},
+    {"id":"svg", "label":"渲染 SVG", "column":2, "row":0},
+    {"id":"review", "label":"检查与导出", "column":2, "row":2}
+  ],
+  "edges": [
+    {"from":"data", "to":"layout"},
+    {"from":"layout", "to":"svg"},
+    {"from":"svg", "to":"review"}
+  ]
+}

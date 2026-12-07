@@ -1,0 +1,42 @@
+{
+  "palette": {
+    "n": "#162a43",
+    "a": "#9ab9c2",
+    "y": "#ffdb81",
+    "r": "#d57157",
+    "k": "#2e3240",
+    "l": "#778884",
+    "w": "#fff0cc",
+    "d": "#baae9b",
+    "s": "#215857",
+    "t": "#5a9b8a",
+    "b": "#384c49",
+    "g": "#607166"
+  },
+  "rows": [
+    "........................",
+    "......nnnnnnnnnnnn......",
+    "....nnnnnnn.nnnyyynn....",
+    "...nnannnnnnnnyyyynn....",
+    "..nnnnnnnnnnnnyyynnnn...",
+    ".nnnnnnnannnnnnnnnnnnn..",
+    ".nnnannnnnrrnnnnnnannn..",
+    ".nnnnnnnnrrrrnnnnnnnnn..",
+    ".nnnnnnnrrrrrrnnnnnnnn..",
+    ".nnnnnnnkkkkkkllnnnnnn..",
+    ".nnnnnnnkyykykllllnnnn..",
+    ".nnnnnnnkkkkkknnnnnnnn..",
+    ".nnnnnnnwwwwddnnnnnnnn..",
+    ".nnnnnnnwwwwddnnnnnnnn..",
+    ".nnnnnnnrrrrrrnnnnnnnn..",
+    ".sssssssrrrrrrssssssss..",
+    ".sssttswwwwwdddsssttss..",
+    ".sstssswwkwwdddssstsss..",
+    ".sssssswwkwwdddsssssss..",
+    "..ssstbbbbbbbbbbssstts..",
+    "..ssbbbbbbbbbbbbbbsss...",
+    "...sbbggbbggbbggbbss....",
+    ".....sbbbbbbbbbbss......",
+    "........................"
+  ]
+}

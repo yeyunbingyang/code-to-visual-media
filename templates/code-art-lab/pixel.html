@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>像素画 · 代码绘画与图形</title>
+  <link rel="stylesheet" href="lab.css">
+  <script type="module" src="pixel.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="绘画实验">
+      <a href="pixel.html" aria-current="page">像素画</a>
+      <a href="sketch.html">手绘流程图</a>
+    </nav>
+    <header>
+      <h1>海岬灯塔</h1>
+      <p>同一份像素数据，分别用 Canvas 和 SVG 绘制。</p>
+    </header>
+    <div class="controls">
+      <label for="zoom">预览倍率 <output id="zoom-value" for="zoom">8×</output></label>
+      <input id="zoom" type="range" min="2" max="10" value="8">
+      <div class="downloads">
+        <button type="button" id="png" disabled>导出 PNG</button>
+        <button type="button" id="svg" disabled>导出 SVG</button>
+      </div>
+    </div>
+    <p id="status" role="status">正在读取像素数据…</p>
+    <div class="comparison" hidden>
+      <figure>
+        <figcaption>Canvas <span>位图</span></figcaption>
+        <div class="pixel-stage"><canvas id="bitmap" role="img" aria-label="夜色中的海岬灯塔像素画"></canvas></div>
+      </figure>
+      <figure>
+        <figcaption>SVG <span>矢量图</span></figcaption>
+        <div class="pixel-stage" id="vector"></div>
+      </figure>
+    </div>
+  </main>
+</body>
+</html>

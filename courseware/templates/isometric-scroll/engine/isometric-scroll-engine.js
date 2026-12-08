@@ -542,11 +542,11 @@
       actors.push({ mesh, kind, path, speed, t: Math.random(), is3D: !!charFactory, baseY: y });
     }
 
-    // Scene 1 (图 1 官署廊下): Bowing Blue Official facing Green Official + 2 Red-Armored Palace Guards facing plaza
-    spawnCharacter('official-bow', hallX - 1.48, 0.70, hallZ + 4.38, null, 0, Math.PI * 0.5);
-    spawnCharacter('official-green', hallX - 0.02, 0.70, hallZ + 4.38, null, 0, -Math.PI * 0.5);
-    spawnCharacter('guard-red', hallX - 3.6, 0.0, hallZ + 7.2, null, 0, Math.PI * 0.28);
-    spawnCharacter('guard-red', hallX + 2.2, 0.0, hallZ + 7.2, null, 0, Math.PI * 0.22);
+    // Scene 1 (图 1 官署廊下): Bowing Blue Official + 3/4 Front-Facing Green Official cleanly in front of pillars
+    spawnCharacter('official-bow', hallX - 1.62, 0.70, hallZ + 4.42, null, 0, Math.PI * 0.42);
+    spawnCharacter('official-green', hallX - 0.18, 0.70, hallZ + 4.42, null, 0, -0.08);
+    spawnCharacter('guard-red', hallX - 3.6, 0.0, hallZ + 7.2, null, 0, 0.25);
+    spawnCharacter('guard-red', hallX + 2.2, 0.0, hallZ + 7.2, null, 0, 0.22);
 
     // Scene 2 (图 2 宣平门与水岸市井): Gate Guards + Walking 3D Citizens across Gate, Market & Bridge
     spawnCharacter('guard-red', -12.0, 0.0, wallZ + 2.2, null, 0, Math.PI * 0.24);
@@ -777,7 +777,15 @@
     }
     requestAnimationFrame(animate);
 
-    return { goToAct, setTimeOfDay, setRoofVisible, setViewMode, getCurrentAct: () => currentAct };
+    function focusCustom(x, y, z, zoom, yaw = Math.PI * 0.25, pitch = 0.615) {
+      goalTarget.set(x, y, z);
+      camTarget.set(x, y, z);
+      goalZoom = camZoom = zoom;
+      goalYaw = camYaw = yaw;
+      goalPitch = camPitch = pitch;
+    }
+
+    return { goToAct, setTimeOfDay, setRoofVisible, setViewMode, focusCustom, getCurrentAct: () => currentAct };
   }
 
   global.createIsometricScrollEngine = createIsometricScrollEngine;

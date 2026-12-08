@@ -37,6 +37,8 @@
 
 ## 文件与预览
 
+- 不在 C 盘进行文件操作，包括创建、修改、移动、删除、安装和缓存写入。运行工具前检查它们的默认输出、临时目录和缓存路径，必要时改用其他盘符。
+- 项目文件默认存放在当前项目目录，并按项目结构归档。用户另行指定位置，或项目规则要求在仓库外保存成片、截图、采样和缓存等文件时，使用 C 盘以外的位置。
 - [空间课件目录](courseware/templates/spatial-canvas-engine/README.md)顶层保留 `index.html` 和 `README.md`。共用脚本与样式进 `app/`，课件配置进 `data/`，独立示例进 `examples/`，文档进 `docs/`。
 - Windows 从 [scripts/start.bat](courseware/templates/spatial-canvas-engine/scripts/start.bat) 启动，本机预览地址为 `http://127.0.0.1:8769/`。
 - 历史离线快照放在 `archive/`。

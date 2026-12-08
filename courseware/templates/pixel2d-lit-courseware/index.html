@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2D 光照像素互动动画课件模板</title>
+<link rel="stylesheet" href="app/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="px-canvas" width="426" height="240" aria-label="2D 光照像素互动动画课件画布"></canvas>
+
+  <header class="top-hud">
+    <div class="hud-group" role="tablist" aria-label="2D 场景方案切换">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-title">2D 光照像素课件</span>
+      <button class="hud-btn active" data-scene="canal" role="tab" aria-selected="true">方案 1 · 横版视差</button>
+      <button class="hud-btn" data-scene="shaft" role="tab" aria-selected="false">方案 2 · 竖井光影</button>
+      <button class="hud-btn" data-scene="workshop" role="tab" aria-selected="false">方案 3 · 室内实验舱</button>
+    </div>
+
+    <div class="hud-group" id="channel-group" role="group" aria-label="光照教学通道切换">
+      <button class="hud-btn active" data-channel="final">最终画面</button>
+      <button class="hud-btn" data-channel="light">光照通道</button>
+      <button class="hud-btn" data-channel="normal">法线通道</button>
+      <button class="hud-btn" data-channel="occluder">遮挡通道</button>
+    </div>
+
+    <div class="hud-group">
+      <button class="hud-btn active" id="btn-panel" title="快捷键 I">控制台 · I</button>
+    </div>
+  </header>
+
+  <aside class="info-card" id="info-card" aria-live="polite">
+    <div class="info-tag" id="info-tag">互动触发点</div>
+    <p class="info-text" id="info-text"></p>
+    <div class="switch-grid" id="workshop-switches" style="display:none;">
+      <button class="sw-btn on" data-sw="desk">桌面台灯：开</button>
+      <button class="sw-btn on" data-sw="prism">星象棱镜：开</button>
+      <button class="sw-btn on" data-sw="sconce">书架壁灯：开</button>
+      <button class="sw-btn" data-sw="moon">窗外月光：微</button>
+    </div>
+  </aside>
+
+  <aside class="side-panel" id="side-panel" aria-label="实时光照与定格参数">
+    <div>
+      <div class="panel-title"><span>定格动画节奏</span><span id="fps-label">8 fps</span></div>
+      <div class="seg-row">
+        <button class="hud-btn active" data-fps="8">定格 8fps</button>
+        <button class="hud-btn" data-fps="12">定格 12fps</button>
+        <button class="hud-btn" data-fps="60">顺滑</button>
+      </div>
+    </div>
+
+    <div id="mood-block">
+      <div class="panel-title"><span>时段光照</span></div>
+      <div class="seg-row">
+        <button class="hud-btn" data-mood="dawn">晨光</button>
+        <button class="hud-btn active" data-mood="dusk">黄昏</button>
+        <button class="hud-btn" data-mood="night">深夜</button>
+      </div>
+    </div>
+
+    <div class="range-group" id="shaft-controls" style="display:none;">
+      <div class="range-item">
+        <div class="panel-title"><span>太阳入射角</span><strong id="val-angle">68°</strong></div>
+        <input type="range" id="rng-angle" min="42" max="86" value="68">
+      </div>
+      <div class="range-item">
+        <div class="panel-title"><span>洞窟空气雾度</span><strong id="val-haze">55%</strong></div>
+        <input type="range" id="rng-haze" min="15" max="100" value="55">
+      </div>
+      <div class="range-item">
+        <div class="panel-title"><span>壁灯暖光强度</span><strong id="val-lamp">80%</strong></div>
+        <input type="range" id="rng-lamp" min="0" max="120" value="80">
+      </div>
+    </div>
+
+    <label class="check-row">
+      <span>像素合成音效 ♫</span>
+      <input type="checkbox" id="chk-sound" checked>
+    </label>
+    <label class="check-row">
+      <span>减少动态效果</span>
+      <input type="checkbox" id="chk-reduced">
+    </label>
+  </aside>
+
+  <footer class="bottom-dock" role="navigation" aria-label="课件步骤导航">
+    <button class="play-btn" id="btn-play" title="播放/暂停（Space）" aria-label="播放或暂停">❚❚</button>
+    <div class="step-list" id="step-list"></div>
+    <span class="kbd-hint">快捷键：A/D 漫游 · ←/→ 步进 · Space 播放</span>
+  </footer>
+</div>
+
+<script src="app/pixel-characters.js"></script>
+<script src="app/pixel2d-engine.js"></script>
+</body>
+</html>

@@ -17,6 +17,8 @@
 | [papercraft-diorama](templates/papercraft-diorama/README.md) | **立体纸艺微缩箱**：基于 `papercraft` 技能的三维纸艺交互起步模板，支持折叠展开铰链、移轴微距镜头与结构类型对照 | 端口 `8775` · [index.html](templates/papercraft-diorama/index.html) · [start.bat](templates/papercraft-diorama/scripts/start.bat) |
 | [map-sandbox](templates/map-sandbox/README.md) | **三维地图沙盘引擎**：地理坐标投影、3D 地形浮雕网格、时序战区/专题推演、2.5D 立牌与 3D 弧形锋矢的独立起步模板 | 端口 `8776` · [index.html](templates/map-sandbox/index.html) · [start.bat](templates/map-sandbox/scripts/start.bat) |
 | [popup-book](templates/popup-book/README.md) | **三维翻页立体书**：真实书脊折页动画、页内弹出式 3D 立体机关、图文双栏与跨材质皮肤实时切换的独立起步模板 | 端口 `8777` · [index.html](templates/popup-book/index.html) · [start.bat](templates/popup-book/scripts/start.bat) |
+| [hd2d-pixel-courseware](templates/hd2d-pixel-courseware/README.md) | **HD-2D 像素风真 3D 课件**：内置暖灯微缩剧场 / 像素博物实验室 / 夜幕战术沙盘三套真实 3D 场景、定格节奏引擎与 24×32 精细像素角色 | 端口 `8781` · [index.html](templates/hd2d-pixel-courseware/index.html) · [start.bat](templates/hd2d-pixel-courseware/scripts/start.bat) |
+| [pixel2d-lit-courseware](templates/pixel2d-lit-courseware/README.md) | **2D 光照像素互动课件**（明确指定二维像素形式时使用）：内置横版视差 / 竖井光影 / 室内实验舱三套场景、4 通道教学视图与定格像素角色 | 端口 `8783` · [index.html](templates/pixel2d-lit-courseware/index.html) · [start.bat](templates/pixel2d-lit-courseware/scripts/start.bat) |
 
 ## 关联技能
 

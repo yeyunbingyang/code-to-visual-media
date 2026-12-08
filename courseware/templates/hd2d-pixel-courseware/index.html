@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HD-2D 像素风真 3D 动画课件模板</title>
+<link rel="stylesheet" href="app/style.css">
+</head>
+<body class="theme-theater">
+<div id="app">
+  <div class="museum-grid-bg" aria-hidden="true"></div>
+  <canvas id="stage" aria-label="HD-2D 像素风三维动画课件画布"></canvas>
+  <div class="tilt-vignette top" aria-hidden="true"></div>
+  <div class="tilt-vignette bottom" aria-hidden="true"></div>
+
+  <!-- 顶部导航与三方案/三视角切换 -->
+  <header class="top-hud">
+    <div class="hud-group" role="tablist" aria-label="场景方案切换">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-title">HD-2D 3D 课件</span>
+      <button class="hud-btn active" data-scene="theater" role="tab" aria-selected="true">方案 A · 暖灯剧场</button>
+      <button class="hud-btn" data-scene="museum" role="tab" aria-selected="false">方案 B · 博物实验</button>
+      <button class="hud-btn" data-scene="tactical" role="tab" aria-selected="false">方案 C · 战术沙盘</button>
+    </div>
+
+    <div class="hud-group" role="group" aria-label="三维视角切换">
+      <button class="hud-btn" data-view="reset" title="快捷键 0">总览</button>
+      <button class="hud-btn active" data-view="bird" title="快捷键 3">鸟瞰 · 3</button>
+      <button class="hud-btn" data-view="ground" title="快捷键 2">地面 · 2</button>
+      <button class="hud-btn" data-view="eye" title="快捷键 1">平视 · 1</button>
+    </div>
+
+    <div class="hud-group">
+      <button class="hud-btn active" id="btn-toggle-panel" title="快捷键 I">控制台 · I</button>
+    </div>
+  </header>
+
+  <!-- 左下角知识点说明卡片 -->
+  <aside class="info-card" id="info-card" aria-live="polite">
+    <div class="info-tag" id="info-tag">STEP 01</div>
+    <p class="info-text" id="info-text"></p>
+    <div class="info-metrics" id="info-metrics"></div>
+  </aside>
+
+  <!-- 右侧定格节拍与场景专属参数面板 -->
+  <aside class="side-panel" id="side-panel" aria-label="定格动画与场景参数">
+    <div>
+      <div class="panel-section-title"><span>定格动画节奏</span><span id="fps-label">8 fps</span></div>
+      <div class="seg-row" style="margin-top:6px;">
+        <button class="hud-btn active" data-fps="8">定格 8fps</button>
+        <button class="hud-btn" data-fps="12">定格 12fps</button>
+        <button class="hud-btn" data-fps="60">顺滑</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel-section-title"><span>光照时段</span></div>
+      <div class="seg-row" style="margin-top:6px;">
+        <button class="hud-btn" data-mood="day">日间</button>
+        <button class="hud-btn active" data-mood="dusk">黄昏</button>
+        <button class="hud-btn" data-mood="night">深夜</button>
+      </div>
+    </div>
+
+    <div class="range-row" id="explode-wrap" style="display:none;">
+      <div class="panel-section-title"><span>三维分层爆炸展开</span><strong id="explode-val">15%</strong></div>
+      <input type="range" id="explode-slider" min="0" max="100" value="15" aria-label="三维分层展开比例">
+    </div>
+
+    <div id="char-hint" style="font-size:12.5px; color:var(--text-muted); line-height:1.45;">
+      人物操控：按 <strong>A / D</strong> 沿 3D 场景漫游，拖拽旋转视角，滚轮缩放。
+    </div>
+
+    <label class="check-row">
+      <span>减少动态效果</span>
+      <input type="checkbox" id="chk-reduced">
+    </label>
+  </aside>
+
+  <!-- 方案 C 专属等距迷你雷达 -->
+  <div class="mini-radar" id="mini-radar" aria-label="战术沙盘等距缩略雷达">
+    <div class="mini-radar-lbl">TACTICAL MINI-MAP</div>
+    <svg viewBox="0 0 140 74" id="radar-svg">
+      <polygon points="70,5 132,37 70,69 8,37" fill="rgba(26,52,78,0.45)" stroke="#38e2f5" stroke-width="1"/>
+      <g id="radar-lines"></g>
+      <rect x="66" y="33" width="8" height="8" fill="#38e2f5"/>
+    </svg>
+  </div>
+
+  <!-- 底部步进时间轴 -->
+  <footer class="bottom-dock" role="navigation" aria-label="课件步骤导航">
+    <button class="play-btn" id="btn-play" title="播放/暂停（Space）" aria-label="播放或暂停动画">❚❚</button>
+    <div class="step-list" id="step-list"></div>
+    <span class="kbd-hint">快捷键：3/2/1 视角 · ←/→ 步进 · A/D 移动</span>
+  </footer>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="data/courseware-config.js"></script>
+<script src="app/pixel-characters.js"></script>
+<script src="app/hd2d-engine.js"></script>
+</body>
+</html>

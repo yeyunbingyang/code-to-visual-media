@@ -67,7 +67,7 @@ const PANEL_SYSTEM_SPEC = {
       accent: '#9e2a22',
       expandMode: 'spatial-branch',
       transform: {
-        position: { x: -23, y: 0.12, z: -2.5 },
+        position: { x: -32, y: 0.12, z: -3.0 },
         rotation: { x: 0, y: 0, z: 0 },
         scale: { x: 1, y: 1, z: 1 }
       },
@@ -113,11 +113,11 @@ const PANEL_SYSTEM_SPEC = {
       accent: '#1d7a6e',
       expandMode: 'spatial-branch',
       transform: {
-        position: { x: -26.2, y: 0.12, z: 6.2 },
+        position: { x: -35.6, y: 0.12, z: 6.8 },
         rotation: { x: 0, y: 0, z: 0 },
         scale: { x: 1, y: 1, z: 1 }
       },
-      size: { width: 5.8, height: 3.7, depth: 0.2 },
+      size: { width: 5.6, height: 3.7, depth: 0.2 },
       componentIds: []
     },
     {
@@ -134,11 +134,11 @@ const PANEL_SYSTEM_SPEC = {
       accent: '#1d7a6e',
       expandMode: 'spatial-branch',
       transform: {
-        position: { x: -19.6, y: 0.12, z: 6.2 },
+        position: { x: -28.4, y: 0.12, z: 6.8 },
         rotation: { x: 0, y: 0, z: 0 },
         scale: { x: 1, y: 1, z: 1 }
       },
-      size: { width: 5.8, height: 3.7, depth: 0.2 },
+      size: { width: 5.6, height: 3.7, depth: 0.2 },
       componentIds: []
     },
 
@@ -157,7 +157,7 @@ const PANEL_SYSTEM_SPEC = {
       accent: '#9e2a22',
       expandMode: 'spatial-branch',
       transform: {
-        position: { x: -11.5, y: 0.12, z: -2.5 },
+        position: { x: -16, y: 0.12, z: -3.0 },
         rotation: { x: 0, y: 0, z: 0 },
         scale: { x: 1, y: 1, z: 1 }
       },
@@ -199,11 +199,11 @@ const PANEL_SYSTEM_SPEC = {
       accent: '#1d7a6e',
       expandMode: 'focus-reading',
       transform: {
-        position: { x: -14.2, y: 0.12, z: 6.2 },
+        position: { x: -19.8, y: 0.12, z: 6.8 },
         rotation: { x: 0, y: 0, z: 0 },
         scale: { x: 1, y: 1, z: 1 }
       },
-      size: { width: 6.4, height: 4.3, depth: 0.2 },
+      size: { width: 6.2, height: 4.3, depth: 0.2 },
       componentIds: ['tree-core'],
       diagramSpec: {
         diagramId: 'DIAG-P02A-TREE',
@@ -243,11 +243,11 @@ const PANEL_SYSTEM_SPEC = {
       accent: '#1d7a6e',
       expandMode: 'side-by-side',
       transform: {
-        position: { x: -7.5, y: 0.12, z: 6.2 },
+        position: { x: -12.2, y: 0.12, z: 6.8 },
         rotation: { x: 0, y: 0, z: 0 },
         scale: { x: 1, y: 1, z: 1 }
       },
-      size: { width: 5.8, height: 3.7, depth: 0.2 },
+      size: { width: 5.6, height: 3.7, depth: 0.2 },
       componentIds: []
     },
     {
@@ -264,7 +264,7 @@ const PANEL_SYSTEM_SPEC = {
       accent: '#b45309',
       expandMode: 'in-place',
       transform: {
-        position: { x: -16.8, y: 0.12, z: 13.4 },
+        position: { x: -23.2, y: 0.12, z: 15.0 },
         rotation: { x: 0, y: 0, z: 0 },
         scale: { x: 1, y: 1, z: 1 }
       },
@@ -285,7 +285,7 @@ const PANEL_SYSTEM_SPEC = {
       accent: '#b45309',
       expandMode: 'spatial-branch',
       transform: {
-        position: { x: -11.2, y: 0.12, z: 13.4 },
+        position: { x: -16.4, y: 0.12, z: 15.0 },
         rotation: { x: 0, y: 0, z: 0 },
         scale: { x: 1, y: 1, z: 1 }
       },
@@ -308,7 +308,7 @@ const PANEL_SYSTEM_SPEC = {
       accent: '#9e2a22',
       expandMode: 'spatial-branch',
       transform: {
-        position: { x: 0, y: 0.12, z: -2.5 },
+        position: { x: 0, y: 0.12, z: -3.0 },
         rotation: { x: 0, y: 0, z: 0 },
         scale: { x: 1, y: 1, z: 1 }
       },
@@ -350,7 +350,7 @@ const PANEL_SYSTEM_SPEC = {
       accent: '#1d7a6e',
       expandMode: 'spatial-branch',
       transform: {
-        position: { x: -3.2, y: 0.12, z: 6.2 },
+        position: { x: -3.6, y: 0.12, z: 6.8 },
         rotation: { x: 0, y: 0, z: 0 },
         scale: { x: 1, y: 1, z: 1 }
       },
@@ -371,7 +371,7 @@ const PANEL_SYSTEM_SPEC = {
       accent: '#1d7a6e',
       expandMode: 'spatial-branch',
       transform: {
-        position: { x: 3.2, y: 0.12, z: 6.2 },
+        position: { x: 3.6, y: 0.12, z: 6.8 },
         rotation: { x: 0, y: 0, z: 0 },
         scale: { x: 1, y: 1, z: 1 }
       },
@@ -392,7 +392,7 @@ const PANEL_SYSTEM_SPEC = {
       accent: '#b45309',
       expandMode: 'focus-reading',
       transform: {
-        position: { x: 0, y: 0.12, z: 13.4 },
+        position: { x: 0, y: 0.12, z: 15.0 },
         rotation: { x: 0, y: 0, z: 0 },
         scale: { x: 1, y: 1, z: 1 }
       },
@@ -415,7 +415,7 @@ const PANEL_SYSTEM_SPEC = {
       accent: '#9e2a22',
       expandMode: 'side-by-side',
       transform: {
-        position: { x: 11.5, y: 0.12, z: -2.5 },
+        position: { x: 16, y: 0.12, z: -3.0 },
         rotation: { x: 0, y: 0, z: 0 },
         scale: { x: 1, y: 1, z: 1 }
       },
@@ -460,7 +460,7 @@ const PANEL_SYSTEM_SPEC = {
       accent: '#3b6ea5',
       expandMode: 'side-by-side',
       transform: {
-        position: { x: 8.4, y: 0.12, z: 6.2 },
+        position: { x: 12.4, y: 0.12, z: 6.8 },
         rotation: { x: 0, y: 0, z: 0 },
         scale: { x: 1, y: 1, z: 1 }
       },
@@ -481,7 +481,7 @@ const PANEL_SYSTEM_SPEC = {
       accent: '#3b6ea5',
       expandMode: 'side-by-side',
       transform: {
-        position: { x: 14.6, y: 0.12, z: 6.2 },
+        position: { x: 19.6, y: 0.12, z: 6.8 },
         rotation: { x: 0, y: 0, z: 0 },
         scale: { x: 1, y: 1, z: 1 }
       },
@@ -504,7 +504,7 @@ const PANEL_SYSTEM_SPEC = {
       accent: '#9e2a22',
       expandMode: 'spatial-branch',
       transform: {
-        position: { x: 23, y: 0.12, z: -2.5 },
+        position: { x: 32, y: 0.12, z: -3.0 },
         rotation: { x: 0, y: 0, z: 0 },
         scale: { x: 1, y: 1, z: 1 }
       },
@@ -525,7 +525,7 @@ const PANEL_SYSTEM_SPEC = {
       accent: '#1d7a6e',
       expandMode: 'in-place',
       transform: {
-        position: { x: 23, y: 0.12, z: 6.2 },
+        position: { x: 32, y: 0.12, z: 6.8 },
         rotation: { x: 0, y: 0, z: 0 },
         scale: { x: 1, y: 1, z: 1 }
       },
@@ -653,10 +653,10 @@ global.PANEL_NETWORK_COURSEWARE_CONFIG = {
   },
   camera: {
     initial: {
-      target: [0, 0.2, 3.2],
+      target: [0, 0.2, 4.2],
       azimuth: 0,
       elevation: 74,
-      distance: 48,
+      distance: 62,
       fov: 40,
       mode: 'bird'
     }

@@ -359,7 +359,7 @@ function createPanelNetworkSpace({
     selectedEdgeId = null;
     connectors.setActiveContext(currentPanelId, null);
     if (onFocusCamera) {
-      onFocusCamera([0, 0.2, 3.2], 48, null);
+      onFocusCamera([0, 0.2, 4.2], 62, null);
     }
     overlay?.hideEdgeCard();
   }

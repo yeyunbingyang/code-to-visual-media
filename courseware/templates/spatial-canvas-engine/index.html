@@ -1433,13 +1433,15 @@ function init(){
       return;
     }
     if(isPanelNetworkSpace){
-      const elev={bird:76,ground:44,front:18}[mode]||76;
+      const elev={bird:76,ground:45,front:14}[mode]||76;
+      const factor={bird:1.0,ground:0.9,front:0.75};
+      const oldF=factor[cameraState.mode]||1.0;
+      const newF=factor[mode]||1.0;
       const curDist=camera.position.distanceTo(cameraState.target);
-      const dist=mode==='bird'?THREE.MathUtils.clamp(curDist,16,52):THREE.MathUtils.clamp(curDist,12,38);
-      const up=mode==='bird'?[0,0,-1]:[0,1,0];
-      const p=poseFromOrbit(cameraState.target.clone(),mode==='ground'?12:0,elev,dist,VIEW_FOV[mode],up);
+      const dist=THREE.MathUtils.clamp(curDist*(newF/oldF),10,72);
+      const p=poseFromOrbit(cameraState.target.clone(),0,elev,dist,VIEW_FOV[mode]||40,[0,1,0]);
       p.mode=mode;
-      moveCamera(p,720,mode,push);
+      moveCamera(p,680,mode,push);
       return;
     }
     const target=cameraState.target.clone();
@@ -1633,12 +1635,12 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       },
       onFocusCamera(targetArr,distance){
         const mode=cameraState.mode||'bird';
-        const elev={bird:76,ground:44,front:18}[mode]||76;
-        const up=mode==='bird'?[0,0,-1]:[0,1,0];
+        const elev={bird:76,ground:45,front:14}[mode]||76;
+        const factor={bird:1.0,ground:0.9,front:0.75}[mode]||1.0;
         const target=new THREE.Vector3(targetArr[0],targetArr[1],targetArr[2]);
-        const p=poseFromOrbit(target,mode==='ground'?12:0,elev,distance,VIEW_FOV[mode]||40,up);
+        const p=poseFromOrbit(target,0,elev,distance*factor,VIEW_FOV[mode]||40,[0,1,0]);
         p.mode=mode;
-        moveCamera(p,720,mode,true);
+        moveCamera(p,680,mode,true);
       }
     });
     updateGround();
@@ -2318,7 +2320,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     showCourseDock.setAttribute('aria-expanded',String(immersiveDockOpen));
     hideCourseDock.hidden=!immersive;
     exitImmersive.hidden=!immersive;
-    axisGroup.visible=!immersive;
+    axisGroup.visible=!immersive&&!axisLayout.hidden;
     if(!showTemplates){
       galleryMarker.hidden=true;
       galleryLesson?.hide();

@@ -19,5 +19,6 @@
 
 - 立体纸艺三维交互课件制作（主用方向）：[papercraft](../.agents/skills/papercraft/SKILL.md)
 - 课件手工材质与底纹纹理参考（黏土/纸艺/铁皮/羊毛毡/纸箱/木偶/钩织/拼布）：[lemo-animi](../.agents/skills/lemo-animi/SKILL.md)（索引见 [assets/README.md](assets/README.md)）
+- 明确指定采用二维像素形式时的交互小游戏与 2D 光照像素场景：[pixelcore](../.agents/skills/pixelcore/SKILL.md)（起步模板：[pixelcore-studio](../images/templates/pixelcore-studio/README.md)）
 - 空间界面、动效与多尺寸实测验收：[impeccable](../.agents/skills/impeccable/SKILL.md)
 - 代码审查与提交：[check](../.agents/skills/check/SKILL.md)

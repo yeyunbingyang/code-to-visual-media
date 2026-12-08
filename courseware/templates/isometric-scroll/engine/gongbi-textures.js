@@ -758,6 +758,24 @@
     return tex;
   }
 
+  // 15. HD-2D Original Artwork Cutout + 3D Volume/Cloth Normal Map Loader (works on HTTP & file://)
+  function createHD2DCharacterTextures(T, kind) {
+    const bundle = global.SONG_CITY_ASSETS;
+    if (!bundle) return null;
+    const keyMap = {
+      'official-bow': ['hd2dOfficialBow', 'hd2dOfficialBowNormal'],
+      'official-green': ['hd2dOfficialGreen', 'hd2dOfficialGreenNormal'],
+      'guard-red': ['hd2dGuardRed', 'hd2dGuardRedNormal']
+    };
+    const keys = keyMap[kind];
+    if (!keys || !bundle[keys[0]] || !bundle[keys[1]]) return null;
+
+    const map = loadDataUriTexture(T, bundle[keys[0]], 1, 1, false);
+    const normalMap = loadDataUriTexture(T, bundle[keys[1]], 1, 1, false);
+    normalMap.colorSpace = T.NoColorSpace || T.LinearSRGBColorSpace;
+    return { map, normalMap };
+  }
+
   global.GONGBI_ASSETS = global.GONGBI_ART = {
     createRoofTileTexture,
     createBrickTexture,
@@ -775,6 +793,7 @@
     createAwningStripeTexture,
     createAutumnReedSprite,
     createWitheredLotusTexture,
+    createHD2DCharacterTextures,
     createCharacterSprite
   };
 })(window);

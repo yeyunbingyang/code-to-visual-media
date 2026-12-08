@@ -525,10 +525,44 @@
       scene.add(prop);
     }
 
-    // 3D Sculpted Articulated Song-Dynasty Characters (真三维宋制人物与甲士雕刻)
+    // HD-2D Normal-Mapped Hero Characters (原画高清抠图 + 3D 法线动态受光 + 精准人形阴影 + 网格呼吸微动)
+    // + 3D Walking Citizens for ambient city life
     const charFactory = global.createSongCharacterFactory ? global.createSongCharacterFactory(T) : null;
     const actors = [];
     function spawnCharacter(kind, x, y, z, path = null, speed = 0.06, yaw = 0) {
+      const hd2d = (!path && A.createHD2DCharacterTextures) ? A.createHD2DCharacterTextures(T, kind) : null;
+      if (hd2d) {
+        const w = kind === 'official-bow' ? 1.38 : 1.32;
+        const h = 1.82;
+        const geo = new T.PlaneGeometry(w, h, 8, 16);
+        geo.translate(0, h * 0.5, 0); // Pivot at feet so ground contact stays 100% locked!
+        const mat = new T.MeshStandardMaterial({
+          map: hd2d.map,
+          normalMap: hd2d.normalMap,
+          normalScale: new T.Vector2(1.45, 1.45),
+          transparent: true,
+          alphaTest: 0.38,
+          side: T.DoubleSide,
+          roughness: 0.86,
+          metalness: 0.02
+        });
+        const m = new T.Mesh(geo, mat);
+        m.position.set(x, y, z);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        m.customDepthMaterial = new T.MeshDepthMaterial({
+          depthPacking: T.RGBADepthPacking,
+          map: hd2d.map,
+          alphaTest: 0.38
+        });
+        // Cache base vertex positions for gentle 2.5D breathing / bowing mesh sway
+        m.userData.basePosAttr = geo.attributes.position.array.slice();
+        scene.add(m);
+        billboards.push(m);
+        actors.push({ mesh: m, kind, path: null, speed: 0, t: Math.random() * 6, isHD2D: true, is3D: false, baseY: y });
+        return;
+      }
+
       let mesh;
       if (charFactory) {
         mesh = charFactory.create(kind);
@@ -539,7 +573,7 @@
         mesh = addBillboard(A.createCharacterSprite(T, kind, 0), 1.15, 1.72, x, y, z);
         billboards.push(mesh);
       }
-      actors.push({ mesh, kind, path, speed, t: Math.random(), is3D: !!charFactory, baseY: y });
+      actors.push({ mesh, kind, path, speed, t: Math.random(), isHD2D: false, is3D: !!charFactory, baseY: y });
     }
 
     // Scene 1 (图 1 官署廊下): Bowing Blue Official + 3/4 Front-Facing Green Official cleanly in front of pillars
@@ -731,9 +765,24 @@
       // Billboards face orthographic camera yaw cleanly
       billboards.forEach(b => { b.rotation.y = camYaw; });
 
-      // 8fps stop-motion articulated animation + path walking for 3D Song characters
+      // 8fps stop-motion articulated animation + 2.5D subtle mesh breathing/bowing sway
       const stepPhase = reduce ? 0 : Math.floor(now / 125) * 0.75;
       actors.forEach(act => {
+        if (!reduce && act.isHD2D && act.mesh.userData.basePosAttr) {
+          const base = act.mesh.userData.basePosAttr;
+          const pos = act.mesh.geometry.attributes.position;
+          const phase = now * 0.0022 + act.t;
+          const sway = act.kind === 'official-bow' ? Math.sin(phase) * 0.028 : Math.sin(phase) * 0.012;
+          const breath = Math.sin(phase * 1.1) * 0.012;
+          for (let i = 0; i < pos.count; i++) {
+            const bx = base[i * 3];
+            const by = base[i * 3 + 1];
+            const bz = base[i * 3 + 2];
+            const w = Math.max(0, (by - 0.55) / 1.25); // feet stay 100% planted
+            pos.setXYZ(i, bx + sway * w * w, by + breath * w, bz);
+          }
+          pos.needsUpdate = true;
+        }
         if (!reduce && act.is3D) {
           const ud = act.mesh.userData;
           if (act.kind === 'official-bow' && ud.animPivot) {

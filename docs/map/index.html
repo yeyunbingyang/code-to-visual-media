@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>项目地图 · Code to Visual Media</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#template-grid">跳到模板地图</a>
+
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <div class="masthead-copy">
+        <h1>Code to Visual Media 项目地图</h1>
+        <p class="lead">按想做的媒体效果快速定位模板，查看底层技术与采用的能力、实时探测本地预览端口，并一键复制启动命令与 Agent 创作提示词。</p>
+      </div>
+      <div class="masthead-actions">
+        <div class="port-summary" id="port-summary" aria-live="polite">
+          <span class="status-dot is-checking" aria-hidden="true"></span>
+          <span id="port-summary-text">正在探测 7 个本地端口…</span>
+        </div>
+        <div class="masthead-buttons">
+          <button type="button" class="btn btn-secondary" id="recheck-ports-btn">
+            <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M16.5 10a6.5 6.5 0 1 1-1.6-4.27M16.5 3.5v3.2h-3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>重新检测端口</span>
+          </button>
+          <a class="btn btn-ghost" href="../PROJECT_MAP.md">
+            <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M5.5 3.5h6.5l3.5 3.5v9.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M12 3.5V7h3.5M7.5 10.5h5M7.5 13.5h3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <span>Markdown 文档版</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="intent-panel" aria-labelledby="intent-heading">
+      <div class="section-head">
+        <h2 id="intent-heading">我想做什么效果？</h2>
+        <span class="section-note">点击任意创作目标，直接定位对应模板与技能</span>
+      </div>
+      <div class="intent-list" id="intent-list"></div>
+    </section>
+
+    <section class="toolbar" aria-label="筛选与检索">
+      <div class="filter-tabs" id="direction-tabs" role="tablist" aria-label="按研究方向筛选"></div>
+      <div class="search-wrap">
+        <svg class="icon search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/>
+          <path d="m13.2 13.2 3.3 3.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="搜索效果、模板、技能或技术（Three.js / WebGL2 / FFmpeg）"
+          autocomplete="off"
+          aria-label="搜索模板、效果、技能或技术关键词"
+        >
+        <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+      </div>
+    </section>
+
+    <div class="results-meta" id="results-meta" aria-live="polite"></div>
+
+    <section id="template-grid" class="template-grid" aria-label="模板地图卡片"></section>
+
+    <section class="skills-section" aria-labelledby="skills-heading">
+      <div class="section-head">
+        <h2 id="skills-heading">项目技能协作矩阵</h2>
+        <span class="section-note">位于 <code>.agents/skills/</code>，按创作目标与模板搭配调用</span>
+      </div>
+      <div class="skills-grid" id="skills-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>数据源：<code>docs/map/map-data.js</code> · 配套文档：<a href="../PROJECT_MAP.md">docs/PROJECT_MAP.md</a> · <a href="../../README.md">仓库总览</a></p>
+      <p class="footer-keys">快捷键：<code>/</code> 搜索 · <code>Esc</code> 清空筛选 · <code>1–5</code> 切换方向</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="map-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

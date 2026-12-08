@@ -3,8 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>三维翻页立体书 · Popup Book Courseware</title>
+<title>三维翻页立体书 · Popup Book Template</title>
 <link rel="stylesheet" href="../../shared/curatorial-shell.css">
+<link rel="stylesheet" href="./engine/popup-book.css">
+<style>
+  /* Align the shared popup-book dock cleanly with curatorial-shell tokens */
+  :root {
+    --course-surface: var(--cur-surface);
+    --course-surface-glass: var(--cur-surface-glass);
+    --course-subtle: var(--cur-subtle);
+    --course-control-bg: var(--cur-control);
+    --course-border: var(--cur-border-strong);
+    --course-ink: var(--cur-ink);
+    --course-muted: var(--cur-muted);
+    --course-accent: var(--cur-vermilion);
+    --course-accent-soft: var(--cur-vermilion-soft);
+    --course-brass: var(--cur-vermilion);
+    --course-brass-soft: var(--cur-vermilion-soft);
+    --course-brass-ink: var(--cur-vermilion);
+    --course-shadow-elevated: var(--cur-plaque-shadow);
+    --course-display-font: var(--cur-serif);
+  }
+  .mechanics-book-dock {
+    border-radius: 2px !important;
+    border-color: var(--cur-border-strong) !important;
+    box-shadow: var(--cur-plaque-shadow) !important;
+  }
+  .mechanics-book-dock button {
+    border-radius: 2px !important;
+  }
+</style>
 </head>
 <body>
 <div id="stage" class="cur-stage" aria-label="三维翻页立体书画布"></div>
@@ -12,9 +40,11 @@
 <header class="cur-topbar">
   <div class="cur-plaque" id="topLeftPlaque">
     <div class="cur-brand">
-      <span class="cur-seal">书</span>
-      <span class="cur-title">三维翻页立体书</span>
+      <span class="cur-seal" id="instanceSeal">力</span>
+      <span class="cur-title" id="instanceTitle">物理力学立体书 · 7 折实验</span>
     </div>
+    <span class="cur-divider" aria-hidden="true"></span>
+    <select id="instanceSelect" class="cur-select" aria-label="切换立体书实例"></select>
   </div>
 
   <div class="cur-plaque" role="group" aria-label="视角切换">
@@ -22,52 +52,193 @@
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square"><circle cx="8" cy="8" r="5.2"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2"/></svg>
       <span>回到总览</span>
     </button>
-    <button type="button" class="cur-btn" data-view="bird" aria-pressed="true" aria-keyshortcuts="3">鸟瞰</button>
-    <button type="button" class="cur-btn" data-view="ground" aria-pressed="false" aria-keyshortcuts="2">地面</button>
+    <button type="button" class="cur-btn" data-view="bird" aria-pressed="false" aria-keyshortcuts="3">鸟瞰</button>
+    <button type="button" class="cur-btn" data-view="ground" aria-pressed="true" aria-keyshortcuts="2">地面</button>
     <button type="button" class="cur-btn" data-view="front" aria-pressed="false" aria-keyshortcuts="1">平视</button>
   </div>
 
   <div class="cur-plaque" role="group" aria-label="材质与主题">
-    <label for="skinSelect" class="cur-mono" style="margin-inline:4px 2px">材质</label>
-    <select id="skinSelect" class="cur-select" aria-label="选择立体书材质风格">
+    <label for="skinSelect" class="cur-mono" style="margin-inline:4px 2px">环境</label>
+    <select id="skinSelect" class="cur-select" aria-label="切换材质光照环境">
       <option value="curatorial-paper" selected>暖纸博物</option>
       <option value="papercraft">卡纸剪纸</option>
       <option value="wood">清漆木雕</option>
       <option value="clay">油性黏土</option>
-      <option value="tin">印花铁皮</option>
     </select>
     <span class="cur-divider" aria-hidden="true"></span>
     <button type="button" class="cur-btn outline" id="btnTheme">暗色</button>
   </div>
 </header>
 
-<section class="cur-dock" aria-label="立体书翻页控制">
-  <div class="cur-dock-head">
-    <h1 class="cur-dock-title" id="spreadTitle">第 01 折 · 杠杆平衡与支点</h1>
-    <span class="cur-dock-meta" id="spreadMeta">力学立体机关 · 真实 3D 铰链展开</span>
-  </div>
-  <p class="cur-dock-desc" id="spreadDesc"></p>
-  <div class="cur-dock-actions">
-    <button type="button" class="cur-btn outline" id="btnPrevPage">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
-      <span>上一页</span>
-    </button>
-    <button type="button" class="cur-btn primary" id="btnAutoPlay">
-      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 3.2 12.5 8l-8 4.8Z"/></svg>
-      <span class="btn-label">自动翻页</span>
-    </button>
-    <button type="button" class="cur-btn outline" id="btnNextPage">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
-      <span>下一页</span>
-    </button>
-    <span class="cur-mono" id="pageIndicator">01 / 03</span>
-  </div>
-</section>
-
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="../../shared/material-presets.js"></script>
 <script src="../../shared/portal-bridge.js"></script>
-<script src="./data/sample-book.js"></script>
-<script src="./app/book-engine.js"></script>
+<script src="./engine/popup-book-engine.js"></script>
+<script src="./instances/registry.js"></script>
+<script>
+(() => {
+  'use strict';
+  const T = window.THREE;
+  if (!T || !window.createPopupBookPanel) return;
+
+  // Mount return button when drilled in from spatial-canvas-engine
+  window.COURSEWARE_PORTAL?.mountReturnButton(document.getElementById('topLeftPlaque'));
+
+  // Populate multi-instance switcher
+  const registry = window.POPUP_BOOK_INSTANCES;
+  const activeInst = registry.getActive();
+  document.getElementById('instanceSeal').textContent = activeInst.seal;
+  document.getElementById('instanceTitle').textContent = activeInst.title;
+  document.title = activeInst.title + ' · Popup Book Template';
+  const instSel = document.getElementById('instanceSelect');
+  registry.list.forEach(item => {
+    const opt = document.createElement('option');
+    opt.value = item.id;
+    opt.textContent = item.title;
+    opt.selected = item.id === activeInst.id;
+    instSel.appendChild(opt);
+  });
+  instSel.addEventListener('change', () => {
+    const u = new URL(location.href);
+    u.searchParams.set('instance', instSel.value);
+    location.href = u.toString();
+  });
+
+  const stage = document.getElementById('stage');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const renderer = new T.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  stage.appendChild(renderer.domElement);
+
+  const scene = new T.Scene();
+  scene.background = new T.Color(0xf1ece0);
+  const camera = new T.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
+  const camTarget = new T.Vector3(0, 0.9, 0.1);
+  let sph = { theta: 0.22, phi: 0.98, radius: 13.8 };
+  let goalSph = { ...sph };
+
+  const hemi = new T.HemisphereLight(0xfffaf0, 0xc8bca6, 0.82);
+  scene.add(hemi);
+  const sun = new T.DirectionalLight(0xfff5e2, 1.15);
+  sun.position.set(8, 15, 9);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  scene.add(sun);
+
+  const tableMat = new T.MeshStandardMaterial({ color: 0xe6decb, roughness: 0.94 });
+  const table = new T.Mesh(new T.PlaneGeometry(56, 56), tableMat);
+  table.rotation.x = -Math.PI / 2;
+  table.receiveShadow = true;
+  scene.add(table);
+
+  const grid = new T.GridHelper(32, 32, 0xb8aa92, 0xdad0be);
+  grid.position.y = 0.004;
+  scene.add(grid);
+
+  // Mount the exact same 7-chapter popup-book engine used as Panel #4 in spatial-canvas-engine!
+  const boardGroup = new T.Group();
+  scene.add(boardGroup);
+  const book = window.createPopupBookPanel({
+    THREE: T,
+    layout: { id: 'standalone-book', w: 12, d: 8 },
+    boardGroup,
+    reducedMotion,
+    standalone: true,
+    onOrbitStep(delta) { goalSph.theta += delta; },
+    onOrbitReset() { setView('ground'); }
+  });
+  book.setActive(true, 'ground');
+  book.syncLayout(true, 'ground', 16, 16, 16);
+
+  const VIEWS = {
+    bird: { theta: 0.0, phi: 0.52, radius: 15.2 },
+    ground: { theta: 0.22, phi: 0.98, radius: 13.4 },
+    front: { theta: 0.0, phi: 1.24, radius: 12.6 }
+  };
+  let curView = 'ground';
+  function setView(mode) {
+    curView = mode;
+    goalSph = { ...(VIEWS[mode] || VIEWS.ground) };
+    document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === mode)));
+    book.syncLayout(true, curView, 16, 16, 16);
+  }
+
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+  document.getElementById('btnOverview').addEventListener('click', () => setView('bird'));
+
+  function applySkin(skinId) {
+    const p = window.COURSEWARE_MATERIALS?.get(skinId);
+    if (!p) return;
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    scene.background.setHex(isDark ? 0x101417 : p.bgHex);
+    tableMat.color.setHex(isDark ? 0x1b2228 : p.groundHex);
+    sun.color.setHex(p.keyLightHex);
+    sun.intensity = p.keyLightIntensity;
+    hemi.intensity = p.ambientIntensity;
+  }
+  document.getElementById('skinSelect').addEventListener('change', e => applySkin(e.target.value));
+  document.getElementById('btnTheme').addEventListener('click', e => {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    document.documentElement.dataset.theme = dark ? '' : 'dark';
+    e.currentTarget.textContent = dark ? '暗色' : '浅色';
+    applySkin(document.getElementById('skinSelect').value);
+  });
+
+  let drag = false, lx = 0, ly = 0;
+  renderer.domElement.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; ly = e.clientY; });
+  window.addEventListener('pointerup', () => { drag = false; });
+  window.addEventListener('pointermove', e => {
+    if (!drag) return;
+    goalSph.theta -= (e.clientX - lx) * 0.007;
+    goalSph.phi = T.MathUtils.clamp(goalSph.phi - (e.clientY - ly) * 0.006, 0.34, 1.42);
+    lx = e.clientX; ly = e.clientY;
+  });
+  renderer.domElement.addEventListener('wheel', e => {
+    e.preventDefault();
+    goalSph.radius = T.MathUtils.clamp(goalSph.radius + e.deltaY * 0.01, 7.5, 22);
+  }, { passive: false });
+
+  window.addEventListener('keydown', e => {
+    if (e.key === '3' || e.key === '0') setView('bird');
+    else if (e.key === '2') setView('ground');
+    else if (e.key === '1') setView('front');
+    else if (e.key === 'ArrowRight') book.flipBy(1);
+    else if (e.key === 'ArrowLeft') book.flipBy(-1);
+  });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    book.syncLayout(true, curView, 16, 16, 16);
+  });
+
+  let lastNow = performance.now();
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, (now - lastNow) * 0.001);
+    lastNow = now;
+    const k = reducedMotion.matches ? 1.0 : 0.12;
+    sph.theta += (goalSph.theta - sph.theta) * k;
+    sph.phi += (goalSph.phi - sph.phi) * k;
+    sph.radius += (goalSph.radius - sph.radius) * k;
+
+    camera.position.set(
+      camTarget.x + sph.radius * Math.sin(sph.phi) * Math.sin(sph.theta),
+      camTarget.y + sph.radius * Math.cos(sph.phi),
+      camTarget.z + sph.radius * Math.sin(sph.phi) * Math.cos(sph.theta)
+    );
+    camera.lookAt(camTarget);
+    book.advance(now, dt);
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(animate);
+  window.PopupBookStandalone = { book, setView, applySkin };
+})();
+</script>
 </body>
 </html>

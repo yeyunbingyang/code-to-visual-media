@@ -3,21 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>三维地图沙盘引擎 · Map Sandbox Courseware</title>
+<title>三维地图沙盘 · Map Sandbox Template</title>
 <link rel="stylesheet" href="../../shared/curatorial-shell.css">
+<link rel="stylesheet" href="./engine/map-sandbox.css">
+<style>
+  :root {
+    --course-surface: var(--cur-surface);
+    --course-surface-glass: var(--cur-surface-glass);
+    --course-subtle: var(--cur-subtle);
+    --course-control-bg: var(--cur-control);
+    --course-border: var(--cur-border);
+    --course-border-strong: var(--cur-border-strong);
+    --course-ink: var(--cur-ink);
+    --course-muted: var(--cur-muted);
+    --course-vermilion: var(--cur-vermilion);
+    --course-vermilion-hover: var(--cur-vermilion-hover);
+    --course-vermilion-soft: var(--cur-vermilion-soft);
+    --course-plaque-shadow: var(--cur-plaque-shadow);
+    --course-shadow-elevated: var(--cur-plaque-shadow);
+  }
+</style>
 </head>
 <body>
 <div id="stage" class="cur-stage" aria-label="三维地图沙盘画布"></div>
 
-<header class="cur-topbar">
+<header class="cur-topbar" id="courseToolbar">
   <div class="cur-plaque" id="topLeftPlaque">
     <div class="cur-brand">
-      <span class="cur-seal">图</span>
-      <span class="cur-title">三维地图沙盘</span>
+      <span class="cur-seal" id="instanceSeal">战</span>
+      <span class="cur-title" id="instanceTitle">解放战争 · 1945—1948</span>
     </div>
+    <span class="cur-divider" aria-hidden="true"></span>
+    <select id="instanceSelect" class="cur-select" aria-label="切换地图沙盘实例"></select>
   </div>
 
-  <div class="cur-plaque" role="group" aria-label="视角切换">
+  <div class="cur-plaque" id="courseViewTools" role="group" aria-label="视角切换">
     <button type="button" class="cur-btn outline" id="btnOverview" aria-keyshortcuts="0">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square"><circle cx="8" cy="8" r="5.2"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2"/></svg>
       <span>回到总览</span>
@@ -27,46 +47,193 @@
     <button type="button" class="cur-btn" data-view="front" aria-pressed="false" aria-keyshortcuts="1">平视</button>
   </div>
 
-  <div class="cur-plaque" role="group" aria-label="材质与主题">
-    <label for="skinSelect" class="cur-mono" style="margin-inline:4px 2px">材质</label>
-    <select id="skinSelect" class="cur-select" aria-label="选择地图沙盘材质风格">
-      <option value="vintage-map" selected>复古水粉地图</option>
-      <option value="curatorial-paper">暖纸博物</option>
-      <option value="papercraft">卡纸剪纸</option>
-      <option value="wood">清漆木雕</option>
-    </select>
-    <span class="cur-divider" aria-hidden="true"></span>
+  <div class="cur-plaque" role="group" aria-label="主题切换">
     <button type="button" class="cur-btn outline" id="btnTheme">暗色</button>
   </div>
 </header>
 
-<section class="cur-dock" aria-label="沙盘时序推演控制">
-  <div class="cur-dock-head">
-    <h1 class="cur-dock-title" id="nodeTitle">节点 01 · 河谷设防与态势展开</h1>
-    <span class="cur-dock-meta" id="nodeMeta">GIS 投影 + 3D 地形浮雕 + 动态锋矢</span>
-  </div>
-  <p class="cur-dock-desc" id="nodeDesc"></p>
-  <div class="cur-dock-actions">
-    <button type="button" class="cur-btn outline" id="btnPrevNode">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
-      <span>上一步</span>
-    </button>
-    <button type="button" class="cur-btn primary" id="btnPlayNodes">
-      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 3.2 12.5 8l-8 4.8Z"/></svg>
-      <span class="btn-label">播放推演</span>
-    </button>
-    <button type="button" class="cur-btn outline" id="btnNextNode">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
-      <span>下一步</span>
-    </button>
-    <span class="cur-mono" id="nodeIndicator">01 / 03</span>
-  </div>
-</section>
-
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="../../shared/material-presets.js"></script>
 <script src="../../shared/portal-bridge.js"></script>
-<script src="./data/sample-map.js"></script>
-<script src="./app/sandbox-engine.js"></script>
+<script src="./instances/liberation-war/data.js"></script>
+<script src="./instances/registry.js"></script>
+<script src="./engine/map-sandbox-engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const T = window.THREE;
+  const registry = window.MAP_SANDBOX_INSTANCES;
+  if (!T || !registry || !window.createMapSandboxEngine) return;
+
+  const activeInst = registry.getActive();
+  document.getElementById('instanceSeal').textContent = activeInst.seal;
+  document.getElementById('instanceTitle').textContent = activeInst.title;
+  document.title = activeInst.title + ' · Map Sandbox Template';
+
+  window.COURSEWARE_PORTAL?.mountReturnButton(document.getElementById('topLeftPlaque'));
+
+  const instSel = document.getElementById('instanceSelect');
+  registry.list.forEach(item => {
+    const opt = document.createElement('option');
+    opt.value = item.id;
+    opt.textContent = item.title;
+    opt.selected = item.id === activeInst.id;
+    instSel.appendChild(opt);
+  });
+  instSel.addEventListener('change', () => {
+    const u = new URL(location.href);
+    u.searchParams.set('instance', instSel.value);
+    location.href = u.toString();
+  });
+
+  function boot() {
+    const stage = document.getElementById('stage');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const renderer = new T.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new T.Scene();
+    scene.background = new T.Color(0x334843);
+    scene.fog = new T.FogExp2(0x334843, 0.006);
+
+    const camera = new T.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 400);
+    const camTarget = new T.Vector3(2.8, 0, -0.8);
+    const goalTarget = camTarget.clone();
+    let sph = { theta: 0.0, phi: 0.48, radius: 38 };
+    let goalSph = { ...sph };
+
+    scene.add(new T.HemisphereLight(0xfff8eb, 0x3b4d48, 0.86));
+    const sun = new T.DirectionalLight(0xfff5e0, 1.15);
+    sun.position.set(22, 38, 18);
+    sun.castShadow = true;
+    scene.add(sun);
+
+    const data = activeInst.getData();
+    const sandbox = window.createMapSandboxEngine({
+      THREE: T,
+      scene,
+      renderer,
+      camera,
+      reducedMotion,
+      data,
+      assetBase: activeInst.assetBase,
+      onFocusNodeCamera(node, opts) {
+        if (!node || !node.focusLonLat) return;
+        const w = data.lonLatToWorld(node.focusLonLat[0], node.focusLonLat[1], 0);
+        goalTarget.set(w[0], 0, w[2]);
+        goalSph.radius = node.distance || 24;
+        if (node.microFocus) {
+          goalSph.phi = 0.92;
+          setViewButtons('ground');
+        } else {
+          goalSph.phi = 0.56;
+          setViewButtons('bird');
+        }
+      }
+    });
+
+    function setViewButtons(mode) {
+      document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === mode)));
+    }
+
+    function setView(mode) {
+      setViewButtons(mode);
+      if (mode === 'bird') { goalSph.phi = 0.46; }
+      else if (mode === 'ground') { goalSph.phi = 0.96; }
+      else if (mode === 'front') { goalSph.phi = 1.24; }
+    }
+
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+    document.getElementById('btnOverview').addEventListener('click', () => {
+      goalTarget.set(2.8, 0, -0.8);
+      goalSph = { theta: 0, phi: 0.46, radius: 42 };
+      setViewButtons('bird');
+    });
+    document.getElementById('btnTheme').addEventListener('click', e => {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      document.documentElement.dataset.theme = dark ? '' : 'dark';
+      e.currentTarget.textContent = dark ? '暗色' : '浅色';
+      sandbox.applyTheme(dark ? 'atelier' : 'dark');
+    });
+
+    let drag = false, pan = false, lx = 0, ly = 0;
+    renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+    renderer.domElement.addEventListener('pointerdown', e => {
+      if (e.button === 2 || e.altKey) drag = true; else pan = true;
+      lx = e.clientX; ly = e.clientY;
+    });
+    window.addEventListener('pointerup', () => { drag = false; pan = false; });
+    window.addEventListener('pointermove', e => {
+      const dx = e.clientX - lx, dy = e.clientY - ly;
+      lx = e.clientX; ly = e.clientY;
+      if (drag) {
+        goalSph.theta -= dx * 0.006;
+        goalSph.phi = T.MathUtils.clamp(goalSph.phi - dy * 0.005, 0.25, 1.38);
+      } else if (pan) {
+        const s = goalSph.radius * 0.0016;
+        goalTarget.x -= dx * s;
+        goalTarget.z -= dy * s;
+      }
+    });
+    renderer.domElement.addEventListener('wheel', e => {
+      e.preventDefault();
+      goalSph.radius = T.MathUtils.clamp(goalSph.radius + e.deltaY * 0.02, 7.5, 68);
+    }, { passive: false });
+
+    window.addEventListener('keydown', e => {
+      if (e.key === '3' || e.key === '0') setView('bird');
+      else if (e.key === '2') setView('ground');
+      else if (e.key === '1') setView('front');
+    });
+
+    function sync() { sandbox.syncLayout(0, 0, 'browse'); }
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      sync();
+    });
+    sync();
+
+    let lastNow = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastNow) * 0.001);
+      lastNow = now;
+      const k = reducedMotion.matches ? 1.0 : 0.1;
+      camTarget.lerp(goalTarget, k);
+      sph.theta += (goalSph.theta - sph.theta) * k;
+      sph.phi += (goalSph.phi - sph.phi) * k;
+      sph.radius += (goalSph.radius - sph.radius) * k;
+
+      camera.position.set(
+        camTarget.x + sph.radius * Math.sin(sph.phi) * Math.sin(sph.theta),
+        camTarget.y + sph.radius * Math.cos(sph.phi),
+        camTarget.z + sph.radius * Math.sin(sph.phi) * Math.cos(sph.theta)
+      );
+      camera.lookAt(camTarget);
+      sandbox.advance(now, dt);
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+    window.MapSandboxStandalone = { sandbox, setView };
+  }
+
+  // On file:// direct open, load offline-bundle.js first to avoid Chrome WebGL CORS blocks
+  if (location.protocol === 'file:' && activeInst.offlineBundle && !window.LIBERATION_WAR_INLINE_ASSETS) {
+    const s = document.createElement('script');
+    s.src = activeInst.offlineBundle;
+    s.onload = boot;
+    s.onerror = boot;
+    document.head.appendChild(s);
+  } else {
+    boot();
+  }
+})();
+</script>
 </body>
 </html>

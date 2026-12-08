@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFont
 # ---------------- CONFIGURATION ----------------
 DEFAULT_CACHE = r"C:\Users\h2967\.gemini\antigravity\brain\5533ff80-6875-4ce0-8eef-5a09194578c8\scratch\gis_cache"
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-OUT_ROOT = os.path.normpath(os.path.join(SCRIPT_DIR, "..", "assets", "liberation-war"))
+OUT_ROOT = os.path.normpath(os.path.join(SCRIPT_DIR, "..", "assets"))
 
 # Conformal Web Mercator bounds covering ALL of China + East Asia neighbors
 LON_MIN, LON_MAX = 72.0, 148.0

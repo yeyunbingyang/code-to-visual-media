@@ -13,7 +13,7 @@ import os
 from PIL import Image
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-ASSET_ROOT = os.path.normpath(os.path.join(SCRIPT_DIR, "..", "assets", "liberation-war"))
+ASSET_ROOT = os.path.normpath(os.path.join(SCRIPT_DIR, "..", "assets"))
 OUT_JS = os.path.join(ASSET_ROOT, "offline-bundle.js")
 
 # Resize caps for compact offline bundle while keeping crisp visual fidelity

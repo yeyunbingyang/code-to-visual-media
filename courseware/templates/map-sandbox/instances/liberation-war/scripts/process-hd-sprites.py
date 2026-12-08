@@ -18,8 +18,8 @@ SHEET_CMD = os.path.join(ART_DIR, "sheet_red_cmd_1796680434791.jpg")
 SHEET_UNITS = os.path.join(ART_DIR, "sheet_troops_vehicles_1796680335486.jpg")
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-SPRITE_DIR = os.path.normpath(os.path.join(SCRIPT_DIR, "..", "assets", "liberation-war", "sprites"))
-PORTRAIT_DIR = os.path.normpath(os.path.join(SCRIPT_DIR, "..", "assets", "liberation-war", "portraits"))
+SPRITE_DIR = os.path.normpath(os.path.join(SCRIPT_DIR, "..", "assets", "sprites"))
+PORTRAIT_DIR = os.path.normpath(os.path.join(SCRIPT_DIR, "..", "assets", "portraits"))
 os.makedirs(SPRITE_DIR, exist_ok=True)
 os.makedirs(PORTRAIT_DIR, exist_ok=True)
 

@@ -26,6 +26,7 @@ function createMechanicsBookPanel({
   layout,
   boardGroup,
   reducedMotion,
+  standalone = false,
   onChapterChange,
   onOrbitStep,
   onOrbitReset
@@ -784,7 +785,7 @@ function createMechanicsBookPanel({
     },
     syncLayout(isActive, viewMode, leftInset, rightInset, bottomInset) {
       active = isActive;
-      const show = isActive && viewMode !== 'bird';
+      const show = standalone ? isActive : (isActive && viewMode !== 'bird');
       dock.hidden = !show;
       if (!show) return;
       dock.style.setProperty('--mb-left', Math.round(leftInset) + 'px');
@@ -836,4 +837,5 @@ function createMechanicsBookPanel({
 
 global.MECHANICS_BOOK_CHAPTERS = MECHANICS_CHAPTERS;
 global.createMechanicsBookPanel = createMechanicsBookPanel;
+global.createPopupBookPanel = createMechanicsBookPanel;
 })(window);

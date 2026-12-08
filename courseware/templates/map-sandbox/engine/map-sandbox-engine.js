@@ -8,15 +8,17 @@ function createLiberationWarSpace({
   renderer,
   camera,
   reducedMotion,
+  data,
+  assetBase = './instances/liberation-war/assets',
   onNodeChange,
   onFocusNodeCamera
 }) {
-  const DATA = global.LIBERATION_WAR_DATA;
+  const DATA = data || global.LIBERATION_WAR_DATA;
   if (!DATA) return null;
 
   const T = THREE;
   const { bounds, lonLatToWorld, nodes, labels } = DATA;
-  const ROOT_ASSET = './assets/liberation-war';
+  const ROOT_ASSET = assetBase;
 
   const root = new T.Group();
   root.name = '解放战争三维中国拼图沙盘';
@@ -995,4 +997,5 @@ function createLiberationWarSpace({
 }
 
 global.createLiberationWarSpace = createLiberationWarSpace;
+global.createMapSandboxEngine = createLiberationWarSpace;
 })(window);

@@ -1,28 +1,24 @@
-# 三维交互课件（Courseware）模板架构与组织规范
+# 三维交互课件（Courseware）一模板 · 多实例 · 双栖运行架构规范
 
-## 1. 正交三层组织模型
+## 1. 核心原则（Single Source of Truth）
 
-所有交互式三维课件遵循 **「空间交互形态模板 × 共享手工材质风格层 × 零构建公共底座」** 的正交分层架构，避免将「空间容器类型」与「视觉表面材质」混为一谈：
+1. **一类形态 = 唯一一套核心引擎**：全仓库不为同一种三维空间形态维护两套平行引擎。
+2. **一模板多实例（`instances/`）**：每个模板通过 `instances/<instanceId>/` 挂载任意多个数据与素材实例，支持 `?instance=<id>` 与左上角下拉切换。
+3. **双栖运行（独立运行 + 画布组件）**：同一份引擎源码既可通过 `templates/<tpl>/index.html?instance=<id>` 独立运行，也可被 `spatial-canvas-engine` 直接通过相对路径零拷贝引用，挂载为连线画布中的 3D 组件或全屏联动空间。
+4. **材质与风格正交解耦**：`courseware/shared/material-presets.js` 与 `courseware/assets/` 索引的 8 套手工定格材质（`lemo-animi`）可跨四大形态模板按需复用。
 
-1. **层 1 · 四大空间交互形态模板（`courseware/templates/`）**
-   - `spatial-canvas-engine`（端口 `8769`）：**连线面板画布** —— 总导演台与可组合画布，支持主线/分支连线讲解、轻量 3D/2D 面板直嵌、3D/2D 视图切换，以及向重型独立空间钻入联动。
-   - `papercraft-diorama`（端口 `8775`）：**立体纸艺微缩箱** —— 物理折页铰链、层叠柔影与移轴微距镜头。
-   - `map-sandbox`（端口 `8776`）：**地理/历史地图沙盘** —— 真实地理投影、SRTM DEM 地形浮雕、时序推演与 2.5D 立牌/3D 锋矢。
-   - `popup-book`（端口 `8777`）：**三维翻页立体书** —— 书脊铰链翻页、页内弹出式 3D 机关与图文双栏讲解。
-2. **层 2 · 零构建共享底座（`courseware/shared/`）**
-   - `curatorial-shell.css`：统一「东方策展 · 墨线展签与朱砂印」UI 外壳（`2px` 展签双细线框、墨黑选中态、朱砂主操作键、14px 线描图标、暗色主题与响应式断点）。
-   - `material-presets.js`：跨模板复用的材质与光照预设表。
-   - `portal-bridge.js`：跨空间钻入跳转与 `← 返回画布` 原路返回协议（同时兼容 `http://` 与 `file://`）。
-   - `module-contract.js`：轻量 3D/2D 面板直嵌生命周期接口与校验工具。
-3. **层 3 · 共享手工材质与美术风格层（`courseware/assets/`）**
-   - 统一索引 `lemo-animi` 的 8 套手工定格材质（`papercraft` / `clay` / `tin` / `felt` / `cardboard` / `wood` / `crochet` / `fabric`）以及 `curatorial-paper`（暖纸博物）、`vintage-map`（复古手绘地图），任何形态模板均可按需加载切换。
+## 2. 四大空间交互形态模板与旗舰实例
 
-## 2. 双模式组合联动协议
+| 模板目录 | 端口 | 唯一引擎入口 | 已有旗舰实例（`instances/`） | 双栖形态 |
+| :--- | :---: | :--- | :--- | :--- |
+| `spatial-canvas-engine` | `8769` | `index.html` + `app/` | `default`（4 面板综合展厅，第 4 组件直接挂载 `popup-book(mechanics)`）· `?space=liberation-war`（直接复用 `map-sandbox(liberation-war)`） | 独立连线画布 + 总导演台 |
+| `popup-book` | `8777` | `engine/popup-book-engine.js` | `mechanics`（物理力学立体书 · 7 折实验） | 独立全屏翻页书 + 画布第 4 组件 |
+| `map-sandbox` | `8776` | `engine/map-sandbox-engine.js` | `liberation-war`（解放战争 · 1945—1948，16 节点高清手绘沙盘） | 独立全屏地图沙盘 + 画布联动空间 |
+| `papercraft-diorama` | `8775` | `scene.js` + `lib/` | `default` / `examples/*` | 独立立体纸艺箱 + 画布钻入空间 |
 
-- **模式 A（同场景直嵌，`module-contract.js`）**：轻量 3D 模块（如翻页小册、全息屏、实验机关）与 2D 平面课件通过统一接口（`mount / setViewMode / setMaterialSkin / advance / dispose`）直接挂入 `spatial-canvas-engine` 面板节点。
-- **模式 B（微缩展台 + 钻入返回，`portal-bridge.js`）**：重型独立 3D 世界（如整张中国地图沙盘、大型纸艺箱、多章立体书）在画布中以拓扑展台卡片联动；点击钻入时携带 `?returnTo=<url>&returnLabel=<title>&returnNode=<id>`，目标模板自动在左上角展示 `← 返回画布` 按钮，且独立打开时保持零依赖自运行。
+## 3. 共享底座（`courseware/shared/`）
 
-## 3. 零构建与验收约束
-
-- 4 大模板均保持纯 HTML/CSS/JS 零构建直开（支持 `scripts/start.bat` 本地预览与 `file://` 直接打开）。
-- 所有三维案例必须在真实 3D 空间中建立坐标、高度、旋转与遮挡关系，并通过鸟瞰 / 地面 / 平视三视角与 `1440×900`、`1024×768` 双窗口实测验收。
+- `curatorial-shell.css`：统一「东方策展 · 墨线展签与朱砂印」UI 外壳（`2px` 双细线展签、墨黑选中态、朱砂主按钮、暗色主题与响应式布局）。
+- `material-presets.js`：跨模板材质与光照预设表。
+- `portal-bridge.js`：跨模板钻入跳转与 `← 返回连线画布` 自动返回协议（兼容 `http://` 与 `file://`）。
+- `module-contract.js`：轻量 3D/2D 面板直嵌生命周期契约。

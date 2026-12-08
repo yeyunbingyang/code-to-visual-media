@@ -176,10 +176,10 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
 <link rel="stylesheet" href="./app/course-navigation.css">
 <link rel="stylesheet" href="./app/course-neon.css">
 <link rel="stylesheet" href="./app/gallery-presentation.css?v=1.0.3">
-<link rel="stylesheet" href="./app/mechanics-book-panel.css?v=1.0.0">
+<link rel="stylesheet" href="../popup-book/engine/popup-book.css?v=1.1.0">
 <link rel="stylesheet" href="./app/course-atelier.css?v=1.1.0">
 <link rel="stylesheet" href="./app/space-rail.css?v=1.1.0">
-<link rel="stylesheet" href="./app/liberation-war-space.css?v=1.1.0">
+<link rel="stylesheet" href="../map-sandbox/engine/map-sandbox.css?v=1.1.0">
 </head>
 <body data-course-mode="browse" data-course-section="templates">
 <div id="stage" aria-label="三维空间画布"></div>
@@ -383,7 +383,7 @@ if(!window.THREE){
 }
 </script>
 <script src="./data/courseware-data.js?v=1.1.0"></script>
-<script src="./data/liberation-war-data.js?v=1.0.0"></script>
+<script src="../map-sandbox/instances/liberation-war/data.js?v=1.0.0"></script>
 <script src="./data/component-details-data.js?v=1.1.0"></script>
 <script src="../../shared/portal-bridge.js?v=1.0.0"></script>
 <script src="../../shared/module-contract.js?v=1.0.0"></script>
@@ -393,8 +393,8 @@ if(!window.THREE){
 <script src="./app/color-navigation.js"></script>
 <script src="./app/holographic-choreography.js?v=1.0.2"></script>
 <script src="./app/holographic-panel.js?v=1.0.2"></script>
-<script src="./app/mechanics-book-panel.js?v=1.0.0"></script>
-<script src="./app/liberation-war-space.js?v=1.0.3"></script>
+<script src="../popup-book/engine/popup-book-engine.js?v=1.1.0"></script>
+<script src="../map-sandbox/engine/map-sandbox-engine.js?v=1.1.0"></script>
 <script src="./app/panel-composition.js"></script>
 <script src="./app/gallery-lesson.js?v=1.0.3"></script>
 <script src="./app/gallery-flowers.js?v=1.0.3"></script>
@@ -479,7 +479,7 @@ if(COURSEWARE_CONFIG_ERRORS.length){
 function bootScene(){
   if(location.protocol==='file:'&&ACTIVE_SPACE?.id==='liberation-war'&&!window.LIBERATION_WAR_INLINE_ASSETS){
     const s=document.createElement('script');
-    s.src='./assets/liberation-war/offline-bundle.js';
+    s.src='../map-sandbox/instances/liberation-war/assets/offline-bundle.js';
     s.onload=()=>init();
     s.onerror=()=>init();
     document.head.appendChild(s);
@@ -1563,6 +1563,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       renderer,
       camera,
       reducedMotion,
+      assetBase:'../map-sandbox/instances/liberation-war/assets',
       onNodeChange(node){
         activeContentParent=node.stageId;
         expandedContentParents.clear();

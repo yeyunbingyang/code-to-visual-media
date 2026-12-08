@@ -26,7 +26,7 @@ const SPACES = [
     tag: '3D 历史地图',
     accent: '#9e2a22',
     accentSoft: 'rgba(158, 42, 34, 0.10)',
-    thumb: './assets/liberation-war/maps/east_asia_base.webp',
+    thumb: '../map-sandbox/instances/liberation-war/assets/maps/east_asia_base.webp',
     getConfig: () => global.LIBERATION_WAR_COURSEWARE_CONFIG
   }
 ];
@@ -235,9 +235,9 @@ function mountSpaceRail() {
       const portalList = document.createElement('div');
       portalList.className = 'space-portal-grid';
       const portals = [
-        { id: 'popup-book', seal: '书', title: '翻页立体书', desc: '3D 铰链折页 · 材质切换' },
-        { id: 'map-sandbox', seal: '图', title: '地图沙盘模板', desc: 'GIS 地形 · 动态锋矢' },
-        { id: 'papercraft-diorama', seal: '纸', title: '立体纸艺箱', desc: '折页纸艺 · 移轴微距' }
+        { id: 'popup-book', seal: '书', title: '翻页立体书', desc: '力学 7 折 · 多实例', params: { instance: 'mechanics' } },
+        { id: 'map-sandbox', seal: '图', title: '地图沙盘模板', desc: '解放战争 · 多实例', params: { instance: 'liberation-war' } },
+        { id: 'papercraft-diorama', seal: '纸', title: '立体纸艺箱', desc: '折页纸艺 · 移轴微距', params: {} }
       ];
       portals.forEach(p => {
         const pBtn = document.createElement('button');
@@ -248,6 +248,7 @@ function mountSpaceRail() {
         pBtn.addEventListener('click', () => {
           closeMenu();
           global.COURSEWARE_PORTAL.openTemplatePortal(p.id, {
+            params: p.params,
             returnLabel: '返回连线画布'
           });
         });

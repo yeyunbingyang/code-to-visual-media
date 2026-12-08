@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-SPRITE_DIR = os.path.normpath(os.path.join(SCRIPT_DIR, "..", "assets", "liberation-war", "sprites"))
+SPRITE_DIR = os.path.normpath(os.path.join(SCRIPT_DIR, "..", "assets", "sprites"))
 os.makedirs(SPRITE_DIR, exist_ok=True)
 
 INK = (44, 34, 28, 255)

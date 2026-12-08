@@ -39,10 +39,10 @@
     if (!c) return;
     const ctx = c.getContext('2d');
     ctx.imageSmoothingEnabled = false;
-    PC.drawCharacterFrame(ctx, roleKey, 'idle', 0, 1);
+    PC.drawPortrait(ctx, roleKey);
   }
-  drawHudPortrait('rpg-hero-avatar', 'scholar');
-  drawHudPortrait('rpg-npc-portrait', 'guide');
+  drawHudPortrait('rpg-hero-avatar', 'arlen');
+  drawHudPortrait('rpg-npc-portrait', 'elda');
 
   // ====== 程序化像素材质工具（零外部图片，纯代码 Nearest 像素肌理） ======
   function makePxTex(size, drawFn, repX = 1, repY = 1) {
@@ -162,7 +162,7 @@
     keys: { left: false, right: false, up: false, down: false },
     rpg: { heroX: -0.6, heroZ: 0.6, facing: 1, activeNpcId: 'elda', solved: new Set(), mp: 102 },
     plat: {
-      px: -6.2, py: 0.0, vx: 0, vy: 0, facing: 1, jumpsLeft: 2, onGround: true,
+      px: -5.8, py: 0.0, vx: 0, vy: 0, facing: 1, jumpsLeft: 2, onGround: true,
       coins: 48, gems: 2, score: 7250, cartX: 0, crystalGot: false, activeNode: 0
     },
     ow: { landmarkIdx: 0 }
@@ -189,9 +189,9 @@
       eye:    { pos: [-7.5, 2.8, 13.5],  target: [1.2, 1.4, 0.0] }
     },
     openworld: {
-      bird:   { pos: [-4.0, 13.5, 17.5], target: [0.8, 2.0, -3.5] },
-      ground: { pos: [-5.8, 4.6, 10.8],  target: [1.2, 2.2, -5.0] },
-      eye:    { pos: [-4.4, 3.2, 8.8],   target: [0.6, 2.4, -6.5] }
+      bird:   { pos: [-4.8, 14.5, 20.5], target: [0.8, 2.2, -4.2] },
+      ground: { pos: [-5.8, 4.8, 11.4],  target: [1.2, 2.4, -5.0] },
+      eye:    { pos: [-4.4, 3.4, 9.2],   target: [0.6, 2.4, -6.5] }
     }
   };
 
@@ -264,6 +264,42 @@
     innRoof.rotation.y = Math.PI / 4; innRoof.position.set(-4.2, 3.95, -2.5); innRoof.castShadow = true; s.add(innRoof);
     const innDoor = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.45, 0.14), stoneMat('#4a2f20', '#2e1c13', '#6b4732', 1));
     innDoor.position.set(-4.2, 0.72, -0.68); s.add(innDoor);
+    // 酒馆门顶红色鹿头招牌 + 花箱
+    const innSign = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 0.16), new THREE.MeshStandardMaterial({ color: 0x8f2929 }));
+    innSign.position.set(-4.2, 2.48, -0.62); s.add(innSign);
+    const deerEmblem = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.2), new THREE.MeshBasicMaterial({ color: 0xf5e5c4 }));
+    deerEmblem.position.set(-4.2, 2.48, -0.62); s.add(deerEmblem);
+
+    // 石拱桥边蓝底白树旗帜 + 溪流睡莲 + 菜地稻草人 + 彩色像素花丛
+    const bannerPole = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.1, 0.14), stoneMat('#5c3e26', '#3d2817', '#7d5636', 1));
+    bannerPole.position.set(1.15, 1.05, 3.55); s.add(bannerPole);
+    const bannerCloth = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.15, 0.65), new THREE.MeshStandardMaterial({ color: 0x2a4f8a }));
+    bannerCloth.position.set(1.15, 1.45, 3.9); s.add(bannerCloth);
+
+    const lotusMat = new THREE.MeshStandardMaterial({ color: 0x469c4c });
+    const lotusFlw = new THREE.MeshBasicMaterial({ color: 0xf59ab8 });
+    [[3.2, -0.4, 4.6], [4.5, -0.4, 5.2], [3.6, -0.4, -4.5]].forEach(([lx, ly, lz]) => {
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.08, 0.65), lotusMat);
+      pad.position.set(lx, ly, lz); s.add(pad);
+      const fl = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.18, 0.22), lotusFlw);
+      fl.position.set(lx, ly + 0.12, lz); s.add(fl);
+    });
+
+    // 菜地稻草人
+    const scPole = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.5, 0.14), stoneMat('#6b482c', '#4a311d', '#8c613e', 1));
+    scPole.position.set(-6.4, 0.8, 3.6); s.add(scPole);
+    const scArms = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, 0.14), stoneMat('#6b482c', '#4a311d', '#8c613e', 1));
+    scArms.position.set(-6.4, 1.15, 3.6); s.add(scArms);
+    const scHat = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.35, 4), new THREE.MeshStandardMaterial({ color: 0xd9a84e }));
+    scHat.position.set(-6.4, 1.65, 3.6); s.add(scHat);
+
+    // 草地彩色花丛点缀
+    const flowerCols = [0xeb5e78, 0xffd952, 0xa875eb, 0xffffff];
+    [[-2.2, 3.2], [-1.8, -1.8], [0.8, -2.5], [1.6, -0.8], [-5.4, 1.8], [7.2, 2.6]].forEach(([fx, fz], i) => {
+      const fl = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.32), new THREE.MeshBasicMaterial({ color: flowerCols[i % 4] }));
+      fl.position.set(fx, 0.18, fz); s.add(fl);
+    });
+
     // 门廊双暖灯
     [-5.0, -3.4].forEach((lx) => {
       const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, 0.28), new THREE.MeshBasicMaterial({ color: 0xffdf85 }));
@@ -353,13 +389,15 @@
     addPixelTree(s, 8.6, 0, 3.8, '#2f5e35', '#467d4a', 1.05);
     addPixelTree(s, -3.8, 0, 5.2, '#42783e', '#5fa156', 0.95);
 
-    // 24x32 精细像素人物：主角 + 3 名 NPC + 浮动气泡
-    const hero = PC.createThreePixelActor(THREE, 'scholar', 1.65);
+    // 32x44 原图专属像素人物：Arlen + Elda + Garrick + 橘白小猫 + 浮动气泡
+    const hero = PC.createThreePixelActor(THREE, 'arlen', 1.85);
     s.add(hero.sprite);
-    const elda = PC.createThreePixelActor(THREE, 'guide', 1.6);
-    elda.sprite.position.set(-4.2, 0.82, -0.1); s.add(elda.sprite);
-    const smith = PC.createThreePixelActor(THREE, 'geologist', 1.6);
-    smith.sprite.position.set(6.5, 0.82, 0.4); s.add(smith.sprite);
+    const elda = PC.createThreePixelActor(THREE, 'elda', 1.78);
+    elda.sprite.position.set(-4.2, 0.9, -0.1); s.add(elda.sprite);
+    const smith = PC.createThreePixelActor(THREE, 'garrick', 1.9);
+    smith.sprite.position.set(6.5, 0.95, 0.4); s.add(smith.sprite);
+    const cat = PC.createThreePixelActor(THREE, 'cat', 1.05);
+    cat.sprite.position.set(-1.9, 0.52, 1.5); s.add(cat.sprite);
 
     const npcCoords = { elda: [-4.2, 0, -0.1], smith: [6.5, 0, 0.4], signpost: [0.9, 0, -4.4] };
     const bubbles = CFG.modes.rpg.hotspots.map((hs) => {
@@ -394,10 +432,11 @@
 
         const onBridge = (state.rpg.heroX > 1.2 && state.rpg.heroX < 6.4 && Math.abs(state.rpg.heroZ - 2.2) < 1.5);
         const hy = onBridge ? 0.62 : 0.06;
-        hero.sprite.position.set(state.rpg.heroX, hy + 0.82, state.rpg.heroZ);
+        hero.sprite.position.set(state.rpg.heroX, hy + 0.92, state.rpg.heroZ);
         hero.setFrame(moving ? 'walk' : 'idle', frameCount, state.rpg.facing);
         elda.setFrame('idle', frameCount + 1, 1);
         smith.setFrame('idle', frameCount + 2, -1);
+        cat.setFrame('idle', frameCount, 1);
 
         // 同步右上角小地图箭头
         const mx = 50 + (state.rpg.heroX / 8.5) * 38;
@@ -486,11 +525,41 @@
       return m;
     });
 
-    // 远景真实 3D 瀑布山体、石拱桥与环形巨石遗迹（拉开前后 Z 纵深！）
-    const bgMountain = new THREE.Mesh(new THREE.BoxGeometry(16, 11, 5), grassMat('#4a7d6b', '#5d947f', '#366152', 3));
-    bgMountain.position.set(0, 1.2, -13); s.add(bgMountain);
+    // 远景多层次阶梯 3D 群山 + 立体像素白云 + 环形遗迹高台（告别大灰块！）
+    const mtnFar = grassMat('#4c7c94', '#6397b0', '#386278', 3);
+    const mtnMid = grassMat('#3f7864', '#55967e', '#2d5c4c', 3);
+    [[-9, -0.5, -16, 7.5, 11], [-2.5, 0.5, -18, 9.5, 14], [5.5, 0.2, -17, 8.5, 13], [11.5, -1.0, -15, 7.0, 10]].forEach(([mx, my, mz, r, h]) => {
+      const peak = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5), mtnFar);
+      peak.position.set(mx, my + h / 2 - 4, mz); s.add(peak);
+    });
+    const ruinPlateau = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 5.2, 6.2, 6), mtnMid);
+    ruinPlateau.position.set(1.2, 2.2, -13.2); s.add(ruinPlateau);
     const ringRuin = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.42, 6, 14), stoneMat('#8a9aa6', '#5e6d78', '#b0c0cc', 2));
-    ringRuin.position.set(1.2, 8.2, -12.5); s.add(ringRuin);
+    ringRuin.position.set(1.2, 7.2, -12.8); s.add(ringRuin);
+
+    // 立体像素白云
+    const cloudMat = new THREE.MeshStandardMaterial({ color: 0xf7fbff, roughness: 0.9 });
+    [[-6.5, 6.8, -14, 3.6, 1.0], [6.8, 7.4, -15, 4.2, 1.1], [-1.2, 8.2, -17, 3.2, 0.9]].forEach(([cx, cy, cz, cw, ch]) => {
+      const cl = new THREE.Mesh(new THREE.BoxGeometry(cw, ch, 1.4), cloudMat);
+      cl.position.set(cx, cy, cz); s.add(cl);
+    });
+
+    // 悬崖垂挂绿藤 + 右侧木箱与金属尖刺
+    const vineMat = new THREE.MeshStandardMaterial({ color: 0x3b8c3b });
+    [[-3.1, -1.5, 2.15, 2.6], [-4.5, -1.2, 2.15, 1.8], [3.5, -1.0, 2.15, 2.8], [5.1, -0.8, 2.15, 2.0]].forEach(([vx, vy, vz, vh]) => {
+      const v = new THREE.Mesh(new THREE.BoxGeometry(0.24, vh, 0.14), vineMat);
+      v.position.set(vx, vy, vz); s.add(v);
+    });
+    const crate1 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.95), woodM);
+    crate1.position.set(5.8, 1.08, -0.5); crate1.castShadow = true; s.add(crate1);
+    const crate2 = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.85, 0.85), woodM);
+    crate2.position.set(5.8, 1.98, -0.5); crate2.castShadow = true; s.add(crate2);
+    const spikeMat = new THREE.MeshStandardMaterial({ color: 0xd9e2eb, metalness: 0.5, roughness: 0.35 });
+    for (let si = 0; si < 4; si++) {
+      const spk = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.65, 4), spikeMat);
+      spk.position.set(6.5 + si * 0.48, 0.92, 1.45); s.add(spk);
+    }
+
     // 三道动态 3D 瀑布
     [[-1.6, 0.2, -9.5, 1.4, 9.5], [1.4, 1.8, -10.2, 1.6, 11.5], [0.2, -3.5, -6.5, 1.8, 7.0]].forEach(([x, y, z, w, h]) => {
       const wf = new THREE.Mesh(new THREE.PlaneGeometry(w, h), fallMat);
@@ -502,9 +571,16 @@
     addPixelTree(s, -8.4, 0, -1.6, '#2d6634', '#468a4b', 1.4);
     addPixelTree(s, 8.6, 0.6, -1.6, '#2d6634', '#468a4b', 1.25);
 
-    // 24x32 精细主角立牌（在 3D 峡谷中奔跑跳跃）
-    const runner = PC.createThreePixelActor(THREE, 'guide', 1.75);
+    // 32x44 原图专属人物与生态怪：红围巾护目镜少女 + 红鬃野猪 + 蘑菇怪 + 大黄蜂
+    const runner = PC.createThreePixelActor(THREE, 'runner', 1.95);
+    runner.sprite.position.set(state.plat.px, state.plat.py + 0.98, 0.72);
     s.add(runner.sprite);
+    const boar = PC.createThreePixelActor(THREE, 'boar', 1.35);
+    boar.sprite.position.set(-4.1, 0.65, 0.55); s.add(boar.sprite);
+    const shroom = PC.createThreePixelActor(THREE, 'shroom', 1.25);
+    shroom.sprite.position.set(4.5, 1.22, 0.5); s.add(shroom.sprite);
+    const bee = PC.createThreePixelActor(THREE, 'bee', 1.1);
+    bee.sprite.position.set(5.8, 3.0, 0.4); s.add(bee.sprite);
 
     return {
       scene: s,
@@ -539,8 +615,13 @@
         }
         if (p.py < -5.5) { p.px = -6.2; p.py = 0.0; p.vy = 0; beep(240, 0.1); }
 
-        runner.sprite.position.set(p.px, p.py + 0.88, 0.35);
-        runner.setFrame((!p.onGround || Math.abs(p.vx) > 0.1) ? 'walk' : 'idle', frameCount, p.facing);
+        runner.sprite.position.set(p.px, p.py + 0.98, 0.72);
+        const rAnim = !p.onGround ? 'jump' : (Math.abs(p.vx) > 0.1 ? 'walk' : 'idle');
+        runner.setFrame(rAnim, frameCount, p.facing);
+        boar.setFrame('idle', frameCount, 1);
+        shroom.setFrame('idle', frameCount + 1, -1);
+        bee.sprite.position.y = 2.95 + Math.sin(steppedT * 5.2) * 0.28;
+        bee.setFrame('idle', frameCount, -1);
 
         // 金币旋转与收集
         coinMeshes.forEach((cm, i) => {
@@ -614,9 +695,11 @@
     // 红枫古树
     addPixelTree(s, -8.2, 2.6, 2.0, '#c9462c', '#eb7a38', 1.65);
 
-    // 24x32 主角站立于前景高地眺望大陆
-    const hero = PC.createThreePixelActor(THREE, 'scholar', 1.75);
-    hero.sprite.position.set(-3.6, 3.45, 4.8); s.add(hero.sprite);
+    // 32x44 背影旅者（行囊睡袋+背剑+金纹酒红长披风）+ 伏卧橘红小狐狸（置在废墟石台显眼处）
+    const hero = PC.createThreePixelActor(THREE, 'travelerBack', 2.15);
+    hero.sprite.position.set(-3.4, 3.65, 4.6); s.add(hero.sprite);
+    const fox = PC.createThreePixelActor(THREE, 'fox', 1.25);
+    fox.sprite.position.set(-6.0, 3.25, 3.6); s.add(fox.sprite);
 
     // 中景风车田园半岛 + 旋转风车
     const midLand = new THREE.Mesh(new THREE.BoxGeometry(9.5, 1.6, 9.0), terrainG);
@@ -634,15 +717,40 @@
     }
     s.add(blades);
 
-    // 地标 1：北方雪山与峰顶发光水晶尖塔
-    const mBase = new THREE.Mesh(new THREE.ConeGeometry(6.2, 7.6, 6), stoneMat('#5a6e82', '#3d4c5c', '#7a90a6', 3));
-    mBase.position.set(-3.2, 3.4, -14.5); mBase.castShadow = true; s.add(mBase);
-    const mSnow = new THREE.Mesh(new THREE.ConeGeometry(3.2, 3.8, 6), snowM);
-    mSnow.position.set(-3.2, 5.4, -14.5); s.add(mSnow);
+    // 地标 1：北方多峰积雪山脉 + 峰顶发光水晶尖塔与青色光环
+    const rockMountainMat = stoneMat('#5a6e82', '#3d4c5c', '#7a90a6', 3);
+    const mBase = new THREE.Mesh(new THREE.ConeGeometry(6.2, 8.2, 6), rockMountainMat);
+    mBase.position.set(-3.2, 3.6, -15.2); mBase.castShadow = true; s.add(mBase);
+    const mSnow = new THREE.Mesh(new THREE.ConeGeometry(3.2, 4.0, 6), snowM);
+    mSnow.position.set(-3.2, 5.8, -15.2); s.add(mSnow);
+    // 左右积雪副峰
+    [[-8.2, 2.2, -16.2, 4.4, 5.8], [2.4, 2.0, -16.5, 4.2, 5.4]].forEach(([sx, sy, sz, sr, sh]) => {
+      const sub = new THREE.Mesh(new THREE.ConeGeometry(sr, sh, 5), rockMountainMat);
+      sub.position.set(sx, sy, sz); s.add(sub);
+      const subSnow = new THREE.Mesh(new THREE.ConeGeometry(sr * 0.52, sh * 0.48, 5), snowM);
+      subSnow.position.set(sx, sy + sh * 0.27, sz); s.add(subSnow);
+    });
     const spire = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), new THREE.MeshBasicMaterial({ color: 0x6af6ff }));
-    spire.position.set(-3.2, 8.2, -14.5); s.add(spire);
+    spire.position.set(-3.2, 8.6, -15.2); s.add(spire);
+    const spireHalo = new THREE.Mesh(
+      new THREE.TorusGeometry(2.1, 0.14, 6, 20),
+      new THREE.MeshBasicMaterial({ color: 0x7ef6ff, transparent: true, opacity: 0.78 })
+    );
+    spireHalo.rotation.x = Math.PI / 2.2;
+    spireHalo.position.set(-3.2, 8.0, -15.2); s.add(spireHalo);
     const spireLight = new THREE.PointLight(0x5cf2ff, 3.2, 16, 1.3);
-    spireLight.position.set(-3.2, 8.2, -14.5); s.add(spireLight);
+    spireLight.position.set(-3.2, 8.6, -15.2); s.add(spireLight);
+
+    // 远景黄昏夕阳、浅白巨月与立体晚霞像素云海
+    const sunOrb = new THREE.Mesh(new THREE.SphereGeometry(2.1, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfff0b8 }));
+    sunOrb.position.set(16.5, 5.5, -24); s.add(sunOrb);
+    const moonOrb = new THREE.Mesh(new THREE.SphereGeometry(3.2, 14, 14), new THREE.MeshBasicMaterial({ color: 0xe6e8f5, transparent: true, opacity: 0.55 }));
+    moonOrb.position.set(11.0, 12.2, -25); s.add(moonOrb);
+    const pinkCloudMat = new THREE.MeshBasicMaterial({ color: 0xf7d8dc, transparent: true, opacity: 0.82 });
+    [[-11, 8.8, -21, 7, 1.4], [3.5, 9.6, -22, 8.5, 1.6], [14, 8.5, -21, 6, 1.3]].forEach(([cx, cy, cz, cw, ch]) => {
+      const cl = new THREE.Mesh(new THREE.BoxGeometry(cw, ch, 1.5), pinkCloudMat);
+      cl.position.set(cx, cy, cz); s.add(cl);
+    });
 
     // 地标 2：河谷水晶古拱门
     const archIsland = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.1, 4.8), terrainG);
@@ -706,6 +814,7 @@
         archCore.position.y = 1.65 + Math.sin(steppedT * 3.2) * 0.18;
         boat.position.x = 6.4 + Math.sin(steppedT * 0.35) * 1.5;
         hero.setFrame('idle', frameCount, 1);
+        fox.setFrame('idle', frameCount + 1, 1);
 
         leaves.forEach((lf) => {
           const frac = (steppedT * 0.25 + lf.userData.phase) % 1;
@@ -748,8 +857,8 @@
       state.rpg.facing = nx < state.rpg.heroX ? -1 : 1;
     }
 
-    const roleMap = { elda: 'guide', smith: 'geologist', signpost: 'engineer' };
-    drawHudPortrait('rpg-npc-portrait', roleMap[hs.id] || 'guide');
+    const roleMap = { elda: 'elda', smith: 'garrick', signpost: 'arlen' };
+    drawHudPortrait('rpg-npc-portrait', roleMap[hs.id] || 'elda');
     document.getElementById('rpg-speaker').textContent = hs.speaker;
     document.getElementById('rpg-dialog-text').textContent = hs.dialog;
 

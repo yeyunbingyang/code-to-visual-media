@@ -56,8 +56,8 @@
     // Shared matte rice-paper Gongbi Materials (zero plastic sheen + ink contour lines)
     const matRoof = new T.MeshStandardMaterial({ map: A.createRoofTileTexture(T, 5, 3), roughness: 0.94, metalness: 0.02 });
     const matRoofSmall = new T.MeshStandardMaterial({ map: A.createRoofTileTexture(T, 3, 2), roughness: 0.94, metalness: 0.02 });
-    const matBrick = new T.MeshStandardMaterial({ map: A.createBrickWallTexture(T, 5, 2.2), roughness: 0.95, metalness: 0.01 });
-    const matBrickSmall = new T.MeshStandardMaterial({ map: A.createBrickWallTexture(T, 2, 1), roughness: 0.95, metalness: 0.01 });
+    const matBrick = new T.MeshStandardMaterial({ map: A.createBrickWallTexture(T, 9, 3.6), roughness: 0.95, metalness: 0.01 });
+    const matBrickSmall = new T.MeshStandardMaterial({ map: A.createBrickWallTexture(T, 4.2, 2.2), roughness: 0.95, metalness: 0.01 });
     const matFlagstone = new T.MeshStandardMaterial({ map: A.createFlagstoneTexture(T, 9, 9), roughness: 0.94, metalness: 0.01 });
     const matRoad = new T.MeshStandardMaterial({ map: A.createEarthRoadTexture(T, 6, 6), roughness: 0.96, metalness: 0.0 });
     const matLattice = new T.MeshStandardMaterial({ map: A.createLatticeDoorTexture(T, 4, 1), roughness: 0.88, metalness: 0.03 });
@@ -150,27 +150,28 @@
       return g;
     }
 
+    const lanternTex = A.createLanternTexture(T);
     function addLantern(x, y, z, parent = scene) {
       const g = new T.Group();
       g.position.set(x, y, z);
       const bodyMat = new T.MeshStandardMaterial({
-        color: 0xc93524,
+        map: lanternTex,
         emissive: 0xff6a24,
-        emissiveIntensity: 0.22,
-        roughness: 0.45
+        emissiveIntensity: 0.18,
+        roughness: 0.65
       });
       lanternMats.push(bodyMat);
       const cord = new T.Mesh(new T.CylinderGeometry(0.02, 0.02, 0.35, 6), matDarkWood);
       cord.position.y = 0.35;
       const body = new T.Mesh(new T.SphereGeometry(0.32, 16, 12), bodyMat);
-      body.scale.set(1.0, 0.88, 1.0);
+      body.scale.set(1.12, 0.84, 1.12);
       body.castShadow = true;
-      const capTop = new T.Mesh(new T.CylinderGeometry(0.16, 0.19, 0.08, 12), matGold);
-      capTop.position.y = 0.26;
-      const capBot = new T.Mesh(new T.CylinderGeometry(0.16, 0.14, 0.08, 12), matGold);
-      capBot.position.y = -0.26;
-      const tassel = new T.Mesh(new T.CylinderGeometry(0.05, 0.07, 0.28, 8), matGold);
-      tassel.position.y = -0.44;
+      const capTop = new T.Mesh(new T.CylinderGeometry(0.16, 0.21, 0.08, 12), matGold);
+      capTop.position.y = 0.25;
+      const capBot = new T.Mesh(new T.CylinderGeometry(0.17, 0.14, 0.08, 12), matGold);
+      capBot.position.y = -0.25;
+      const tassel = new T.Mesh(new T.CylinderGeometry(0.07, 0.10, 0.32, 8), matGold);
+      tassel.position.y = -0.45;
       g.add(cord, body, capTop, capBot, tassel);
 
       const pt = new T.PointLight(0xff9c42, 0.0, 9.5, 1.6);
@@ -205,12 +206,12 @@
     // East government courtyard flagstone plaza (图 1 官署广场)
     addBox(matFlagstone, 11.2, -0.25, 1.0, 17.5, 0.5, 24.0, scene, false);
 
-    // Canal bed & GLSL animated turquoise water between West Market & East Hall (x = -0.5 .. +3.2)
-    addBox(new T.MeshStandardMaterial({ color: 0x3b4d4a, roughness: 0.95 }), 1.2, -0.72, 1.0, 5.2, 0.2, 25.0, scene, false);
+    // Canal bed & GLSL animated celadon-mist Song canal water (图 2 清浅灰青河道)
+    addBox(new T.MeshStandardMaterial({ color: 0x5c6d6a, roughness: 0.95 }), 1.2, -0.72, 1.0, 5.2, 0.2, 25.0, scene, false, false);
     const waterUniforms = {
       uTime: { value: 0 },
-      uShallow: { value: new T.Color(0x88a4a6) },
-      uDeep: { value: new T.Color(0x55757a) }
+      uShallow: { value: new T.Color(0xa6b8b5) },
+      uDeep: { value: new T.Color(0x7c9392) }
     };
     const waterMat = new T.ShaderMaterial({
       uniforms: waterUniforms,
@@ -261,12 +262,17 @@
     boatGroup.add(canopy);
     scene.add(boatGroup);
 
-    // Floating lotus pads & reeds along canal edge
-    for (const [lx, lz] of [[0.4, 1.4], [1.6, 2.1], [0.9, 3.2], [2.2, 0.2], [1.9, -0.8], [0.3, 4.4]]) {
-      const pad = new T.Mesh(new T.CylinderGeometry(0.26, 0.26, 0.03, 12), new T.MeshStandardMaterial({ color: 0x6f8454, roughness: 0.9 }));
-      pad.position.set(lx, -0.23, lz);
-      scene.add(pad);
+    // Hand-painted autumn withered lotus clusters (图 2 秋日枯荷残莲) + white-plume canal reeds
+    const matWitheredLotus = new T.MeshBasicMaterial({ map: A.createWitheredLotusTexture(T), transparent: true, opacity: 0.92, depthWrite: false });
+    for (const [lx, lz, sz] of [[0.5, 1.2, 1.7], [1.7, 2.3, 1.9], [0.8, 3.6, 1.6], [2.1, -0.5, 1.8], [0.4, 4.9, 1.5]]) {
+      const lp = new T.Mesh(new T.PlaneGeometry(sz, sz), matWitheredLotus);
+      lp.rotation.x = -Math.PI / 2;
+      lp.rotation.z = lx * 1.3;
+      lp.position.set(lx, -0.22, lz);
+      scene.add(lp);
     }
+    const reedTex = A.createAutumnReedSprite(T);
+    const reedPositions = [[-0.65, 2.2], [-0.72, 3.6], [-0.68, 4.8], [-0.60, 8.2], [3.05, 3.4], [3.08, 4.8], [3.02, 8.1]];
 
     // =========================================================================
     // 2. WEST ZONE (图 2 复原 · 宣平门城防 + 茅草茶棚 + 朱栏木桥 + 民居)
@@ -309,10 +315,24 @@
     addInkEdges(gatePlaque);
     scene.add(gatePlaque);
 
-    // Crenellated battlements (女墙垛口)
+    // Crenellated battlements with pierced embrasure loopholes (图 2 射孔女墙垛口)
+    const matEmbrasure = new T.MeshStandardMaterial({ color: 0x3b352e, roughness: 0.96 });
     for (let bx = -17.0; bx <= -3.5; bx += 1.45) {
       addBox(matStone, bx, 4.72, wallZ + 1.24, 0.88, 0.68, 0.34);
+      addBox(matEmbrasure, bx, 4.72, wallZ + 1.42, 0.22, 0.24, 0.04, scene, false, false);
     }
+    // Blue-and-white striped fabric awning market stall left of Xuanping Gate (图 2 左侧蓝白布篷小摊)
+    const matAwning = new T.MeshStandardMaterial({ map: A.createAwningStripeTexture(T), roughness: 0.92, side: T.DoubleSide });
+    const stallX = -15.6, stallZ = -2.2;
+    for (const [px, pz] of [[-1.0, -0.8], [1.0, -0.8], [-1.0, 0.8], [1.0, 0.8]]) {
+      addBox(matDarkWood, stallX + px, 0.95, stallZ + pz, 0.08, 1.9, 0.08);
+    }
+    const awningRoof = new T.Mesh(new T.PlaneGeometry(2.5, 2.1), matAwning);
+    awningRoof.position.set(stallX, 1.92, stallZ + 0.15);
+    awningRoof.rotation.x = -Math.PI * 0.36;
+    awningRoof.castShadow = true;
+    scene.add(awningRoof);
+    addBox(matWarmWood, stallX, 0.55, stallZ, 1.8, 0.55, 0.9);
     // Red-lacquered Gatehouse Tower on top of Xuanping Gate (歇山飞檐城楼)
     addBox(matCrimson, -10.8, 5.45, wallZ, 5.4, 2.1, 2.4);
     addBox(matLattice, -10.8, 5.42, wallZ + 1.22, 4.2, 1.55, 0.08);
@@ -384,17 +404,38 @@
     // Two-tier carved stone terrace podium (双层台基)
     addBox(matStone, hallX, 0.35, hallZ + 1.2, 12.6, 0.70, 8.2);
     addBox(matBrickSmall, hallX, 0.28, hallZ + 1.2, 12.2, 0.56, 7.8);
-    // Wide ceremonial stone front steps (6 risers)
+    // Wide ceremonial stone front steps (6 risers) + flush sloped stair cheek walls (图 1 踏道斜坡石栏)
     for (let s = 0; s < 6; s++) {
       addBox(matStone, hallX - 0.6, 0.06 + s * 0.11, hallZ + 5.45 - s * 0.24, 5.8, 0.11, 0.26);
+    }
+    for (const sx of [-3.62, 2.42]) {
+      const cheek = new T.Mesh(new T.BoxGeometry(0.24, 0.24, 1.45), matStone);
+      cheek.position.set(hallX + sx, 0.34, hallZ + 5.18);
+      cheek.rotation.x = 0.42;
+      cheek.castShadow = cheek.receiveShadow = true;
+      addInkEdges(cheek);
+      scene.add(cheek);
     }
     // Side stone stairs on left of podium
     for (let s = 0; s < 5; s++) {
       addBox(matStone, hallX - 6.5 - s * 0.22, 0.58 - s * 0.11, hallZ + 1.6, 0.24, 0.11, 2.2);
     }
-    // Main Government Hall body with crimson lattice doors & golden studs
+    // Main Government Hall body: lower grey-brick wainscot (青砖槛墙) + crimson lattice doors & golden studs
     addBox(matCrimson, hallX, 2.55, hallZ - 0.5, 11.4, 3.7, 4.4);
-    addBox(matLattice, hallX, 2.35, hallZ + 1.72, 10.2, 3.1, 0.10);
+    addBox(matBrickSmall, hallX, 1.15, hallZ + 1.74, 10.6, 0.92, 0.14);
+    addBox(matLattice, hallX, 2.55, hallZ + 1.74, 10.2, 2.45, 0.10);
+    // Connected Right-Side Wing Pavilion (图 1 右下角连廊偏殿与红栏)
+    const wingX = hallX + 7.2, wingZ = hallZ + 2.2;
+    addBox(matStone, wingX, 0.30, wingZ, 3.6, 0.60, 4.6);
+    addBox(matBrickSmall, wingX, 1.05, wingZ + 2.15, 3.4, 0.85, 0.14);
+    addBox(matCrimson, wingX, 2.15, wingZ - 0.6, 3.2, 3.0, 2.8);
+    addBox(matLattice, wingX, 2.15, wingZ + 2.15, 3.2, 1.6, 0.10);
+    addPitchedRoof(wingX, 3.65, wingZ + 0.1, 4.0, 4.8, 1.45, matRoofSmall, scene, false);
+    // Delicate small warm lanterns under the side wing veranda (图 1 右下角偏殿小灯笼)
+    const wl1 = addLantern(wingX - 0.8, 2.65, wingZ + 2.45);
+    wl1.scale.setScalar(0.68);
+    const wl2 = addLantern(wingX + 0.9, 2.65, wingZ + 2.45);
+    wl2.scale.setScalar(0.68);
     // 6 Crimson Veranda Pillars on White Carved Lotus Plinths + Dougong Brackets + Hanging Fretwork Valance
     for (let pi = 0; pi < 6; pi++) {
       const px = hallX - 5.0 + pi * 2.0;
@@ -465,64 +506,86 @@
       scene.add(decal);
     });
 
-    // Character Sprite Frames (4-frame loop at 8fps)
-    const charKinds = ['official-bow', 'official-green', 'guard-red', 'citizen-cream', 'citizen-ochre', 'citizen-rose', 'citizen-indigo'];
-    const charFrames = {};
-    charKinds.forEach(k => {
-      charFrames[k] = [0, 1, 2, 3].map(f => A.createCharacterSprite(T, k, f));
+    // Canal bank autumn reed tufts (图 2 岸边秋芦苇荡)
+    reedPositions.forEach(([rx, rz]) => {
+      billboards.push(addBillboard(reedTex, 1.35, 1.45, rx, -0.24, rz));
     });
 
-    const actors = [];
-    function spawnCharacter(kind, x, y, z, path = null, speed = 0.06) {
-      const m = addBillboard(charFrames[kind][0], 1.15, 1.72, x, y, z);
-      billboards.push(m);
-      actors.push({ mesh: m, kind, path, speed, t: Math.random(), basePos: new T.Vector3(x, y + 0.82, z) });
+    // Draped cream sun-awning cloth + slender bamboo support poles in front of thatched teahouse (图 2 茶棚遮阳帘)
+    const matCreamCloth = new T.MeshStandardMaterial({ color: 0xebe2ce, roughness: 0.94, side: T.DoubleSide });
+    const teaCloth = new T.Mesh(new T.PlaneGeometry(2.6, 1.35), matCreamCloth);
+    teaCloth.position.set(teaX + 0.3, 1.38, teaZ + 1.52);
+    teaCloth.rotation.x = -Math.PI * 0.30;
+    teaCloth.castShadow = true;
+    scene.add(teaCloth);
+    for (const px of [-0.95, 1.55]) {
+      const prop = new T.Mesh(new T.CylinderGeometry(0.032, 0.036, 1.25, 6), matDarkWood);
+      prop.position.set(teaX + px, 0.62, teaZ + 2.02);
+      prop.castShadow = true;
+      scene.add(prop);
     }
 
-    // Scene 1 (图 1 官署廊下): Bowing Blue Official + Greeting Green Official + 2 Red-Armored Guards
-    spawnCharacter('official-bow', hallX - 1.25, 0.72, hallZ + 4.38, null);
-    spawnCharacter('official-green', hallX - 0.15, 0.72, hallZ + 4.38, null);
-    spawnCharacter('guard-red', hallX - 3.6, 0.0, hallZ + 7.2, null);
-    spawnCharacter('guard-red', hallX + 2.2, 0.0, hallZ + 7.2, null);
+    // 3D Sculpted Articulated Song-Dynasty Characters (真三维宋制人物与甲士雕刻)
+    const charFactory = global.createSongCharacterFactory ? global.createSongCharacterFactory(T) : null;
+    const actors = [];
+    function spawnCharacter(kind, x, y, z, path = null, speed = 0.06, yaw = 0) {
+      let mesh;
+      if (charFactory) {
+        mesh = charFactory.create(kind);
+        mesh.position.set(x, y, z);
+        mesh.rotation.y = yaw;
+        scene.add(mesh);
+      } else {
+        mesh = addBillboard(A.createCharacterSprite(T, kind, 0), 1.15, 1.72, x, y, z);
+        billboards.push(mesh);
+      }
+      actors.push({ mesh, kind, path, speed, t: Math.random(), is3D: !!charFactory, baseY: y });
+    }
 
-    // Scene 2 (图 2 宣平门与水岸市井): Gate Guards + Walking Citizens across Gate, Market & Bridge
-    spawnCharacter('guard-red', -12.0, 0.0, wallZ + 2.2, null);
-    spawnCharacter('guard-red', -9.4, 0.0, wallZ + 2.2, null);
+    // Scene 1 (图 1 官署廊下): Bowing Blue Official facing Green Official + 2 Red-Armored Palace Guards facing plaza
+    spawnCharacter('official-bow', hallX - 1.48, 0.70, hallZ + 4.38, null, 0, Math.PI * 0.5);
+    spawnCharacter('official-green', hallX - 0.02, 0.70, hallZ + 4.38, null, 0, -Math.PI * 0.5);
+    spawnCharacter('guard-red', hallX - 3.6, 0.0, hallZ + 7.2, null, 0, Math.PI * 0.28);
+    spawnCharacter('guard-red', hallX + 2.2, 0.0, hallZ + 7.2, null, 0, Math.PI * 0.22);
+
+    // Scene 2 (图 2 宣平门与水岸市井): Gate Guards + Walking 3D Citizens across Gate, Market & Bridge
+    spawnCharacter('guard-red', -12.0, 0.0, wallZ + 2.2, null, 0, Math.PI * 0.24);
+    spawnCharacter('guard-red', -9.4, 0.0, wallZ + 2.2, null, 0, Math.PI * 0.20);
     spawnCharacter('citizen-cream', -10.8, 0.0, -3.5, [[-10.8, 0, -4.6], [-8.8, 0, -0.5], [-6.4, 0, 2.2]], 0.045);
     spawnCharacter('citizen-ochre', -4.2, 0.0, 6.4, [[-5.6, 0, 6.4], [1.2, 0.25, 6.6], [6.4, 0, 6.6]], 0.055);
     spawnCharacter('citizen-rose', 3.4, 0.0, 6.8, [[6.8, 0, 6.8], [1.2, 0.25, 6.6], [-4.8, 0, 5.2]], 0.048);
     spawnCharacter('citizen-indigo', -6.8, 0.0, 2.4, [[-7.2, 0, 1.2], [-4.6, 0, 4.2], [-2.0, 0, 6.2]], 0.040);
-    spawnCharacter('citizen-cream', teaX - 0.5, 0.0, teaZ + 0.7, null);
-    spawnCharacter('citizen-indigo', teaX + 0.8, 0.0, teaZ + 0.6, null);
+    spawnCharacter('citizen-cream', teaX - 0.5, 0.0, teaZ + 0.7, null, 0, 0.6);
+    spawnCharacter('citizen-indigo', teaX + 0.8, 0.0, teaZ + 0.6, null, 0, -0.7);
 
     // =========================================================================
-    // 5. CLICKABLE ARCHITECTURAL HOTSPOTS
+    // 5. COMPACT CURATORIAL ARCHITECTURAL HOTSPOTS (不遮挡古建主体)
     // =========================================================================
     const hotspotSprites = [];
     const raycaster = new T.Raycaster();
     const pointer = new T.Vector2();
 
-    (data.hotspots || []).forEach((hs, idx) => {
+    (data.hotspots || []).forEach((hs) => {
       const c = document.createElement('canvas');
-      c.width = 256; c.height = 68;
+      c.width = 256; c.height = 60;
       const p = c.getContext('2d');
-      p.fillStyle = 'rgba(252, 249, 242, 0.95)';
-      p.strokeStyle = '#9e2a22';
-      p.lineWidth = 4;
-      p.fillRect(4, 4, 248, 60);
-      p.strokeRect(4, 4, 248, 60);
+      p.fillStyle = 'rgba(252, 249, 242, 0.90)';
+      p.strokeStyle = 'rgba(158, 42, 34, 0.72)';
+      p.lineWidth = 3;
+      p.fillRect(4, 4, 248, 52);
+      p.strokeRect(4, 4, 248, 52);
       p.fillStyle = '#9e2a22';
-      p.fillRect(14, 16, 10, 36);
+      p.fillRect(12, 14, 7, 32);
       p.fillStyle = '#181a19';
-      p.font = '700 24px "Songti SC","Noto Serif CJK SC",Georgia,serif';
+      p.font = '700 22px "Songti SC","Noto Serif CJK SC",Georgia,serif';
       p.textAlign = 'left';
       p.textBaseline = 'middle';
-      p.fillText(hs.title, 34, 35, 208);
+      p.fillText(hs.title, 28, 31, 214);
       const tex = new T.CanvasTexture(c);
       tex.colorSpace = T.SRGBColorSpace;
       const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
       sp.position.set(hs.pos[0], hs.pos[1], hs.pos[2]);
-      sp.scale.set(3.2, 0.85, 1);
+      sp.scale.set(2.15, 0.52, 1);
       sp.renderOrder = 20;
       sp.userData.hotspot = hs;
       scene.add(sp);
@@ -668,13 +731,25 @@
       // Billboards face orthographic camera yaw cleanly
       billboards.forEach(b => { b.rotation.y = camYaw; });
 
-      // 8fps stop-motion frame stepping + path walking for living citizens
-      const frameIdx = reduce ? 0 : Math.floor(now / 140) % 4;
+      // 8fps stop-motion articulated animation + path walking for 3D Song characters
+      const stepPhase = reduce ? 0 : Math.floor(now / 125) * 0.75;
       actors.forEach(act => {
-        if (!reduce && (act.path || act.kind === 'official-bow')) {
-          act.mesh.material.map = charFrames[act.kind][frameIdx];
+        if (!reduce && act.is3D) {
+          const ud = act.mesh.userData;
+          if (act.kind === 'official-bow' && ud.animPivot) {
+            ud.animPivot.rotation.x = ud.baseRotX + Math.sin(stepPhase * 0.45) * 0.08;
+          } else if (act.kind === 'official-green' && ud.animPivot) {
+            ud.animPivot.rotation.x = Math.sin(stepPhase * 0.45) * 0.05;
+          } else if (act.path && ud.legs && ud.arms) {
+            const swing = Math.sin(stepPhase * 1.4) * 0.34;
+            ud.legs[0].rotation.x = swing;
+            ud.legs[1].rotation.x = -swing;
+            ud.arms[0].rotation.x = -swing * 0.7;
+            ud.arms[1].rotation.x = swing * 0.7;
+          }
         }
         if (act.path && !reduce) {
+          const prevT = act.t;
           act.t = (act.t + dt * act.speed) % 2.0;
           const pingPong = act.t <= 1.0 ? act.t : 2.0 - act.t;
           const segs = act.path.length - 1;
@@ -682,11 +757,19 @@
           const i0 = Math.min(segs - 1, Math.floor(sf));
           const frac = sf - i0;
           const a = act.path[i0], b = act.path[i0 + 1];
-          act.mesh.position.set(
-            a[0] + (b[0] - a[0]) * frac,
-            a[1] + (b[1] - a[1]) * frac + 0.82,
-            a[2] + (b[2] - a[2]) * frac
-          );
+          const nx = a[0] + (b[0] - a[0]) * frac;
+          const ny = a[1] + (b[1] - a[1]) * frac;
+          const nz = a[2] + (b[2] - a[2]) * frac;
+          if (act.is3D) {
+            const dx = nx - act.mesh.position.x;
+            const dz = nz - act.mesh.position.z;
+            if (Math.hypot(dx, dz) > 0.0005) {
+              act.mesh.rotation.y = Math.atan2(dx, dz);
+            }
+            act.mesh.position.set(nx, ny, nz);
+          } else {
+            act.mesh.position.set(nx, ny + 0.82, nz);
+          }
         }
       });
 

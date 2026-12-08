@@ -656,6 +656,108 @@
     return tex;
   }
 
+  // 12. Ornate Gold-Petal Crimson Palace Lantern Texture (图 1 大红金纹宫灯)
+  function createLanternTexture(T) {
+    const [c, ctx] = makeCanvas(256, 256);
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, '#a6261a');
+    g.addColorStop(0.5, '#d83a26');
+    g.addColorStop(1, '#9a2218');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+    // Vertical lantern ribs
+    ctx.strokeStyle = 'rgba(72,18,12,0.55)';
+    ctx.lineWidth = 3;
+    for (let x = 0; x <= 256; x += 32) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 256); ctx.stroke();
+    }
+    // Top & bottom golden lotus-petal collar trim (金纹花瓣饰边)
+    ctx.fillStyle = '#e6bd5c';
+    ctx.strokeStyle = '#6c3e12';
+    ctx.lineWidth = 2;
+    for (let x = 0; x < 256; x += 32) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0); ctx.lineTo(x + 32, 0); ctx.lineTo(x + 16, 46); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x, 256); ctx.lineTo(x + 32, 256); ctx.lineTo(x + 16, 214); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+    const tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    tex.wrapS = T.RepeatWrapping;
+    return tex;
+  }
+
+  // 13. Blue-and-White Song Market Stall Fabric Awning (图 2 宣平门左蓝白布篷)
+  function createAwningStripeTexture(T) {
+    const [c, ctx] = makeCanvas(256, 256);
+    ctx.fillStyle = '#efe7d6';
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillStyle = '#4c6d8a';
+    ctx.fillRect(0, 198, 256, 58);
+    ctx.strokeStyle = 'rgba(60,50,40,0.35)';
+    ctx.lineWidth = 2;
+    for (let x = 0; x < 256; x += 32) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 256); ctx.stroke();
+    }
+    paintPaperGrain(ctx, 256, 256, 1212, 0.12);
+    return finishTex(T, c, 1, 1);
+  }
+
+  // 14. Hand-Inked Autumn White-Plume Reeds & Withered Lotus (图 2 河岸秋芦苇与枯荷)
+  function createAutumnReedSprite(T) {
+    const [c, ctx] = makeCanvas(256, 256);
+    const rnd = mulberry32(1313);
+    for (let i = 0; i < 24; i++) {
+      const bx = 36 + rnd() * 184;
+      const topX = bx + (rnd() - 0.5) * 68;
+      const topY = 34 + rnd() * 90;
+      ctx.strokeStyle = rnd() > 0.4 ? '#8a7a56' : '#6c6244';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(bx, 250);
+      ctx.quadraticCurveTo((bx + topX) * 0.5, 160, topX, topY);
+      ctx.stroke();
+      // Fluffy off-white autumn reed plume (芦花)
+      ctx.fillStyle = '#ece5d3';
+      ctx.strokeStyle = 'rgba(92,78,58,0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(topX, topY, 9, 20, (topX - bx) * 0.008, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+    const tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    return tex;
+  }
+
+  function createWitheredLotusTexture(T) {
+    const [c, ctx] = makeCanvas(256, 256);
+    const rnd = mulberry32(1414);
+    for (let i = 0; i < 9; i++) {
+      const x = 40 + rnd() * 176;
+      const y = 40 + rnd() * 176;
+      const r = 18 + rnd() * 24;
+      ctx.fillStyle = rnd() > 0.35 ? '#a88a5a' : '#7c825a';
+      ctx.strokeStyle = '#4e3e28';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(x, y, r, r * 0.72, rnd() * Math.PI, 0.25, Math.PI * 1.95);
+      ctx.fill(); ctx.stroke();
+      // Radiating lotus leaf veins
+      ctx.strokeStyle = 'rgba(68,52,32,0.45)';
+      ctx.lineWidth = 1;
+      for (let a = 0; a < 6; a++) {
+        const ang = (a / 6) * Math.PI * 2;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(ang) * r * 0.75, y + Math.sin(ang) * r * 0.55); ctx.stroke();
+      }
+    }
+    const tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    return tex;
+  }
+
   global.GONGBI_ASSETS = global.GONGBI_ART = {
     createRoofTileTexture,
     createBrickTexture,
@@ -669,6 +771,10 @@
     createStoneLionSprite,
     createTreeSprite,
     createDappledShadowTexture,
+    createLanternTexture,
+    createAwningStripeTexture,
+    createAutumnReedSprite,
+    createWitheredLotusTexture,
     createCharacterSprite
   };
 })(window);

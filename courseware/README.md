@@ -12,8 +12,7 @@
 
 | 模板 | 说明 | 入口与预览 |
 | --- | --- | --- |
-| [spatial-canvas-engine](templates/spatial-canvas-engine/README.md) | 三维空间画布课件引擎，支持鸟瞰/地面/平视切换、主线讲解与面板内分支 | 端口 `8769` · [index.html](templates/spatial-canvas-engine/index.html) · [start.bat](templates/spatial-canvas-engine/scripts/start.bat) |
-| [elevator-scale-panel](templates/elevator-scale-panel/README.md) | 力学立体书，独立 Three.js 翻页三维物理实验课件（7 章） | 端口 `8770` · [index.html](templates/elevator-scale-panel/index.html) |
+| [spatial-canvas-engine](templates/spatial-canvas-engine/README.md) | 三维空间画布课件引擎，支持鸟瞰/地面/平视切换、主线讲解、面板内分支及内置力学立体书三维实验 | 端口 `8769` · [index.html](templates/spatial-canvas-engine/index.html) · [start.bat](templates/spatial-canvas-engine/scripts/start.bat) |
 
 ## 关联技能
 

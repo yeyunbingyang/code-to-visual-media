@@ -844,38 +844,208 @@ function createLiberationWarSpace({
       actorGroup.add(g);
     });
 
-    // 5B. 3D Arched Strategic Arrows
-    (node.arrows || []).forEach((a, idx) => {
-      const p0 = new T.Vector3(...lonLatToWorld(a.from[0], a.from[1], 0.28));
-      const p2 = new T.Vector3(...lonLatToWorld(a.to[0], a.to[1], 0.28));
-      const mid = p0.clone().lerp(p2, 0.5);
-      mid.y += a.arch || 1.1;
-      const curve = new T.QuadraticBezierCurve3(p0, mid, p2);
-      const colorHex = a.faction === 'red' ? 0xc43025 : 0x265996;
-
-      if (a.dashed) {
-        const pts = curve.getPoints(44);
-        const geo = new T.BufferGeometry().setFromPoints(pts);
-        const line = new T.Line(geo, new T.LineDashedMaterial({ color: colorHex, dashSize: 0.35, gapSize: 0.22 }));
-        line.computeLineDistances();
-        actorGroup.add(line);
-        animatedArrows.push({ type: 'line', line, curve, totalCount: pts.length, delay: idx * 160 });
+    // 5B. Vintage Cartographic Tapered 3D Ribbon Arrows (Terrain-Hugging + Cream Halo + Swept Swallowtail Head)
+    function createDashRibbonTexture(hexColor, dashed) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 256, 64);
+      if (dashed) {
+        ctx.fillStyle = hexColor;
+        ctx.beginPath();
+        ctx.roundRect(14, 10, 152, 44, 16);
+        ctx.fill();
       } else {
-        const tubeGeo = new T.TubeGeometry(curve, 36, 0.085, 8, false);
-        const tubeMat = new T.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.22, roughness: 0.45 });
-        const tube = new T.Mesh(tubeGeo, tubeMat);
-        tube.castShadow = true;
-        actorGroup.add(tube);
-
-        const head = new T.Mesh(new T.ConeGeometry(0.24, 0.56, 12), tubeMat);
-        const endTan = curve.getTangent(1).normalize();
-        head.position.copy(p2);
-        head.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), endTan);
-        actorGroup.add(head);
-
-        const totalIndices = tubeGeo.index ? tubeGeo.index.count : tubeGeo.attributes.position.count;
-        animatedArrows.push({ type: 'tube', tube, tubeGeo, head, curve, totalIndices, delay: idx * 160 });
+        // Rich matte military ink with subtle darker edges for crisp cartographic weight
+        const grad = ctx.createLinearGradient(0, 0, 0, 64);
+        grad.addColorStop(0, 'rgba(32, 22, 18, 0.28)');
+        grad.addColorStop(0.18, 'rgba(255, 255, 255, 0.08)');
+        grad.addColorStop(0.5, 'rgba(255, 255, 255, 0.14)');
+        grad.addColorStop(0.82, 'rgba(255, 255, 255, 0.05)');
+        grad.addColorStop(1, 'rgba(32, 22, 18, 0.28)');
+        ctx.fillStyle = hexColor;
+        ctx.fillRect(0, 0, 256, 64);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 256, 64);
+        // Subtle forward directional chevrons inside the ribbon
+        ctx.strokeStyle = 'rgba(255, 248, 232, 0.28)';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (let cx = 44; cx < 240; cx += 64) {
+          ctx.beginPath();
+          ctx.moveTo(cx - 12, 16);
+          ctx.lineTo(cx + 6, 32);
+          ctx.lineTo(cx - 12, 48);
+          ctx.stroke();
+        }
       }
+      const tex = new T.CanvasTexture(c);
+      tex.colorSpace = T.SRGBColorSpace;
+      tex.wrapS = T.RepeatWrapping;
+      tex.wrapT = T.ClampToEdgeWrapping;
+      tex.anisotropy = maxAniso;
+      return tex;
+    }
+
+    function buildTaperedRibbonGeo(curve, segs, wTail, wHead, yBias, uvRepeatX) {
+      const positions = new Float32Array((segs + 1) * 2 * 3);
+      const uvs = new Float32Array((segs + 1) * 2 * 2);
+      const indices = [];
+      const up = new T.Vector3(0, 1, 0);
+      const side = new T.Vector3();
+
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const pt = curve.getPoint(t);
+        const tan = curve.getTangent(t).normalize();
+        side.crossVectors(tan, up);
+        if (side.lengthSq() < 1e-5) side.set(1, 0, 0);
+        else side.normalize();
+
+        const hw = wTail + (wHead - wTail) * Math.pow(t, 0.72);
+        const lx = pt.x - side.x * hw;
+        const ly = pt.y + yBias;
+        const lz = pt.z - side.z * hw;
+        const rx = pt.x + side.x * hw;
+        const ry = pt.y + yBias;
+        const rz = pt.z + side.z * hw;
+
+        const vIdx = i * 2;
+        positions[vIdx * 3] = lx;
+        positions[vIdx * 3 + 1] = ly;
+        positions[vIdx * 3 + 2] = lz;
+        positions[(vIdx + 1) * 3] = rx;
+        positions[(vIdx + 1) * 3 + 1] = ry;
+        positions[(vIdx + 1) * 3 + 2] = rz;
+
+        uvs[vIdx * 2] = t * uvRepeatX;
+        uvs[vIdx * 2 + 1] = 0;
+        uvs[(vIdx + 1) * 2] = t * uvRepeatX;
+        uvs[(vIdx + 1) * 2 + 1] = 1;
+
+        if (i < segs) {
+          const a = vIdx, b = vIdx + 1, c = vIdx + 2, d = vIdx + 3;
+          indices.push(a, c, b, b, c, d);
+        }
+      }
+      const geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new T.BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    function buildSwallowtailHead(headLen, headHalfW, colorHex) {
+      const g = new T.Group();
+      function makeArrowShape(len, hw) {
+        const s = new T.Shape();
+        // Shape lies in XY, rotated -PI/2 around X so +Y -> -Z; we align +Z as forward
+        s.moveTo(0, len * 0.72);          // sharp tip
+        s.lineTo(hw, -len * 0.34);        // right swept wing
+        s.lineTo(0, -len * 0.08);         // swallowtail notch
+        s.lineTo(-hw, -len * 0.34);       // left swept wing
+        s.closePath();
+        const geo = new T.ShapeGeometry(s);
+        geo.rotateX(-Math.PI / 2);
+        return geo;
+      }
+      const shadowMesh = new T.Mesh(
+        makeArrowShape(headLen * 1.15, headHalfW * 1.15),
+        new T.MeshBasicMaterial({ color: 0x1a1510, transparent: true, opacity: 0.24, depthWrite: false, side: T.DoubleSide })
+      );
+      shadowMesh.position.y = -0.055;
+      shadowMesh.renderOrder = 6;
+
+      const haloMesh = new T.Mesh(
+        makeArrowShape(headLen * 1.24, headHalfW * 1.26),
+        new T.MeshBasicMaterial({ color: 0xfaf3e2, transparent: true, opacity: 0.95, depthWrite: false, side: T.DoubleSide })
+      );
+      haloMesh.position.y = 0.004;
+      haloMesh.renderOrder = 8;
+
+      const fillMesh = new T.Mesh(
+        makeArrowShape(headLen, headHalfW),
+        new T.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.97, depthWrite: false, side: T.DoubleSide })
+      );
+      fillMesh.position.y = 0.012;
+      fillMesh.renderOrder = 9;
+
+      g.add(shadowMesh, haloMesh, fillMesh);
+      return g;
+    }
+
+    (node.arrows || []).forEach((a, idx) => {
+      const p0 = new T.Vector3(...lonLatToWorld(a.from[0], a.from[1], 0.25));
+      const p2 = new T.Vector3(...lonLatToWorld(a.to[0], a.to[1], 0.25));
+      const chord = p2.clone().sub(p0);
+      const len = Math.max(0.5, chord.length());
+
+      // Gentle cartographic sideways bow + low terrain-hugging lift (no towering plastic hoops!)
+      const perp = new T.Vector3(-chord.z, 0, chord.x).normalize();
+      const bowSign = (idx % 2 === 0 ? 1 : -1);
+      const bowAmp = Math.min(1.05, len * 0.12) * bowSign;
+      const liftY = Math.min(0.32, 0.08 + len * 0.025);
+      const mid = p0.clone().lerp(p2, 0.5).addScaledVector(perp, bowAmp);
+      mid.y += liftY;
+
+      const curve = new T.QuadraticBezierCurve3(p0, mid, p2);
+      const isRed = a.faction === 'red';
+      const colorHex = isRed ? 0xc42d22 : 0x225594;
+      const cssColor = isRed ? '#c42d22' : '#225594';
+
+      // Proportional ribbon width so close-ups stay delicate and macro arrows stay bold
+      const baseW = T.MathUtils.clamp(len * 0.036, 0.068, 0.145);
+      const wTail = baseW * 0.38;
+      const wHead = baseW * 0.96;
+      const haloPad = Math.max(0.026, baseW * 0.34);
+      const segs = 40;
+      const uvRepeatX = Math.max(1.5, len * (a.dashed ? 1.35 : 0.72));
+
+      const shadowGeo = buildTaperedRibbonGeo(curve, segs, wTail + haloPad, wHead + haloPad, -0.06, 1);
+      const shadowMat = new T.MeshBasicMaterial({ color: 0x1a1510, transparent: true, opacity: 0.22, depthWrite: false, side: T.DoubleSide });
+      const shadowMesh = new T.Mesh(shadowGeo, shadowMat);
+      shadowMesh.renderOrder = 6;
+
+      const haloGeo = buildTaperedRibbonGeo(curve, segs, wTail + haloPad, wHead + haloPad, 0.0, uvRepeatX);
+      const haloMat = new T.MeshBasicMaterial({
+        color: 0xfaf3e2,
+        map: a.dashed ? createDashRibbonTexture('#faf3e2', true) : null,
+        transparent: true,
+        opacity: a.dashed ? 0.88 : 0.94,
+        depthWrite: false,
+        side: T.DoubleSide
+      });
+      const haloMesh = new T.Mesh(haloGeo, haloMat);
+      haloMesh.renderOrder = 7;
+
+      const fillTex = createDashRibbonTexture(cssColor, Boolean(a.dashed));
+      const fillGeo = buildTaperedRibbonGeo(curve, segs, wTail, wHead, 0.008, uvRepeatX);
+      const fillMat = new T.MeshBasicMaterial({
+        map: fillTex,
+        transparent: true,
+        opacity: a.dashed ? 0.92 : 0.96,
+        depthWrite: false,
+        side: T.DoubleSide
+      });
+      const fillMesh = new T.Mesh(fillGeo, fillMat);
+      fillMesh.renderOrder = 8;
+
+      const headLen = T.MathUtils.clamp(baseW * 3.1, 0.24, 0.44);
+      const headHalfW = T.MathUtils.clamp(baseW * 2.15, 0.16, 0.30);
+      const headGroup = buildSwallowtailHead(headLen, headHalfW, colorHex);
+
+      actorGroup.add(shadowMesh, haloMesh, fillMesh, headGroup);
+
+      const totalIndices = fillGeo.index ? fillGeo.index.count : fillGeo.attributes.position.count;
+      animatedArrows.push({
+        type: 'ribbon',
+        shadowGeo, haloGeo, fillGeo, fillTex,
+        headGroup, curve, totalIndices,
+        dashed: Boolean(a.dashed),
+        delay: idx * 150
+      });
     });
 
     // 5C. 3D Troop-Strength Comparison Columns
@@ -1454,19 +1624,25 @@ function createLiberationWarSpace({
       }
     });
 
-    // Dynamic 3D arrow growth
+    // Dynamic 3D cartographic ribbon arrow growth & subtle chevron flow
     animatedArrows.forEach(item => {
-      const prog = reduce ? 1.0 : Math.max(0.0, Math.min(1.0, (elapsed - item.delay) / 850));
+      const prog = reduce ? 1.0 : Math.max(0.0, Math.min(1.0, (elapsed - item.delay) / 880));
       const eased = 1 - Math.pow(1 - prog, 3);
-      if (item.type === 'tube') {
-        item.tubeGeo.setDrawRange(0, Math.max(6, Math.floor(item.totalIndices * eased)));
-        const pt = item.curve.getPoint(Math.max(0.02, eased));
-        const tan = item.curve.getTangent(Math.max(0.02, eased)).normalize();
-        item.head.position.copy(pt);
-        item.head.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), tan);
-        item.head.visible = eased > 0.08;
-      } else if (item.type === 'line') {
-        item.line.geometry.setDrawRange(0, Math.max(2, Math.floor(item.totalCount * eased)));
+      if (item.type === 'ribbon') {
+        const drawCount = Math.max(6, Math.floor((item.totalIndices * eased) / 6) * 6);
+        item.shadowGeo.setDrawRange(0, drawCount);
+        item.haloGeo.setDrawRange(0, drawCount);
+        item.fillGeo.setDrawRange(0, drawCount);
+        if (!reduce && item.fillTex) {
+          item.fillTex.offset.x = -(tSec * (item.dashed ? 0.55 : 0.35)) % 1.0;
+        }
+        const tipT = Math.max(0.03, eased);
+        const pt = item.curve.getPoint(tipT);
+        const tan = item.curve.getTangent(tipT);
+        const yaw = Math.atan2(-tan.x, -tan.z);
+        item.headGroup.position.copy(pt);
+        item.headGroup.rotation.set(0, yaw, 0);
+        item.headGroup.visible = eased > 0.08;
       }
     });
 

@@ -1,342 +1,674 @@
-/* Isometric Scroll Engine · High-Craft Gongbi (工笔淡彩) Architectural Textures & 2.5D Sprite Library */
+/* Song-dynasty Gongbi (工笔淡彩) HD Texture & 2.5D Hand-Inked Sprite Library */
 (function (global) {
   'use strict';
 
   function makeCanvas(w, h) {
     const c = document.createElement('canvas');
-    c.width = w; c.height = h;
+    c.width = w;
+    c.height = h;
     return [c, c.getContext('2d')];
   }
 
-  function toTex(THREE, canvas, repeatX = 1, repeatY = 1, isNearest = false) {
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    if (repeatX !== 1 || repeatY !== 1) {
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(repeatX, repeatY);
-    }
-    if (isNearest) {
-      tex.magFilter = THREE.LinearFilter;
-      tex.minFilter = THREE.LinearMipmapLinearFilter;
-    }
+  function finishTex(T, canvas, repX = 1, repY = 1) {
+    const tex = new T.CanvasTexture(canvas);
+    tex.colorSpace = T.SRGBColorSpace;
+    tex.wrapS = T.RepeatWrapping;
+    tex.wrapT = T.RepeatWrapping;
+    tex.repeat.set(repX, repY);
+    tex.anisotropy = 8;
     return tex;
   }
 
-  // 1. 青灰筒瓦无缝纹理 (Traditional Chinese Cylindrical Grey Roof Tiles)
-  function createRoofTileTexture(THREE, rx = 6, ry = 4) {
-    const [c, p] = makeCanvas(256, 256);
-    p.fillStyle = '#3f4548';
-    p.fillRect(0, 0, 256, 256);
-    const cols = 8, rows = 8;
-    const cw = 256 / cols, rh = 256 / rows;
-    for (let cx = 0; cx < cols; cx++) {
-      const x = cx * cw;
-      const g = p.createLinearGradient(x, 0, x + cw, 0);
-      g.addColorStop(0, '#2a2f32');
-      g.addColorStop(0.28, '#555d61');
-      g.addColorStop(0.62, '#434a4e');
-      g.addColorStop(1, '#25292b');
-      p.fillStyle = g;
-      p.fillRect(x, 0, cw, 256);
-      // Horizontal overlapping tile lips
-      for (let ryIdx = 0; ryIdx < rows; ryIdx++) {
-        const y = ryIdx * rh;
-        p.fillStyle = 'rgba(20, 23, 25, 0.42)';
-        p.fillRect(x + 1, y + rh - 4, cw - 2, 4);
-        p.fillStyle = 'rgba(210, 218, 222, 0.14)';
-        p.fillRect(x + 3, y + 2, cw - 6, 2);
-      }
-    }
-    return toTex(THREE, c, rx, ry);
+  function loadDataUriTexture(T, dataUri, repX = 1, repY = 1, flipX = false) {
+    const tex = new T.Texture();
+    tex.colorSpace = T.SRGBColorSpace;
+    tex.wrapS = repX > 1 || flipX ? T.RepeatWrapping : T.ClampToEdgeWrapping;
+    tex.wrapT = repY > 1 ? T.RepeatWrapping : T.ClampToEdgeWrapping;
+    tex.repeat.set(flipX ? -repX : repX, repY);
+    if (flipX) tex.offset.x = 1;
+    tex.anisotropy = 8;
+    const img = new Image();
+    img.onload = () => {
+      tex.image = img;
+      tex.needsUpdate = true;
+    };
+    img.src = dataUri;
+    return tex;
   }
 
-  // 2. 青砖城墙无缝纹理 (Song-Dynasty Staggered Grey Brick Masonry)
-  function createBrickWallTexture(THREE, rx = 4, ry = 2) {
-    const [c, p] = makeCanvas(256, 256);
-    p.fillStyle = '#c4beb2';
-    p.fillRect(0, 0, 256, 256);
-    const rows = 16, cols = 6;
-    const rh = 256 / rows, cw = 256 / cols;
-    for (let r = 0; r < rows; r++) {
-      const offset = (r % 2) * (cw * 0.5);
-      for (let col = -1; col <= cols; col++) {
-        const x = col * cw + offset;
-        const y = r * rh;
-        const shade = 168 + ((r * 17 + col * 31) & 15) - 8;
-        p.fillStyle = `rgb(${shade + 4}, ${shade + 1}, ${shade - 5})`;
-        p.fillRect(x + 1.5, y + 1.5, cw - 3, rh - 3);
-        p.fillStyle = 'rgba(255,250,240,0.16)';
-        p.fillRect(x + 2, y + 2, cw - 4, 2);
-      }
-    }
-    return toTex(THREE, c, rx, ry);
+  // Deterministic pseudo-random for consistent Gongbi hand-drawn tremor
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
   }
 
-  // 3. 官署石板广场无缝纹理 (Courtyard Stone Flagstones)
-  function createFlagstoneTexture(THREE, rx = 10, ry = 10) {
-    const [c, p] = makeCanvas(256, 256);
-    p.fillStyle = '#b4aa9a';
-    p.fillRect(0, 0, 256, 256);
-    const rows = 8, cols = 4;
-    const rh = 256 / rows, cw = 256 / cols;
-    for (let r = 0; r < rows; r++) {
-      const offset = (r % 2) * (cw * 0.5);
-      for (let col = -1; col <= cols; col++) {
-        const x = col * cw + offset, y = r * rh;
-        const v = 196 + ((r * 23 + col * 13) % 14) - 7;
-        p.fillStyle = `rgb(${v + 4}, ${v}, ${v - 9})`;
-        p.fillRect(x + 1.5, y + 1.5, cw - 3, rh - 3);
-      }
-    }
-    return toTex(THREE, c, rx, ry);
-  }
-
-  // 4. 暖土街市路面纹理 (Warm Loess Market Road)
-  function createEarthRoadTexture(THREE, rx = 6, ry = 6) {
-    const [c, p] = makeCanvas(256, 256);
-    p.fillStyle = '#d8c298';
-    p.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 420; i++) {
-      const x = (i * 73) % 256, y = (i * 137) % 256;
-      p.fillStyle = i % 2 ? 'rgba(154,122,76,0.12)' : 'rgba(248,236,204,0.14)';
-      p.fillRect(x, y, 6 + (i % 8), 3 + (i % 4));
-    }
-    return toTex(THREE, c, rx, ry);
-  }
-
-  // 5. 官署雕花朱红木格门窗纹理 (Crimson Lattice Doors & Golden Door Studs)
-  function createLatticeDoorTexture(THREE, rx = 3, ry = 1) {
-    const [c, p] = makeCanvas(256, 256);
-    p.fillStyle = '#8b2f24';
-    p.fillRect(0, 0, 256, 256);
-    // Upper cream-paper mullion lattice
-    p.fillStyle = '#e7dac2';
-    p.fillRect(14, 18, 228, 132);
-    p.strokeStyle = '#8b2f24';
-    p.lineWidth = 6;
-    for (let x = 14; x <= 242; x += 38) { p.beginPath(); p.moveTo(x, 18); p.lineTo(x, 150); p.stroke(); }
-    for (let y = 18; y <= 150; y += 33) { p.beginPath(); p.moveTo(14, y); p.lineTo(242, y); p.stroke(); }
-    // Lower solid lacquered door panels with gold studs
-    p.strokeStyle = '#5c1d16'; p.lineWidth = 5;
-    p.strokeRect(14, 158, 108, 84);
-    p.strokeRect(134, 158, 108, 84);
-    p.fillStyle = '#d6a44e';
-    for (const bx of [36, 68, 100, 156, 188, 220]) {
-      for (const by of [178, 200, 222]) {
-        p.beginPath(); p.arc(bx, by, 4.2, 0, Math.PI * 2); p.fill();
-      }
-    }
-    return toTex(THREE, c, rx, ry);
-  }
-
-  // 6. 茅草茶棚纹理 (Golden Thatched Roof)
-  function createThatchTexture(THREE, rx = 3, ry = 2) {
-    const [c, p] = makeCanvas(256, 256);
-    p.fillStyle = '#c59d5e';
-    p.fillRect(0, 0, 256, 256);
+  // Rice-paper watercolor wash + fiber grain base
+  function paintPaperGrain(ctx, w, h, seed = 42, strength = 0.08) {
+    const rnd = mulberry32(seed);
     for (let i = 0; i < 650; i++) {
-      const x = (i * 41) % 256, y = (i * 29) % 256;
-      p.strokeStyle = i % 3 === 0 ? '#8c6632' : (i % 3 === 1 ? '#dfc084' : '#a87d42');
-      p.lineWidth = 2;
-      p.beginPath(); p.moveTo(x, y); p.lineTo(x + ((i % 5) - 2), y + 22); p.stroke();
+      const x = rnd() * w;
+      const y = rnd() * h;
+      const r = 10 + rnd() * 38;
+      ctx.fillStyle = rnd() > 0.5
+        ? `rgba(255,248,232,${(strength * 0.45 * rnd()).toFixed(3)})`
+        : `rgba(72,56,42,${(strength * 0.35 * rnd()).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
     }
-    return toTex(THREE, c, rx, ry);
-  }
-
-  // 7. 匾额与茶幡文字贴图 (Stone Plaque "宣平门" / Tea Banner "茶")
-  function createSignTexture(THREE, text, opts = {}) {
-    const [c, p] = makeCanvas(opts.w || 256, opts.h || 112);
-    p.fillStyle = opts.bg || '#ece5d6';
-    p.fillRect(0, 0, c.width, c.height);
-    p.strokeStyle = opts.border || '#544a3c';
-    p.lineWidth = 8;
-    p.strokeRect(4, 4, c.width - 8, c.height - 8);
-    p.fillStyle = opts.ink || '#221e1a';
-    p.font = `700 ${opts.fontSize || 52}px "Songti SC","Noto Serif CJK SC","STSong",Georgia,serif`;
-    p.textAlign = 'center';
-    p.textBaseline = 'middle';
-    p.fillText(text, c.width / 2, c.height / 2 + 2);
-    return toTex(THREE, c);
-  }
-
-  // 8. 工笔 2.5D 石狮子立牌 (Carved Stone Guardian Lion)
-  function createStoneLionSprite(THREE, flip = false) {
-    const [c, p] = makeCanvas(220, 260);
-    if (flip) { p.translate(220, 0); p.scale(-1, 1); }
-    p.lineJoin = 'round'; p.lineCap = 'round';
-    // Carved stone pedestal
-    p.fillStyle = '#ddd3c0'; p.strokeStyle = '#5c5245'; p.lineWidth = 4;
-    p.beginPath();
-    p.moveTo(34, 240); p.lineTo(186, 240); p.lineTo(176, 174); p.lineTo(44, 174); p.closePath();
-    p.fill(); p.stroke();
-    p.strokeStyle = '#9b8e7a'; p.lineWidth = 2.5;
-    p.strokeRect(54, 188, 112, 38);
-    // Lion haunches & chest
-    p.fillStyle = '#e8dfd0'; p.strokeStyle = '#564d40'; p.lineWidth = 4;
-    p.beginPath();
-    p.ellipse(112, 134, 52, 46, -0.1, 0, Math.PI * 2); p.fill(); p.stroke();
-    // Front legs & orb
-    p.beginPath(); p.roundRect(68, 126, 26, 52, 10); p.fill(); p.stroke();
-    p.beginPath(); p.roundRect(116, 126, 26, 52, 10); p.fill(); p.stroke();
-    p.fillStyle = '#d3c6b0'; p.beginPath(); p.arc(72, 166, 14, 0, Math.PI * 2); p.fill(); p.stroke();
-    // Lion head & curly mane
-    p.fillStyle = '#efe7d9';
-    p.beginPath(); p.arc(96, 78, 36, 0, Math.PI * 2); p.fill(); p.stroke();
-    for (let a = 0; a < 9; a++) {
-      const ang = -2.2 + a * 0.55;
-      p.beginPath(); p.arc(96 + Math.cos(ang) * 34, 78 + Math.sin(ang) * 30, 11, 0, Math.PI * 2); p.fill(); p.stroke();
+    ctx.lineWidth = 0.7;
+    for (let i = 0; i < 360; i++) {
+      const x = rnd() * w;
+      const y = rnd() * h;
+      const len = 6 + rnd() * 20;
+      const ang = rnd() * Math.PI;
+      ctx.strokeStyle = `rgba(92,76,58,${(strength * 0.5 * rnd()).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+      ctx.stroke();
     }
-    // Eyes & snout
-    p.fillStyle = '#4c4338';
-    p.beginPath(); p.arc(82, 74, 4, 0, Math.PI * 2); p.arc(104, 74, 4, 0, Math.PI * 2); p.fill();
-    p.beginPath(); p.arc(93, 90, 9, 0, Math.PI); p.stroke();
-    return toTex(THREE, c);
   }
 
-  // 9. 工笔秋叶树 / 桂花树立牌 (Autumn Maple / Osmanthus Courtyard Tree)
-  function createTreeSprite(THREE, palette = 'autumn') {
-    const [c, p] = makeCanvas(300, 340);
-    // Gnarled trunk & branches
-    p.strokeStyle = '#4d3a2c'; p.lineCap = 'round';
-    p.lineWidth = 18;
-    p.beginPath(); p.moveTo(150, 326); p.quadraticCurveTo(142, 250, 154, 185); p.stroke();
-    p.lineWidth = 10;
-    p.beginPath(); p.moveTo(150, 224); p.lineTo(106, 162); p.moveTo(152, 212); p.lineTo(196, 158); p.stroke();
+  // 1. Song-dynasty cylindrical roof tiles (Uses HD AI Gongbi asset if bundled!)
+  function createRoofTileTexture(T, repX = 4, repY = 3) {
+    const bundle = global.SONG_CITY_ASSETS;
+    if (bundle && bundle.roofTiles) {
+      return loadDataUriTexture(T, bundle.roofTiles, repX, repY, false);
+    }
+    const [c, ctx] = makeCanvas(512, 512);
+    ctx.fillStyle = '#4c5052';
+    ctx.fillRect(0, 0, 512, 512);
+    const cols = 16, cw = 512 / cols, rows = 20, rh = 512 / rows;
+    for (let i = 0; i < cols; i++) {
+      const x = i * cw;
+      const g = ctx.createLinearGradient(x, 0, x + cw, 0);
+      g.addColorStop(0.0, '#2c3032');
+      g.addColorStop(0.28, '#585d5f');
+      g.addColorStop(0.55, '#6a7072');
+      g.addColorStop(0.85, '#3b3f41');
+      g.addColorStop(1.0, '#222628');
+      ctx.fillStyle = g;
+      ctx.fillRect(x, 0, cw, 512);
+      for (let r = 0; r < rows; r++) {
+        const y = r * rh;
+        ctx.strokeStyle = 'rgba(22,24,26,0.68)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(x + cw * 0.5, y + rh * 0.72, cw * 0.44, 0.14 * Math.PI, 0.86 * Math.PI);
+        ctx.stroke();
+      }
+    }
+    paintPaperGrain(ctx, 512, 512, 101, 0.10);
+    return finishTex(T, c, repX, repY);
+  }
 
-    const cols = palette === 'autumn'
-      ? ['#b84b26', '#d46c2f', '#e59a3a', '#9c3a1f', '#efc058']
-      : ['#4f6b3e', '#658049', '#7d9456', '#d8a838', '#3e5732'];
-    const clusters = [
-      [150, 118, 66], [96, 152, 54], [202, 148, 56], [122, 92, 48],
-      [182, 96, 46], [148, 162, 52], [76, 178, 36], [224, 176, 38]
+  // 2. Weathered Song-dynasty grey-beige fortress wall bricks (手绘青砖城墙)
+  function createBrickTexture(T, repX = 4, repY = 2, tone = '#b9b2a4') {
+    const [c, ctx] = makeCanvas(512, 512);
+    const rnd = mulberry32(202);
+    ctx.fillStyle = tone;
+    ctx.fillRect(0, 0, 512, 512);
+    const rows = 20, rh = 512 / rows, bw = 64;
+    for (let r = 0; r < rows; r++) {
+      const y = r * rh;
+      const offset = (r % 2) * (bw * 0.5);
+      for (let x = -bw; x < 512 + bw; x += bw) {
+        const v = (rnd() - 0.5) * 26;
+        const warm = (rnd() - 0.5) * 10;
+        const cr = Math.min(242, Math.max(125, 186 + v + warm));
+        const cg = Math.min(236, Math.max(120, 179 + v));
+        const cb = Math.min(224, Math.max(112, 165 + v - warm * 0.5));
+        ctx.fillStyle = `rgb(${cr | 0},${cg | 0},${cb | 0})`;
+        ctx.fillRect(x + offset + 1.5, y + 1.5, bw - 3, rh - 3);
+        // Subtle Gongbi watercolor edge wash inside brick
+        ctx.fillStyle = `rgba(66,54,42,${(0.05 + rnd() * 0.08).toFixed(3)})`;
+        ctx.fillRect(x + offset + 1.5, y + rh - 5.5, bw - 3, 4);
+      }
+    }
+    // Hand-inked mortar lines with subtle organic tremor
+    ctx.strokeStyle = 'rgba(72,62,50,0.42)';
+    ctx.lineWidth = 1.4;
+    for (let r = 0; r <= rows; r++) {
+      const y = r * rh;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      for (let x = 16; x <= 512; x += 16) {
+        ctx.lineTo(x, y + (rnd() - 0.5) * 1.1);
+      }
+      ctx.stroke();
+    }
+    // Subtle weathering & rain streaks at bottom
+    const weatherGrad = ctx.createLinearGradient(0, 320, 0, 512);
+    weatherGrad.addColorStop(0, 'rgba(78,72,56,0)');
+    weatherGrad.addColorStop(1, 'rgba(78,72,56,0.22)');
+    ctx.fillStyle = weatherGrad;
+    ctx.fillRect(0, 320, 512, 192);
+    paintPaperGrain(ctx, 512, 512, 203, 0.11);
+    return finishTex(T, c, repX, repY);
+  }
+
+  // 3. Palace courtyard warm flagstone paving (官署广场青石板)
+  function createFlagstoneTexture(T, repX = 6, repY = 6) {
+    const [c, ctx] = makeCanvas(512, 512);
+    const rnd = mulberry32(303);
+    ctx.fillStyle = '#d3cab9';
+    ctx.fillRect(0, 0, 512, 512);
+    const cols = 8, rows = 8, cw = 512 / cols, ch = 512 / rows;
+    for (let r = 0; r < rows; r++) {
+      for (let col = 0; col < cols; col++) {
+        const x = col * cw + (r % 2 ? cw * 0.5 : 0);
+        const y = r * ch;
+        const d = (rnd() - 0.5) * 18;
+        ctx.fillStyle = `rgb(${(211 + d) | 0},${(202 + d) | 0},${(186 + d) | 0})`;
+        ctx.fillRect((x % 512) + 1.5, y + 1.5, cw - 3, ch - 3);
+        ctx.strokeStyle = 'rgba(84,74,60,0.44)';
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect((x % 512) + 1.2, y + 1.2, cw - 2.4, ch - 2.4);
+        // Subtle bevel highlight on top-left slab edge
+        ctx.strokeStyle = 'rgba(252,246,232,0.42)';
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.moveTo((x % 512) + 3, y + ch - 4);
+        ctx.lineTo((x % 512) + 3, y + 3);
+        ctx.lineTo((x % 512) + cw - 4, y + 3);
+        ctx.stroke();
+      }
+    }
+    paintPaperGrain(ctx, 512, 512, 304, 0.12);
+    return finishTex(T, c, repX, repY);
+  }
+
+  // 4. Warm earth market road with Gongbi watercolor washes (市井夯土街面)
+  function createEarthRoadTexture(T, repX = 5, repY = 5) {
+    const [c, ctx] = makeCanvas(512, 512);
+    const rnd = mulberry32(404);
+    ctx.fillStyle = '#d4c19c';
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 420; i++) {
+      const x = rnd() * 512, y = rnd() * 512;
+      const rx = 14 + rnd() * 44, ry = 8 + rnd() * 24;
+      ctx.fillStyle = rnd() > 0.5 ? 'rgba(176,144,98,0.12)' : 'rgba(238,225,194,0.14)';
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, rnd() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Delicate pebble specks
+    for (let i = 0; i < 280; i++) {
+      ctx.fillStyle = 'rgba(104,84,58,0.22)';
+      ctx.fillRect(rnd() * 512, rnd() * 512, 2.2, 1.8);
+    }
+    paintPaperGrain(ctx, 512, 512, 405, 0.13);
+    return finishTex(T, c, repX, repY);
+  }
+
+  // 5. Traditional thatched straw roof (工笔手绘茅草棚顶)
+  function createThatchTexture(T, repX = 2, repY = 2) {
+    const [c, ctx] = makeCanvas(512, 512);
+    const rnd = mulberry32(505);
+    ctx.fillStyle = '#c59d60';
+    ctx.fillRect(0, 0, 512, 512);
+    // Layered horizontal tiers of bundled reeds
+    for (let tier = 0; tier < 8; tier++) {
+      const ty = tier * 64;
+      const grad = ctx.createLinearGradient(0, ty, 0, ty + 64);
+      grad.addColorStop(0, '#a67d42');
+      grad.addColorStop(0.35, '#cfa86c');
+      grad.addColorStop(0.85, '#b88d4e');
+      grad.addColorStop(1, '#7a592d');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, ty, 512, 64);
+    }
+    // Hand-inked vertical reed strokes
+    for (let i = 0; i < 1600; i++) {
+      const x = rnd() * 512, y = rnd() * 512;
+      const len = 18 + rnd() * 44;
+      ctx.strokeStyle = rnd() > 0.38
+        ? `rgba(82,58,28,${(0.28 + rnd() * 0.35).toFixed(2)})`
+        : `rgba(242,216,158,${(0.35 + rnd() * 0.35).toFixed(2)})`;
+      ctx.lineWidth = 1.0 + rnd() * 1.4;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + (rnd() - 0.5) * 4, y + len);
+      ctx.stroke();
+    }
+    paintPaperGrain(ctx, 512, 512, 506, 0.10);
+    return finishTex(T, c, repX, repY);
+  }
+
+  // 6. Vermilion palace wooden lattice doors with brass studs & ink linework
+  function createLatticeDoorTexture(T, repX = 2, repY = 1) {
+    const [c, ctx] = makeCanvas(512, 512);
+    ctx.fillStyle = '#8b2f24';
+    ctx.fillRect(0, 0, 512, 512);
+    // Upper cream rice-paper lattice window panels (格扇窗)
+    ctx.fillStyle = '#e7dcc5';
+    ctx.fillRect(22, 22, 468, 250);
+    ctx.strokeStyle = '#7e261c';
+    ctx.lineWidth = 9;
+    ctx.strokeRect(22, 22, 468, 250);
+    // Fine ink-outlined lattice muntins
+    ctx.strokeStyle = '#8d2e22';
+    ctx.lineWidth = 5;
+    for (let x = 58; x < 480; x += 38) {
+      ctx.beginPath(); ctx.moveTo(x, 22); ctx.lineTo(x, 272); ctx.stroke();
+    }
+    for (let y = 58; y < 270; y += 36) {
+      ctx.beginPath(); ctx.moveTo(22, y); ctx.lineTo(490, y); ctx.stroke();
+    }
+    // Lower vermilion carved panel (裙板) with golden brass door studs (门钉) & knockers (铺首)
+    ctx.fillStyle = '#7a251c';
+    ctx.fillRect(24, 290, 464, 200);
+    ctx.strokeStyle = '#3c1510';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(24, 290, 464, 200);
+    ctx.strokeStyle = '#c89e48';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(40, 304, 206, 172);
+    ctx.strokeRect(266, 304, 206, 172);
+    for (let row = 0; row < 4; row++) {
+      for (let col = 0; col < 8; col++) {
+        const sx = 66 + col * 54;
+        const sy = 326 + row * 38;
+        ctx.fillStyle = '#d8ae52';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 6.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#4a2c12';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+    }
+    paintPaperGrain(ctx, 512, 512, 606, 0.09);
+    return finishTex(T, c, repX, repY);
+  }
+
+  // 7. Calligraphy Plaque ("宣平门" / "茶")
+  function createPlaqueTexture(T, text, opts = {}) {
+    const vertical = !!opts.vertical;
+    const [c, ctx] = makeCanvas(vertical ? 128 : 256, vertical ? 256 : 128);
+    ctx.fillStyle = opts.bg || '#e8e0cf';
+    ctx.fillRect(0, 0, c.width, c.height);
+    paintPaperGrain(ctx, c.width, c.height, 707, 0.14);
+    ctx.strokeStyle = opts.border || '#4a4339';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(6, 6, c.width - 12, c.height - 12);
+    ctx.strokeStyle = 'rgba(74,67,57,0.45)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(14, 14, c.width - 28, c.height - 28);
+    ctx.fillStyle = opts.ink || '#1f1c18';
+    ctx.font = `700 ${opts.fontSize || 52}px "Songti SC","SimSun","Noto Serif CJK SC",Georgia,serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (vertical) {
+      const chars = text.split('');
+      chars.forEach((ch, idx) => {
+        ctx.fillText(ch, c.width / 2, (c.height / (chars.length + 1)) * (idx + 1));
+      });
+    } else {
+      ctx.fillText(text, c.width / 2, c.height / 2 + 2);
+    }
+    const tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    return tex;
+  }
+
+  // 8. Carved Stone Guardian Lion (Uses HD AI Gongbi transparent PNG if bundled!)
+  function createStoneLionSprite(T, flip = false) {
+    const bundle = global.SONG_CITY_ASSETS;
+    if (bundle && bundle.stoneLion) {
+      return loadDataUriTexture(T, bundle.stoneLion, 1, 1, flip);
+    }
+    const [c, ctx] = makeCanvas(256, 256);
+    if (flip) { ctx.translate(256, 0); ctx.scale(-1, 1); }
+    ctx.fillStyle = '#ddd6c7';
+    ctx.strokeStyle = '#52493f';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(40, 232); ctx.lineTo(216, 232); ctx.lineTo(196, 178); ctx.lineTo(60, 178); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e7e0d2';
+    ctx.beginPath(); ctx.ellipse(128, 134, 46, 50, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(118, 86, 36, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    const tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    return tex;
+  }
+
+  // 9. Hand-painted Gongbi Autumn Maple & Osmanthus Courtyard Trees (工笔夹叶古树 512x512)
+  function createTreeSprite(T, variant = 'autumn') {
+    const [c, ctx] = makeCanvas(512, 512);
+    const rnd = mulberry32(variant === 'autumn' ? 808 : 909);
+
+    // Gnarled ink-outlined trunk & main boughs
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.fillStyle = '#5a4332';
+    ctx.strokeStyle = '#2c2018';
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(234, 496);
+    ctx.quadraticCurveTo(242, 410, 246, 326);
+    ctx.lineTo(272, 326);
+    ctx.quadraticCurveTo(274, 412, 286, 496);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Spreading upper branches
+    const branches = [
+      [256, 336, 172, 252, 12],
+      [258, 336, 344, 244, 11],
+      [256, 324, 254, 198, 10],
+      [196, 278, 134, 214, 7],
+      [318, 272, 386, 218, 7]
     ];
-    clusters.forEach(([cx, cy, r], idx) => {
-      for (let i = 0; i < 24; i++) {
-        const a = (i * 2.39996) + idx;
-        const d = ((i % 7) / 7) * r * 0.85;
-        const lx = cx + Math.cos(a) * d;
-        const ly = cy + Math.sin(a) * d * 0.78;
-        p.fillStyle = cols[(i + idx) % cols.length];
-        p.beginPath(); p.arc(lx, ly, 10 + (i % 6), 0, Math.PI * 2); p.fill();
-        p.strokeStyle = 'rgba(46, 32, 22, 0.22)'; p.lineWidth = 1.2; p.stroke();
+    branches.forEach(([x0, y0, x1, y1, lw]) => {
+      ctx.strokeStyle = '#4e3929';
+      ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.strokeStyle = '#2a1e16';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(x0 - lw * 0.4, y0); ctx.lineTo(x1 - lw * 0.3, y1); ctx.stroke();
+    });
+
+    const palette = variant === 'autumn'
+      ? ['#98361c', '#b94c22', '#d26b2a', '#df8c34', '#e8aa46', '#7b2a17']
+      : ['#4b5e3c', '#5e7348', '#738856', '#8a9c64', '#3f5033', '#c87236'];
+
+    // Soft under-foliage canopy volume
+    const canopyCenters = [
+      [256, 176, 108], [164, 216, 84], [348, 212, 86],
+      [212, 128, 76], [304, 134, 74], [258, 238, 78],
+      [130, 260, 56], [382, 258, 56]
+    ];
+    canopyCenters.forEach(([cx, cy, rad]) => {
+      // Cluster of 45 individual Gongbi ink-rimmed leaf strokes per cloud
+      for (let i = 0; i < 48; i++) {
+        const ang = rnd() * Math.PI * 2;
+        const dist = Math.sqrt(rnd()) * rad;
+        const lx = cx + Math.cos(ang) * dist;
+        const ly = cy + Math.sin(ang) * dist * 0.78;
+        const size = 9 + rnd() * 14;
+        const colIdx = variant === 'autumn'
+          ? Math.floor(rnd() * palette.length)
+          : (rnd() > 0.90 ? 5 : Math.floor(rnd() * 5));
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(rnd() * Math.PI);
+        ctx.fillStyle = palette[colIdx];
+        ctx.beginPath();
+        ctx.ellipse(0, 0, size, size * 0.56, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(42,30,22,0.52)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
       }
     });
-    return toTex(THREE, c);
+
+    const tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    return tex;
   }
 
-  // 10. 工笔 2.5D 人物立牌（官员作揖 / 绿袍回礼 / 红甲守卫 / 市井行人）
-  function createCharacterSprite(THREE, kind, frame = 0) {
-    const [c, p] = makeCanvas(128, 192);
-    p.lineCap = 'round'; p.lineJoin = 'round';
-    const step = Math.sin(frame * Math.PI * 0.5) * 6;
-    const ink = '#2d241e';
+  // 10. Soft Dappled Tree-Leaf Shadow Decal (树冠斑驳投影)
+  function createDappledShadowTexture(T) {
+    const [c, ctx] = makeCanvas(256, 256);
+    const rnd = mulberry32(1010);
+    for (let i = 0; i < 85; i++) {
+      const ang = rnd() * Math.PI * 2;
+      const dist = Math.sqrt(rnd()) * 96;
+      const x = 128 + Math.cos(ang) * dist;
+      const y = 128 + Math.sin(ang) * dist * 0.85;
+      const r = 10 + rnd() * 20;
+      const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+      g.addColorStop(0, 'rgba(46,40,32,0.22)');
+      g.addColorStop(1, 'rgba(46,40,32,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    return tex;
+  }
 
-    // Ground contact shadow
-    p.fillStyle = 'rgba(28, 22, 16, 0.24)';
-    p.beginPath(); p.ellipse(64, 180, 26, 8, 0, 0, Math.PI * 2); p.fill();
+  // 11. Hi-Res Gongbi Miniature Song-Dynasty Characters (256x384, 4-frame 8fps animation)
+  function createCharacterSprite(T, kind, frame = 0) {
+    const [c, ctx] = makeCanvas(256, 384);
+    const step = (frame % 2 === 0 ? 1 : -1) * 5;
+    const bob = frame % 2 === 0 ? 0 : -4;
+    const ink = '#282019';
+
+    // Soft ink-wash ground contact shadow
+    ctx.fillStyle = 'rgba(42,34,26,0.24)';
+    ctx.beginPath();
+    ctx.ellipse(128, 362, 46, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
 
     if (kind === 'official-bow') {
-      // Blue-robed Song official bowing forward deeply with clasped hands (图 1 蓝袍作揖)
-      p.strokeStyle = ink; p.lineWidth = 3.2;
-      // Boots
-      p.fillStyle = '#242220';
-      p.beginPath(); p.ellipse(54, 174, 10, 5, 0, 0, Math.PI * 2); p.ellipse(70, 176, 10, 5, 0, 0, Math.PI * 2); p.fill();
-      // Long blue robe bent forward
-      p.fillStyle = '#3b6482';
-      p.beginPath();
-      p.moveTo(42, 168); p.lineTo(38, 104); p.quadraticCurveTo(44, 70, 82, 78);
-      p.lineTo(94, 98); p.lineTo(74, 108); p.lineTo(76, 170); p.closePath();
-      p.fill(); p.stroke();
-      // White under-hem & belt
-      p.fillStyle = '#ede5d2'; p.fillRect(44, 160, 30, 8);
-      p.fillStyle = '#c4964c'; p.fillRect(42, 114, 34, 6);
-      // Clasped wide sleeves raised in salute
-      const bowBob = Math.sin(frame * Math.PI * 0.5) * 3;
-      p.fillStyle = '#325672';
-      p.beginPath(); p.roundRect(74, 80 + bowBob, 26, 22, 6); p.fill(); p.stroke();
-      // Head bowed + black official Futou cap
-      p.fillStyle = '#e7ba94';
-      p.beginPath(); p.arc(88, 74 + bowBob, 11, 0, Math.PI * 2); p.fill(); p.stroke();
-      p.fillStyle = '#222120';
-      p.beginPath(); p.arc(82, 68 + bowBob, 10, Math.PI * 0.8, Math.PI * 2.1); p.fill();
-      return toTex(THREE, c);
-    }
-
-    // Standing / Walking figure base
-    const robeCols = {
-      'official-green': ['#3e7c59', '#2b5e41', '#222120'],
-      'guard-red': ['#9c382c', '#3c3a39', '#23201e'],
-      'citizen-cream': ['#e8dfca', '#7a6852', '#342c24'],
-      'citizen-ochre': ['#d4974a', '#5f4934', '#342c24'],
-      'citizen-rose': ['#c97b6d', '#6e4742', '#2e2624'],
-      'citizen-indigo': ['#446078', '#2c3d4d', '#2e2624']
-    };
-    const [mainCol, trimCol, hatCol] = robeCols[kind] || robeCols['citizen-cream'];
-    p.strokeStyle = ink; p.lineWidth = 3;
-
-    // Legs / boots
-    p.fillStyle = '#262320';
-    p.beginPath();
-    p.ellipse(56 - step * 0.5, 175, 8, 5, 0, 0, Math.PI * 2);
-    p.ellipse(72 + step * 0.5, 175, 8, 5, 0, 0, Math.PI * 2);
-    p.fill();
-
-    // Robe or Armor tunic
-    p.fillStyle = mainCol;
-    p.beginPath();
-    p.moveTo(46, 168); p.lineTo(48, 80); p.quadraticCurveTo(64, 72, 80, 80);
-    p.lineTo(84, 168); p.closePath();
-    p.fill(); p.stroke();
-
-    if (kind === 'guard-red') {
-      // Lamellar armor plates + spear
-      p.fillStyle = trimCol;
-      p.fillRect(49, 88, 30, 42);
-      p.strokeStyle = '#c9a058'; p.lineWidth = 2;
-      for (let ay = 94; ay <= 126; ay += 8) { p.beginPath(); p.moveTo(50, ay); p.lineTo(78, ay); p.stroke(); }
-      // Tall halberd / spear
-      p.strokeStyle = '#5c4128'; p.lineWidth = 4;
-      p.beginPath(); p.moveTo(92, 174); p.lineTo(92, 22); p.stroke();
-      p.fillStyle = '#c8d0d2'; p.strokeStyle = ink; p.lineWidth = 2;
-      p.beginPath(); p.moveTo(92, 12); p.lineTo(98, 34); p.lineTo(86, 34); p.closePath(); p.fill(); p.stroke();
-    } else {
-      // Waist sash & sleeves
-      p.fillStyle = trimCol;
-      p.fillRect(48, 112, 32, 7);
-      p.fillStyle = mainCol; p.strokeStyle = ink; p.lineWidth = 2.6;
-      p.beginPath(); p.roundRect(38, 84, 14, 34 + step * 0.4, 5); p.fill(); p.stroke();
-      p.beginPath(); p.roundRect(76, 84, 14, 34 - step * 0.4, 5); p.fill(); p.stroke();
-    }
-
-    // Head & Song hat/bun
-    p.fillStyle = '#e7ba94'; p.strokeStyle = ink; p.lineWidth = 2.8;
-    p.beginPath(); p.arc(64, 62, 12, 0, Math.PI * 2); p.fill(); p.stroke();
-    p.fillStyle = hatCol;
-    if (kind === 'official-green') {
-      // Song official Futou winged cap
-      p.fillRect(52, 46, 24, 12);
-      p.fillRect(36, 51, 56, 3.5);
+      // Bowing Indigo-Blue Official (宋制青蓝公服拱手作揖)
+      const bowExtra = Math.sin(frame * Math.PI * 0.5) * 6;
+      // Boots & lower hem
+      ctx.fillStyle = '#2d2925';
+      ctx.fillRect(88, 344, 24, 18);
+      ctx.fillRect(118, 344, 24, 18);
+      ctx.fillStyle = '#ece3d0';
+      ctx.fillRect(88, 356, 24, 6);
+      ctx.fillRect(118, 356, 24, 6);
+      // Flowing indigo-blue silk Gongfu robe (bent forward gracefully)
+      const g = ctx.createLinearGradient(76, 170, 184, 346);
+      g.addColorStop(0, '#4f7396');
+      g.addColorStop(0.5, '#3b5a78');
+      g.addColorStop(1, '#2a4158');
+      ctx.fillStyle = g;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(82, 346);
+      ctx.quadraticCurveTo(74, 248, 94, 174 + bowExtra);
+      ctx.quadraticCurveTo(132, 148 + bowExtra, 176, 176 + bowExtra);
+      ctx.quadraticCurveTo(186, 224 + bowExtra, 152, 248 + bowExtra);
+      ctx.lineTo(148, 346);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Gongbi robe drapery ink folds
+      ctx.strokeStyle = 'rgba(24,36,48,0.55)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(104, 212 + bowExtra); ctx.quadraticCurveTo(100, 278, 98, 340);
+      ctx.moveTo(126, 224 + bowExtra); ctx.quadraticCurveTo(124, 282, 122, 340);
+      ctx.stroke();
+      // Clasped wide sleeves (拱手宽袖)
+      ctx.fillStyle = '#476b8c';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.ellipse(174, 206 + bowExtra, 26, 20, 0.35, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      // Belt jade clasp
+      ctx.strokeStyle = '#c8a458';
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(86, 250 + bowExtra); ctx.lineTo(148, 254 + bowExtra); ctx.stroke();
+      // Bowed head & black winged Futou hat (展脚幞头)
+      ctx.fillStyle = '#e6c5a3';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.arc(174, 158 + bowExtra, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#201e1c';
+      ctx.beginPath(); ctx.ellipse(166, 144 + bowExtra, 22, 14, -0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#181614';
+      ctx.lineWidth = 5.5;
+      ctx.beginPath(); ctx.moveTo(132, 150 + bowExtra); ctx.lineTo(194, 126 + bowExtra); ctx.stroke();
+    } else if (kind === 'official-green') {
+      // Greeting Jade-Green Official (宋制绿袍公服)
+      ctx.fillStyle = '#2b2724';
+      ctx.fillRect(102, 344, 22, 18);
+      ctx.fillRect(132, 344, 22, 18);
+      const g = ctx.createLinearGradient(88, 156, 168, 348);
+      g.addColorStop(0, '#5a9a76');
+      g.addColorStop(0.55, '#427e5c');
+      g.addColorStop(1, '#2f5e44');
+      ctx.fillStyle = g;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(92, 348);
+      ctx.lineTo(96, 164 + bob);
+      ctx.quadraticCurveTo(128, 144 + bob, 160, 164 + bob);
+      ctx.lineTo(164, 348);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Wide folded sleeves in front
+      ctx.fillStyle = '#4e8e6a';
+      ctx.beginPath();
+      ctx.roundRect(86, 198 + bob, 84, 46, 16);
+      ctx.fill(); ctx.stroke();
+      // Gongbi vertical robe folds & belt
+      ctx.strokeStyle = 'rgba(26,52,36,0.52)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(114, 246 + bob); ctx.lineTo(110, 344);
+      ctx.moveTo(142, 246 + bob); ctx.lineTo(146, 344);
+      ctx.stroke();
+      ctx.fillStyle = '#3c2b1e';
+      ctx.fillRect(94, 232 + bob, 68, 10);
+      ctx.fillStyle = '#d4af58';
+      ctx.fillRect(120, 232 + bob, 16, 10);
+      // Head & Futou hat
+      ctx.fillStyle = '#e6c5a3';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.arc(128, 128 + bob, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#201e1c';
+      ctx.beginPath(); ctx.roundRect(108, 96 + bob, 40, 26, 8); ctx.fill();
+      ctx.strokeStyle = '#181614';
+      ctx.lineWidth = 5.5;
+      ctx.beginPath(); ctx.moveTo(70, 108 + bob); ctx.lineTo(186, 108 + bob); ctx.stroke();
     } else if (kind === 'guard-red') {
-      p.beginPath(); p.arc(64, 55, 13, Math.PI, 0); p.fill(); p.stroke();
-      p.fillStyle = '#b53426'; p.fillRect(62, 38, 4, 8);
+      // Imperial Palace Guard in Vermilion Lamellar Armor + Halberd (红甲持戟甲士)
+      // Boots & dark leggings
+      ctx.fillStyle = '#252322';
+      ctx.fillRect(102, 304, 20, 58);
+      ctx.fillRect(132, 304, 20, 58);
+      // Dark under-tunic skirt
+      ctx.fillStyle = '#4a4642';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 3.5;
+      ctx.fillRect(94, 262, 68, 52);
+      ctx.strokeRect(94, 262, 68, 52);
+      // Vermilion lamellar armor cuirass (朱红扎甲)
+      const g = ctx.createLinearGradient(92, 160, 164, 270);
+      g.addColorStop(0, '#b54534');
+      g.addColorStop(0.5, '#963426');
+      g.addColorStop(1, '#6f2218');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.roundRect(92, 162, 72, 108, 12);
+      ctx.fill(); ctx.stroke();
+      // Lamellar horizontal plate lines & brass rivets
+      ctx.strokeStyle = '#3c1812';
+      ctx.lineWidth = 2;
+      for (let y = 184; y <= 252; y += 16) {
+        ctx.beginPath(); ctx.moveTo(94, y); ctx.lineTo(162, y); ctx.stroke();
+      }
+      ctx.fillStyle = '#d4af58';
+      ctx.fillRect(92, 232, 72, 10);
+      // Head & iron helmet (兜鍪)
+      ctx.fillStyle = '#e2be99';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.arc(128, 130, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#383635';
+      ctx.beginPath(); ctx.arc(128, 120, 24, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Tall iron halberd (长戟) with crimson tassel
+      ctx.strokeStyle = '#5c422c';
+      ctx.lineWidth = 6.5;
+      ctx.beginPath(); ctx.moveTo(182, 358); ctx.lineTo(182, 42); ctx.stroke();
+      ctx.fillStyle = '#b4bcc2';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(182, 20); ctx.lineTo(192, 62); ctx.lineTo(172, 62); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#a82a20';
+      ctx.beginPath(); ctx.ellipse(182, 74, 8, 14, 0, 0, Math.PI * 2); ctx.fill();
     } else {
-      p.beginPath(); p.arc(64, 52, 10, Math.PI, 0); p.fill();
-      p.beginPath(); p.arc(64, 44, 5, 0, Math.PI * 2); p.fill();
+      // Walking Song Citizens (cream / ochre / rose / indigo)
+      const robeColors = {
+        'citizen-cream': ['#e9e0ca', '#cfc2a6'],
+        'citizen-ochre': ['#d49746', '#a8712c'],
+        'citizen-rose': ['#d29190', '#a96b6a'],
+        'citizen-indigo': ['#4d6e8f', '#354f6b']
+      };
+      const [cTop, cBot] = robeColors[kind] || ['#d49746', '#a8712c'];
+      // Animated walking boots
+      ctx.fillStyle = '#322d28';
+      ctx.fillRect(102 + step, 338, 18, 22);
+      ctx.fillRect(134 - step, 338, 18, 22);
+      // Song citizen robe
+      const g = ctx.createLinearGradient(96, 166, 160, 342);
+      g.addColorStop(0, cTop);
+      g.addColorStop(1, cBot);
+      ctx.fillStyle = g;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 3.8;
+      ctx.beginPath();
+      ctx.moveTo(96, 342);
+      ctx.lineTo(100, 174 + bob);
+      ctx.quadraticCurveTo(128, 156 + bob, 156, 174 + bob);
+      ctx.lineTo(160, 342);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Waist sash & ink robe folds
+      ctx.fillStyle = 'rgba(42,32,24,0.65)';
+      ctx.fillRect(98, 234 + bob, 60, 8);
+      ctx.strokeStyle = 'rgba(38,28,20,0.42)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(118, 244 + bob); ctx.lineTo(114, 336);
+      ctx.moveTo(138, 244 + bob); ctx.lineTo(142, 336);
+      ctx.stroke();
+      // Head & Song hair bun / scarf
+      ctx.fillStyle = '#e7c5a4';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.arc(128, 138 + bob, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#282420';
+      ctx.beginPath(); ctx.arc(128, 122 + bob, 16, Math.PI, 0); ctx.fill();
+      ctx.beginPath(); ctx.arc(128, 112 + bob, 9, 0, Math.PI * 2); ctx.fill();
     }
-    return toTex(THREE, c);
+
+    const tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    return tex;
   }
 
-  global.GONGBI_ASSETS = {
+  global.GONGBI_ASSETS = global.GONGBI_ART = {
     createRoofTileTexture,
-    createBrickWallTexture,
+    createBrickTexture,
+    createBrickWallTexture: createBrickTexture,
     createFlagstoneTexture,
     createEarthRoadTexture,
-    createLatticeDoorTexture,
     createThatchTexture,
-    createSignTexture,
+    createLatticeDoorTexture,
+    createPlaqueTexture,
+    createSignTexture: createPlaqueTexture,
     createStoneLionSprite,
     createTreeSprite,
+    createDappledShadowTexture,
     createCharacterSprite
   };
 })(window);

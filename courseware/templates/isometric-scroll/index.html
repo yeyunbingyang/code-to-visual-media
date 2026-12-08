@@ -23,10 +23,25 @@
   .hotspot-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
   .hotspot-card h2 { margin: 0; font-family: var(--cur-serif); font-size: 15px; color: var(--cur-vermilion); }
   .hotspot-card p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--cur-ink); }
+  /* Subtle Song-dynasty Xuan rice-paper multiply wash unifying the 3D render */
+  .rice-paper-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0.11;
+    mix-blend-mode: multiply;
+    background-image:
+      radial-gradient(circle at 22% 28%, rgba(168, 142, 98, 0.28), transparent 55%),
+      radial-gradient(circle at 78% 72%, rgba(138, 114, 82, 0.22), transparent 60%),
+      repeating-linear-gradient(12deg, rgba(112, 92, 64, 0.08) 0 1px, transparent 1px 6px),
+      repeating-linear-gradient(-78deg, rgba(96, 78, 56, 0.06) 0 1px, transparent 1px 9px);
+  }
 </style>
 </head>
 <body>
 <div id="stage" class="cur-stage" aria-label="等轴测工笔古建长卷画布"></div>
+<div class="rice-paper-overlay" aria-hidden="true"></div>
 
 <header class="cur-topbar">
   <div class="cur-plaque" id="topLeftPlaque">
@@ -91,6 +106,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="../../shared/portal-bridge.js"></script>
+<script src="./instances/song-city/assets-bundle.js"></script>
 <script src="./engine/gongbi-textures.js"></script>
 <script src="./instances/song-city/data.js"></script>
 <script src="./instances/registry.js"></script>

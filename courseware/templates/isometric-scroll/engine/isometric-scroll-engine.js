@@ -53,53 +53,68 @@
     sunLight.shadow.bias = -0.0005;
     scene.add(sunLight);
 
-    // Shared Gongbi Materials
-    const matRoof = new T.MeshStandardMaterial({ map: A.createRoofTileTexture(T, 7, 3), roughness: 0.76, metalness: 0.08 });
-    const matRoofSmall = new T.MeshStandardMaterial({ map: A.createRoofTileTexture(T, 4, 2), roughness: 0.78, metalness: 0.08 });
-    const matBrick = new T.MeshStandardMaterial({ map: A.createBrickWallTexture(T, 5, 2.2), roughness: 0.90 });
-    const matBrickSmall = new T.MeshStandardMaterial({ map: A.createBrickWallTexture(T, 2, 1), roughness: 0.90 });
-    const matFlagstone = new T.MeshStandardMaterial({ map: A.createFlagstoneTexture(T, 9, 9), roughness: 0.92 });
-    const matRoad = new T.MeshStandardMaterial({ map: A.createEarthRoadTexture(T, 6, 6), roughness: 0.95 });
-    const matLattice = new T.MeshStandardMaterial({ map: A.createLatticeDoorTexture(T, 4, 1), roughness: 0.72 });
-    const matThatch = new T.MeshStandardMaterial({ map: A.createThatchTexture(T, 3, 2), roughness: 0.96 });
-    const matCrimson = new T.MeshStandardMaterial({ color: 0x8e2c22, roughness: 0.52, metalness: 0.06 });
-    const matDarkWood = new T.MeshStandardMaterial({ color: 0x5d432e, roughness: 0.80 });
-    const matWarmWood = new T.MeshStandardMaterial({ color: 0x9c764e, roughness: 0.78 });
-    const matStone = new T.MeshStandardMaterial({ color: 0xd8cfc0, roughness: 0.88 });
-    const matWhiteWall = new T.MeshStandardMaterial({ color: 0xeae2d2, roughness: 0.92 });
-    const matGold = new T.MeshStandardMaterial({ color: 0xd4a44a, roughness: 0.36, metalness: 0.58 });
+    // Shared matte rice-paper Gongbi Materials (zero plastic sheen + ink contour lines)
+    const matRoof = new T.MeshStandardMaterial({ map: A.createRoofTileTexture(T, 5, 3), roughness: 0.94, metalness: 0.02 });
+    const matRoofSmall = new T.MeshStandardMaterial({ map: A.createRoofTileTexture(T, 3, 2), roughness: 0.94, metalness: 0.02 });
+    const matBrick = new T.MeshStandardMaterial({ map: A.createBrickWallTexture(T, 5, 2.2), roughness: 0.95, metalness: 0.01 });
+    const matBrickSmall = new T.MeshStandardMaterial({ map: A.createBrickWallTexture(T, 2, 1), roughness: 0.95, metalness: 0.01 });
+    const matFlagstone = new T.MeshStandardMaterial({ map: A.createFlagstoneTexture(T, 9, 9), roughness: 0.94, metalness: 0.01 });
+    const matRoad = new T.MeshStandardMaterial({ map: A.createEarthRoadTexture(T, 6, 6), roughness: 0.96, metalness: 0.0 });
+    const matLattice = new T.MeshStandardMaterial({ map: A.createLatticeDoorTexture(T, 4, 1), roughness: 0.88, metalness: 0.03 });
+    const matThatch = new T.MeshStandardMaterial({ map: A.createThatchTexture(T, 3, 2), roughness: 0.97, metalness: 0.0 });
+    const matCrimson = new T.MeshStandardMaterial({ color: 0x913024, roughness: 0.86, metalness: 0.03 });
+    const matDarkWood = new T.MeshStandardMaterial({ color: 0x5d432e, roughness: 0.92, metalness: 0.01 });
+    const matWarmWood = new T.MeshStandardMaterial({ color: 0x9c764e, roughness: 0.90, metalness: 0.01 });
+    const matStone = new T.MeshStandardMaterial({ color: 0xd8cfc0, roughness: 0.93, metalness: 0.01 });
+    const matWhiteWall = new T.MeshStandardMaterial({ color: 0xeae2d2, roughness: 0.95, metalness: 0.0 });
+    const matGold = new T.MeshStandardMaterial({ color: 0xd4a44a, roughness: 0.52, metalness: 0.35 });
+    const matDarkRidge = new T.MeshStandardMaterial({ color: 0x3b3e40, roughness: 0.92, metalness: 0.02 });
+    const matInkEdge = new T.LineBasicMaterial({ color: 0x2b2119, transparent: true, opacity: 0.34 });
+    const matInkEdgeSoft = new T.LineBasicMaterial({ color: 0x3a2e23, transparent: true, opacity: 0.20 });
+    const matAO = new T.MeshBasicMaterial({ color: 0x2a2118, transparent: true, opacity: 0.16, depthWrite: false });
+    const matDappled = new T.MeshBasicMaterial({ map: A.createDappledShadowTexture(T), transparent: true, opacity: 0.78, depthWrite: false });
 
     const roofMeshes = [];
     const lanternLights = [];
     const lanternMats = [];
 
-    function addBox(mat, x, y, z, w, h, d, parent = scene, cast = true) {
+    function addInkEdges(mesh, soft = false, threshold = 24) {
+      const edges = new T.EdgesGeometry(mesh.geometry, threshold);
+      const line = new T.LineSegments(edges, soft ? matInkEdgeSoft : matInkEdge);
+      mesh.add(line);
+      return line;
+    }
+
+    function addBox(mat, x, y, z, w, h, d, parent = scene, cast = true, withInk = true) {
       const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
       m.position.set(x, y, z);
       m.castShadow = cast;
       m.receiveShadow = true;
+      if (withInk) addInkEdges(m, w > 12 || d > 12);
       parent.add(m);
       return m;
     }
 
-    function addPitchedRoof(x, y, z, w, d, h, mat, parent = scene) {
+    function addPitchedRoof(x, y, z, w, d, h, mat, parent = scene, grand = false) {
       const g = new T.Group();
       g.position.set(x, y, z);
       const slopeLen = Math.hypot(d * 0.52, h);
       const angle = Math.atan2(h, d * 0.5);
       for (const side of [-1, 1]) {
-        const slab = new T.Mesh(new T.BoxGeometry(w + 0.4, 0.14, slopeLen + 0.35), mat);
+        const slab = new T.Mesh(new T.BoxGeometry(w + 0.45, 0.14, slopeLen + 0.38), mat);
         slab.position.set(0, h * 0.5, side * d * 0.25);
         slab.rotation.x = side * angle;
         slab.castShadow = slab.receiveShadow = true;
+        addInkEdges(slab);
         g.add(slab);
       }
-      // Roof ridge beam + upturned finials
-      const ridge = new T.Mesh(new T.BoxGeometry(w + 0.55, 0.24, 0.26), matRoofSmall);
-      ridge.position.set(0, h + 0.06, 0);
+      // Roof ridge beam (正脊)
+      const ridge = new T.Mesh(new T.BoxGeometry(w + 0.62, 0.24, 0.26), matDarkRidge);
+      ridge.position.set(0, h + 0.08, 0);
       ridge.castShadow = true;
+      addInkEdges(ridge);
       g.add(ridge);
-      // Gable end triangles
+      // Gable end triangles (山花)
       const gableShape = new T.Shape();
       gableShape.moveTo(-d * 0.48, 0);
       gableShape.lineTo(d * 0.48, 0);
@@ -110,7 +125,25 @@
         const gm = new T.Mesh(gableGeo, matCrimson);
         gm.rotation.y = sx > 0 ? Math.PI / 2 : -Math.PI / 2;
         gm.position.set(sx * (w * 0.49), 0, 0);
+        addInkEdges(gm, true);
         g.add(gm);
+      }
+      // Grand Song-dynasty Xieshan ornaments: upturned flying eave wings (飞檐翼角) & Chiwen finials (吻兽)
+      if (grand) {
+        for (const sx of [-1, 1]) {
+          const chiwen = new T.Mesh(new T.BoxGeometry(0.26, 0.46, 0.26), matDarkRidge);
+          chiwen.position.set(sx * (w * 0.5 + 0.22), h + 0.28, 0);
+          addInkEdges(chiwen);
+          g.add(chiwen);
+          for (const sz of [-1, 1]) {
+            const wing = new T.Mesh(new T.BoxGeometry(0.42, 0.09, 0.36), matDarkRidge);
+            wing.position.set(sx * (w * 0.5 + 0.14), 0.06, sz * (d * 0.5 + 0.12));
+            wing.rotation.z = sx * 0.26;
+            wing.rotation.x = -sz * 0.18;
+            addInkEdges(wing);
+            g.add(wing);
+          }
+        }
       }
       parent.add(g);
       roofMeshes.push(g);
@@ -238,26 +271,52 @@
     // =========================================================================
     // 2. WEST ZONE (图 2 复原 · 宣平门城防 + 茅草茶棚 + 朱栏木桥 + 民居)
     // =========================================================================
-    // Xuanping City Wall + Battlements + Arched Gate + Plaque "宣平门"
+    // Xuanping City Wall + Battlements + TRUE Semicircular Arched Gate Tunnel + Plaque "宣平门"
     const wallZ = -6.2;
-    addBox(matBrick, -14.8, 2.2, wallZ, 5.2, 4.4, 2.8);
-    addBox(matBrick, -6.2, 2.2, wallZ, 6.2, 4.4, 2.8);
-    // Gate arch lintel & deep arched red gate doors
-    addBox(matBrickSmall, -10.8, 3.55, wallZ, 3.2, 1.7, 2.8);
-    addBox(matCrimson, -10.8, 1.35, wallZ - 0.5, 2.4, 2.7, 0.24);
+    addBox(matBrick, -15.4, 2.2, wallZ, 4.2, 4.4, 2.8);
+    addBox(matBrick, -5.8, 2.2, wallZ, 5.4, 4.4, 2.8);
+    // Center Gate Wall with True Semicircular Arch Cutout (ExtrudeGeometry)
+    const gateW = 5.0, gateH = 4.4, archR = 1.32;
+    const gateShape = new T.Shape();
+    gateShape.moveTo(-gateW * 0.5, 0);
+    gateShape.lineTo(-archR, 0);
+    gateShape.lineTo(-archR, 1.35);
+    gateShape.absarc(0, 1.35, archR, Math.PI, 0, true);
+    gateShape.lineTo(archR, 0);
+    gateShape.lineTo(gateW * 0.5, 0);
+    gateShape.lineTo(gateW * 0.5, gateH);
+    gateShape.lineTo(-gateW * 0.5, gateH);
+    gateShape.closePath();
+    const gateGeo = new T.ExtrudeGeometry(gateShape, { depth: 2.8, bevelEnabled: false });
+    gateGeo.translate(0, 0, -1.4);
+    const gateMesh = new T.Mesh(gateGeo, matBrickSmall);
+    gateMesh.position.set(-10.8, 0, wallZ);
+    gateMesh.castShadow = gateMesh.receiveShadow = true;
+    addInkEdges(gateMesh, false, 30);
+    scene.add(gateMesh);
+    // Deep shaded tunnel interior & half-open crimson studded wooden gates
+    addBox(new T.MeshStandardMaterial({ color: 0x261d17, roughness: 0.98 }), -10.8, 1.35, wallZ - 1.1, 2.55, 2.65, 0.22, scene, false, false);
+    addBox(matLattice, -11.65, 1.32, wallZ + 0.12, 0.95, 2.55, 0.14);
+    addBox(matLattice, -9.95, 1.32, wallZ - 0.12, 0.95, 2.55, 0.14);
+    // Left-side stone city ramparts staircase (图 2 左侧马道石阶)
+    for (let s = 0; s < 7; s++) {
+      addBox(matStone, -14.8 - s * 0.34, 0.30 + s * 0.30, wallZ + 1.82, 0.38, 0.32, 0.96);
+    }
     // Carved stone plaque "宣平门"
-    const plaqueTex = A.createSignTexture(T, '宣平门', { w: 256, h: 100, bg: '#ece4d3', border: '#6c6252', ink: '#1e1b18', fontSize: 50 });
-    const gatePlaque = new T.Mesh(new T.BoxGeometry(1.75, 0.68, 0.12), new T.MeshStandardMaterial({ map: plaqueTex, roughness: 0.82 }));
-    gatePlaque.position.set(-10.8, 3.52, wallZ + 1.44);
+    const plaqueTex = A.createSignTexture(T, '宣平门', { bg: '#ece4d3', border: '#6c6252', ink: '#1e1b18', fontSize: 50 });
+    const gatePlaque = new T.Mesh(new T.BoxGeometry(1.78, 0.72, 0.14), new T.MeshStandardMaterial({ map: plaqueTex, roughness: 0.88 }));
+    gatePlaque.position.set(-10.8, 3.55, wallZ + 1.46);
+    addInkEdges(gatePlaque);
     scene.add(gatePlaque);
 
     // Crenellated battlements (女墙垛口)
     for (let bx = -17.0; bx <= -3.5; bx += 1.45) {
       addBox(matStone, bx, 4.72, wallZ + 1.24, 0.88, 0.68, 0.34);
     }
-    // Red-lacquered Gatehouse Tower on top of Xuanping Gate
+    // Red-lacquered Gatehouse Tower on top of Xuanping Gate (歇山飞檐城楼)
     addBox(matCrimson, -10.8, 5.45, wallZ, 5.4, 2.1, 2.4);
-    addPitchedRoof(-10.8, 6.45, wallZ, 6.2, 3.2, 1.45, matRoof);
+    addBox(matLattice, -10.8, 5.42, wallZ + 1.22, 4.2, 1.55, 0.08);
+    addPitchedRoof(-10.8, 6.45, wallZ, 6.2, 3.2, 1.48, matRoof, scene, true);
 
     // Weapon racks beside Xuanping Gate (长戟架)
     for (const rx of [-12.6, -9.0]) {
@@ -336,21 +395,40 @@
     // Main Government Hall body with crimson lattice doors & golden studs
     addBox(matCrimson, hallX, 2.55, hallZ - 0.5, 11.4, 3.7, 4.4);
     addBox(matLattice, hallX, 2.35, hallZ + 1.72, 10.2, 3.1, 0.10);
-    // 6 Crimson Veranda Pillars on White Carved Lotus Plinths
+    // 6 Crimson Veranda Pillars on White Carved Lotus Plinths + Dougong Brackets + Hanging Fretwork Valance
     for (let pi = 0; pi < 6; pi++) {
       const px = hallX - 5.0 + pi * 2.0;
       const pz = hallZ + 3.85;
-      const base = new T.Mesh(new T.CylinderGeometry(0.24, 0.30, 0.26, 16), matStone);
-      base.position.set(px, 0.83, pz);
+      const base = new T.Mesh(new T.CylinderGeometry(0.24, 0.32, 0.28, 16), matStone);
+      base.position.set(px, 0.84, pz);
+      addInkEdges(base, true, 30);
       scene.add(base);
       const col = new T.Mesh(new T.CylinderGeometry(0.16, 0.17, 3.55, 16), matCrimson);
       col.position.set(px, 2.68, pz);
       col.castShadow = col.receiveShadow = true;
       scene.add(col);
+      // Dougong bracket cluster (斗拱) crowning each pillar
+      addBox(matCrimson, px, 4.30, pz + 0.05, 0.44, 0.16, 0.46);
+      addBox(matWarmWood, px, 4.42, pz + 0.08, 0.56, 0.12, 0.54);
+      // Crimson hanging fretwork valance (挂落花格) spanning between pillars
+      if (pi < 5) {
+        addBox(matCrimson, px + 1.0, 4.14, pz, 1.72, 0.20, 0.08);
+        addBox(matGold, px + 1.0, 4.02, pz, 1.66, 0.05, 0.06, scene, false, false);
+      }
     }
-    // Eaves beam & grand grey-tile pitched hall roof
+    // Soft contact AO shadow strips along terrace base & veranda floor (积墨接触阴影)
+    const aoStrip = new T.Mesh(new T.PlaneGeometry(12.8, 1.1), matAO);
+    aoStrip.rotation.x = -Math.PI * 0.5;
+    aoStrip.position.set(hallX, 0.02, hallZ + 5.75);
+    scene.add(aoStrip);
+    const verandaAO = new T.Mesh(new T.PlaneGeometry(10.8, 1.6), matAO);
+    verandaAO.rotation.x = -Math.PI * 0.5;
+    verandaAO.position.set(hallX, 0.72, hallZ + 2.45);
+    scene.add(verandaAO);
+
+    // Eaves beam & grand Song-dynasty Xieshan grey-tile hall roof (歇山飞檐大顶)
     addBox(matCrimson, hallX, 4.38, hallZ + 3.85, 11.6, 0.24, 0.26);
-    addPitchedRoof(hallX, 4.42, hallZ + 0.85, 12.6, 7.6, 2.45, matRoof);
+    addPitchedRoof(hallX, 4.42, hallZ + 0.85, 12.6, 7.6, 2.52, matRoof, scene, true);
 
     // 4 Hanging Crimson & Gold Palace Lanterns under the veranda eaves (图 1 宫灯)
     for (const lx of [hallX - 4.0, hallX - 2.0, hallX + 0.0, hallX + 4.0]) {
@@ -366,21 +444,25 @@
     // =========================================================================
     const billboards = [];
 
-    // Pair of Carved Stone Guardian Lions flanking the Government Hall stairs (图 1 石狮)
-    const lionL = addBillboard(A.createStoneLionSprite(T, false), 1.9, 2.2, hallX - 4.4, 0.02, hallZ + 6.4);
-    const lionR = addBillboard(A.createStoneLionSprite(T, true), 1.9, 2.2, hallX + 3.2, 0.02, hallZ + 6.4);
+    // Pair of HD Gongbi Carved Stone Guardian Lions flanking the Government Hall stairs (图 1 雕花石狮)
+    const lionL = addBillboard(A.createStoneLionSprite(T, false), 2.35, 2.45, hallX - 4.45, 0.02, hallZ + 6.35);
+    const lionR = addBillboard(A.createStoneLionSprite(T, true), 2.35, 2.45, hallX + 3.25, 0.02, hallZ + 6.35);
     billboards.push(lionL, lionR);
 
-    // Autumn Maple & Osmanthus Courtyard Trees (图 2 红枫与桂花树)
+    // Autumn Maple & Osmanthus Courtyard Trees + Soft Dappled Leaf Shadow Decals (图 2 红枫桂花树与斑驳树影)
     const treeTexAutumn = A.createTreeSprite(T, 'autumn');
     const treeTexGreen = A.createTreeSprite(T, 'green');
     [
-      [treeTexAutumn, 4.2, 4.6, -13.6, 0, 2.4],
-      [treeTexGreen, 4.4, 4.8, -8.4, 0, -2.6],
-      [treeTexGreen, 4.0, 4.4, -2.2, 0, -4.8],
-      [treeTexAutumn, 3.6, 4.0, 5.2, 0, 8.6]
+      [treeTexAutumn, 4.6, 4.8, -13.6, 0, 2.4],
+      [treeTexGreen, 4.8, 5.0, -8.4, 0, -2.6],
+      [treeTexGreen, 4.3, 4.6, -2.2, 0, -4.8],
+      [treeTexAutumn, 4.0, 4.2, 5.2, 0, 8.6]
     ].forEach(([tx, w, h, x, y, z]) => {
       billboards.push(addBillboard(tx, w, h, x, y, z));
+      const decal = new T.Mesh(new T.PlaneGeometry(w * 0.92, w * 0.82), matDappled);
+      decal.rotation.x = -Math.PI * 0.5;
+      decal.position.set(x + 0.55, 0.03, z + 0.45);
+      scene.add(decal);
     });
 
     // Character Sprite Frames (4-frame loop at 8fps)

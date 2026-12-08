@@ -102,6 +102,28 @@
     .file-list { margin: 0; padding: 0 0 .7rem; }
     .file-list > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: .2rem 1rem; padding: .38rem .1rem; }
     .file-list dd { margin: 0; color: var(--muted); }
+    .examples { margin: 1.2rem 0 2rem; max-width: 62rem; }
+    .examples details { border-top: 1px solid var(--line); padding: .55rem 0 .8rem; }
+    .examples summary { cursor: pointer; width: fit-content; color: var(--accent); font-weight: 750; }
+    .examples p { max-width: 70ch; margin-top: .65rem; }
+    .extract { white-space: pre-wrap; overflow-wrap: anywhere; margin: .75rem 0; padding: .8rem .95rem; border-radius: 10px; color: var(--ink); background: var(--stage); }
+    .extract code { font-size: .86rem; }
+    .asset-preview {
+      position: fixed;
+      z-index: 3;
+      width: min(380px, calc(100vw - 24px));
+      padding: .6rem;
+      color: var(--ink);
+      background: var(--stage);
+      border-radius: 14px;
+      box-shadow: 0 12px 30px #12181ec7;
+    }
+    .asset-preview img { width: 100%; height: auto; max-height: min(340px, 55vh); object-fit: contain; border-radius: 8px; background: var(--inset); }
+    .asset-preview[hidden], .asset-preview [hidden] { display: none; }
+    .asset-preview figcaption { margin: .45rem .15rem 0; font-size: .82rem; overflow-wrap: anywhere; }
+    .asset-preview-text { padding: .2rem .3rem; }
+    .asset-preview-text p { color: var(--muted); font-size: .84rem; }
+    .asset-preview-text .extract { margin: .45rem 0; padding: .5rem; background: var(--surface); }
     .footer { border-top: 1px solid var(--line); padding-block: 1.15rem 2.2rem; color: var(--muted); font-size: .84rem; }
     @media (max-width: 880px) {
       .wrap { width: min(calc(100% - 2rem), var(--measure)); }
@@ -271,7 +293,24 @@
 
     <section id="files" class="section" aria-labelledby="resources-title">
       <h2 id="resources-title">制作文件</h2>
-      <p>文件路径相对于本短片目录。点击文件名可以打开素材、制作记录或成片。</p>
+      <p>鼠标停在图片、合成脚本或提示词的文件名上可预览，键盘聚焦也会显示。点击文件名可以打开完整文件。</p>
+      <div class="examples">
+        <details open>
+          <summary>脚本示例：摇柄镜头怎样换姿势</summary>
+          <p>以下片段摘自 <a href="tools/film.py" data-preview="script">逐帧合成脚本</a>。每次调用 <code>picture()</code> 只产生一个画格。用编号除以 12 得到当前秒数，再根据这组时间点选择 GUGA 八格动作表中的一格。</p>
+          <pre class="extract"><code>t = index / 12
+
+pose = key(t, (6.66, 7.17, 7.67, 9.33, 9.67, 10.08, 10.83))</code></pre>
+          <p>这七个数是八种姿势的切换时间。到了 09.33 秒切到踉跄姿势，10.08 秒切到落脚阶段。角色在画面中的位置和起伏由 <code>puppet()</code> 的参数另外控制。发力太快时改时间点，脚底踩出站台时改落点。</p>
+        </details>
+        <details open>
+          <summary>提示词示例：一张图怎样生成八个姿势</summary>
+          <p>以下两句摘自 <a href="prompts/prompts.json" data-preview="prompt">GUGA 摇柄动作表的提示词</a>。第一句要求透明 PNG，第二句指定两排四列以及阅读顺序。生成完就可以按固定网格拆图。</p>
+          <pre class="extract"><code>Transparent-background PNG: the background is fully transparent (alpha channel).
+Two rows of 4, read left to right, top to bottom:</code></pre>
+          <p>完整提示词还锁定了企鹅套装、发夹、同一朝向和同一比例，并按顺序写了伸手、用力、失衡和站稳等姿势。这里描述的是每格该长什么样，代码中的时间点才决定每格何时出现。</p>
+        </details>
+      </div>
       <div class="inventory">
         <details open>
           <summary>参考图与预览 <span>8 个文件</span></summary>
@@ -315,8 +354,8 @@
         <details open>
           <summary>脚本、提示词和声音配置 <span>5 个文件</span></summary>
           <dl class="file-list">
-            <div><dt><a href="tools/film.py"><code>tools/film.py</code></a></dt><dd>镜头布局、素材裁切、动作时序、逐格合成和导出。</dd></div>
-            <div><dt><a href="prompts/prompts.json"><code>prompts/prompts.json</code></a></dt><dd>动作表、道具和背景生成时使用的提示词与参考关系。</dd></div>
+            <div><dt><a href="tools/film.py" data-preview="script"><code>tools/film.py</code></a></dt><dd>镜头布局、素材裁切、动作时序、逐格合成和导出。</dd></div>
+            <div><dt><a href="prompts/prompts.json" data-preview="prompt"><code>prompts/prompts.json</code></a></dt><dd>动作表、道具和背景生成时使用的提示词与参考关系。</dd></div>
             <div><dt><a href="sound.json"><code>sound.json</code></a></dt><dd>配乐段落和拟音事件的时间、音量、声像配置。</dd></div>
             <div><dt><a href="production-log.md"><code>production-log.md</code></a></dt><dd>制作日志、测试数据、尾镜修订和重渲染命令。</dd></div>
             <div><dt><a href=".gitignore"><code>.gitignore</code></a></dt><dd>配置 Git 忽略音轨中间件、临时画格和审片缓存。</dd></div>
@@ -336,6 +375,21 @@
     </section>
   </main>
   <footer class="footer"><div class="wrap">黏土材质风格与声音管线使用 lemo-animi by Lemomo (LemoLab)。</div></footer>
+  <figure id="asset-preview" class="asset-preview" aria-hidden="true" hidden>
+    <img alt="">
+    <div class="asset-preview-text" hidden></div>
+    <figcaption></figcaption>
+  </figure>
+  <template id="preview-script">
+    <p>摇柄镜头按以下时间点切换八种姿势。</p>
+    <pre class="extract"><code>pose = key(t, (6.66, 7.17, 7.67, 9.33, 9.67, 10.08, 10.83))</code></pre>
+    <p>09.33 秒换到踉跄姿势，10.08 秒转入落脚阶段。</p>
+  </template>
+  <template id="preview-prompt">
+    <p>GUGA 摇柄动作表使用透明底，先指定姿势在图上的排列顺序。</p>
+    <pre class="extract"><code>Two rows of 4, read left to right, top to bottom:</code></pre>
+    <p>两排、每排四格，从左上读到右下，对应八个动作姿势。</p>
+  </template>
 
   <script>
     const player = document.getElementById('player');
@@ -371,6 +425,97 @@
       status.textContent = '内嵌播放器无法读取视频，请单独打开 MP4。';
     });
     markCurrentCue();
+
+    const assetPreview = document.getElementById('asset-preview');
+    const previewImage = assetPreview.querySelector('img');
+    const previewText = assetPreview.querySelector('.asset-preview-text');
+    const previewCaption = assetPreview.querySelector('figcaption');
+    const assetLinks = document.querySelectorAll('a[href$=".png"], a[href$=".jpg"], a[data-preview]');
+    let previewLink = null;
+    let closeTimer;
+
+    function closeAssetPreview() {
+      clearTimeout(closeTimer);
+      previewLink = null;
+      assetPreview.hidden = true;
+    }
+
+    function positionAssetPreview() {
+      if (assetPreview.hidden) return;
+      const anchor = previewLink.getBoundingClientRect();
+      const { clientWidth, clientHeight } = document.documentElement;
+      if (anchor.bottom < 0 || anchor.top > clientHeight) {
+        closeAssetPreview();
+        return;
+      }
+      const gap = 12;
+      const { width, height } = assetPreview.getBoundingClientRect();
+      let left = anchor.right + gap;
+      let top = anchor.top;
+      if (left + width + gap > clientWidth) {
+        if (anchor.left >= width + gap * 2) {
+          left = anchor.left - width - gap;
+        } else {
+          left = anchor.left;
+          top = anchor.bottom + height + gap * 2 <= clientHeight ? anchor.bottom + gap : anchor.top - height - gap;
+        }
+      }
+      assetPreview.style.left = Math.max(gap, Math.min(left, clientWidth - width - gap)) + 'px';
+      assetPreview.style.top = Math.max(gap, Math.min(top, clientHeight - height - gap)) + 'px';
+    }
+
+    async function openAssetPreview(link) {
+      clearTimeout(closeTimer);
+      if (previewLink === link) return;
+      previewLink = link;
+      assetPreview.hidden = true;
+      previewCaption.textContent = link.textContent.trim();
+      previewImage.hidden = Boolean(link.dataset.preview);
+      previewText.hidden = !previewImage.hidden;
+      if (previewImage.hidden) {
+        const template = document.getElementById('preview-' + link.dataset.preview);
+        previewText.replaceChildren(template.content.cloneNode(true));
+      } else {
+        previewImage.src = link.href;
+        try {
+          await previewImage.decode();
+        } catch {
+          if (previewLink === link) closeAssetPreview();
+          return;
+        }
+      }
+      if (previewLink !== link) return;
+      assetPreview.hidden = false;
+      positionAssetPreview();
+    }
+
+    function schedulePreviewClose() {
+      if (!previewLink || previewLink.matches(':focus-visible')) return;
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(closeAssetPreview, 180);
+    }
+
+    for (const link of assetLinks) {
+      link.addEventListener('pointerenter', (event) => {
+        if (event.pointerType !== 'touch') openAssetPreview(link);
+      });
+      link.addEventListener('pointerleave', () => {
+        if (previewLink === link) schedulePreviewClose();
+      });
+      link.addEventListener('focus', () => {
+        if (link.matches(':focus-visible')) openAssetPreview(link);
+      });
+      link.addEventListener('blur', () => {
+        if (previewLink === link) closeAssetPreview();
+      });
+    }
+    assetPreview.addEventListener('pointerenter', () => clearTimeout(closeTimer));
+    assetPreview.addEventListener('pointerleave', schedulePreviewClose);
+    window.addEventListener('scroll', positionAssetPreview, { passive: true });
+    window.addEventListener('resize', positionAssetPreview);
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeAssetPreview();
+    });
   </script>
 </body>
 </html>

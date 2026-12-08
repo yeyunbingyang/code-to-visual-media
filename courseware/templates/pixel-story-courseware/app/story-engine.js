@@ -5,8 +5,8 @@
   const PC = window.PixelCharacters;
 
   const canvas3d = document.getElementById('stage-3d');
-  const INTERNAL_W = 640;
-  const INTERNAL_H = 360;
+  const INTERNAL_W = 720;
+  const INTERNAL_H = 405;
 
   // 统一真 3D 像素化渲染器（640x360 整数倍像素缩放 + 真实三维阴影）
   const renderer = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: false, alpha: false, preserveDrawingBuffer: true });
@@ -179,9 +179,9 @@
 
   const VIEW_PRESETS = {
     rpg: {
-      bird:   { pos: [11.5, 11.2, 13.8], target: [0.2, 1.0, 0.0] },
-      ground: { pos: [0.4, 4.2, 10.6],   target: [0.2, 1.3, -0.8] },
-      eye:    { pos: [-5.4, 2.4, 6.2],   target: [1.8, 1.8, -1.2] }
+      bird:   { pos: [-0.3, 11.4, 15.6], target: [0.0, 1.1, -1.5] },
+      ground: { pos: [0.2, 4.8, 11.8],   target: [0.0, 1.4, -1.4] },
+      eye:    { pos: [-5.2, 2.5, 6.4],   target: [1.4, 1.8, -1.4] }
     },
     platform: {
       bird:   { pos: [0.0, 7.6, 17.8],   target: [0.0, 1.2, 0.0] },
@@ -203,208 +203,315 @@
   let activeRig = null;
 
   // =====================================================================
-  // 骨架 1：炉草镇村庄 RPG（100% 真实 Three.js 3D 村落场景）
+  // 骨架 1：炉草镇村庄 RPG（满屏 100% 真实 Three.js 3D 村落山谷场景）
   // =====================================================================
   function buildRpg3D() {
     const s = new THREE.Scene();
-    s.background = new THREE.Color(0x7fb4d9);
-    s.fog = new THREE.FogExp2(0x8ec0de, 0.014);
+    s.background = new THREE.Color(0x4c7c48);
+    s.fog = new THREE.FogExp2(0x7ca68c, 0.012);
 
-    s.add(new THREE.HemisphereLight(0xd9f0ff, 0x3b4d34, 0.85));
-    const sun = new THREE.DirectionalLight(0xfff1cc, 1.22);
-    sun.position.set(12, 18, 10); sun.castShadow = true;
+    s.add(new THREE.HemisphereLight(0xfff4d6, 0x2f472d, 0.88));
+    const sun = new THREE.DirectionalLight(0xffebc2, 1.25);
+    sun.position.set(-9, 18, 12); sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
-    sun.shadow.camera.left = -16; sun.shadow.camera.right = 16;
-    sun.shadow.camera.top = 16; sun.shadow.camera.bottom = -16;
+    sun.shadow.camera.left = -18; sun.shadow.camera.right = 18;
+    sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -18;
     s.add(sun);
 
-    const gMat = grassMat('#4e8243', '#669e54', '#396634', 6);
-    const roadMat = stoneMat('#b8a586', '#8c7a60', '#d4c3a5', 4);
-    const bridgeStone = stoneMat('#8d8b92', '#605e66', '#b3b1b8', 2);
+    const gMat = grassMat('#4e873e', '#6ca84e', '#38692f', 10);
+    const hillMat = grassMat('#3f7336', '#568f45', '#2d5728', 8);
+    const roadMat = stoneMat('#c4b292', '#948266', '#ded0b4', 5);
+    const bridgeStone = stoneMat('#9c9aa0', '#69676e', '#c4c2c9', 2);
+    const darkWood = stoneMat('#593a24', '#382214', '#785034', 1);
+    const redRoof = roofMat('#b54236', '#7d2820', '#db6656', 3);
+    const grayRoof = roofMat('#545b6e', '#383d4d', '#737c94', 2);
+
     const waterTex = makePxTex(16, (ctx) => {
-      ctx.fillStyle = '#2b86b5'; ctx.fillRect(0, 0, 16, 16);
-      ctx.fillStyle = '#5ec4e8'; ctx.fillRect(2, 3, 5, 1); ctx.fillRect(9, 10, 4, 1);
-      ctx.fillStyle = '#1d618a'; ctx.fillRect(0, 14, 16, 2);
-    }, 3, 4);
-    const waterMat = new THREE.MeshStandardMaterial({ map: waterTex, roughness: 0.25, metalness: 0.2 });
+      ctx.fillStyle = '#2587bd'; ctx.fillRect(0, 0, 16, 16);
+      ctx.fillStyle = '#6ad4f5'; ctx.fillRect(2, 3, 5, 1); ctx.fillRect(9, 10, 5, 1);
+      ctx.fillStyle = '#186291'; ctx.fillRect(0, 14, 16, 2);
+    }, 4, 5);
+    const waterMat = new THREE.MeshStandardMaterial({ map: waterTex, roughness: 0.22, metalness: 0.2 });
 
-    // 真实 3D 村落草地基台与下沉河道
-    const leftBank = new THREE.Mesh(new THREE.BoxGeometry(11.5, 1.2, 15.0), gMat);
-    leftBank.position.set(-3.4, -0.6, 0); leftBank.receiveShadow = true; s.add(leftBank);
-    const rightBank = new THREE.Mesh(new THREE.BoxGeometry(8.2, 1.2, 15.0), gMat);
-    rightBank.position.set(8.8, -0.6, -0.6); rightBank.receiveShadow = true; s.add(rightBank);
-    const riverBed = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.4, 16.0), stoneMat('#294959', '#1b3340', '#386278', 2));
-    riverBed.position.set(3.8, -1.0, 0); s.add(riverBed);
+    const fallTex = makePxTex(16, (ctx) => {
+      ctx.fillStyle = '#3fb8eb'; ctx.fillRect(0, 0, 16, 16);
+      ctx.fillStyle = '#e0f8ff'; ctx.fillRect(2, 0, 4, 16); ctx.fillRect(10, 0, 3, 16);
+    }, 1, 2);
+    const fallMat = new THREE.MeshBasicMaterial({ map: fallTex, transparent: true, opacity: 0.92 });
 
-    const stream = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 15.6), waterMat);
-    stream.rotation.x = -Math.PI / 2; stream.position.set(3.8, -0.45, 0); stream.receiveShadow = true; s.add(stream);
+    // 1. 满屏连续 3D 山谷草地 + 后方阶梯山坡（彻底消除孤岛空边！）
+    const mainGround = new THREE.Mesh(new THREE.BoxGeometry(44, 1.4, 34), gMat);
+    mainGround.position.set(0, -0.7, -4); mainGround.receiveShadow = true; s.add(mainGround);
 
-    // 鹅卵石村道
-    const road1 = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.08, 12.2), roadMat);
-    road1.position.set(-0.6, 0.04, 0.2); road1.receiveShadow = true; s.add(road1);
-    const road2 = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.08, 2.2), roadMat);
-    road2.position.set(2.8, 0.04, 2.2); road2.receiveShadow = true; s.add(road2);
+    // 后方左/中/右连绵草坡
+    const backSlope1 = new THREE.Mesh(new THREE.BoxGeometry(44, 3.2, 12), hillMat);
+    backSlope1.position.set(0, 1.2, -13.5); backSlope1.receiveShadow = true; s.add(backSlope1);
+    const backSlope2 = new THREE.Mesh(new THREE.BoxGeometry(44, 5.2, 10), hillMat);
+    backSlope2.position.set(0, 3.2, -21.0); s.add(backSlope2);
 
-    // 真 3D 石拱桥（桥面 + 两侧石栏杆 + 桥墩，桥下有真实河道穿透！）
-    const bridgeDeck = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.36, 2.4), bridgeStone);
-    bridgeDeck.position.set(3.8, 0.42, 2.2); bridgeDeck.castShadow = true; bridgeDeck.receiveShadow = true; s.add(bridgeDeck);
-    [-1.08, 1.08].forEach((dz) => {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.55, 0.24), bridgeStone);
-      rail.position.set(3.8, 0.82, 2.2 + dz); rail.castShadow = true; s.add(rail);
+    // 蓝绿溪流河道（从右侧铁匠铺瀑布流经石拱桥下方至中前方）
+    const riverMain = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 11.5), waterMat);
+    riverMain.rotation.x = -Math.PI / 2; riverMain.rotation.z = -0.35;
+    riverMain.position.set(3.2, 0.04, 4.0); riverMain.receiveShadow = true; s.add(riverMain);
+    const riverEast = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 7.5), waterMat);
+    riverEast.rotation.x = -Math.PI / 2;
+    riverEast.position.set(8.2, 0.04, 1.4); riverEast.receiveShadow = true; s.add(riverEast);
+
+    // 铁匠铺旁双级动态 3D 白浪瀑布
+    const wfTop = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.4), fallMat);
+    wfTop.position.set(9.2, 1.1, -1.8); wfTop.rotation.y = -0.3; s.add(wfTop);
+    const wfLow = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.8), fallMat);
+    wfLow.position.set(7.8, 0.7, 1.5); wfLow.rotation.y = -0.35; s.add(wfLow);
+
+    // 2. 鹅卵石村道 + 右上方蜿蜒上山石阶古道
+    const plaza = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.08, 6.2), roadMat);
+    plaza.position.set(-1.0, 0.05, 0.2); plaza.receiveShadow = true; s.add(plaza);
+    const bridgeApproach = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.08, 3.4), roadMat);
+    bridgeApproach.position.set(1.2, 0.05, 2.5); bridgeApproach.receiveShadow = true; s.add(bridgeApproach);
+    // 蜿蜒向东北山坡延伸的 3D 石阶
+    for (let si = 0; si < 9; si++) {
+      const step = new THREE.Mesh(new THREE.BoxGeometry(2.6 - si * 0.08, 0.25, 1.4), roadMat);
+      step.position.set(1.8 + si * 0.52, 0.1 + si * 0.34, -3.4 - si * 1.15);
+      step.receiveShadow = true; s.add(step);
+    }
+
+    // 山顶三拱门古遗迹（右上方石阶尽头）
+    const ruinX = 6.2, ruinY = 3.2, ruinZ = -13.2;
+    [-2.0, -0.8, 0.8, 2.0].forEach((dx) => {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.8, 0.55), bridgeStone);
+      col.position.set(ruinX + dx, ruinY + 1.4, ruinZ); col.castShadow = true; s.add(col);
     });
-    [1.4, 6.2].forEach((bx) => {
-      const pier = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.4, 2.3), bridgeStone);
-      pier.position.set(bx, -0.15, 2.2); pier.castShadow = true; s.add(pier);
+    const rArch = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.28, 6, 10, Math.PI), bridgeStone);
+    rArch.position.set(ruinX, ruinY + 2.7, ruinZ); s.add(rArch);
+    const rTop = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.45, 0.7), bridgeStone);
+    rTop.position.set(ruinX, ruinY + 2.75, ruinZ); s.add(rTop);
+
+    // 3. 真正向上隆起的 3D 弧形石拱桥（正中下方，桥洞清晰可见！）
+    const archPts = [-2.1, -1.4, -0.7, 0.0, 0.7, 1.4, 2.1];
+    archPts.forEach((ax) => {
+      const h = Math.cos((ax / 2.2) * (Math.PI / 2)) * 0.95;
+      const seg = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.36, 2.5), bridgeStone);
+      seg.position.set(2.3 + ax, 0.28 + h, 3.3);
+      seg.castShadow = true; seg.receiveShadow = true; s.add(seg);
+      [-1.15, 1.15].forEach((dz) => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.55, 0.24), bridgeStone);
+        rail.position.set(2.3 + ax, 0.68 + h, 3.3 + dz); rail.castShadow = true; s.add(rail);
+      });
     });
+    // 桥洞阴影弧（凸显拱桥镂空感）
+    const archVoid = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.15, 1.15, 2.2, 12, 1, false, 0, Math.PI),
+      new THREE.MeshBasicMaterial({ color: 0x0d2130 })
+    );
+    archVoid.rotation.x = Math.PI / 2; archVoid.rotation.z = Math.PI;
+    archVoid.position.set(2.3, 0.06, 3.3); s.add(archVoid);
 
-    // ====== 3D 红瓦酒馆（Inn）+ 果蔬摊 + 菜地栅栏 ======
-    const innBase = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.9, 3.6), timberWallMat('#dfd1b8', '#61412b', '#ffd67a'));
-    innBase.position.set(-4.2, 1.45, -2.5); innBase.castShadow = true; innBase.receiveShadow = true; s.add(innBase);
-    const innRoof = new THREE.Mesh(new THREE.ConeGeometry(3.75, 2.1, 4), roofMat('#a84234', '#752920', '#cc6250', 2));
-    innRoof.rotation.y = Math.PI / 4; innRoof.position.set(-4.2, 3.95, -2.5); innRoof.castShadow = true; s.add(innRoof);
-    const innDoor = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.45, 0.14), stoneMat('#4a2f20', '#2e1c13', '#6b4732', 1));
-    innDoor.position.set(-4.2, 0.72, -0.68); s.add(innDoor);
-    // 酒馆门顶红色鹿头招牌 + 花箱
-    const innSign = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 0.16), new THREE.MeshStandardMaterial({ color: 0x8f2929 }));
-    innSign.position.set(-4.2, 2.48, -0.62); s.add(innSign);
-    const deerEmblem = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.2), new THREE.MeshBasicMaterial({ color: 0xf5e5c4 }));
-    deerEmblem.position.set(-4.2, 2.48, -0.62); s.add(deerEmblem);
-
-    // 石拱桥边蓝底白树旗帜 + 溪流睡莲 + 菜地稻草人 + 彩色像素花丛
-    const bannerPole = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.1, 0.14), stoneMat('#5c3e26', '#3d2817', '#7d5636', 1));
-    bannerPole.position.set(1.15, 1.05, 3.55); s.add(bannerPole);
-    const bannerCloth = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.15, 0.65), new THREE.MeshStandardMaterial({ color: 0x2a4f8a }));
-    bannerCloth.position.set(1.15, 1.45, 3.9); s.add(bannerCloth);
-
-    const lotusMat = new THREE.MeshStandardMaterial({ color: 0x469c4c });
-    const lotusFlw = new THREE.MeshBasicMaterial({ color: 0xf59ab8 });
-    [[3.2, -0.4, 4.6], [4.5, -0.4, 5.2], [3.6, -0.4, -4.5]].forEach(([lx, ly, lz]) => {
-      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.08, 0.65), lotusMat);
-      pad.position.set(lx, ly, lz); s.add(pad);
-      const fl = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.18, 0.22), lotusFlw);
-      fl.position.set(lx, ly + 0.12, lz); s.add(fl);
+    // 4. 精雕红瓦酒馆（左上方：双坡红瓦 + 三角木梁山墙 + 拱形红毯门 + 鹿头牌 + 旅店挂牌 + 左附楼果蔬摊）
+    const innX = -4.2, innZ = -2.4;
+    const innWall = new THREE.Mesh(new THREE.BoxGeometry(4.8, 3.2, 3.8), timberWallMat('#e6d9c2', '#5c3c26', '#ffd675'));
+    innWall.position.set(innX, 1.6, innZ); innWall.castShadow = true; innWall.receiveShadow = true; s.add(innWall);
+    // 双坡陡峭红瓦屋顶（严丝合缝 + 屋脊红梁 + 精确三角形木梁山墙，零穿模）
+    const roofSlopeL = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.28, 4.5), redRoof);
+    roofSlopeL.position.set(innX - 1.32, 4.18, innZ); roofSlopeL.rotation.z = 0.65; roofSlopeL.castShadow = true; s.add(roofSlopeL);
+    const roofSlopeR = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.28, 4.5), redRoof);
+    roofSlopeR.position.set(innX + 1.32, 4.18, innZ); roofSlopeR.rotation.z = -0.65; roofSlopeR.castShadow = true; s.add(roofSlopeR);
+    const ridgeBeam = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 4.65), redRoof);
+    ridgeBeam.position.set(innX, 5.18, innZ); ridgeBeam.castShadow = true; s.add(ridgeBeam);
+    // 精确三角形山墙（完全嵌在双坡屋顶之下）
+    const triShape = new THREE.Shape();
+    triShape.moveTo(-2.35, 0); triShape.lineTo(2.35, 0); triShape.lineTo(0, 1.88); triShape.closePath();
+    const gableMesh = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(triShape, { depth: 3.7, bevelEnabled: false }),
+      timberWallMat('#e8dcc6', '#5c3c26', null)
+    );
+    gableMesh.position.set(innX, 3.18, innZ - 1.85);
+    s.add(gableMesh);
+    // 阁楼暖光小窗
+    const atticWin = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.72, 0.16), new THREE.MeshBasicMaterial({ color: 0xffd875 }));
+    atticWin.position.set(innX, 3.92, innZ + 1.88); s.add(atticWin);
+    // 石砌拱门深洞 + 门口红地毯
+    const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.85, 0.35), bridgeStone);
+    doorFrame.position.set(innX, 0.92, innZ + 1.9); s.add(doorFrame);
+    const doorVoid = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.55, 0.4), new THREE.MeshBasicMaterial({ color: 0x26160c }));
+    doorVoid.position.set(innX, 0.78, innZ + 1.92); s.add(doorVoid);
+    const redRug = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.06, 1.15), new THREE.MeshStandardMaterial({ color: 0xa62c2c }));
+    redRug.position.set(innX, 0.06, innZ + 2.65); s.add(redRug);
+    // 红色鹿头木招牌 + 右侧旅店挂牌
+    const deerSign = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.95, 0.16), new THREE.MeshStandardMaterial({ color: 0x8f2828 }));
+    deerSign.position.set(innX, 2.55, innZ + 2.02); s.add(deerSign);
+    const deerAntler = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.48, 0.2), new THREE.MeshBasicMaterial({ color: 0xf7e8c8 }));
+    deerAntler.position.set(innX, 2.55, innZ + 2.04); s.add(deerAntler);
+    const bedSign = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.72, 0.14), darkWood);
+    bedSign.position.set(innX + 2.4, 2.6, innZ + 1.9); s.add(bedSign);
+    // 门前暖灯 + 紫花花箱
+    [-1.15, 1.15].forEach((dx) => {
+      const lmp = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.32), new THREE.MeshBasicMaterial({ color: 0xffe082 }));
+      lmp.position.set(innX + dx, 1.9, innZ + 2.1); s.add(lmp);
+      const boxP = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.45, 0.55), darkWood);
+      boxP.position.set(innX + dx * 1.4, 0.25, innZ + 2.25); s.add(boxP);
+      const flw = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.35, 0.45), new THREE.MeshStandardMaterial({ color: 0x9966d9 }));
+      flw.position.set(innX + dx * 1.4, 0.6, innZ + 2.25); s.add(flw);
     });
+    const innLight = new THREE.PointLight(0xffb44d, 2.0, 9, 1.5);
+    innLight.position.set(innX, 2.0, innZ + 2.6); s.add(innLight);
 
-    // 菜地稻草人
-    const scPole = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.5, 0.14), stoneMat('#6b482c', '#4a311d', '#8c613e', 1));
-    scPole.position.set(-6.4, 0.8, 3.6); s.add(scPole);
-    const scArms = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, 0.14), stoneMat('#6b482c', '#4a311d', '#8c613e', 1));
-    scArms.position.set(-6.4, 1.15, 3.6); s.add(scArms);
-    const scHat = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.35, 4), new THREE.MeshStandardMaterial({ color: 0xd9a84e }));
-    scHat.position.set(-6.4, 1.65, 3.6); s.add(scHat);
-
-    // 草地彩色花丛点缀
-    const flowerCols = [0xeb5e78, 0xffd952, 0xa875eb, 0xffffff];
-    [[-2.2, 3.2], [-1.8, -1.8], [0.8, -2.5], [1.6, -0.8], [-5.4, 1.8], [7.2, 2.6]].forEach(([fx, fz], i) => {
-      const fl = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.32), new THREE.MeshBasicMaterial({ color: flowerCols[i % 4] }));
-      fl.position.set(fx, 0.18, fz); s.add(fl);
-    });
-
-    // 门廊双暖灯
-    [-5.0, -3.4].forEach((lx) => {
-      const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, 0.28), new THREE.MeshBasicMaterial({ color: 0xffdf85 }));
-      lamp.position.set(lx, 1.65, -0.58); s.add(lamp);
-    });
-    const innLight = new THREE.PointLight(0xffb44d, 1.8, 8, 1.5);
-    innLight.position.set(-4.2, 1.8, -0.2); s.add(innLight);
-
-    // 红白条纹遮阳篷果蔬摊
+    // 左侧二楼附楼 + 红白条纹果蔬摊（苹果/蓝莓箱 + 木桶）
+    const annex = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.5, 2.8), timberWallMat('#dfd1b8', '#5c3c26', '#ffd675'));
+    annex.position.set(-7.6, 1.25, -1.6); annex.castShadow = true; s.add(annex);
     const awning = new THREE.Mesh(
-      new THREE.BoxGeometry(2.1, 0.24, 1.3),
+      new THREE.BoxGeometry(2.8, 0.24, 1.65),
       new THREE.MeshStandardMaterial({
         map: makePxTex(16, (ctx) => {
-          for (let x = 0; x < 16; x += 4) {
-            ctx.fillStyle = (x % 8 === 0) ? '#c93e36' : '#f5ece0';
-            ctx.fillRect(x, 0, 4, 16);
-          }
-        }, 1, 1),
+          for (let x = 0; x < 16; x += 4) { ctx.fillStyle = (x % 8 === 0) ? '#cc3b33' : '#f7efe3'; ctx.fillRect(x, 0, 4, 16); }
+        }, 2, 1),
         roughness: 0.85
       })
     );
-    awning.position.set(-7.1, 1.55, 0.2); awning.rotation.x = 0.25; awning.castShadow = true; s.add(awning);
-    const stall = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.9, 1.0), stoneMat('#7d5536', '#543722', '#9c6e49', 1));
-    stall.position.set(-7.1, 0.45, 0.2); stall.castShadow = true; s.add(stall);
+    awning.position.set(-7.3, 1.75, 0.2); awning.rotation.x = 0.28; awning.castShadow = true; s.add(awning);
+    const stallDesk = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.85, 1.0), darkWood);
+    stallDesk.position.set(-7.3, 0.42, 0.45); stallDesk.castShadow = true; s.add(stallDesk);
+    const redFruit = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.32, 0.6), new THREE.MeshStandardMaterial({ color: 0xd93832 }));
+    redFruit.position.set(-6.7, 0.96, 0.55); s.add(redFruit);
+    const blueFruit = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.32, 0.6), new THREE.MeshStandardMaterial({ color: 0x3b68c4 }));
+    blueFruit.position.set(-7.8, 0.96, 0.55); s.add(blueFruit);
 
-    // 菜地与像素卷心菜
-    const garden = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.14, 2.8), stoneMat('#61442e', '#473120', '#7a583d', 2));
-    garden.position.set(-6.4, 0.07, 3.6); s.add(garden);
-    const cabMat = new THREE.MeshStandardMaterial({ color: 0x62ab4b, roughness: 0.9 });
-    for (let gx = 0; gx < 3; gx++) for (let gz = 0; gz < 2; gz++) {
-      const cab = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.36, 0.48), cabMat);
-      cab.position.set(-7.3 + gx * 0.9, 0.3, 3.0 + gz * 1.1); cab.castShadow = true; s.add(cab);
-    }
+    // 5. 敞开式木柱水车铁匠铺（右侧：灰瓦双坡顶 + 蓝底双锤旗 + 铁砧 + 旺火炉膛 + 大水车）
+    const smX = 5.4, smZ = -1.2;
+    const smBack = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.4, 2.2), stoneMat('#6b6a72', '#4a4952', '#8e8d96', 2));
+    smBack.position.set(smX, 1.2, smZ - 0.8); smBack.castShadow = true; s.add(smBack);
+    const smRoofL = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.26, 4.2), grayRoof);
+    smRoofL.position.set(smX - 1.1, 3.0, smZ); smRoofL.rotation.z = 0.52; smRoofL.castShadow = true; s.add(smRoofL);
+    const smRoofR = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.26, 4.2), grayRoof);
+    smRoofR.position.set(smX + 1.1, 3.0, smZ); smRoofR.rotation.z = -0.52; smRoofR.castShadow = true; s.add(smRoofR);
+    const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.8, 0.95), bridgeStone);
+    chimney.position.set(smX + 1.1, 3.4, smZ - 1.2); chimney.castShadow = true; s.add(chimney);
+    // 敞开前木柱 + 蓝底交叉双锤牌
+    [-1.7, 1.7].forEach((dx) => {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.4, 0.24), darkWood);
+      col.position.set(smX + dx, 1.2, smZ + 1.3); s.add(col);
+    });
+    const hammerBanner = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 0.14), new THREE.MeshStandardMaterial({ color: 0x2a4f8a }));
+    hammerBanner.position.set(smX - 1.1, 2.35, smZ + 1.4); s.add(hammerBanner);
+    // 旺火炉膛 + 3D 铁砧
+    const forgeGlow = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.95, 0.35), new THREE.MeshBasicMaterial({ color: 0xffa836 }));
+    forgeGlow.position.set(smX + 0.95, 0.85, smZ + 0.45); s.add(forgeGlow);
+    const forgeLight = new THREE.PointLight(0xff7f24, 3.2, 10, 1.4);
+    forgeLight.position.set(smX + 0.9, 1.3, smZ + 1.2); forgeLight.castShadow = true; s.add(forgeLight);
+    const anvil = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.55, 0.45), stoneMat('#3d424d', '#24272e', '#656c7a', 1));
+    anvil.position.set(smX - 0.8, 0.38, smZ + 0.85); anvil.castShadow = true; s.add(anvil);
 
-    // ====== 3D 水车铁匠铺（Smithy）+ 旋转木制水车 + 发光锻造炉 ======
-    const smithy = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.3, 3.2), stoneMat('#6b6a72', '#4a4952', '#8e8d96', 2));
-    smithy.position.set(7.4, 1.15, -1.6); smithy.castShadow = true; smithy.receiveShadow = true; s.add(smithy);
-    const smithyRoof = new THREE.Mesh(new THREE.ConeGeometry(3.1, 1.65, 4), roofMat('#545a6b', '#383d4a', '#70778c', 2));
-    smithyRoof.rotation.y = Math.PI / 4; smithyRoof.position.set(7.4, 3.12, -1.6); smithyRoof.castShadow = true; s.add(smithyRoof);
-    const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.75, 2.4, 0.75), bridgeStone);
-    chimney.position.set(8.4, 3.2, -2.3); chimney.castShadow = true; s.add(chimney);
-
-    // 发光锻造炉口 + 动态暖光 + 火星粒子
-    const forgeGlow = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.75, 0.2), new THREE.MeshBasicMaterial({ color: 0xffa638 }));
-    forgeGlow.position.set(7.4, 0.75, 0.05); s.add(forgeGlow);
-    const forgeLight = new THREE.PointLight(0xff7f24, 3.0, 9.5, 1.4);
-    forgeLight.position.set(7.4, 1.1, 0.8); forgeLight.castShadow = true; s.add(forgeLight);
-
-    // 真 3D 旋转木制水车（挂在铁匠铺西侧河道上）
+    // 大型辐射木制水车（泡在铁匠铺右侧瀑布溪流中）
     const wheelGroup = new THREE.Group();
-    wheelGroup.position.set(5.35, 0.75, -1.4);
-    const woodM = stoneMat('#6e4a2e', '#4a301d', '#8c613e', 1);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.14, 6, 12), woodM);
+    wheelGroup.position.set(smX + 2.35, 1.05, smZ + 0.65);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(1.38, 0.16, 6, 14), darkWood);
     rim.rotation.y = Math.PI / 2; wheelGroup.add(rim);
     for (let i = 0; i < 6; i++) {
-      const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.28, 2.4, 0.16), woodM);
-      spoke.rotation.x = (i * Math.PI) / 6;
-      wheelGroup.add(spoke);
+      const spk = new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.8, 0.18), darkWood);
+      spk.rotation.x = (i * Math.PI) / 6; wheelGroup.add(spk);
     }
     s.add(wheelGroup);
 
     const sparks = [];
-    const spMat = new THREE.MeshBasicMaterial({ color: 0xffdc70 });
+    const spMat = new THREE.MeshBasicMaterial({ color: 0xffe070 });
     for (let i = 0; i < 14; i++) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.12), spMat);
-      m.userData = { x: 7.1 + (i % 4) * 0.22, z: 0.4 + (i % 3) * 0.15, phase: i * 0.37 };
+      m.userData = { x: smX + 0.6 + (i % 4) * 0.24, z: smZ + 0.7 + (i % 3) * 0.15, phase: i * 0.37 };
       s.add(m); sparks.push(m);
     }
 
-    // 古道路标与远处山坡石拱遗迹
-    const signPost = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.0, 0.2), woodM);
-    signPost.position.set(0.9, 1.0, -4.4); signPost.castShadow = true; s.add(signPost);
-    const signBoard = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.45, 0.14), woodM);
-    signBoard.position.set(1.4, 1.65, -4.4); signBoard.castShadow = true; s.add(signBoard);
-
-    // 远处 3D 遗迹石拱
-    [-1.2, 1.2].forEach((dx) => {
-      const col = new THREE.Mesh(new THREE.BoxGeometry(0.7, 3.2, 0.7), bridgeStone);
-      col.position.set(1.4 + dx, 1.6, -7.2); col.castShadow = true; s.add(col);
+    // 6. 左下角木栅栏菜地（金黄麦穗 + 6颗翠绿卷心菜 + 稻草人）
+    const fenceBars = [
+      [-6.5, 0.45, 2.0, 5.2, 0.14, 0.14],
+      [-6.5, 0.45, 5.2, 5.2, 0.14, 0.14],
+      [-4.0, 0.45, 3.6, 0.14, 0.14, 3.2]
+    ];
+    fenceBars.forEach(([fx, fy, fz, fw, fh, fd]) => {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(fw, fh, fd), darkWood);
+      b.position.set(fx, fy, fz); b.castShadow = true; s.add(b);
     });
-    const lintel = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.65, 0.8), bridgeStone);
-    lintel.position.set(1.4, 3.4, -7.2); lintel.castShadow = true; s.add(lintel);
+    const soilBed = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.12, 2.8), stoneMat('#61442e', '#473120', '#7a583d', 2));
+    soilBed.position.set(-6.5, 0.06, 3.6); s.add(soilBed);
+    // 金黄麦穗（左侧）+ 翠绿卷心菜（右侧）
+    const wheatM = new THREE.MeshStandardMaterial({ color: 0xe3b842, roughness: 0.9 });
+    for (let wi = 0; wi < 4; wi++) {
+      const wh = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.85, 0.55), wheatM);
+      wh.position.set(-8.1 + (wi % 2) * 0.75, 0.48, 3.0 + Math.floor(wi / 2) * 1.1); s.add(wh);
+    }
+    const cabM = new THREE.MeshStandardMaterial({ color: 0x62b548, roughness: 0.9 });
+    for (let gx = 0; gx < 3; gx++) for (let gz = 0; gz < 2; gz++) {
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 0.55), cabM);
+      cab.position.set(-6.3 + gx * 0.82, 0.28, 3.0 + gz * 1.1); cab.castShadow = true; s.add(cab);
+    }
+    // 稻草人（草帽+红领巾）
+    const scPole = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.65, 0.14), darkWood);
+    scPole.position.set(-7.1, 0.88, 2.7); s.add(scPole);
+    const scArm = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.16, 0.16), darkWood);
+    scArm.position.set(-7.1, 1.25, 2.7); s.add(scArm);
+    const scScarf = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.25, 0.45), new THREE.MeshStandardMaterial({ color: 0xcc3434 }));
+    scScarf.position.set(-7.1, 1.38, 2.7); s.add(scScarf);
+    const scHat = new THREE.Mesh(new THREE.ConeGeometry(0.52, 0.38, 4), new THREE.MeshStandardMaterial({ color: 0xe3b44f }));
+    scHat.position.set(-7.1, 1.78, 2.7); s.add(scHat);
 
-    // 村落周围 3D 像素树丛
-    addPixelTree(s, -1.6, 0, -5.8, '#36693a', '#4d874e', 1.35);
-    addPixelTree(s, -7.8, 0, -3.5, '#3b733d', '#549452', 1.15);
-    addPixelTree(s, 8.6, 0, 3.8, '#2f5e35', '#467d4a', 1.05);
-    addPixelTree(s, -3.8, 0, 5.2, '#42783e', '#5fa156', 0.95);
+    // 7. 蓝底白树旗帜 + 三向木路标 + 溪流睡莲 + 彩色花丛
+    [[-3.6, 2.0], [0.5, 3.6]].forEach(([bx, bz]) => {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.1, 0.14), darkWood);
+      p.position.set(bx, 1.05, bz); s.add(p);
+      const cl = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.15, 0.62), new THREE.MeshStandardMaterial({ color: 0x294d8c }));
+      cl.position.set(bx, 1.45, bz + 0.32); s.add(cl);
+    });
+    const signPost = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.3, 0.22), darkWood);
+    signPost.position.set(1.25, 1.15, -3.2); signPost.castShadow = true; s.add(signPost);
+    [1.95, 1.5, 1.05].forEach((sy, i) => {
+      const sb = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.34, 0.12), darkWood);
+      sb.position.set(1.75 - (i === 2 ? 0.65 : 0), sy, -3.2); s.add(sb);
+    });
+    const lotusM = new THREE.MeshStandardMaterial({ color: 0x48a34e });
+    const lotusF = new THREE.MeshBasicMaterial({ color: 0xf79ec0 });
+    [[2.4, 0.08, 5.4], [5.8, 0.08, 4.4], [6.8, 0.08, 3.6]].forEach(([lx, ly, lz]) => {
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.08, 0.65), lotusM);
+      pad.position.set(lx, ly, lz); s.add(pad);
+      const fl = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.18, 0.22), lotusF);
+      fl.position.set(lx, ly + 0.12, lz); s.add(fl);
+    });
+    const flowerCols = [0xeb5e78, 0xffdf59, 0xa875eb, 0xffffff];
+    [[-1.8, 2.8], [-1.2, -2.5], [0.2, -3.5], [0.8, 1.2], [-4.6, 1.4], [3.6, -2.2]].forEach(([fx, fz], i) => {
+      const fl = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.32), new THREE.MeshBasicMaterial({ color: flowerCols[i % 4] }));
+      fl.position.set(fx, 0.18, fz); s.add(fl);
+    });
 
-    // 32x44 原图专属像素人物：Arlen + Elda + Garrick + 橘白小猫 + 浮动气泡
-    const hero = PC.createThreePixelActor(THREE, 'arlen', 1.85);
+    // 8. 千年古橡树（酒馆右侧正中后方）与四周浓密 3D 森林树冠
+    addPixelTree(s, -0.5, 0, -5.8, '#2d6630', '#4d9444', 2.25);
+    addPixelTree(s, -9.8, 0, -2.2, '#2d6330', '#488a42', 1.75);
+    addPixelTree(s, -8.5, 0, -6.5, '#28592b', '#3f7d3b', 1.9);
+    addPixelTree(s, -4.5, 0.8, -8.8, '#2b5e2e', '#458240', 2.0);
+    addPixelTree(s, 3.5, 1.0, -9.2, '#306632', '#4b8c44', 1.85);
+    addPixelTree(s, 10.2, 0.4, -5.5, '#2a5c2e', '#43803e', 1.95);
+    addPixelTree(s, 11.2, 0, 2.6, '#2d6330', '#478742', 1.6);
+
+    // 9. 全阵容 48x48 原图人物与生态精灵！
+    const hero = PC.createThreePixelActor(THREE, 'arlen', 1.75);
     s.add(hero.sprite);
-    const elda = PC.createThreePixelActor(THREE, 'elda', 1.78);
-    elda.sprite.position.set(-4.2, 0.9, -0.1); s.add(elda.sprite);
-    const smith = PC.createThreePixelActor(THREE, 'garrick', 1.9);
-    smith.sprite.position.set(6.5, 0.95, 0.4); s.add(smith.sprite);
-    const cat = PC.createThreePixelActor(THREE, 'cat', 1.05);
-    cat.sprite.position.set(-1.9, 0.52, 1.5); s.add(cat.sprite);
+    const elda = PC.createThreePixelActor(THREE, 'elda', 1.65);
+    elda.sprite.position.set(innX, 0.85, innZ + 2.55); s.add(elda.sprite);
+    const smith = PC.createThreePixelActor(THREE, 'garrick', 1.82);
+    smith.sprite.position.set(smX + 0.1, 0.9, smZ + 1.55); s.add(smith.sprite);
+    const vendor = PC.createThreePixelActor(THREE, 'vendor', 1.6);
+    vendor.sprite.position.set(-7.3, 0.85, -0.15); s.add(vendor.sprite);
+    const boy = PC.createThreePixelActor(THREE, 'boy', 1.38);
+    boy.sprite.position.set(-2.6, 0.68, 1.35); s.add(boy.sprite);
+    const cat = PC.createThreePixelActor(THREE, 'cat', 1.02);
+    cat.sprite.position.set(-1.6, 0.5, 1.75); s.add(cat.sprite);
+    const chicken = PC.createThreePixelActor(THREE, 'chicken', 0.95);
+    chicken.sprite.position.set(-4.6, 0.46, 4.1); s.add(chicken.sprite);
+    const chick1 = PC.createThreePixelActor(THREE, 'chick', 0.62);
+    chick1.sprite.position.set(-3.9, 0.32, 4.35); s.add(chick1.sprite);
 
-    const npcCoords = { elda: [-4.2, 0, -0.1], smith: [6.5, 0, 0.4], signpost: [0.9, 0, -4.4] };
+    const npcCoords = { elda: [innX, 0, innZ + 2.55], smith: [smX + 0.1, 0, smZ + 1.55], signpost: [1.25, 0, -3.2] };
     const bubbles = CFG.modes.rpg.hotspots.map((hs) => {
       const [bx, by, bz] = npcCoords[hs.id];
-      const sp = makeBubbleSprite(hs.bubble, hs.bubble === '!' ? '#c9382c' : '#1b7a94');
-      sp.position.set(bx, by + 2.25, bz);
-      sp.userData = { baseY: by + 2.25, id: hs.id };
+      const sp = makeBubbleSprite(hs.bubble, hs.bubble === '!' ? '#c9382c' : '#241b18');
+      sp.position.set(bx, by + 2.15, bz);
+      sp.userData = { baseY: by + 2.15, id: hs.id };
       s.add(sp);
       return sp;
     });
@@ -413,16 +520,17 @@
       scene: s,
       npcCoords,
       update(steppedT, dt, frameCount) {
-        wheelGroup.rotation.x = -steppedT * 1.4;
-        waterTex.offset.y = (steppedT * 0.25) % 1;
-        forgeLight.intensity = 2.6 + Math.sin(steppedT * 7.5) * 0.5;
+        wheelGroup.rotation.x = -steppedT * 1.45;
+        waterTex.offset.y = (steppedT * 0.28) % 1;
+        fallTex.offset.y = (steppedT * 0.75) % 1;
+        forgeLight.intensity = 2.8 + Math.sin(steppedT * 7.5) * 0.55;
         sparks.forEach((sp) => {
           const frac = (steppedT * 0.9 + sp.userData.phase) % 1;
           sp.position.set(sp.userData.x + Math.sin(steppedT * 4 + sp.userData.phase) * 0.14, 0.8 + frac * 1.8, sp.userData.z);
         });
-        bubbles.forEach((b, i) => { b.position.y = b.userData.baseY + Math.sin(steppedT * 4.0 + i) * 0.14; });
+        bubbles.forEach((b, i) => { b.position.y = b.userData.baseY + Math.sin(steppedT * 4.0 + i) * 0.12; });
 
-        // WASD 真 3D 村道与石桥漫游
+        // WASD 真 3D 村道与弧形石桥漫游（走上石桥自动随弧拱抬升！）
         let moving = false;
         const spd = 3.6 * dt;
         if (state.keys.left)  { state.rpg.heroX = Math.max(-7.5, state.rpg.heroX - spd); state.rpg.facing = -1; moving = true; }
@@ -430,15 +538,21 @@
         if (state.keys.up)    { state.rpg.heroZ = Math.max(-5.2, state.rpg.heroZ - spd); moving = true; }
         if (state.keys.down)  { state.rpg.heroZ = Math.min(5.2,  state.rpg.heroZ + spd); moving = true; }
 
-        const onBridge = (state.rpg.heroX > 1.2 && state.rpg.heroX < 6.4 && Math.abs(state.rpg.heroZ - 2.2) < 1.5);
-        const hy = onBridge ? 0.62 : 0.06;
-        hero.sprite.position.set(state.rpg.heroX, hy + 0.92, state.rpg.heroZ);
+        let hy = 0.08;
+        if (state.rpg.heroX > 0.1 && state.rpg.heroX < 4.5 && Math.abs(state.rpg.heroZ - 3.3) < 1.5) {
+          const ax = state.rpg.heroX - 2.3;
+          hy = 0.46 + Math.max(0, Math.cos((ax / 2.2) * (Math.PI / 2)) * 0.95);
+        }
+        hero.sprite.position.set(state.rpg.heroX, hy + 0.86, state.rpg.heroZ);
         hero.setFrame(moving ? 'walk' : 'idle', frameCount, state.rpg.facing);
         elda.setFrame('idle', frameCount + 1, 1);
         smith.setFrame('idle', frameCount + 2, -1);
-        cat.setFrame('idle', frameCount, 1);
+        vendor.setFrame('idle', frameCount, 1);
+        boy.setFrame('idle', frameCount + 1, 1);
+        cat.setFrame('idle', frameCount, -1);
+        chicken.setFrame('idle', frameCount + 2, 1);
+        chick1.setFrame('idle', frameCount, -1);
 
-        // 同步右上角小地图箭头
         const mx = 50 + (state.rpg.heroX / 8.5) * 38;
         const my = 38 + (state.rpg.heroZ / 6.5) * 26;
         const mpEl = document.getElementById('rpg-map-player');
@@ -847,13 +961,13 @@
     document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === viewKey));
   }
 
-  function selectRpgNpc(npcId) {
+  function selectRpgNpc(npcId, moveHero = true) {
     const hs = CFG.modes.rpg.hotspots.find((h) => h.id === npcId) || CFG.modes.rpg.hotspots[0];
     state.rpg.activeNpcId = hs.id;
-    if (activeRig && activeRig.npcCoords && activeRig.npcCoords[hs.id]) {
+    if (moveHero && activeRig && activeRig.npcCoords && activeRig.npcCoords[hs.id]) {
       const [nx, , nz] = activeRig.npcCoords[hs.id];
-      state.rpg.heroX = nx + (nx < 0 ? 1.5 : -1.5);
-      state.rpg.heroZ = nz + 0.8;
+      state.rpg.heroX = nx + (nx < 0 ? 1.8 : -1.8);
+      state.rpg.heroZ = nz + 0.6;
       state.rpg.facing = nx < state.rpg.heroX ? -1 : 1;
     }
 
@@ -914,7 +1028,10 @@
     scene = activeRig.scene;
 
     setViewPreset(modeId === 'platform' ? 'ground' : state.viewKey, true);
-    if (modeId === 'rpg') selectRpgNpc(state.rpg.activeNpcId);
+    if (modeId === 'rpg') {
+      state.rpg.heroX = 0.25; state.rpg.heroZ = 0.75; state.rpg.facing = 1;
+      selectRpgNpc(state.rpg.activeNpcId, false);
+    }
     if (modeId === 'openworld') {
       const bar = document.getElementById('ow-landmarks-bar');
       bar.innerHTML = CFG.modes.openworld.landmarks

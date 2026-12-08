@@ -8,37 +8,25 @@ const SPACES = [
   {
     id: 'default',
     seal: '展',
-    title: '空间课件 · 综合展厅',
-    shortTitle: '空间课件',
+    title: '三维空间展厅（四面板总览）',
+    shortTitle: '三维空间展厅',
     subtitle: '幻境肖像 · 动效 · 全息屏 · 力学立体书',
     tag: '四面板展厅',
     accent: '#9e2a22',
     accentSoft: 'rgba(158, 42, 34, 0.10)',
-    thumb: './docs/images/spatial-template/01-overview.webp',
+    thumb: '../../shared/thumbnails/spatial-hall.jpg',
     getConfig: () => global.SPATIAL_COURSEWARE_CONFIG
-  },
-  {
-    id: 'liberation-war',
-    seal: '战',
-    title: '解放战争 · 1945—1948',
-    shortTitle: '解放战争 · 1945—1948',
-    subtitle: '完整中国 3D 拼图沙盘 · 16 节点推演',
-    tag: '3D 历史地图',
-    accent: '#9e2a22',
-    accentSoft: 'rgba(158, 42, 34, 0.10)',
-    thumb: '../map-sandbox/instances/liberation-war/assets/maps/east_asia_base.webp',
-    getConfig: () => global.LIBERATION_WAR_COURSEWARE_CONFIG
   },
   {
     id: 'panel-network',
     seal: '网',
-    title: '面板连线 · 控制模板',
+    title: '三维面板连线控制模板',
     shortTitle: '面板连线模板',
-    subtitle: '8 组织模型 · 7 类语义连线 · 4 父子联动 · 5 经典图形',
+    subtitle: '8 组织模型 · 5 套连线风格 · 4 父子联动 · 5 经典图形',
     tag: '多模型连线',
     accent: '#1d7a6e',
     accentSoft: 'rgba(29, 122, 110, 0.12)',
-    thumb: './docs/images/spatial-template/09-composition-flow.webp',
+    thumb: '../../shared/thumbnails/panel-network.jpg',
     getConfig: () => global.PANEL_NETWORK_COURSEWARE_CONFIG
   }
 ];
@@ -247,27 +235,43 @@ function mountSpaceRail() {
       const portalList = document.createElement('div');
       portalList.className = 'space-portal-grid';
       const portals = [
-        { id: 'popup-book', seal: '书', title: '翻页立体书', desc: '力学 7 折 · 多实例', params: { instance: 'mechanics' } },
-        { id: 'map-sandbox', seal: '图', title: '地图沙盘模板', desc: '解放战争 3D · 张骞西域 2D', params: { instance: 'liberation-war' } },
-        { id: 'isometric-scroll', seal: '卷', title: '古建等轴长卷', desc: '宣平门 · 官署礼仪', params: { instance: 'song-city' } },
-        { id: 'papercraft-diorama', seal: '纸', title: '立体纸艺箱', desc: '折页纸艺 · 移轴微距', params: {} }
+        { id: 'popup-book', seal: '书', title: '三维翻页立体书', desc: '力学 7 折 · 多实例', thumb: '../../shared/thumbnails/popup-book.jpg', params: { instance: 'mechanics' } },
+        { id: 'map-sandbox', seal: '图', title: '三维地图推演沙盘', desc: '解放战争 3D · 张骞西域 2D', thumb: '../../shared/thumbnails/map-sandbox.jpg', params: { instance: 'liberation-war' } },
+        { id: 'isometric-scroll', seal: '卷', title: '等轴测古建长卷', desc: '宣平门 · 官署礼仪', thumb: '../../shared/thumbnails/isometric-scroll.jpg', params: { instance: 'song-city' } },
+        { id: 'papercraft-diorama', seal: '纸', title: '立体纸艺微缩箱', desc: '折页纸艺 · 移轴微距', thumb: '../../shared/thumbnails/papercraft-diorama.jpg', params: {} }
       ];
       portals.forEach(p => {
         const pBtn = document.createElement('button');
         pBtn.type = 'button';
         pBtn.className = 'space-portal-chip';
         pBtn.dataset.portalTarget = p.id;
-        pBtn.innerHTML = `<span class="space-menu-seal">${p.seal}</span><span class="space-portal-copy"><strong>${p.title}</strong><small>${p.desc}</small></span>`;
+        pBtn.innerHTML = `
+          <span class="space-portal-thumb"><img src="${p.thumb}" alt="${p.title}预览" loading="lazy"/></span>
+          <span class="space-portal-meta">
+            <span class="space-menu-seal">${p.seal}</span>
+            <span class="space-portal-copy"><strong>${p.title}</strong><small>${p.desc}</small></span>
+          </span>
+        `;
         pBtn.addEventListener('click', () => {
           closeMenu();
           global.COURSEWARE_PORTAL.openTemplatePortal(p.id, {
             params: p.params,
-            returnLabel: '返回连线画布'
+            returnLabel: '返回空间画布'
           });
         });
         portalList.appendChild(pBtn);
       });
       menu.appendChild(portalList);
+
+      const hubBtn = document.createElement('button');
+      hubBtn.type = 'button';
+      hubBtn.className = 'space-portal-hub-btn';
+      hubBtn.textContent = '查看全部 8 大课件模板 · 打开统一总入口 →';
+      hubBtn.addEventListener('click', () => {
+        closeMenu();
+        global.COURSEWARE_PORTAL.openHub();
+      });
+      menu.appendChild(hubBtn);
     }
   }
 

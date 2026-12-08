@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三维翻页立体书 · Popup Book Courseware</title>
+<link rel="stylesheet" href="../../shared/curatorial-shell.css">
+</head>
+<body>
+<div id="stage" class="cur-stage" aria-label="三维翻页立体书画布"></div>
+
+<header class="cur-topbar">
+  <div class="cur-plaque" id="topLeftPlaque">
+    <div class="cur-brand">
+      <span class="cur-seal">书</span>
+      <span class="cur-title">三维翻页立体书</span>
+    </div>
+  </div>
+
+  <div class="cur-plaque" role="group" aria-label="视角切换">
+    <button type="button" class="cur-btn outline" id="btnOverview" aria-keyshortcuts="0">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square"><circle cx="8" cy="8" r="5.2"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2"/></svg>
+      <span>回到总览</span>
+    </button>
+    <button type="button" class="cur-btn" data-view="bird" aria-pressed="true" aria-keyshortcuts="3">鸟瞰</button>
+    <button type="button" class="cur-btn" data-view="ground" aria-pressed="false" aria-keyshortcuts="2">地面</button>
+    <button type="button" class="cur-btn" data-view="front" aria-pressed="false" aria-keyshortcuts="1">平视</button>
+  </div>
+
+  <div class="cur-plaque" role="group" aria-label="材质与主题">
+    <label for="skinSelect" class="cur-mono" style="margin-inline:4px 2px">材质</label>
+    <select id="skinSelect" class="cur-select" aria-label="选择立体书材质风格">
+      <option value="curatorial-paper" selected>暖纸博物</option>
+      <option value="papercraft">卡纸剪纸</option>
+      <option value="wood">清漆木雕</option>
+      <option value="clay">油性黏土</option>
+      <option value="tin">印花铁皮</option>
+    </select>
+    <span class="cur-divider" aria-hidden="true"></span>
+    <button type="button" class="cur-btn outline" id="btnTheme">暗色</button>
+  </div>
+</header>
+
+<section class="cur-dock" aria-label="立体书翻页控制">
+  <div class="cur-dock-head">
+    <h1 class="cur-dock-title" id="spreadTitle">第 01 折 · 杠杆平衡与支点</h1>
+    <span class="cur-dock-meta" id="spreadMeta">力学立体机关 · 真实 3D 铰链展开</span>
+  </div>
+  <p class="cur-dock-desc" id="spreadDesc"></p>
+  <div class="cur-dock-actions">
+    <button type="button" class="cur-btn outline" id="btnPrevPage">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
+      <span>上一页</span>
+    </button>
+    <button type="button" class="cur-btn primary" id="btnAutoPlay">
+      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 3.2 12.5 8l-8 4.8Z"/></svg>
+      <span class="btn-label">自动翻页</span>
+    </button>
+    <button type="button" class="cur-btn outline" id="btnNextPage">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+      <span>下一页</span>
+    </button>
+    <span class="cur-mono" id="pageIndicator">01 / 03</span>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="../../shared/material-presets.js"></script>
+<script src="../../shared/portal-bridge.js"></script>
+<script src="./data/sample-book.js"></script>
+<script src="./app/book-engine.js"></script>
+</body>
+</html>

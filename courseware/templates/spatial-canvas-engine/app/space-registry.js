@@ -224,6 +224,37 @@ function mountSpaceRail() {
     });
 
     menu.appendChild(list);
+
+    // Cross-template standalone spatial portals (dual-mode drill-in with return breadcrumb)
+    if (global.COURSEWARE_PORTAL) {
+      const portalHead = document.createElement('div');
+      portalHead.className = 'space-menu-head space-menu-head-sub';
+      portalHead.innerHTML = '<span>独立形态模板</span><span class="space-menu-kbd">钻入联动</span>';
+      menu.appendChild(portalHead);
+
+      const portalList = document.createElement('div');
+      portalList.className = 'space-portal-grid';
+      const portals = [
+        { id: 'popup-book', seal: '书', title: '翻页立体书', desc: '3D 铰链折页 · 材质切换' },
+        { id: 'map-sandbox', seal: '图', title: '地图沙盘模板', desc: 'GIS 地形 · 动态锋矢' },
+        { id: 'papercraft-diorama', seal: '纸', title: '立体纸艺箱', desc: '折页纸艺 · 移轴微距' }
+      ];
+      portals.forEach(p => {
+        const pBtn = document.createElement('button');
+        pBtn.type = 'button';
+        pBtn.className = 'space-portal-chip';
+        pBtn.dataset.portalTarget = p.id;
+        pBtn.innerHTML = `<span class="space-menu-seal">${p.seal}</span><span class="space-portal-copy"><strong>${p.title}</strong><small>${p.desc}</small></span>`;
+        pBtn.addEventListener('click', () => {
+          closeMenu();
+          global.COURSEWARE_PORTAL.openTemplatePortal(p.id, {
+            returnLabel: '返回连线画布'
+          });
+        });
+        portalList.appendChild(pBtn);
+      });
+      menu.appendChild(portalList);
+    }
   }
 
   function positionMenu() {

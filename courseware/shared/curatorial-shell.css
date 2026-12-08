@@ -1,0 +1,295 @@
+/* Courseware Shared · Curatorial Ink & Vermilion Shell (东方策展 · 墨线展签与朱砂印) */
+:root {
+  --cur-bg: #f3eee2;
+  --cur-surface: #fcf9f2;
+  --cur-surface-glass: rgba(252, 249, 242, 0.96);
+  --cur-subtle: #f1ebde;
+  --cur-control: #fffdf8;
+  --cur-ink: #181a19;
+  --cur-muted: #565a57;
+  --cur-accent: #181a19;
+  --cur-accent-ink: #fcf9f2;
+  --cur-vermilion: #9e2a22;
+  --cur-vermilion-hover: #832019;
+  --cur-vermilion-soft: rgba(158, 42, 34, 0.10);
+  --cur-border: rgba(24, 26, 25, 0.24);
+  --cur-border-strong: rgba(24, 26, 25, 0.52);
+  --cur-plaque-shadow:
+    inset 0 0 0 2px #fcf9f2,
+    inset 0 0 0 3px rgba(24, 26, 25, 0.11),
+    0 8px 22px rgba(20, 18, 14, 0.11);
+  --cur-serif: "Songti SC", "Noto Serif CJK SC", "STSong", Georgia, serif;
+  --cur-sans: "PingFang SC", "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --cur-bg: #101417;
+  --cur-surface: #171c20;
+  --cur-surface-glass: rgba(23, 28, 32, 0.94);
+  --cur-subtle: #21282e;
+  --cur-control: #1d2328;
+  --cur-ink: #f1ede4;
+  --cur-muted: #a6b0b6;
+  --cur-accent: #f3ede0;
+  --cur-accent-ink: #161a1d;
+  --cur-vermilion: #c84b3e;
+  --cur-vermilion-hover: #d85a4d;
+  --cur-vermilion-soft: rgba(200, 75, 62, 0.18);
+  --cur-border: rgba(236, 226, 206, 0.22);
+  --cur-border-strong: rgba(236, 226, 206, 0.44);
+  --cur-plaque-shadow:
+    inset 0 0 0 2px #171c20,
+    inset 0 0 0 3px rgba(236, 226, 206, 0.10),
+    0 12px 30px rgba(0, 0, 0, 0.42);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--cur-bg);
+  color: var(--cur-ink);
+  font-family: var(--cur-sans);
+}
+
+.cur-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+.cur-topbar {
+  position: fixed;
+  z-index: 14;
+  inset: 14px 16px auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.cur-topbar > * { pointer-events: auto; }
+
+.cur-plaque {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 2px;
+  border: 1px solid var(--cur-border-strong);
+  background: var(--cur-surface-glass);
+  box-shadow: var(--cur-plaque-shadow);
+  backdrop-filter: blur(10px);
+}
+
+.cur-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 2px 6px;
+}
+
+.cur-seal {
+  width: 26px;
+  height: 26px;
+  border-radius: 2px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--cur-vermilion);
+  color: #fffaf0;
+  font-family: var(--cur-serif);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 250, 240, 0.36);
+}
+
+.cur-title {
+  font-family: var(--cur-serif);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--cur-ink);
+  white-space: nowrap;
+}
+
+.cur-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--cur-border);
+  margin-inline: 2px;
+}
+
+.cur-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 29px;
+  padding: 0 11px;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--cur-muted);
+  font-family: var(--cur-serif);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.cur-btn:hover:not(:disabled) {
+  background: var(--cur-subtle);
+  color: var(--cur-ink);
+}
+
+.cur-btn:focus-visible,
+.cur-select:focus-visible {
+  outline: 2px solid var(--cur-vermilion);
+  outline-offset: 2px;
+}
+
+.cur-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.cur-btn.outline {
+  border-color: var(--cur-border);
+  background: var(--cur-control);
+  color: var(--cur-ink);
+}
+
+.cur-btn.outline:hover:not(:disabled) {
+  border-color: var(--cur-border-strong);
+  background: var(--cur-subtle);
+}
+
+.cur-btn[aria-pressed="true"] {
+  border-color: var(--cur-accent);
+  background: var(--cur-accent);
+  color: var(--cur-accent-ink);
+}
+
+.cur-btn.primary {
+  border-color: var(--cur-vermilion);
+  background: var(--cur-vermilion);
+  color: #fffaf0;
+}
+
+.cur-btn.primary:hover:not(:disabled) {
+  background: var(--cur-vermilion-hover);
+}
+
+.cur-btn svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  flex: 0 0 14px;
+}
+
+.cur-select {
+  min-height: 29px;
+  padding: 0 8px;
+  border-radius: 2px;
+  border: 1px solid var(--cur-border);
+  background: var(--cur-control);
+  color: var(--cur-ink);
+  font-family: var(--cur-serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cur-return-btn {
+  border-color: var(--cur-vermilion) !important;
+  background: var(--cur-vermilion-soft) !important;
+  color: var(--cur-vermilion) !important;
+}
+
+.cur-return-btn:hover {
+  background: var(--cur-vermilion) !important;
+  color: #fffaf0 !important;
+}
+
+.cur-dock {
+  position: fixed;
+  z-index: 14;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(780px, calc(100vw - 32px));
+  padding: 12px 18px;
+  border-radius: 2px;
+  border: 1px solid var(--cur-border-strong);
+  background: var(--cur-surface-glass);
+  box-shadow: var(--cur-plaque-shadow);
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.cur-dock-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cur-dock-title {
+  margin: 0;
+  font-family: var(--cur-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--cur-ink);
+}
+
+.cur-dock-meta {
+  font-size: 12px;
+  color: var(--cur-vermilion);
+  font-weight: 700;
+}
+
+.cur-dock-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--cur-muted);
+}
+
+.cur-dock-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.cur-mono {
+  font: 700 12.5px ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: var(--cur-muted);
+  margin-inline: 4px;
+}
+
+@media (max-width: 1080px) {
+  .cur-topbar {
+    inset: 10px 10px auto 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cur-dock {
+    bottom: 10px;
+    width: calc(100vw - 20px);
+    padding: 10px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cur-btn { transition: none !important; }
+}

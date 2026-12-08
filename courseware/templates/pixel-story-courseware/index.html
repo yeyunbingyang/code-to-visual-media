@@ -3,23 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>像素风真 3D 故事课件（炉草镇 / 森林峡谷 / 水晶尖塔）</title>
+<title>2D 像素故事课件模板（炉草镇 / 森林峡谷 / 水晶尖塔）</title>
 <link rel="stylesheet" href="app/style.css">
 </head>
 <body class="mode-rpg">
 <div id="app">
-  <!-- Three.js 100% 真 3D 像素风立体故事舞台（960x540 高精像素渲染） -->
-  <canvas id="stage-3d" class="stage-canvas" aria-label="像素风三维立体故事课件画布"></canvas>
+  <!-- 零依赖纯 2D 1:1 像素画布（480x270 整数倍清晰缩放） -->
+  <canvas id="stage-2d" class="stage-canvas" width="480" height="270" style="display:block;" aria-label="2D 像素故事课件画布"></canvas>
 
-  <!-- 顶栏故事篇章与三维视角/定格切换条 -->
-  <nav class="mode-switcher" aria-label="故事课件篇章与视角切换">
+  <!-- 顶栏故事篇章与定格节奏切换条 -->
+  <nav class="mode-switcher" aria-label="故事课件篇章切换">
     <button class="sw-tab active" data-mode="rpg">1. 炉草镇故事</button>
     <button class="sw-tab" data-mode="platform">2. 森林峡谷</button>
     <button class="sw-tab" data-mode="openworld">3. 水晶尖塔</button>
-    <span class="sw-sep" aria-hidden="true"></span>
-    <button class="sw-tab active" data-view="bird" title="快捷键 3">鸟瞰·3</button>
-    <button class="sw-tab" data-view="ground" title="快捷键 2">地面·2</button>
-    <button class="sw-tab" data-view="eye" title="快捷键 1">平视·1</button>
     <span class="sw-sep" aria-hidden="true"></span>
     <button class="sw-tab active" id="btn-stopmotion" title="切换 8fps 定格 / 顺滑">定格 8fps</button>
     <button class="sw-tab" id="btn-reduced" title="开启或关闭减少动态效果">减少动效</button>
@@ -66,52 +62,41 @@
       </div>
     </div>
 
-    <div class="rpg-hotbar px-box" aria-label="故事人物与镜头快捷跳转">
+    <div class="rpg-hotbar px-box" aria-label="故事人物快捷跳转">
       <button class="px-btn" data-rpg-npc="elda">1. 酒馆 Elda</button>
       <button class="px-btn" data-rpg-npc="smith">2. 铁匠 Garrick</button>
       <button class="px-btn" data-rpg-npc="signpost">3. 古道路标</button>
-      <button class="px-btn" id="btn-rpg-bird">切换视角</button>
     </div>
   </div>
 
   <!-- ================= HUD 2：第二幕 · 森林峡谷故事 ================= -->
   <div id="hud-platform" class="hud-layer">
     <div class="plat-topbar">
+      <div class="plat-group"><span class="plat-stage-lbl">第二幕 · 森林峡谷的机关</span></div>
+      <div class="plat-progress-wrap"><div class="plat-track"><div class="plat-track-fill" id="plat-prog-fill" style="width:20%"></div></div></div>
       <div class="plat-group">
-        <span class="plat-stage-lbl">第二幕 · 森林峡谷的机关</span>
-      </div>
-      <div class="plat-progress-wrap">
-        <div class="plat-track"><div class="plat-track-fill" id="plat-prog-fill" style="width:20%"></div></div>
-      </div>
-      <div class="plat-group">
-        <span class="plat-coin">✦ 收集记忆碎片：<span id="plat-coins">0</span> / 6</span>
+        <span class="plat-coin">✦ 记忆碎片：<span id="plat-coins">0</span> / 6</span>
         <span class="plat-gem" id="plat-crystal-state">◆ 峡谷水晶：未点亮</span>
       </div>
     </div>
-
     <div class="plat-toast px-box">
       <div class="quest-title" id="plat-node-title">1. 起点传送碑</div>
       <div class="quest-desc" id="plat-node-text">欢迎来到森林峡谷！按 A / D 左右奔跑，按 Space / W 跳跃。踩上中间的滑轨木箱即可跨过瀑布峡谷！</div>
     </div>
-
-    <div class="plat-controls-tip px-box">
-      <strong>A / D</strong> 移动 · <strong>W / Space</strong> 跳跃 · <strong>R</strong> 回到起点
-    </div>
+    <div class="plat-controls-tip px-box"><strong>A / D</strong> 移动 · <strong>W / Space</strong> 跳跃 · <strong>R</strong> 回到起点</div>
   </div>
 
   <!-- ================= HUD 3：第三幕 · 水晶尖塔史诗导览 ================= -->
   <div id="hud-openworld" class="hud-layer">
     <div class="ow-status px-box">
       <div class="quest-title">✦ 第三幕 · 水晶尖塔之路</div>
-      <div class="quest-desc">拖动环视大世界，按顶部罗盘与地标按钮探索北方雪峰尖塔、河谷拱门与海岸城邦三大章节。</div>
+      <div class="quest-desc">左右拖拽浏览 6 层视差史诗画卷，按顶部罗盘与地标按钮探索北方雪峰尖塔、河谷拱门与海岸城邦三大章节。</div>
     </div>
-
     <div class="ow-compass" aria-label="实时方位罗盘">
       <span id="ow-c-left">W</span>
       <span class="ow-compass-mark" id="ow-c-mid">◆ N · 北方水晶尖塔</span>
       <span id="ow-c-right">E</span>
     </div>
-
     <div class="ow-radar-wrap" aria-label="大世界地理缩略图">
       <svg viewBox="0 0 100 100">
         <path d="M52,0 Q44,36 58,64 T42,100" stroke="#3aa4d8" stroke-width="10" fill="none" opacity="0.8"/>
@@ -121,22 +106,18 @@
         <polygon id="ow-radar-arrow" points="50,44 55,56 45,56" fill="#ffdf78" stroke="#140f0c" stroke-width="1"/>
       </svg>
     </div>
-
     <div class="ow-chapter-card px-box">
       <div class="quest-title" id="ow-chap-title">第一章 · 高山冰川与地壳抬升</div>
       <div class="quest-desc" id="ow-chap-text"></div>
       <div class="ow-landmarks-bar" id="ow-landmarks-bar"></div>
     </div>
-
     <div class="ow-keys px-box">
       <div class="ow-key-row"><span class="kbd">E</span><span>聚焦下一章节地标</span></div>
-      <div class="ow-key-row"><span class="kbd">3/2/1</span><span>鸟瞰 / 地面 / 平视</span></div>
-      <div class="ow-key-row"><span class="kbd">拖拽</span><span>360° 自由环视</span></div>
+      <div class="ow-key-row"><span class="kbd">拖拽</span><span>2D 6 层视差平移</span></div>
     </div>
   </div>
 </div>
 
-<script src="vendor/three.min.js"></script>
 <script src="data/story-config.js"></script>
 <script src="app/pixel-characters.js"></script>
 <script src="app/story-engine.js"></script>

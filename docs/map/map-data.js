@@ -1,46 +1,54 @@
 window.PROJECT_MAP_DATA = {
-  updatedAt: "2026-12-08",
+  updatedAt: "2026-12-09",
   mapPort: 8770,
   directions: [
-    { id: "all", label: "全部模板" },
-    { id: "images", label: "图片与图形", readme: "images/README.md" },
-    { id: "courseware", label: "可视化课件", readme: "courseware/README.md" },
-    { id: "video", label: "代码视频场景", readme: "video/README.md" },
-    { id: "models", label: "3D 模型与展厅", readme: "models/README.md" }
+    { id: "all", label: "全部模板", desc: "四大视觉媒体方向全景" },
+    { id: "images", label: "图片与图形", readme: "images/README.md", desc: "像素画、手绘流程图与 WebGL2 光照像素艺术" },
+    { id: "courseware", label: "互动网页", readme: "courseware/README.md", hubUrl: "courseware/index.html", desc: "实时可交互、可漫游的 2D/3D 场景、立体书、宋画长卷、地图沙盘与交互课件" },
+    { id: "video", label: "代码视频场景", readme: "video/README.md", desc: "手工材质定格动画与 99 种纯代码驱动短片风格" },
+    { id: "models", label: "3D 模型与展厅", readme: "models/README.md", desc: "PMX/VMD 3D 角色展厅与视频前期多镜头分镜站位" }
   ],
   intents: [
-    { id: "intent-pixel-sketch", label: "像素画 / 手绘流程图", templateId: "code-art-lab" },
-    { id: "intent-pixelcore", label: "2D 光照像素海报与循环动效", templateId: "pixelcore-studio" },
-    { id: "intent-spatial", label: "三维空间知识画布课件", templateId: "spatial-canvas-engine" },
-    { id: "intent-papercraft", label: "立体纸艺微缩课件 / 短视频", templateId: "papercraft-diorama" },
-    { id: "intent-stopmotion", label: "8 种手工材质定格动画", templateId: "lemo-animi-studio" },
-    { id: "intent-opuscar", label: "99 种纯代码驱动短片风格", templateId: "lemo-opuscar-studio" },
-    { id: "intent-mmd", label: "PMX / VMD 本地 3D 角色展厅", templateId: "mmd-model-viewer" },
-    { id: "intent-blocking", label: "多镜头 3D 分镜站位预演", templateId: "scene-blocking-studio" }
+    { label: "像素画 / 手绘流程图", templateId: "code-art-lab" },
+    { label: "2D 光照像素海报与循环动效", templateId: "pixelcore-studio" },
+    { label: "三维空间画布与面板连线", templateId: "spatial-canvas-engine" },
+    { label: "三维翻页立体书", templateId: "popup-book" },
+    { label: "立体纸艺微缩世界", templateId: "papercraft-diorama" },
+    { label: "三维地图推演沙盘", templateId: "map-sandbox" },
+    { label: "宋画等轴测古建长卷", templateId: "isometric-scroll" },
+    { label: "HD-2D 像素真三维剧场", templateId: "hd2d-pixel-courseware" },
+    { label: "像素互动故事世界", templateId: "pixel-story-courseware" },
+    { label: "2D 光照像素实验舱", templateId: "pixel2d-lit-courseware" },
+    { label: "8 种手工材质定格动画", templateId: "lemo-animi-studio" },
+    { label: "99 种纯代码短片风格库", templateId: "lemo-opuscar-studio" },
+    { label: "PMX / VMD 3D 角色展厅", templateId: "mmd-model-viewer" },
+    { label: "多镜头 3D 分镜站位预演", templateId: "scene-blocking-studio" }
   ],
   templates: [
     {
       id: "code-art-lab",
+      seal: "绘",
       name: "代码绘画实验室",
       shortName: "代码绘画",
       slug: "code-art-lab",
       direction: "images",
       directionLabel: "图片与图形",
+      launchMode: "direct",
       port: 8771,
       previewImage: "docs/map/previews/code-art-lab.jpg",
       previewCaption: "灯塔像素画实拍：Canvas 2D 位图与 SVG 矢量双渲染实时对照",
       summary: "用结构化 JSON 数据渲染高清晰像素画与可调笔触手绘流程图，同一份数据对照 Canvas / SVG 渲染并无损导出。",
       techStack: ["原生 HTML / ES JS", "Canvas 2D", "SVG 矢量", "JSON 数据驱动"],
-      techSummary: "零构建纯静态前端，通过本地 HTTP 加载像素矩阵（lighthouse.json）与节点连线（workflow.json），以固定随机种子生成确定性手绘路径。",
+      techSummary: "零构建纯静态前端，加载像素矩阵（lighthouse.json）与节点连线（workflow.json），以固定随机种子生成确定性手绘路径。",
       capabilities: [
         "Canvas 2D 位图与 SVG 矢量双管线并排预览对照",
         "预览倍数自由缩放，导出保持逻辑像素尺寸与透明背景 PNG",
         "基于节点行列布局、粗糙度与随机种子复现一致的可编辑 SVG",
-        "无需安装任何前端依赖，开箱即用"
+        "单端口零依赖即点即开，无需安装任何前端依赖"
       ],
       previewLinks: [
-        { label: "像素画实验", url: "http://127.0.0.1:8771/pixel.html" },
-        { label: "手绘流程图", url: "http://127.0.0.1:8771/sketch.html" }
+        { label: "进入像素画", url: "images/templates/code-art-lab/pixel.html" },
+        { label: "手绘流程图", url: "images/templates/code-art-lab/sketch.html" }
       ],
       startCommand: "py -m http.server 8771 --bind 127.0.0.1 -d images/templates/code-art-lab",
       readmePath: "images/templates/code-art-lab/README.md",
@@ -50,21 +58,23 @@ window.PROJECT_MAP_DATA = {
         "基于 images/templates/code-art-lab 的像素矩阵格式，生成一份 32×32 的“太空望远镜”像素画 JSON，并在 pixel.html 中支持切换预览与导出透明 PNG。",
         "参照 images/templates/code-art-lab/workflow.json，把“代码到视觉媒体四阶段工作流”写成新的手绘流程图数据，并检查节点文字与连线无重叠。"
       ],
-      prerequisites: "仅需 Python 3 与现代浏览器，无 npm 依赖。"
+      prerequisites: "单端口直达即开；独立运行仅需 Python 3 与现代浏览器。"
     },
     {
       id: "pixelcore-studio",
-      name: "像素光照工作台模板",
+      seal: "像",
+      name: "像素光照工作台",
       shortName: "像素光照",
       slug: "pixelcore-studio",
       direction: "images",
       directionLabel: "图片与图形",
+      launchMode: "direct",
       port: 8779,
       previewImage: "docs/map/previews/pixelcore-studio.jpg",
       previewCaption: "WebGL2 延迟 2D 光照实拍：分层深度、砖墙法线与暖黄路灯投影",
       summary: "零依赖 WebGL2 程序化分层光照像素艺术起步模板，主攻像素静帧、海报、角色设定表、像素 UI 与无缝循环动画。",
       techStack: ["WebGL2", "Web Audio", "146 个 ES 模块", "Node ≥ 22 + FFmpeg"],
-      techSummary: "内置零依赖 WebGL2 延迟 2D 光照引擎，以“深度平面 + 形状/法线/材质表面 + 实时投影 + 调色板量化 + 固定步长运动算子”组合出可复现像素帧。",
+      techSummary: "内置零依赖 WebGL2 延迟 2D 光照引擎，以“深度平面 + 形状/法线/材质表面 + 实时投影 + 调色板量化 + 固定步长运动算子”组合可复现像素帧。",
       capabilities: [
         "实时 2D 延迟光照、阴影投射与 final / albedo / normal / light 四通道质检",
         "脚手架一键派生 still / loop / film / game / character / ui 六类独立工程",
@@ -72,7 +82,7 @@ window.PROJECT_MAP_DATA = {
         "内置程序化 Web Audio 像素风合成音效，浏览器预览完全离线零 CDN"
       ],
       previewLinks: [
-        { label: "打开主预览", url: "http://127.0.0.1:8779/" }
+        { label: "立即进入", url: "images/templates/pixelcore-studio/index.html" }
       ],
       startCommand: ".\\images\\templates\\pixelcore-studio\\scripts\\start.bat",
       readmePath: "images/templates/pixelcore-studio/README.md",
@@ -82,29 +92,33 @@ window.PROJECT_MAP_DATA = {
         "使用 pixelcore 技能，在 D:\\pixel-works\\dusk-station 创建一个 480×270 的雨夜车站无缝循环像素动画，带暖黄路灯投影与水面反光，输出四通道质检图与 4 秒循环 MP4。",
         "用 pixelcore 技能做一个 270×480 的竖版复古灯塔像素海报（still），采用黄昏暖橙配深海青调色板，输出到仓库外目录。"
       ],
-      prerequisites: "浏览器预览零依赖；无头截帧与录制需 Node.js ≥ 22、本机 Chrome 与 FFmpeg；派生工程与导出产物须输出到仓库之外。"
+      prerequisites: "浏览器预览单端口零依赖即开；无头截帧与录制需 Node.js ≥ 22、本机 Chrome 与 FFmpeg，输出须放在仓库之外。"
     },
     {
       id: "spatial-canvas-engine",
-      name: "空间画布课件引擎",
-      shortName: "空间课件",
+      seal: "空",
+      name: "三维空间画布引擎",
+      shortName: "空间画布",
       slug: "spatial-canvas-engine",
       direction: "courseware",
-      directionLabel: "可视化课件",
+      directionLabel: "互动网页",
+      launchMode: "direct",
+      supportsPortalReturn: true,
       port: 8769,
-      previewImage: "docs/map/previews/spatial-canvas-engine.jpg",
-      previewCaption: "空间画布实拍：三维知识面板、主线关系与鸟瞰/地面/平视视角岛",
-      summary: "在真实三维空间中组织知识展板、讲解主线、面板内分支步骤与三维力学立体书实验模型，支持三模式与多视角切换。",
-      techStack: ["Three.js (CDN)", "原生 HTML / ES JS", "JS Schema 数据驱动", "多主题 CSS"],
-      techSummary: "将共用渲染/交互逻辑（app/）与章节、面板、空间坐标配置（data/courseware-data.js）分离，内置三套界面主题并支持 prefers-reduced-motion。",
+      previewImage: "courseware/shared/thumbnails/spatial-hall.jpg",
+      previewCaption: "三维空间展厅实拍：四面板展厅、鸟瞰/地面/平视视角岛与面板连线系统",
+      summary: "在真实三维空间中组织知识展板、讲解主线、面板内分支步骤与三维实验模型，内置四面板展厅与面板连线控制双空间。",
+      techStack: ["Three.js (CDN)", "原生 HTML / ES JS", "JS Schema 数据驱动", "暖纸/暗色双主题"],
+      techSummary: "将共用渲染交互（app/）与章节、面板坐标配置（data/courseware-data.js）解耦，支持多空间隔离、8 种组织模型与 5 套 3D 连线风格。",
       capabilities: [
         "总览（0）与鸟瞰/地面/平视（3/2/1）平滑补间视角，支持平移、环视、缩放与双击聚焦",
-        "浏览（悬浮目录）、课件（主线+分支底栏）、沉浸（专注三维视口）三模式自由切换",
-        "右侧「组件详情」抽屉（快捷键 I）同步展示结构、技术、动画、交互四维说明",
-        "支持面板内嵌真实三维交互实验模型、本地多媒体视频与纹理档案"
+        "内置「四面板总览展厅」与「三维面板连线控制模板（?space=panel-network）」双空间",
+        "浏览、讲解、沉浸三模式自由切换，右侧抽屉同步展示结构/技术/动画/交互四维说明",
+        "接入统一返回桥，从项目总入口进入可一键返回"
       ],
       previewLinks: [
-        { label: "打开空间课件", url: "http://127.0.0.1:8769/" }
+        { label: "四面板展厅", url: "courseware/templates/spatial-canvas-engine/index.html" },
+        { label: "面板连线系统", url: "courseware/templates/spatial-canvas-engine/index.html?space=panel-network" }
       ],
       startCommand: ".\\courseware\\templates\\spatial-canvas-engine\\scripts\\start.bat",
       readmePath: "courseware/templates/spatial-canvas-engine/README.md",
@@ -114,21 +128,59 @@ window.PROJECT_MAP_DATA = {
         "基于 spatial-canvas-engine，在 data/courseware-data.js 新增一块“光学棱镜折射”三维实验面板，用真实 3D 几何体表现入射光与色散角度，并在鸟瞰/地面/平视三种视角下验收。",
         "用 impeccable 技能检查 spatial-canvas-engine 在 1024px 窄屏下的顶部胶囊岛与组件详情间距，优化后用 Chrome 双尺寸截图验收。"
       ],
-      prerequisites: "支持 WebGL 的现代浏览器，首次预览需联网加载 jsDelivr Three.js CDN。"
+      prerequisites: "支持 WebGL 的现代浏览器，首次加载需联网访问 jsDelivr Three.js CDN。"
+    },
+    {
+      id: "popup-book",
+      seal: "书",
+      name: "三维翻页立体书",
+      shortName: "翻页立体书",
+      slug: "popup-book",
+      direction: "courseware",
+      directionLabel: "互动网页",
+      launchMode: "direct",
+      supportsPortalReturn: true,
+      port: 8777,
+      previewImage: "courseware/shared/thumbnails/popup-book.jpg",
+      previewCaption: "三维翻页立体书实拍：真实书脊折页与力学七章立体纸艺机关",
+      summary: "带真实书脊折页与开合联动的三维互动立体书，内置力学七章纸艺机关与多套手工材质皮肤切换。",
+      techStack: ["Three.js", "铰链折页几何", "多材质皮肤", "东方策展外壳"],
+      techSummary: "在真实 3D 场景中构建可翻页书脊与随开合角度联动的立体纸艺弹出机构，统一接入 curatorial-shell 外壳与暖纸/暗色主题。",
+      capabilities: [
+        "真实书脊折页动画，支持逐章翻页与开合角度动态弹出立体结构",
+        "内置力学七章互动立体机关与多视角镜头（鸟瞰/地面/平视）",
+        "支持多套纸张与手工材质皮肤切换，响应 prefers-reduced-motion",
+        "单端口直达即开，自带一键返回项目总入口"
+      ],
+      previewLinks: [
+        { label: "立即进入", url: "courseware/templates/popup-book/index.html" }
+      ],
+      startCommand: "py -m http.server 8770 --bind 127.0.0.1",
+      readmePath: "courseware/templates/popup-book/README.md",
+      primarySkill: "papercraft",
+      companionSkills: ["impeccable", "check"],
+      prompts: [
+        "基于 courseware/templates/popup-book 新增一页“杠杆与滑轮”三维立体书章节，翻页时杠杆支点与砝码从书脊自然弹起，并在三种视角下验收遮挡关系。",
+        "为三维翻页立体书增加一套“宣纸墨线”材质预设，检查暖纸与暗色主题下的对比度与可读性。"
+      ],
+      prerequisites: "支持 WebGL 的现代浏览器，单端口直达即开。"
     },
     {
       id: "papercraft-diorama",
-      name: "立体纸艺交互课件模板",
+      seal: "纸",
+      name: "立体纸艺微缩世界",
       shortName: "立体纸艺",
       slug: "papercraft-diorama",
       direction: "courseware",
-      directionLabel: "可视化课件",
+      directionLabel: "互动网页",
+      launchMode: "direct",
+      supportsPortalReturn: true,
       port: 8775,
-      previewImage: "docs/map/previews/papercraft-diorama.jpg",
-      previewCaption: "立体纸艺样片：有厚度卡纸折痕铰链、彩色软阴影与移轴微距镜头",
+      previewImage: "courseware/shared/thumbnails/papercraft-diorama.jpg",
+      previewCaption: "立体纸艺微缩世界实拍：有厚度卡纸折痕铰链、彩色软阴影与移轴微距镜头",
       summary: "基于 Three.js 构建印刷卡纸厚度、折痕铰链、世界色温软阴影与移轴微距镜头的立体书微缩世界，可交互漫游亦可导出视频。",
       techStack: ["Three.js r187", "papercraft 核心库", "Playwright + Chrome", "FFmpeg"],
-      techSummary: "通过 importmap 加载 Three.js 与内置 lib/ 纸艺库，harness.js 提供固定三维底座、光照时段预设与固定时钟挂钩；定制学科课件时重写 scene.js。",
+      techSummary: "通过 importmap 加载 Three.js 与内置 lib/ 纸艺库，harness.js 提供固定三维底座、光照时段预设与固定时钟挂钩；定制主题时重写 scene.js。",
       capabilities: [
         "交叉卡、折盒、棱柱、扇形、平台等参数化纸艺结构族（structures.html 可对照）",
         "URL 参数即时切换 ?still / ?roam / ?mood=golden|dusk|night / ?aspect=9:16",
@@ -136,40 +188,217 @@ window.PROJECT_MAP_DATA = {
         "配合 capture.py 按固定时钟渲染 16:9 / 9:16 竖屏高清静帧与带音效 MP4"
       ],
       previewLinks: [
-        { label: "主交互场景", url: "http://127.0.0.1:8775/" },
-        { label: "纸艺结构样例", url: "http://127.0.0.1:8775/structures.html" }
+        { label: "主交互场景", url: "courseware/templates/papercraft-diorama/index.html" },
+        { label: "纸艺结构样例", url: "courseware/templates/papercraft-diorama/structures.html" }
       ],
       startCommand: ".\\courseware\\templates\\papercraft-diorama\\scripts\\start.bat",
       readmePath: "courseware/templates/papercraft-diorama/README.md",
       primarySkill: "papercraft",
       companionSkills: ["impeccable", "check"],
       prompts: [
-        "使用 papercraft 技能，基于 courseware/templates/papercraft-diorama 制作一个“古代水运仪象台”立体纸艺交互课件，包含可点击展开的分层纸卡，并支持黄昏光照切换。",
+        "使用 papercraft 技能，基于 courseware/templates/papercraft-diorama 制作一个“古代水运仪象台”立体纸艺互动网页，包含可点击展开的分层纸卡，并支持黄昏光照切换。",
         "使用 papercraft 技能把当前纸艺微缩场景按 9:16 竖屏、8 秒时间轴渲染为带纸艺音效的演示短视频，输出到 D:\\papercraft-out\\。"
       ],
-      prerequisites: "浏览器预览需联网加载 Three.js CDN；capture.py 导出需 Python（numpy/Pillow/Playwright）、Chrome 与 FFmpeg，输出目录须在仓库外。"
+      prerequisites: "浏览器预览需联网加载 Three.js CDN；capture.py 导出需 Python、Chrome 与 FFmpeg，输出目录须在仓库外。"
+    },
+    {
+      id: "map-sandbox",
+      seal: "图",
+      name: "三维地图推演沙盘",
+      shortName: "地图沙盘",
+      slug: "map-sandbox",
+      direction: "courseware",
+      directionLabel: "互动网页",
+      launchMode: "direct",
+      supportsPortalReturn: true,
+      port: 8776,
+      previewImage: "courseware/shared/thumbnails/map-sandbox.jpg",
+      previewCaption: "三维地图推演沙盘实拍：真实地形、36 节点时序推演与双实例切换",
+      summary: "融合真实高程地形、立体立牌、路线推演与时序镜头编排的三维地图沙盘，内置解放战争 36 节点编年与张骞出使西域双实例。",
+      techStack: ["Three.js", "高程 DEM 地形", "3D 立牌与战局动画", "双实例切换"],
+      techSummary: "以结构化时序节点驱动三维地形板、态势区域贴图、立牌角色与相机焦距编排，统一鸟瞰/地面/平视三视角体验。",
+      capabilities: [
+        "内置「解放战争 1945–1951（36 节点）」与「张骞出使西域」双历史沙盘实例",
+        "支持按时间轴自动推演、相机缩放编排与三维战局/路线动态标注",
+        "鸟瞰/地面/平视三视角下保持地图水平居中与立牌清晰朝向",
+        "单端口直达即开，支持一键返回项目总入口"
+      ],
+      previewLinks: [
+        { label: "立即进入", url: "courseware/templates/map-sandbox/index.html" }
+      ],
+      startCommand: "py -m http.server 8770 --bind 127.0.0.1",
+      readmePath: "courseware/templates/map-sandbox/README.md",
+      primarySkill: "impeccable",
+      companionSkills: ["check"],
+      prompts: [
+        "基于 courseware/templates/map-sandbox 新增一个“郑和下西洋航线”三维地图推演实例，配置 8 个关键港口节点、立体船队立牌与时序镜头切换。",
+        "用 impeccable 技能检查三维地图推演沙盘在 1024px 窄屏下的时间轴底栏与信息卡片间距，并验证三种视角。"
+      ],
+      prerequisites: "支持 WebGL 的现代浏览器，单端口直达即开。"
+    },
+    {
+      id: "isometric-scroll",
+      seal: "卷",
+      name: "宋画等轴测古建长卷",
+      shortName: "宋画长卷",
+      slug: "isometric-scroll",
+      direction: "courseware",
+      directionLabel: "互动网页",
+      launchMode: "direct",
+      supportsPortalReturn: true,
+      port: 8778,
+      previewImage: "courseware/shared/thumbnails/isometric-scroll.jpg",
+      previewCaption: "等轴测古建长卷实拍：正交等轴真三维宋风古建、工笔描边与 2.5D 活画实验",
+      summary: "正交等轴测真三维宋风古建长卷与活画实验室，涵盖宣平门官署礼仪、三时辰光影、2.5D 相机投影活画与工笔人物对比。",
+      techStack: ["Three.js 正交相机", "GLSL 反壳描边", "法线贴图动态打光", "2.5D 相机投影"],
+      techSummary: "结合等轴测正交真 3D 建筑、HD-2D 原画切片法线重打光与 2.5D 深度位移投影技术，探索中国传统长卷的实时互动呈现。",
+      capabilities: [
+        "正交等轴测真三维宋风古建长卷，支持三时辰光影与镜头平移巡游",
+        "支持 HD-2D 切片法线动态重打光与 3D GLSL 工笔卡通描边人物对照实验",
+        "内置 2.5D 相机投影深度位移活画模式，保留古画笔墨质感",
+        "单端口直达即开，支持一键返回项目总入口"
+      ],
+      previewLinks: [
+        { label: "立即进入", url: "courseware/templates/isometric-scroll/index.html" }
+      ],
+      startCommand: "py -m http.server 8770 --bind 127.0.0.1",
+      readmePath: "courseware/templates/isometric-scroll/README.md",
+      primarySkill: "impeccable",
+      companionSkills: ["check"],
+      prompts: [
+        "基于 courseware/templates/isometric-scroll 新增一段“宋代茶坊市集”等轴测古建场景，配备晨/午/暮三时辰光影与可点击的市井人物注解。",
+        "调整宋画等轴测长卷的工笔描边粗细与水面反光效果，并在暖纸与暗色主题下验收视觉对比度。"
+      ],
+      prerequisites: "支持 WebGL 的现代浏览器，单端口直达即开。"
+    },
+    {
+      id: "hd2d-pixel-courseware",
+      seal: "景",
+      name: "HD-2D 像素微缩剧场",
+      shortName: "HD-2D 剧场",
+      slug: "hd2d-pixel-courseware",
+      direction: "courseware",
+      directionLabel: "互动网页",
+      launchMode: "direct",
+      supportsPortalReturn: true,
+      port: 8781,
+      previewImage: "courseware/shared/thumbnails/hd2d-pixel-courseware.jpg",
+      previewCaption: "HD-2D 像素微缩剧场实拍：真 3D 体积光影、8–12fps 定格节奏与 24×32 像素角色",
+      summary: "HD-2D 像素风真三维互动微缩剧场，内置「暖灯微缩剧场 / 像素博物实验室 / 夜幕战术沙盘」三套可按需裁剪方案。",
+      techStack: ["Three.js 真 3D", "HD-2D 体积光影", "8–12fps 定格节奏", "24×32 像素人物引擎"],
+      techSummary: "以真三维几何场景承接高密度像素贴图、暖灯体积光与景深虚化，搭配 8–12fps 定格动画步进与 24×32 精细像素角色。",
+      capabilities: [
+        "内置暖灯微缩剧场、像素博物实验室、夜幕战术沙盘三套风格方案，可按需裁剪单套",
+        "真实三维空间光影、阴影与景深，兼具复古像素审美与现代空间层次",
+        "24×32 精细像素人物引擎与 8–12fps 定格动画节奏控制",
+        "配套专用项目技能 hd2d-pixel-courseware 快速定制新主题"
+      ],
+      previewLinks: [
+        { label: "立即进入", url: "courseware/templates/hd2d-pixel-courseware/index.html" }
+      ],
+      startCommand: ".\\courseware\\templates\\hd2d-pixel-courseware\\scripts\\start.bat",
+      readmePath: "courseware/templates/hd2d-pixel-courseware/README.md",
+      primarySkill: "hd2d-pixel-courseware",
+      companionSkills: ["impeccable", "check"],
+      prompts: [
+        "使用 hd2d-pixel-courseware 技能，只选用“暖灯微缩剧场”方案制作一个“古代印刷工坊”互动网页，包含 3 个可点击讲解的活字印刷工位。",
+        "使用 hd2d-pixel-courseware 技能的“夜幕战术沙盘”方案，搭建一个海港灯塔防务微缩沙盘并支持鸟瞰/地面/平视视角切换。"
+      ],
+      prerequisites: "支持 WebGL 的现代浏览器，单端口直达即开。"
+    },
+    {
+      id: "pixel-story-courseware",
+      seal: "剧",
+      name: "像素互动故事世界",
+      shortName: "像素故事",
+      slug: "pixel-story-courseware",
+      direction: "courseware",
+      directionLabel: "互动网页",
+      launchMode: "direct",
+      supportsPortalReturn: true,
+      port: 8785,
+      previewImage: "courseware/shared/thumbnails/pixel-story-courseware.jpg",
+      previewCaption: "像素互动故事实拍：36×38 精雕像素角色、960×540 纯故事叙事画面与多场景切换",
+      summary: "零依赖纯 2D 1:1 精雕像素叙事互动网页，聚焦沉浸式故事漫游、对话演绎与 36×38 逐像素角色表现（炉草镇 / 森林峡谷 / 水晶尖塔）。",
+      techStack: ["零依赖 Canvas 2D", "960×540 整数像素", "36×38 逐像素角色点阵", "纯故事叙事 UI"],
+      techSummary: "摒弃冗余游戏血条控件，以 960×540 清晰整数倍像素画布与 36×38 四方向精雕点阵角色驱动沉浸式故事探索与剧情对话。",
+      capabilities: [
+        "零外部依赖纯前端运行，画面锐利无糊边，完整保留 1:1 像素美学",
+        "36×38 逐像素点阵角色（四方向 1px 描边与细节服饰还原）",
+        "支持炉草镇、森林峡谷、水晶尖塔多场景切换与纯故事对话演绎",
+        "单端口直达即开，支持键盘方向键/WASD 漫游与一键返回总入口"
+      ],
+      previewLinks: [
+        { label: "立即进入", url: "courseware/templates/pixel-story-courseware/index.html" }
+      ],
+      startCommand: "py -m http.server 8770 --bind 127.0.0.1",
+      readmePath: "courseware/templates/pixel-story-courseware/README.md",
+      primarySkill: "impeccable",
+      companionSkills: ["check"],
+      prompts: [
+        "基于 courseware/templates/pixel-story-courseware 新增一段“海边灯塔守夜人”像素互动故事章节，保留 960×540 纯故事 UI 并设计 3 段分支对话。",
+        "为像素互动故事世界新增一个 36×38 四方向精雕 NPC 角色点阵，检查行走循环与场景碰撞边界。"
+      ],
+      prerequisites: "零外部依赖，任意现代浏览器单端口直达即开。"
+    },
+    {
+      id: "pixel2d-lit-courseware",
+      seal: "光",
+      name: "2D 光照像素实验舱",
+      shortName: "2D 光照像素",
+      slug: "pixel2d-lit-courseware",
+      direction: "courseware",
+      directionLabel: "互动网页",
+      launchMode: "direct",
+      supportsPortalReturn: true,
+      port: 8783,
+      previewImage: "courseware/shared/thumbnails/pixel2d-lit-courseware.jpg",
+      previewCaption: "2D 光照像素实验舱实拍：4 通道光照教学视图与横版视差/竖井/实验舱三方案",
+      summary: "面向明确指定二维像素形式的 2D 实时光照互动网页，内置横版视差、竖井光影剖面、室内多灯实验舱与 4 通道光照视图。",
+      techStack: ["2D 实时光照渲染", "4 通道调试视图", "8–12fps 定格动画", "24×32 像素角色"],
+      techSummary: "在纯二维像素空间内实时计算反照率、法线、光照与最终合成 4 通道视图，配合多光源拖拽与视差层次实现交互式光影演示。",
+      capabilities: [
+        "支持横版视差光照、竖井光影剖面、室内多灯实验舱三套方案按需选用",
+        "一键切换 4 通道光照教学视图（最终合成 / 反照率 / 法线 / 光照）",
+        "8–12fps 定格动画节奏与 24×32 精细像素角色互动",
+        "配套专用项目技能 pixel2d-lit-courseware 按需裁剪定制"
+      ],
+      previewLinks: [
+        { label: "立即进入", url: "courseware/templates/pixel2d-lit-courseware/index.html" }
+      ],
+      startCommand: ".\\courseware\\templates\\pixel2d-lit-courseware\\scripts\\start.bat",
+      readmePath: "courseware/templates/pixel2d-lit-courseware/README.md",
+      primarySkill: "pixel2d-lit-courseware",
+      companionSkills: ["impeccable", "check"],
+      prompts: [
+        "使用 pixel2d-lit-courseware 技能（明确采用二维像素形式），只保留“室内多灯实验舱”方案，做一个三基色舞台混光互动演示页。",
+        "使用 pixel2d-lit-courseware 技能的“竖井光影剖面”方案，制作地下矿洞深度照明与光衰减互动实验。"
+      ],
+      prerequisites: "支持 WebGL/Canvas 的现代浏览器，单端口直达即开。"
     },
     {
       id: "lemo-animi-studio",
-      name: "定格动画视频工作台",
+      seal: "偶",
+      name: "手工材质定格动画台",
       shortName: "定格动画",
       slug: "lemo-animi-studio",
       direction: "video",
       directionLabel: "代码视频场景",
+      launchMode: "service",
       port: 8777,
       previewImage: "docs/map/previews/lemo-animi-studio.jpg",
       previewCaption: "Lemo-Animi 工作台实拍：8 种手工材质样片切换与仓库外工程初始化",
       summary: "8 种固定手工材质（黏土/纸艺/铁皮/羊毛毡/纸箱/木偶/钩织/拼布）定格动画短片工作台，附可视化样片预览与一键工程引导。",
-      techStack: ["Python 3.11–3.13", "FFmpeg", "本地引导服务 (8777)", "透明 PNG 拍二合成"],
-      techSummary: "遵循“生图负责像，代码负责动”：可视化引导页展示 8 套材质样本并在仓库外初始化工程，Python 引擎完成切片、锚点对齐、运镜合成、配乐拟音与 Web 审片。",
+      techStack: ["Python 3.11–3.13", "FFmpeg", "本地引导服务 (:8777)", "透明 PNG 拍二合成"],
+      techSummary: "遵循“生图负责像，代码负责动”：本地服务展示 8 套材质样本并在仓库外初始化工程，Python 引擎完成切片、锚点对齐、运镜合成、配乐拟音与 Web 审片。",
       capabilities: [
-        "8 套锁定手工材质风格包与底纹纹理，支持“视频短片（主）”与“课件材质（辅）”双视角预览",
+        "8 套锁定手工材质风格包与底纹纹理，支持“视频短片（主）”与“互动网页材质（辅）”双视角预览",
         "透明 PNG 动作表逐帧切片、拍二（on twos）节奏合成、镜头推拉、转场调色与字幕",
         "基于 sound.json 的真实乐器采样配乐、拟音（foley）与可选 edge-tts 旁白混音",
         "内置本地 Web 审片台（review.py）与成片前参数自检（selfcheck.py）"
       ],
       previewLinks: [
-        { label: "打开工作台引导页", url: "http://127.0.0.1:8777/" }
+        { label: "打开工作台 (:8777)", url: "http://127.0.0.1:8777/" }
       ],
       startCommand: ".\\video\\templates\\lemo-animi-studio\\scripts\\start.bat",
       readmePath: "video/templates/lemo-animi-studio/README.md",
@@ -177,49 +406,53 @@ window.PROJECT_MAP_DATA = {
       companionSkills: ["impeccable", "check"],
       prompts: [
         "用 lemo-animi 做一个 40 秒横屏的黏土定格动画短片，讲一只爱收集纽扣的刺猬在雨天找回最后一枚金纽扣的故事，工程建在 D:\\films\\hedgehog-button。",
-        "参考 lemo-animi 的羊毛毡（felt）材质规范与底纹纹理，帮我为当前三维课件设计一套暖灯夜色雪景的材质配色方案。"
+        "参考 lemo-animi 的羊毛毡（felt）材质规范与底纹纹理，帮我为当前三维互动网页设计一套暖灯夜色雪景的材质配色方案。"
       ],
-      prerequisites: "核心脚本需 Python 3.11–3.13 与 FFmpeg；完整配乐采样约 1.7 GB；遵循 CC BY-NC 4.0，影片工程与成片须存放在仓库外。"
+      prerequisites: "独立本地服务（端口 8777）；核心合成需 Python 3.11–3.13 与 FFmpeg，遵循 CC BY-NC 4.0，影片工程须存放在仓库外。"
     },
     {
       id: "lemo-opuscar-studio",
+      seal: "影",
       name: "代码电影风格工作台",
-      shortName: "99 种代码短片",
+      shortName: "99 风格电影",
       slug: "lemo-opuscar-studio",
       direction: "video",
       directionLabel: "代码视频场景",
+      launchMode: "direct",
       port: 8787,
       previewImage: "docs/map/previews/lemo-opuscar-studio.jpg",
-      previewCaption: "Lemo-Opuscar 工作台实拍：15 大类 99 种纯代码短片风格联系表与导演提示词生成器",
-      summary: "15 大类 99 种纯代码驱动短片风格检索与导演提示词工作台，零视频模型、全流程代码渲染与配乐混音。",
-      techStack: ["Canvas / WebGL / Three.js", "Playwright 逐帧渲染", "Python 音频 + FFmpeg", "纯静态工作台 (8787)"],
-      techSummary: "工作台离线展示 99 种风格联系表与导演提示词生成器；制片时由 lemo-opuscar 技能将上游风格库稀疏克隆至仓库外（~/lemo-opuscar）并驱动逐帧渲染与混音。",
+      previewCaption: "Lemo-Opuscar 工作台实拍：15 大类 99 种纯代码驱动短片风格检索与导演提示词生成",
+      summary: "零视频生成模型、零素材库的 99 种纯代码驱动短片风格工作台，支持 15 大类离线检索、样片预览与导演提示词一键生成。",
+      techStack: ["Canvas / WebGL / Three.js", "Python 音频 + TTS", "FFmpeg 7+", "99 种风格离线库"],
+      techSummary: "纯静态工作台收录 15 大类 99 种风格与 98 张官方样片海报；成片阶段由代码逐帧渲染画面、Python 合成配乐/旁白并由 FFmpeg 封装成片。",
       capabilities: [
-        "15 大类 99 种风格即时搜索与分类筛选，含 98 张官方样片缩略海报与 ✦ 需生图标记",
-        "一键生成包含风格 slug、主题、时长、画幅、分镜/配音/配乐与仓库外路径的导演提示词",
-        "支持基于库内风格改造成专属品牌风格，或从空白创建新风格（~/lemo-my-styles/）",
-        "配套 setup.sh 一键管理仓库外风格库与 core / voice / music 分层依赖"
+        "15 大类 99 种短片风格离线检索（剪辑纪实、绘画插画、速写板书、传统工艺、数据地图等）",
+        "选中任意风格可配置主题、时长、画幅与输出目录，一键复制导演提示词与环境准备命令",
+        "96 种风格纯代码零外部生图即可完成，支持 1920×1080 24/30fps 与竖屏定制",
+        "工作台本身零依赖，单端口直达即开"
       ],
       previewLinks: [
-        { label: "打开 99 风格工作台", url: "http://127.0.0.1:8787/" }
+        { label: "立即进入", url: "video/templates/lemo-opuscar-studio/index.html" }
       ],
       startCommand: ".\\video\\templates\\lemo-opuscar-studio\\scripts\\start.bat",
       readmePath: "video/templates/lemo-opuscar-studio/README.md",
       primarySkill: "lemo-opuscar",
       companionSkills: ["impeccable", "check"],
       prompts: [
-        "使用 lemo-opuscar 技能，采用「水彩笔刷 / Watercolor Brush」（watercolor）风格，制作一支 45 秒横屏纯代码短片，先看分镜，工程输出到 D:\\films\\tea-watercolor。",
-        "使用 lemo-opuscar 技能，用「产品拆解 / Exploded Teardown」（teardown）风格做一支 40 秒机械键盘结构解说短片，工程建在 D:\\films\\keyboard-teardown。"
+        "使用 lemo-opuscar 技能，选用“构成主义蒙太奇（constructivist-montage）”风格制作一段 45 秒 16:9 的纯代码科普短片，工程输出到 D:\\opuscar-films\\。",
+        "用 lemo-opuscar 技能的“数据地图”类别风格，把一段城市轨道交通演变数据渲染为带旁白与配乐的 60 秒横屏短片。"
       ],
-      prerequisites: "工作台预览零依赖；实际制片需 Node.js 20+、FFmpeg 7+ 与 Python 3.11+（或 uv）；风格库缓存与成片须存放在仓库之外。"
+      prerequisites: "工作台浏览单端口零依赖即开；渲染成片需 Node.js 20+、Python 3.11+、FFmpeg 7+，缓存与成片须放在仓库之外。"
     },
     {
       id: "mmd-model-viewer",
-      name: "MMD 模型预览器",
+      seal: "模",
+      name: "MMD 3D 角色展厅",
       shortName: "MMD 展厅",
       slug: "mmd-model-viewer",
       direction: "models",
       directionLabel: "3D 模型与展厅",
+      launchMode: "service",
       port: 8765,
       previewImage: "docs/map/previews/mmd-model-viewer.jpg",
       previewCaption: "3D 角色展厅实拍：暗炭香槟金四象限工作台、角色头像与 VMD 播放条",
@@ -233,7 +466,7 @@ window.PROJECT_MAP_DATA = {
         "暗夜棚/柔光棚/轮廓光预设、右下角 3D 方向轴球三视图、纯净模式（H）与高清 PNG 抓拍"
       ],
       previewLinks: [
-        { label: "打开角色展厅", url: "http://127.0.0.1:8765/" }
+        { label: "打开角色展厅 (:8765)", url: "http://127.0.0.1:8765/" }
       ],
       startCommand: "cd models/templates/mmd-model-viewer; npm run dev",
       readmePath: "models/templates/mmd-model-viewer/README.md",
@@ -243,15 +476,17 @@ window.PROJECT_MAP_DATA = {
         "在 mmd-model-viewer 中新增一套“舞台逆光”影棚灯光预设，并确保在 1024px 窄屏下底部双层悬浮坞与 3D 方向轴球互不遮挡。",
         "帮我给 models/assets/mmd-library/ 里的本地 PMX 模型整理规范的 catalog.json 清单，并在 mmd-model-viewer 中验证角色头像生成与动作加载。"
       ],
-      prerequisites: "需 Node.js 环境，首次运行前执行 npm install，并将 PMX/VMD 素材放入 models/assets/mmd-library/（不入库）。"
+      prerequisites: "独立 Vite 服务（端口 8765）；需 Node.js 环境并将 PMX/VMD 素材放入 models/assets/mmd-library/（不入库）。"
     },
     {
       id: "scene-blocking-studio",
+      seal: "镜",
       name: "3D 分镜站位工作台",
       shortName: "3D 分镜",
       slug: "scene-blocking-studio",
       direction: "models",
       directionLabel: "3D 模型与展厅",
+      launchMode: "service",
       port: 8773,
       previewImage: "docs/map/previews/scene-blocking-studio.jpg",
       previewCaption: "3D 分镜工作台实拍：多镜头列表、三维房间站位、角色姿势与 PNG 导出",
@@ -265,7 +500,7 @@ window.PROJECT_MAP_DATA = {
         "按镜头设定画幅一键导出 1920 像素级构图参考 PNG，配套 npm test 语义与落地校验"
       ],
       previewLinks: [
-        { label: "打开分镜工作台", url: "http://127.0.0.1:8773/" }
+        { label: "打开分镜工作台 (:8773)", url: "http://127.0.0.1:8773/" }
       ],
       startCommand: ".\\models\\templates\\scene-blocking-studio\\scripts\\start.bat",
       readmePath: "models/templates/scene-blocking-studio/README.md",
@@ -275,7 +510,7 @@ window.PROJECT_MAP_DATA = {
         "使用 scene-blocking-studio 技能，在 src/poses.ts 新增“单膝跪地观察”与“举手指向远方”两套角色空间姿势预设，并跑通 npm test 全部 10 个模型的自动落地测试。",
         "使用 scene-blocking-studio 技能为房间增加可开关的“咖啡馆圆桌与双椅”道具预设，确保多镜头共享房间且支持导出 16:9 与 9:16 参考图。"
       ],
-      prerequisites: "需 Node.js 20.19+ / 22.12+ / 24+；首次需按 grab3d-characters/README.md 准备本地 GLB 角色素材并执行 setup。"
+      prerequisites: "独立本地服务（端口 8773）；需 Node.js 20.19+ / 22.12+ / 24+，并按 grab3d-characters/README.md 准备本地 GLB 角色素材。"
     }
   ],
   skills: [
@@ -291,23 +526,39 @@ window.PROJECT_MAP_DATA = {
       id: "papercraft",
       name: "papercraft",
       role: "立体纸艺主攻技能",
-      whenToUse: "制作 Three.js 真实三维立体纸艺交互课件，或通过固定时钟导出多画幅纸艺短视频。",
-      linkedTemplates: ["papercraft-diorama"],
+      whenToUse: "制作 Three.js 真实三维立体纸艺互动网页与立体书，或通过固定时钟导出多画幅纸艺短视频。",
+      linkedTemplates: ["papercraft-diorama", "popup-book"],
       path: ".agents/skills/papercraft/SKILL.md"
+    },
+    {
+      id: "hd2d-pixel-courseware",
+      name: "hd2d-pixel-courseware",
+      role: "HD-2D 真 3D 像素技能",
+      whenToUse: "基于暖灯微缩剧场 / 像素博物实验室 / 夜幕战术沙盘制作或按需裁剪 HD-2D 像素风真三维互动网页。",
+      linkedTemplates: ["hd2d-pixel-courseware"],
+      path: ".agents/skills/hd2d-pixel-courseware/SKILL.md"
+    },
+    {
+      id: "pixel2d-lit-courseware",
+      name: "pixel2d-lit-courseware",
+      role: "2D 光照像素互动技能",
+      whenToUse: "在明确指定二维像素形式时，制作或裁剪横版视差 / 竖井光影剖面 / 室内多灯实验舱 4 通道光照互动网页。",
+      linkedTemplates: ["pixel2d-lit-courseware"],
+      path: ".agents/skills/pixel2d-lit-courseware/SKILL.md"
     },
     {
       id: "lemo-animi",
       name: "lemo-animi",
-      role: "定格动画主攻技能",
-      whenToUse: "用 8 种手工材质制作定格动画短片，或复用其材质规范与底纹纹理到交互课件。",
+      role: "手工材质定格动画技能",
+      whenToUse: "用 8 种手工材质制作定格动画短片，或复用其材质规范与底纹纹理到互动网页。",
       linkedTemplates: ["lemo-animi-studio"],
       path: ".agents/skills/lemo-animi/SKILL.md"
     },
     {
       id: "lemo-opuscar",
       name: "lemo-opuscar",
-      role: "纯代码短片主攻技能",
-      whenToUse: "用纯代码（Canvas / WebGL / Three.js + Python 音频 + FFmpeg）制作 99 种风格短片、数据/档案纪实或自建专属风格。",
+      role: "99 种纯代码短片技能",
+      whenToUse: "零视频生成模型，基于 Canvas / WebGL / Three.js + Python 音频 + FFmpeg 制作 15 大类 99 种纯代码驱动短片。",
       linkedTemplates: ["lemo-opuscar-studio"],
       path: ".agents/skills/lemo-opuscar/SKILL.md"
     },
@@ -323,8 +574,8 @@ window.PROJECT_MAP_DATA = {
       id: "impeccable",
       name: "impeccable",
       role: "通用前端与视觉验收技能",
-      whenToUse: "设计或重构前端界面、空间面板、动效与排版，执行多方案对比与 Chrome 双尺寸实测验收。",
-      linkedTemplates: ["code-art-lab", "spatial-canvas-engine", "mmd-model-viewer"],
+      whenToUse: "设计或重构前端界面、空间面板、互动网页与动效，执行多方案对比与 Chrome 双尺寸实测验收。",
+      linkedTemplates: ["code-art-lab", "spatial-canvas-engine", "map-sandbox", "isometric-scroll", "pixel-story-courseware", "mmd-model-viewer"],
       path: ".agents/skills/impeccable/SKILL.md"
     },
     {

@@ -3,55 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>项目地图 · Code to Visual Media</title>
+  <title>代码到视觉媒体 · 项目统一总入口</title>
+  <script>
+    try {
+      const saved = localStorage.getItem("spatial-course-style");
+      document.documentElement.dataset.theme = saved === "dark" ? "dark" : "paper";
+    } catch {
+      document.documentElement.dataset.theme = "paper";
+    }
+  </script>
   <link rel="stylesheet" href="docs/map/styles.css">
 </head>
 <body>
-  <a class="skip-link" href="#main-workspace">跳到项目地图主区</a>
+  <a class="skip-link" href="#main-workspace">跳到项目总入口主区</a>
 
   <header class="masthead">
     <div class="container masthead-inner">
-      <div class="masthead-copy">
-        <h1>Code to Visual Media 项目地图</h1>
-        <p class="lead">浏览 7 个视觉媒体模板的实拍示例效果，查看底层技术与采用的能力、实时探测本地预览端口，并一键复制启动命令与 Agent 创作提示词。</p>
+      <div class="masthead-brand">
+        <span class="brand-seal" aria-hidden="true">媒</span>
+        <div class="masthead-copy">
+          <h1>代码到视觉媒体 · 项目统一总入口</h1>
+          <p class="lead">单端口总览图片、互动网页、代码视频与 3D 模型 4 大方向 14 套模板与 9 项 Agent 技能；静态模板即点即入并支持一键返回，独立服务自动探测在线状态。</p>
+        </div>
       </div>
       <div class="masthead-actions">
         <div class="port-summary" id="port-summary" aria-live="polite">
           <span class="status-dot is-checking" aria-hidden="true"></span>
-          <span id="port-summary-text">正在探测 7 个本地端口…</span>
+          <span id="port-summary-text">正在探测 3 个独立服务端口…</span>
         </div>
         <div class="masthead-buttons">
-          <button type="button" class="btn btn-secondary" id="recheck-ports-btn">
+          <button type="button" class="btn btn-secondary btn-sm" id="theme-toggle-btn">切换暗色</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="recheck-ports-btn">
             <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path d="M16.5 10a6.5 6.5 0 1 1-1.6-4.27M16.5 3.5v3.2h-3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <span>重新检测端口</span>
+            <span>检测服务</span>
           </button>
-          <a class="btn btn-ghost" href="docs/PROJECT_MAP.md">
-            <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M5.5 3.5h6.5l3.5 3.5v9.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-              <path d="M12 3.5V7h3.5M7.5 10.5h5M7.5 13.5h3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-            </svg>
-            <span>Markdown 文档版</span>
-          </a>
+          <a class="btn btn-ghost btn-sm" href="courseware/index.html">互动网页专题页</a>
+          <a class="btn btn-ghost btn-sm" href="docs/PROJECT_MAP.md">文档版地图</a>
         </div>
       </div>
     </div>
 
-    <nav class="primary-nav" aria-label="地图视图切换">
+    <nav class="primary-nav" aria-label="项目统一导航">
       <div class="container primary-nav-inner">
         <div class="view-tabs" id="view-tabs" role="tablist" aria-label="主导航标签">
           <button type="button" role="tab" class="view-tab" data-view="gallery" aria-selected="true">
-            <span>模板画廊总览</span>
-            <span class="tab-badge">7</span>
+            <span>全站模板总览</span>
+            <span class="tab-badge">14</span>
           </button>
           <button type="button" role="tab" class="view-tab" data-view="detail" aria-selected="false">
             <span>按模板标签精读</span>
-            <span class="tab-badge">1×7</span>
+            <span class="tab-badge">1×14</span>
           </button>
           <button type="button" role="tab" class="view-tab" data-view="skills" aria-selected="false">
             <span>技能协作矩阵</span>
-            <span class="tab-badge">6</span>
+            <span class="tab-badge">9</span>
           </button>
           <button type="button" role="tab" class="view-tab" data-view="docs" aria-selected="false">
             <span>文档阅读</span>
@@ -64,16 +71,8 @@
   </header>
 
   <main id="main-workspace" class="container main-content">
-    <section id="view-gallery" class="view-panel" role="tabpanel" aria-label="模板画廊总览">
-      <section class="intent-panel" aria-labelledby="intent-heading">
-        <div class="section-head">
-          <h2 id="intent-heading">我想做什么效果？</h2>
-          <span class="section-note">点击任意创作目标，直接进入对应模板精读标签</span>
-        </div>
-        <div class="intent-list" id="intent-list"></div>
-      </section>
-
-      <section class="toolbar" aria-label="筛选与检索">
+    <section id="view-gallery" class="view-panel" role="tabpanel" aria-label="全站模板总览">
+      <section class="toolbar" aria-label="方向筛选与检索">
         <div class="filter-tabs" id="direction-tabs" role="tablist" aria-label="按研究方向筛选"></div>
         <div class="search-wrap">
           <svg class="icon search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -84,7 +83,7 @@
             type="search"
             id="search-input"
             class="search-input"
-            placeholder="搜索效果、模板、技能或技术（Three.js / WebGL2 / FFmpeg）"
+            placeholder="搜索模板、效果、技能或技术（Three.js / WebGL2 / FFmpeg）"
             autocomplete="off"
             aria-label="搜索模板、效果、技能或技术关键词"
           >
@@ -92,8 +91,15 @@
         </div>
       </section>
 
-      <div class="results-meta" id="results-meta" aria-live="polite"></div>
-      <section id="template-grid" class="template-grid" aria-label="模板画廊卡片"></section>
+      <div class="results-meta-row">
+        <div class="results-meta" id="results-meta" aria-live="polite"></div>
+        <div class="legend-inline">
+          <span class="legend-item"><span class="status-dot is-online" aria-hidden="true"></span>11 个模板单端口即点即开</span>
+          <span class="legend-item"><span class="status-dot is-checking" aria-hidden="true"></span>3 个独立服务自动探测端口</span>
+        </div>
+      </div>
+
+      <section id="template-grid" class="template-grid" aria-label="全站模板画廊"></section>
     </section>
 
     <section id="view-detail" class="view-panel" role="tabpanel" aria-label="按模板标签精读" hidden>
@@ -103,8 +109,8 @@
 
     <section id="view-skills" class="view-panel" role="tabpanel" aria-label="技能协作矩阵" hidden>
       <div class="section-head">
-        <h2>项目技能协作矩阵</h2>
-        <span class="section-note">位于 <code>.agents/skills/</code>，点击关联模板可直接跳转到精读标签</span>
+        <h2>项目技能协作矩阵（9 项）</h2>
+        <span class="section-note">位于 <code>.agents/skills/</code>，点击关联模板直达精读，点击 <code>SKILL.md</code> 页内阅读</span>
       </div>
       <div class="skills-grid" id="skills-grid"></div>
     </section>
@@ -127,8 +133,8 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>根目录入口：<code>index.html</code> · 数据源：<code>docs/map/map-data.js</code> · <a href="docs/PROJECT_MAP.md">文档版地图</a> · <a href="README.md">仓库总览</a></p>
-      <p class="footer-keys">本地服务：运行根目录 <code>start.bat</code>（端口 <code>8770</code>）或直接双击 <code>index.html</code></p>
+      <p>全项目统一总入口：<code>index.html</code> · <a href="courseware/index.html">互动网页专题入口</a> · <a href="docs/PROJECT_MAP.md">文档版地图</a> · <a href="README.md">仓库总览</a></p>
+      <p class="footer-keys">运行根目录 <code>start.bat</code>（端口 <code>8770</code>）即可在单端口下直接体验 11 套静态模板并渲染全部 Markdown 文档</p>
     </div>
   </footer>
 

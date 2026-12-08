@@ -44,117 +44,120 @@
     ctx.putImageData(img, 0, 0);
   }
 
-  // ====== 1A. Arlen 背面（精准还原特写：棕刺头、红披风金家徽金边、斜背蓝柄金球剑+银鞘、护肩蓝袖棕护腕） ======
+  // 精细 16 色像素点阵调色板（对齐原图特写暖棕/暗红/金徽/蓝柄银鞘/护肩皮靴）
+  const PAL_ARLEN = {
+    'K': '#1c110d', // 1px 紧致黑棕轮廓
+    '1': '#3b1f14', // 头发最暗影
+    '2': '#61341e', // 头发暗棕
+    '3': '#854a2b', // 头发主暖棕
+    '4': '#b36b3e', // 头发高光
+    's': '#f0bf99', // 肤色（耳/手）
+    'd': '#c28865', // 肤色暗面
+    'r': '#6b191d', // 披风深红阴影/褶皱
+    'R': '#9e2928', // 披风主酒红
+    'L': '#c73e36', // 披风暖亮红
+    'g': '#b8822e', // 暗金边
+    'G': '#ebbc4e', // 主金家徽/剑首
+    'Y': '#fff3ad', // 亮白金高光
+    'b': '#1e335c', // 深蓝袖/裤/剑柄
+    'B': '#3a60a6', // 亮蓝高光
+    'a': '#7d8a9c', // 暗银灰（护肩/剑鞘）
+    'A': '#dce5f0', // 亮银白（护肩/剑鞘高光）
+    'w': '#452818', // 暗棕皮靴/护腕
+    'W': '#78482c'  // 暖棕皮靴/护腕高光
+  };
+
+  /**
+   * 36x42 逐像素点阵：精准复刻特写中的 Arlen 背面
+   * 每行 36 字符，居中绘制到 48x48 画布 (offsetX=6, offsetY=3)
+   */
+  const ARLEN_BACK_BASE = [
+    '...............K....K...............',
+    '..............K3K..K3K..............',
+    '..........K...K34KK43K..K...........',
+    '.........K3K.K34333432KK3K..........',
+    '.........K34K234433343232K..........',
+    '........K2333343334333223K..........',
+    '.......K234333332333432222K.........',
+    '......K23332334322333223212K........',
+    '.......K2322333222232222112K........',
+    '......K12222232212222121112K....KK..',
+    '.......K121222211122111111K....KGYK.',
+    '........Ks11211111111111sK....KBgGK.',
+    '........Kds111111111111sdK...KBbK...',
+    '.........K111KKbbbbbKK11K...KBBK....',
+    '..........KKKrRRRRRRrKKK...KgbK.....',
+    '.........KrrRLLRRRRRRrrK..KgGK......',
+    '........KAArrRrrrrrrRrrK.KAK........',
+    '.......KAAarKKrrrrrrKKrKaaK.........',
+    '......KbaKrrLLRRRRRRrrRKAbK.........',
+    '......KBbKRRLLRRYGRRRRRKbBK.........',
+    '.....KbbKRRLLRGKYGGRRRRRKbbK........',
+    '.....KbbKRRLLGGGYGGGRRRRKbbK........',
+    '.....KWWKRRLRGgGYGgGRRRRKWWK........',
+    '.....KwwKRRLLRRGGGRRRRRRKwwK........',
+    '.....KsdKRRLLRRRGGRRRRRRKdsK........',
+    '.....KssKRRKAKRRgGRRRRRRKssK........',
+    '.....KdsKRKAaKRRRgRRRRRRKsdK........',
+    '......KKKKAaKRRRRgRRRRRRK.KK........',
+    '........KAaKRRRRRRRRRRRRK...........',
+    '.......KAaKRRRRRRRRRRRRrK...........',
+    '......KAaKRRRRRRRRRRRRrrK...........',
+    '.....KAaKggGGGGGGGGGGGGgK...........',
+    '....KAAK.KKKbbbbKbbbbKKK............',
+    '....KKK....KbbbbKbbbbK..............',
+    '...........KWWWWKWWWWK..............',
+    '..........KWWwwwKWWwwwK.............',
+    '..........KwwwwwKwwwwwK.............',
+    '..........KKKKKK.KKKKKK.............'
+  ];
+
+  function drawMatrix(ctx, rows, pal, ox, oy) {
+    for (let y = 0; y < rows.length; y++) {
+      const row = rows[y];
+      for (let x = 0; x < row.length; x++) {
+        const ch = row[x];
+        if (ch === '.') continue;
+        const col = pal[ch];
+        if (col) {
+          ctx.fillStyle = col;
+          ctx.fillRect(ox + x, oy + y, 1, 1);
+        }
+      }
+    }
+  }
+
+  // ====== 1A. Arlen 背面（36x38 逐像素手绘点阵 + 呼吸/迈步定格微调） ======
   function drawArlenBack(ctx, anim, f) {
     const isWalk = anim === 'walk';
     const bob = isWalk ? [0, -1, 0, 0, -1, 0][f % 6] : [0, 0, 1, 0][f % 4];
     const stepL = isWalk ? [0, -2, -2, 0, 1, 1][f % 6] : 0;
     const stepR = isWalk ? [0, 1, 1, 0, -2, -2][f % 6] : 0;
-    const capeSway = isWalk ? [0, -1, -1, 0, 1, 1][f % 6] : [0, 0, -1, 0][f % 4];
-    const armL = isWalk ? [0, 1, 1, 0, -1, -1][f % 6] : 0;
-    const armR = isWalk ? [0, -1, -1, 0, 1, 1][f % 6] : 0;
 
-    // 1. 斜背长剑（右上蓝柄金球剑首 + 左下银白剑鞘）
-    // 右上剑柄（从右肩上方 45° 斜伸）
-    for (let k = 0; k < 5; k++) {
-      px(ctx, 29 + k, 18 - k + bob, 2, 2, k === 4 ? '#f5cf58' : '#2a4d8f');
-    }
-    px(ctx, 33, 13 + bob, 3, 2, '#f5cf58'); // 金球剑首
-    px(ctx, 34, 13 + bob, 1, 1, '#fff5b8');
-    px(ctx, 28, 18 + bob, 3, 2, '#d9a841'); // 金护手
-    // 左下斜穿而出的银白剑鞘
-    for (let k = 0; k < 8; k++) {
-      px(ctx, 21 - k, 28 + k + bob, 2, 2, k % 2 === 0 ? '#dce3eb' : '#9aa6b5');
-    }
-    px(ctx, 13, 35 + bob, 2, 2, '#ffffff'); // 鞘尖高光
+    // 脚底左偏椭圆软投影（贴合原图地面阴影方向）
+    px(ctx, 10, 40, 22, 4, 'rgba(28, 26, 42, 0.44)');
+    px(ctx, 12, 39, 18, 2, 'rgba(28, 26, 42, 0.28)');
 
-    // 2. 深蓝裤腿与圆润棕靴（左右交替迈步）
-    px(ctx, 18, 35 + stepL, 5, 4, '#243a63');
-    px(ctx, 17, 38 + stepL, 6, 4, '#4f301e');
-    px(ctx, 18, 39 + stepL, 4, 2, '#73482f');
-    px(ctx, 17, 41 + stepL, 6, 1, '#2b1910');
+    // 上半身（第 0..32 行，随 bob 呼吸/迈步整像素起伏）
+    drawMatrix(ctx, ARLEN_BACK_BASE.slice(0, 33), PAL_ARLEN, 6, 4 + bob);
 
-    px(ctx, 25, 35 + stepR, 5, 4, '#243a63');
-    px(ctx, 25, 38 + stepR, 6, 4, '#4f301e');
-    px(ctx, 26, 39 + stepR, 4, 2, '#73482f');
-    px(ctx, 25, 41 + stepR, 6, 1, '#2b1910');
-
-    // 3. 左右手臂（银灰护肩 → 深蓝袖 → 棕皮护腕 → 肉色握拳）
-    // 左臂
-    px(ctx, 14, 21 + bob + armL, 4, 4, '#b8c2cf');
-    px(ctx, 15, 22 + bob + armL, 2, 2, '#e6edf5');
-    px(ctx, 13, 24 + bob + armL, 4, 4, '#2a4a82');
-    px(ctx, 12, 28 + bob + armL, 4, 3, '#7d4d2c');
-    px(ctx, 12, 31 + bob + armL, 4, 3, '#e8b994');
-    px(ctx, 13, 33 + bob + armL, 2, 1, '#c48d68');
-    // 右臂
-    px(ctx, 30, 21 + bob + armR, 4, 4, '#b8c2cf');
-    px(ctx, 31, 22 + bob + armR, 2, 2, '#e6edf5');
-    px(ctx, 31, 24 + bob + armR, 4, 4, '#2a4a82');
-    px(ctx, 32, 28 + bob + armR, 4, 3, '#7d4d2c');
-    px(ctx, 32, 31 + bob + armR, 4, 3, '#e8b994');
-    px(ctx, 33, 33 + bob + armR, 2, 1, '#c48d68');
-
-    // 4. 鲜红披风（梯形下摆微张 + 领口暗红褶皱 + 金色下摆边 + 中央金色展翅家徽！）
-    for (let row = 0; row < 17; row++) {
-      const halfW = 7 + Math.floor(row * 0.28);
-      const cx = 24 + (row > 8 ? capeSway : 0);
-      const y = 20 + row + bob;
-      let col = '#a6262a';
-      if (row < 3) col = '#7d1b20'; // 领口褶皱阴影
-      else if (row > 14) col = '#e8b954'; // 金色下摆镶边
-      else if (row === 14) col = '#8c1d22'; // 金边上方暗线
-      px(ctx, cx - halfW, y, halfW * 2, 1, col);
-      // 披风右侧暖红高光面
-      if (row >= 3 && row <= 13) {
-        px(ctx, cx - halfW + 2, y, Math.max(2, halfW - 3), 1, '#c93838');
+    // 下半身双腿与靴子（第 33..37 行，左右半部分别随 stepL / stepR 交替迈步；下移时自动补齐顶部 1px 裤腿无缝衔接）
+    const legRows = ARLEN_BACK_BASE.slice(33);
+    for (let y = 0; y < legRows.length; y++) {
+      const row = legRows[y];
+      for (let x = 0; x < row.length; x++) {
+        const ch = row[x];
+        if (ch === '.') continue;
+        const col = PAL_ARLEN[ch];
+        if (!col) continue;
+        const dy = x < 16 ? stepL : stepR;
+        ctx.fillStyle = col;
+        ctx.fillRect(6 + x, 4 + 33 + y + dy, 1, 1);
+        if (y === 0 && dy > 0) {
+          ctx.fillRect(6 + x, 4 + 33 + y, 1, dy);
+        }
       }
     }
-    // 披风领口暗红围领弧线
-    px(ctx, 17, 19 + bob, 14, 2, '#8c1e24');
-    px(ctx, 19, 21 + bob, 10, 1, '#5e1318');
-
-    // 披风正中央金色展翅十字家徽（精准还原截图标志性图案！）
-    const ex = 24 + capeSway, ey = 25 + bob;
-    px(ctx, ex - 1, ey, 2, 7, '#f7d974');     // 中轴剑身
-    px(ctx, ex - 1, ey, 2, 2, '#fff5bd');     // 顶部高光
-    px(ctx, ex - 4, ey + 1, 3, 2, '#e8b648'); // 左翼展开
-    px(ctx, ex + 1, ey + 1, 3, 2, '#e8b648'); // 右翼展开
-    px(ctx, ex - 3, ey + 3, 2, 2, '#f7d974'); // 左下翼羽
-    px(ctx, ex + 1, ey + 3, 2, 2, '#f7d974'); // 右下翼羽
-    px(ctx, ex, ey + 7, 1, 2, '#d9a136');     // 底部尖尾
-
-    // 5. 后脑勺多簇锯齿棕刺头（露出左右小耳朵 + 3 阶暖棕层次）
-    // 左右小耳朵
-    px(ctx, 15, 15 + bob, 2, 3, '#e6b794');
-    px(ctx, 31, 15 + bob, 2, 3, '#e6b794');
-    // 后颈蓝衣领
-    px(ctx, 19, 18 + bob, 10, 2, '#2a4a82');
-    // 头发主体（深棕底 + 中棕主体 + 顶部暖棕高光簇）
-    px(ctx, 15, 9 + bob, 18, 9, '#4f2918');
-    px(ctx, 16, 7 + bob, 16, 10, '#6e3b22');
-    px(ctx, 17, 6 + bob, 14, 7, '#874c2c');
-    // 锯齿刺猬发尖（顶部与两侧放射状发簇）
-    px(ctx, 18, 4 + bob, 3, 3, '#874c2c');
-    px(ctx, 22, 3 + bob, 4, 4, '#a66238');
-    px(ctx, 27, 4 + bob, 3, 3, '#874c2c');
-    px(ctx, 14, 8 + bob, 3, 3, '#5e311c');
-    px(ctx, 31, 8 + bob, 3, 3, '#5e311c');
-    px(ctx, 13, 12 + bob, 3, 3, '#4f2918');
-    px(ctx, 32, 12 + bob, 3, 3, '#4f2918');
-    // 发丝内部暖光层次
-    px(ctx, 19, 7 + bob, 4, 2, '#b87246');
-    px(ctx, 25, 8 + bob, 4, 2, '#b87246');
-    px(ctx, 21, 11 + bob, 5, 2, '#592e1a');
-
-    // 自动 4 邻域 1px 连续黑棕外轮廓描边
-    applyPixelOutline(ctx, 48, 48, [26, 16, 12, 255]);
-
-    // 脚底左偏柔和椭圆投影（不参与描边，保持自然地面接触感）
-    ctx.globalCompositeOperation = 'destination-over';
-    px(ctx, 12, 41, 20, 4, 'rgba(22, 18, 28, 0.42)');
-    px(ctx, 14, 40, 16, 2, 'rgba(22, 18, 28, 0.28)');
-    ctx.globalCompositeOperation = 'source-over';
   }
 
   // ====== 1B. Arlen 正面（朝向镜头，同样采用自动 1px 连续描边） ======

@@ -3,22 +3,32 @@
   if (!data) return;
 
   const state = {
+    view: "gallery",
     direction: "all",
     query: "",
-    highlightedTemplateId: null,
+    activeTemplateId: data.templates[0].id,
     portStatus: new Map()
   };
 
   const els = {
+    viewTabs: document.getElementById("view-tabs"),
+    viewGallery: document.getElementById("view-gallery"),
+    viewDetail: document.getElementById("view-detail"),
+    viewSkills: document.getElementById("view-skills"),
     intentList: document.getElementById("intent-list"),
     directionTabs: document.getElementById("direction-tabs"),
     searchInput: document.getElementById("search-input"),
     resultsMeta: document.getElementById("results-meta"),
     templateGrid: document.getElementById("template-grid"),
+    templateTabstrip: document.getElementById("template-tabstrip"),
+    detailStage: document.getElementById("template-detail-stage"),
     skillsGrid: document.getElementById("skills-grid"),
     portSummary: document.getElementById("port-summary"),
     portSummaryText: document.getElementById("port-summary-text"),
     recheckBtn: document.getElementById("recheck-ports-btn"),
+    lightbox: document.getElementById("lightbox"),
+    lightboxImg: document.getElementById("lightbox-img"),
+    lightboxCaption: document.getElementById("lightbox-caption"),
     toast: document.getElementById("toast")
   };
 
@@ -27,8 +37,11 @@
   const ICONS = {
     external: `<svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M11.5 4.5h4v4M15.5 4.5l-6 6M8.5 5.5H5a1 1 0 0 0-1 1v8.5a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1v-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     copy: `<svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="1.6" stroke="currentColor" stroke-width="1.6"/><path d="M13 7V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`,
-    check: `<svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.5 10.5 3.6 3.6 7.4-7.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    check: `<svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.5 10.5 3.6 3.6 7.4-7.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    arrowRight: `<svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10h11M11 5.5 15.5 10 11 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
   };
+
+  const skillMap = new Map(data.skills.map((s) => [s.id, s]));
 
   function escapeHtml(str) {
     return String(str)
@@ -87,6 +100,73 @@
     }
   }
 
+  function openLightbox(src, caption) {
+    els.lightboxImg.src = src;
+    els.lightboxImg.alt = caption;
+    els.lightboxCaption.textContent = caption;
+    els.lightbox.hidden = false;
+  }
+
+  function closeLightbox() {
+    els.lightbox.hidden = true;
+  }
+
+  function getStatusMeta(port) {
+    const status = state.portStatus.get(port) || "checking";
+    if (status === "online") {
+      return { cls: "is-online", text: `运行中 · :${port}` };
+    }
+    if (status === "offline") {
+      return { cls: "is-offline", text: `未启动 · :${port}` };
+    }
+    return { cls: "is-checking", text: `检测中 · :${port}` };
+  }
+
+  function switchView(viewName, templateId) {
+    state.view = viewName;
+    if (templateId && data.templates.some((t) => t.id === templateId)) {
+      state.activeTemplateId = templateId;
+    }
+
+    els.viewTabs.querySelectorAll(".view-tab").forEach((tab) => {
+      tab.setAttribute("aria-selected", tab.dataset.view === state.view ? "true" : "false");
+    });
+
+    els.viewGallery.hidden = state.view !== "gallery";
+    els.viewDetail.hidden = state.view !== "detail";
+    els.viewSkills.hidden = state.view !== "skills";
+
+    if (state.view === "detail") {
+      renderDetailView();
+    } else if (state.view === "gallery") {
+      renderGallery();
+    }
+
+    const nextHash =
+      state.view === "detail"
+        ? `#detail/${state.activeTemplateId}`
+        : state.view === "skills"
+          ? "#skills"
+          : "#gallery";
+    if (window.location.hash !== nextHash) {
+      history.replaceState(null, "", nextHash);
+    }
+  }
+
+  function applyHash() {
+    const hash = window.location.hash.replace(/^#/, "");
+    if (hash.startsWith("detail/")) {
+      const id = hash.slice("detail/".length);
+      switchView("detail", id);
+    } else if (hash === "skills") {
+      switchView("skills");
+    } else if (hash === "detail") {
+      switchView("detail");
+    } else {
+      switchView("gallery");
+    }
+  }
+
   function getFilteredTemplates() {
     const q = state.query.trim().toLowerCase();
     return data.templates.filter((tpl) => {
@@ -118,12 +198,11 @@
     els.intentList.innerHTML = data.intents
       .map((item) => {
         const tpl = data.templates.find((t) => t.id === item.templateId);
-        const active = state.highlightedTemplateId === item.templateId;
         return `
           <button
             type="button"
-            class="intent-pill ${active ? "is-active" : ""}"
-            data-intent-template="${escapeHtml(item.templateId)}"
+            class="intent-pill"
+            data-open-detail="${escapeHtml(item.templateId)}"
           >
             <span>${escapeHtml(item.label)}</span>
             ${tpl && tpl.port ? `<span class="intent-pill-port">:${tpl.port}</span>` : ""}
@@ -157,18 +236,7 @@
       .join("");
   }
 
-  function getStatusMeta(port) {
-    const status = state.portStatus.get(port) || "checking";
-    if (status === "online") {
-      return { cls: "is-online", text: `运行中 · :${port}` };
-    }
-    if (status === "offline") {
-      return { cls: "is-offline", text: `未启动 · :${port}` };
-    }
-    return { cls: "is-checking", text: `检测中 · :${port}` };
-  }
-
-  function renderTemplates() {
+  function renderGallery() {
     const list = getFilteredTemplates();
     const total = data.templates.length;
     if (state.query.trim()) {
@@ -177,7 +245,7 @@
       const dirObj = data.directions.find((d) => d.id === state.direction);
       els.resultsMeta.textContent = `当前筛选：${dirObj ? dirObj.label : state.direction} · 共 ${list.length} 个模板`;
     } else {
-      els.resultsMeta.textContent = `显示全部 ${total} 个模板，按方向与常用创作流程排列`;
+      els.resultsMeta.textContent = `显示全部 ${total} 个模板，点击示例图可放大，点击「进入精读」可查看完整技能提示词`;
     }
 
     if (list.length === 0) {
@@ -199,117 +267,93 @@
       .map((tpl) => {
         const status = getStatusMeta(tpl.port);
         const isOnline = state.portStatus.get(tpl.port) === "online";
-        const isHighlighted = state.highlightedTemplateId === tpl.id;
-        const skillMap = new Map(data.skills.map((s) => [s.id, s]));
+        const primaryLink = tpl.previewLinks[0];
         const primarySkillObj = skillMap.get(tpl.primarySkill);
 
-        const previewBtns = tpl.previewLinks
-          .map(
-            (link, idx) => `
-            <a
-              class="btn btn-sm ${isOnline && idx === 0 ? "btn-primary" : "btn-secondary"}"
-              href="${escapeHtml(link.url)}"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span>${escapeHtml(link.label)}</span>
-              ${ICONS.external}
-            </a>
-          `
-          )
-          .join("");
-
-        const companionChips = tpl.companionSkills
-          .map((skillId) => {
-            const s = skillMap.get(skillId);
-            return `<a class="skill-chip is-secondary" href="${escapeHtml(s ? s.path : "#")}">${escapeHtml(skillId)}</a>`;
-          })
-          .join("");
-
-        const promptItems = tpl.prompts
-          .map(
-            (prompt, idx) => `
-            <div class="prompt-item">
-              <p class="prompt-text">${escapeHtml(prompt)}</p>
+        return `
+          <article class="template-card" id="tpl-${escapeHtml(tpl.id)}">
+            <figure class="card-media">
               <button
                 type="button"
-                class="btn btn-sm btn-ghost btn-copy"
-                data-copy-text="${escapeHtml(prompt)}"
-                data-copy-label="示例提示词 ${idx + 1}"
+                class="card-media-btn"
+                data-lightbox-src="${escapeHtml(tpl.previewImage)}"
+                data-lightbox-caption="${escapeHtml(`${tpl.name} · ${tpl.previewCaption}`)}"
+                aria-label="放大查看 ${escapeHtml(tpl.name)} 示例图"
               >
-                ${ICONS.copy}
-                <span>复制提示词</span>
+                <img src="${escapeHtml(tpl.previewImage)}" alt="${escapeHtml(tpl.previewCaption)}">
               </button>
-            </div>
-          `
-          )
-          .join("");
+              <div class="card-media-overlay">
+                <span class="media-caption-chip">${escapeHtml(tpl.previewCaption)}</span>
+              </div>
+            </figure>
 
-        return `
-          <article class="template-card ${isHighlighted ? "is-highlighted" : ""}" id="tpl-${escapeHtml(tpl.id)}">
-            <div class="card-top">
-              <div class="card-title-group">
-                <div class="card-badges">
-                  <span class="dir-badge is-${escapeHtml(tpl.direction)}">${escapeHtml(tpl.directionLabel)}</span>
-                  <span class="slug-tag">${escapeHtml(tpl.slug)}</span>
+            <div class="card-body">
+              <div class="card-top">
+                <div class="card-title-group">
+                  <div class="card-badges">
+                    <span class="dir-badge is-${escapeHtml(tpl.direction)}">${escapeHtml(tpl.directionLabel)}</span>
+                    <span class="slug-tag">${escapeHtml(tpl.slug)}</span>
+                  </div>
+                  <h3 class="card-title">${escapeHtml(tpl.name)}</h3>
+                  <p class="card-summary">${escapeHtml(tpl.summary)}</p>
                 </div>
-                <h3 class="card-title">${escapeHtml(tpl.name)}</h3>
-                <p class="card-summary">${escapeHtml(tpl.summary)}</p>
+                <div class="status-pill ${status.cls}" data-port-badge="${tpl.port}">
+                  <span class="status-dot" aria-hidden="true"></span>
+                  <span>${escapeHtml(status.text)}</span>
+                </div>
               </div>
-              <div class="status-pill ${status.cls}" data-port-badge="${tpl.port}">
-                <span class="status-dot" aria-hidden="true"></span>
-                <span>${escapeHtml(status.text)}</span>
-              </div>
-            </div>
 
-            <div class="card-section">
-              <h4 class="card-section-title">技术说明与采用的能力</h4>
-              <div class="tech-tags">
-                ${tpl.techStack.map((tag) => `<span class="tech-tag">${escapeHtml(tag)}</span>`).join("")}
+              <div class="card-section">
+                <h4 class="card-section-title">技术说明与采用的能力</h4>
+                <div class="tech-tags">
+                  ${tpl.techStack.map((tag) => `<span class="tech-tag">${escapeHtml(tag)}</span>`).join("")}
+                </div>
+                <p class="tech-summary">${escapeHtml(tpl.techSummary)}</p>
+                <ul class="cap-list">
+                  ${tpl.capabilities.slice(0, 3).map((cap) => `<li>${escapeHtml(cap)}</li>`).join("")}
+                </ul>
               </div>
-              <p class="tech-summary">${escapeHtml(tpl.techSummary)}</p>
-              <ul class="cap-list">
-                ${tpl.capabilities.map((cap) => `<li>${escapeHtml(cap)}</li>`).join("")}
-              </ul>
-            </div>
 
-            <div class="card-section">
-              <h4 class="card-section-title">
-                <span>如何查看模板</span>
-                <span class="section-note">${isOnline ? "本地服务已就绪，可直接打开" : "先运行下方命令，再打开预览"}</span>
-              </h4>
-              <div class="preview-actions">
-                ${previewBtns}
+              <div class="card-section">
+                <div class="command-row">
+                  <code class="command-code">${escapeHtml(tpl.startCommand)}</code>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-ghost btn-copy"
+                    data-copy-text="${escapeHtml(tpl.startCommand)}"
+                    data-copy-label="启动命令"
+                  >
+                    ${ICONS.copy}
+                    <span>复制命令</span>
+                  </button>
+                </div>
               </div>
-              <div class="command-row">
-                <code class="command-code">${escapeHtml(tpl.startCommand)}</code>
-                <button
-                  type="button"
-                  class="btn btn-sm btn-ghost btn-copy"
-                  data-copy-text="${escapeHtml(tpl.startCommand)}"
-                  data-copy-label="启动命令"
-                >
-                  ${ICONS.copy}
-                  <span>复制命令</span>
-                </button>
-              </div>
-            </div>
 
-            <div class="card-section">
-              <h4 class="card-section-title">如何用技能创建新媒体效果</h4>
-              <div class="skill-line">
-                <span>主用技能：</span>
-                <a class="skill-chip is-primary" href="${escapeHtml(primarySkillObj ? primarySkillObj.path : "#")}">${escapeHtml(tpl.primarySkill)}</a>
-                ${companionChips ? `<span>配套：</span>${companionChips}` : ""}
+              <div class="card-foot">
+                <div class="skill-line" style="margin-bottom:0">
+                  <span>主技能：</span>
+                  <a class="skill-chip is-primary" href="${escapeHtml(primarySkillObj ? primarySkillObj.path : "#")}">${escapeHtml(tpl.primarySkill)}</a>
+                </div>
+                <div class="preview-actions" style="margin-bottom:0">
+                  <a
+                    class="btn btn-sm ${isOnline ? "btn-primary" : "btn-secondary"}"
+                    href="${escapeHtml(primaryLink.url)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>${escapeHtml(primaryLink.label)}</span>
+                    ${ICONS.external}
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-ghost"
+                    data-open-detail="${escapeHtml(tpl.id)}"
+                  >
+                    <span>精读与提示词</span>
+                    ${ICONS.arrowRight}
+                  </button>
+                </div>
               </div>
-              <div class="prompt-list">
-                ${promptItems}
-              </div>
-            </div>
-
-            <div class="card-foot">
-              <p class="prereq-note"><strong>前置条件：</strong>${escapeHtml(tpl.prerequisites)}</p>
-              <a class="btn btn-sm btn-ghost" href="${escapeHtml(tpl.readmePath)}">查看模板 README</a>
             </div>
           </article>
         `;
@@ -317,23 +361,202 @@
       .join("");
   }
 
-  function renderSkills() {
-    els.skillsGrid.innerHTML = data.skills
+  function renderDetailView() {
+    els.templateTabstrip.innerHTML = data.templates
+      .map((tpl) => {
+        const selected = tpl.id === state.activeTemplateId;
+        return `
+          <button
+            type="button"
+            role="tab"
+            class="tpl-tab"
+            aria-selected="${selected ? "true" : "false"}"
+            data-select-template="${escapeHtml(tpl.id)}"
+          >
+            <span class="dir-dot is-${escapeHtml(tpl.direction)}" aria-hidden="true"></span>
+            <span>${escapeHtml(tpl.shortName)}</span>
+            <span class="tpl-tab-port">:${tpl.port}</span>
+          </button>
+        `;
+      })
+      .join("");
+
+    const idx = data.templates.findIndex((t) => t.id === state.activeTemplateId);
+    const tpl = data.templates[idx >= 0 ? idx : 0];
+    const prevTpl = data.templates[(idx - 1 + data.templates.length) % data.templates.length];
+    const nextTpl = data.templates[(idx + 1) % data.templates.length];
+    const status = getStatusMeta(tpl.port);
+    const isOnline = state.portStatus.get(tpl.port) === "online";
+    const primarySkillObj = skillMap.get(tpl.primarySkill);
+
+    const previewBtns = tpl.previewLinks
       .map(
-        (skill) => `
-        <article class="skill-card">
-          <div class="skill-card-head">
-            <h3 class="skill-card-name">${escapeHtml(skill.name)}</h3>
-            <span class="skill-card-role">${escapeHtml(skill.role)}</span>
-          </div>
-          <p class="skill-card-desc">${escapeHtml(skill.whenToUse)}</p>
-          <div class="skill-card-foot">
-            <span>关联：${escapeHtml(skill.linkedTemplates.join(" / "))}</span>
-            <a href="${escapeHtml(skill.path)}">SKILL.md</a>
-          </div>
-        </article>
+        (link, i) => `
+        <a
+          class="btn btn-sm ${isOnline && i === 0 ? "btn-primary" : "btn-secondary"}"
+          href="${escapeHtml(link.url)}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>${escapeHtml(link.label)}</span>
+          ${ICONS.external}
+        </a>
       `
       )
+      .join("");
+
+    const companionChips = tpl.companionSkills
+      .map((skillId) => {
+        const s = skillMap.get(skillId);
+        return `<a class="skill-chip is-secondary" href="${escapeHtml(s ? s.path : "#")}">${escapeHtml(skillId)}</a>`;
+      })
+      .join("");
+
+    const promptItems = tpl.prompts
+      .map(
+        (prompt, i) => `
+        <div class="prompt-item">
+          <p class="prompt-text">${escapeHtml(prompt)}</p>
+          <button
+            type="button"
+            class="btn btn-sm btn-ghost btn-copy"
+            data-copy-text="${escapeHtml(prompt)}"
+            data-copy-label="示例提示词 ${i + 1}"
+          >
+            ${ICONS.copy}
+            <span>复制提示词</span>
+          </button>
+        </div>
+      `
+      )
+      .join("");
+
+    els.detailStage.innerHTML = `
+      <article class="detail-card">
+        <div class="detail-visual-col">
+          <figure class="detail-figure">
+            <button
+              type="button"
+              class="detail-figure-btn"
+              data-lightbox-src="${escapeHtml(tpl.previewImage)}"
+              data-lightbox-caption="${escapeHtml(`${tpl.name} · ${tpl.previewCaption}`)}"
+              aria-label="放大查看 ${escapeHtml(tpl.name)} 示例图"
+            >
+              <img src="${escapeHtml(tpl.previewImage)}" alt="${escapeHtml(tpl.previewCaption)}">
+            </button>
+            <figcaption>
+              <span>${escapeHtml(tpl.previewCaption)}</span>
+              <span>点击放大</span>
+            </figcaption>
+          </figure>
+
+          <div class="card-section" style="border-top:0;padding-top:0">
+            <h4 class="card-section-title">
+              <span>如何查看模板</span>
+              <span class="section-note">${isOnline ? "本地服务已就绪，可直接打开" : "先运行下方命令，再打开预览"}</span>
+            </h4>
+            <div class="preview-actions">
+              ${previewBtns}
+              <a class="btn btn-sm btn-ghost" href="${escapeHtml(tpl.readmePath)}">查看模板 README</a>
+            </div>
+            <div class="command-row">
+              <code class="command-code">${escapeHtml(tpl.startCommand)}</code>
+              <button
+                type="button"
+                class="btn btn-sm btn-ghost btn-copy"
+                data-copy-text="${escapeHtml(tpl.startCommand)}"
+                data-copy-label="启动命令"
+              >
+                ${ICONS.copy}
+                <span>复制命令</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card-section">
+            <p class="prereq-note"><strong>前置条件与边界：</strong>${escapeHtml(tpl.prerequisites)}</p>
+          </div>
+        </div>
+
+        <div class="detail-info-col">
+          <div class="card-top">
+            <div class="card-title-group">
+              <div class="card-badges">
+                <span class="dir-badge is-${escapeHtml(tpl.direction)}">${escapeHtml(tpl.directionLabel)}</span>
+                <span class="slug-tag">${escapeHtml(tpl.slug)}</span>
+              </div>
+              <h2 class="card-title" style="font-size:1.45rem">${escapeHtml(tpl.name)}</h2>
+              <p class="card-summary">${escapeHtml(tpl.summary)}</p>
+            </div>
+            <div class="status-pill ${status.cls}" data-port-badge="${tpl.port}">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>${escapeHtml(status.text)}</span>
+            </div>
+          </div>
+
+          <div class="card-section">
+            <h4 class="card-section-title">技术说明与采用的能力</h4>
+            <div class="tech-tags">
+              ${tpl.techStack.map((tag) => `<span class="tech-tag">${escapeHtml(tag)}</span>`).join("")}
+            </div>
+            <p class="tech-summary">${escapeHtml(tpl.techSummary)}</p>
+            <ul class="cap-list">
+              ${tpl.capabilities.map((cap) => `<li>${escapeHtml(cap)}</li>`).join("")}
+            </ul>
+          </div>
+
+          <div class="card-section">
+            <h4 class="card-section-title">如何用技能创建新媒体效果</h4>
+            <div class="skill-line">
+              <span>主用技能：</span>
+              <a class="skill-chip is-primary" href="${escapeHtml(primarySkillObj ? primarySkillObj.path : "#")}">${escapeHtml(tpl.primarySkill)}</a>
+              ${companionChips ? `<span>配套：</span>${companionChips}` : ""}
+            </div>
+            <div class="prompt-list">
+              ${promptItems}
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="detail-pager">
+        <button type="button" class="btn btn-secondary btn-sm" data-select-template="${escapeHtml(prevTpl.id)}">
+          ← 上一个：${escapeHtml(prevTpl.name)}
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" data-select-template="${escapeHtml(nextTpl.id)}">
+          下一个：${escapeHtml(nextTpl.name)} →
+        </button>
+      </div>
+    `;
+  }
+
+  function renderSkills() {
+    els.skillsGrid.innerHTML = data.skills
+      .map((skill) => {
+        const linkedHtml =
+          skill.linkedTemplates.length > 0
+            ? skill.linkedTemplates
+                .map((id) => {
+                  const t = data.templates.find((item) => item.id === id);
+                  return `<button type="button" class="link-btn" data-open-detail="${escapeHtml(id)}">${escapeHtml(t ? t.shortName : id)}</button>`;
+                })
+                .join(" · ")
+            : "全仓库通用";
+
+        return `
+          <article class="skill-card">
+            <div class="skill-card-head">
+              <h3 class="skill-card-name">${escapeHtml(skill.name)}</h3>
+              <span class="skill-card-role">${escapeHtml(skill.role)}</span>
+            </div>
+            <p class="skill-card-desc">${escapeHtml(skill.whenToUse)}</p>
+            <div class="skill-card-foot">
+              <div class="skill-links-row"><span>关联：</span>${linkedHtml}</div>
+              <a href="${escapeHtml(skill.path)}">SKILL.md</a>
+            </div>
+          </article>
+        `;
+      })
       .join("");
   }
 
@@ -377,7 +600,8 @@
     const ports = data.templates.map((t) => t.port).filter(Boolean);
     ports.forEach((p) => state.portStatus.set(p, "checking"));
     updatePortSummary();
-    renderTemplates();
+    if (state.view === "gallery") renderGallery();
+    if (state.view === "detail") renderDetailView();
 
     await Promise.all(
       ports.map(async (port) => {
@@ -387,60 +611,67 @@
     );
 
     updatePortSummary();
-    renderTemplates();
+    if (state.view === "gallery") renderGallery();
+    if (state.view === "detail") renderDetailView();
   }
 
   function resetFilters() {
     state.direction = "all";
     state.query = "";
-    state.highlightedTemplateId = null;
     els.searchInput.value = "";
     renderDirectionTabs();
-    renderIntents();
-    renderTemplates();
+    renderGallery();
   }
 
   function bindEvents() {
-    els.intentList.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-intent-template]");
-      if (!btn) return;
-      const tplId = btn.dataset.intentTemplate;
-      state.direction = "all";
-      state.query = "";
-      els.searchInput.value = "";
-      state.highlightedTemplateId = tplId;
-      renderDirectionTabs();
-      renderIntents();
-      renderTemplates();
-
-      const card = document.getElementById(`tpl-${tplId}`);
-      if (card) {
-        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
-      }
+    els.viewTabs.addEventListener("click", (e) => {
+      const tab = e.target.closest("[data-view]");
+      if (!tab) return;
+      switchView(tab.dataset.view);
     });
 
     els.directionTabs.addEventListener("click", (e) => {
       const tab = e.target.closest("[data-direction]");
       if (!tab) return;
       state.direction = tab.dataset.direction;
-      state.highlightedTemplateId = null;
       renderDirectionTabs();
-      renderIntents();
-      renderTemplates();
+      renderGallery();
     });
 
     els.searchInput.addEventListener("input", (e) => {
       state.query = e.target.value;
-      state.highlightedTemplateId = null;
-      renderIntents();
-      renderTemplates();
+      renderGallery();
     });
 
-    els.templateGrid.addEventListener("click", (e) => {
+    document.addEventListener("click", (e) => {
       const copyBtn = e.target.closest("[data-copy-text]");
-      if (!copyBtn) return;
-      copyText(copyBtn.dataset.copyText, copyBtn, copyBtn.dataset.copyLabel || "内容");
+      if (copyBtn) {
+        copyText(copyBtn.dataset.copyText, copyBtn, copyBtn.dataset.copyLabel || "内容");
+        return;
+      }
+
+      const openDetailBtn = e.target.closest("[data-open-detail]");
+      if (openDetailBtn) {
+        switchView("detail", openDetailBtn.dataset.openDetail);
+        window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        return;
+      }
+
+      const selectTplBtn = e.target.closest("[data-select-template]");
+      if (selectTplBtn) {
+        switchView("detail", selectTplBtn.dataset.selectTemplate);
+        return;
+      }
+
+      const lbBtn = e.target.closest("[data-lightbox-src]");
+      if (lbBtn) {
+        openLightbox(lbBtn.dataset.lightboxSrc, lbBtn.dataset.lightboxCaption || "");
+        return;
+      }
+
+      if (e.target.closest("[data-close-lightbox]")) {
+        closeLightbox();
+      }
     });
 
     els.recheckBtn.addEventListener("click", () => {
@@ -448,21 +679,20 @@
       showToast("正在重新探测本地模板端口…");
     });
 
+    window.addEventListener("hashchange", applyHash);
+
     document.addEventListener("keydown", (e) => {
       const activeTag = document.activeElement ? document.activeElement.tagName : "";
       const isTyping = activeTag === "INPUT" || activeTag === "TEXTAREA";
 
-      if (e.key === "/" && !isTyping) {
-        e.preventDefault();
-        els.searchInput.focus();
-        els.searchInput.select();
-        return;
-      }
-
       if (e.key === "Escape") {
-        if (state.query || state.direction !== "all" || state.highlightedTemplateId) {
+        if (!els.lightbox.hidden) {
+          closeLightbox();
+          return;
+        }
+        if (state.view === "gallery" && (state.query || state.direction !== "all")) {
           resetFilters();
-          showToast("已清空筛选与高亮");
+          showToast("已清空筛选条件");
         }
         if (isTyping) {
           els.searchInput.blur();
@@ -470,16 +700,22 @@
         return;
       }
 
-      if (!isTyping && e.key >= "1" && e.key <= "5") {
-        const idx = Number(e.key) - 1;
-        const dir = data.directions[idx];
-        if (dir) {
-          state.direction = dir.id;
-          state.highlightedTemplateId = null;
-          renderDirectionTabs();
-          renderIntents();
-          renderTemplates();
+      if (e.key === "/" && !isTyping) {
+        e.preventDefault();
+        if (state.view !== "gallery") {
+          switchView("gallery");
         }
+        els.searchInput.focus();
+        els.searchInput.select();
+        return;
+      }
+
+      if (!isTyping && state.view === "detail" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+        e.preventDefault();
+        const idx = data.templates.findIndex((t) => t.id === state.activeTemplateId);
+        const delta = e.key === "ArrowRight" ? 1 : -1;
+        const next = data.templates[(idx + delta + data.templates.length) % data.templates.length];
+        switchView("detail", next.id);
       }
     });
   }
@@ -488,5 +724,6 @@
   renderDirectionTabs();
   renderSkills();
   bindEvents();
+  applyHash();
   probeAllPorts();
 })();

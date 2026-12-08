@@ -6,8 +6,8 @@
 
 想在 30 秒内搞清楚 **「做什么效果 → 看哪个模板 → 用了什么技术与能力 → 怎么打开预览 → 怎么用技能创作」**，直接从这里进入：
 
-- **文档版全景地图**：[docs/PROJECT_MAP.md](docs/PROJECT_MAP.md)（含目标反查导图、7 大模板技术与能力说明、启动命令及可直接复制的 Agent 示例提示词）。
-- **交互式本地导航页**：[docs/map/index.html](docs/map/index.html) · Windows 一键启动 [docs/map/scripts/start.bat](docs/map/scripts/start.bat)（端口 `8770`，支持按效果/技术关键词筛选、实时探测各模板端口在线状态与一键复制）。
+- **交互式项目地图（根目录入口）**：直接双击根目录 [index.html](index.html) 或运行 [start.bat](start.bat)（端口 `8770`），内置 7 个模板实拍示例图、三视图标签切换导航（画廊总览 / 按模板标签精读 / 技能协作）、端口在线探测与一键复制。
+- **文档版全景地图**：[docs/PROJECT_MAP.md](docs/PROJECT_MAP.md)（含目标反查导图、7 大模板示例图、技术与能力说明、启动命令及可直接复制的 Agent 示例提示词）。
 
 ## 四大研究方向
 
@@ -42,10 +42,12 @@
 
 ```text
 code-to-visual-media/
+├── index.html          # 交互式项目地图（根目录入口，含示例图与标签切换）
+├── start.bat           # Windows 一键启动项目地图（端口 8770）
 ├── AGENTS.md           # 全局协作规范与项目结构约定
 ├── README.md           # 仓库总导航
 ├── .agents/skills/     # 项目维护的 Agent 技能
-├── docs/               # 跨方向方法论、项目地图（PROJECT_MAP.md）与交互导航页（map/）
+├── docs/               # 跨方向方法论、文档版地图（PROJECT_MAP.md）与地图资源（map/）
 ├── images/             # 方向 1：图片与图形（docs / templates / assets）
 ├── courseware/         # 方向 2：可视化交互课件（docs / templates / assets）
 ├── video/              # 方向 3：代码视频场景（docs / templates / assets）

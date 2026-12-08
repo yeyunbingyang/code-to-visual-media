@@ -2,11 +2,11 @@ window.PROJECT_MAP_DATA = {
   updatedAt: "2026-12-08",
   mapPort: 8770,
   directions: [
-    { id: "all", label: "全部模板", countLabel: "7 个模板" },
-    { id: "images", label: "图片与图形", readme: "../../images/README.md" },
-    { id: "courseware", label: "可视化课件", readme: "../../courseware/README.md" },
-    { id: "video", label: "代码视频场景", readme: "../../video/README.md" },
-    { id: "models", label: "3D 模型与展厅", readme: "../../models/README.md" }
+    { id: "all", label: "全部模板" },
+    { id: "images", label: "图片与图形", readme: "images/README.md" },
+    { id: "courseware", label: "可视化课件", readme: "courseware/README.md" },
+    { id: "video", label: "代码视频场景", readme: "video/README.md" },
+    { id: "models", label: "3D 模型与展厅", readme: "models/README.md" }
   ],
   intents: [
     { id: "intent-pixel-sketch", label: "像素画 / 手绘流程图", templateId: "code-art-lab" },
@@ -21,10 +21,13 @@ window.PROJECT_MAP_DATA = {
     {
       id: "code-art-lab",
       name: "代码绘画实验室",
+      shortName: "代码绘画",
       slug: "code-art-lab",
       direction: "images",
       directionLabel: "图片与图形",
       port: 8771,
+      previewImage: "docs/map/previews/code-art-lab.jpg",
+      previewCaption: "灯塔像素画实拍：Canvas 2D 位图与 SVG 矢量双渲染实时对照",
       summary: "用结构化 JSON 数据渲染高清晰像素画与可调笔触手绘流程图，同一份数据对照 Canvas / SVG 渲染并无损导出。",
       techStack: ["原生 HTML / ES JS", "Canvas 2D", "SVG 矢量", "JSON 数据驱动"],
       techSummary: "零构建纯静态前端，通过本地 HTTP 加载像素矩阵（lighthouse.json）与节点连线（workflow.json），以固定随机种子生成确定性手绘路径。",
@@ -39,7 +42,7 @@ window.PROJECT_MAP_DATA = {
         { label: "手绘流程图", url: "http://127.0.0.1:8771/sketch.html" }
       ],
       startCommand: "py -m http.server 8771 --bind 127.0.0.1 -d images/templates/code-art-lab",
-      readmePath: "../../images/templates/code-art-lab/README.md",
+      readmePath: "images/templates/code-art-lab/README.md",
       primarySkill: "impeccable",
       companionSkills: ["check"],
       prompts: [
@@ -51,10 +54,13 @@ window.PROJECT_MAP_DATA = {
     {
       id: "pixelcore-studio",
       name: "像素光照工作台模板",
+      shortName: "像素光照",
       slug: "pixelcore-studio",
       direction: "images",
       directionLabel: "图片与图形",
       port: 8779,
+      previewImage: "docs/map/previews/pixelcore-studio.jpg",
+      previewCaption: "WebGL2 延迟 2D 光照实拍：分层深度、砖墙法线与暖黄路灯投影",
       summary: "零依赖 WebGL2 程序化分层光照像素艺术起步模板，主攻像素静帧、海报、角色设定表、像素 UI 与无缝循环动画。",
       techStack: ["WebGL2", "Web Audio", "146 个 ES 模块", "Node ≥ 22 + FFmpeg"],
       techSummary: "内置零依赖 WebGL2 延迟 2D 光照引擎，以“深度平面 + 形状/法线/材质表面 + 实时投影 + 调色板量化 + 固定步长运动算子”组合出可复现像素帧。",
@@ -68,8 +74,7 @@ window.PROJECT_MAP_DATA = {
         { label: "打开主预览", url: "http://127.0.0.1:8779/" }
       ],
       startCommand: ".\\images\\templates\\pixelcore-studio\\scripts\\start.bat",
-      altCommand: "py -m http.server 8779 --bind 127.0.0.1 -d images/templates/pixelcore-studio",
-      readmePath: "../../images/templates/pixelcore-studio/README.md",
+      readmePath: "images/templates/pixelcore-studio/README.md",
       primarySkill: "pixelcore",
       companionSkills: ["impeccable", "check"],
       prompts: [
@@ -81,10 +86,13 @@ window.PROJECT_MAP_DATA = {
     {
       id: "spatial-canvas-engine",
       name: "空间画布课件引擎",
+      shortName: "空间课件",
       slug: "spatial-canvas-engine",
       direction: "courseware",
       directionLabel: "可视化课件",
       port: 8769,
+      previewImage: "docs/map/previews/spatial-canvas-engine.jpg",
+      previewCaption: "空间画布实拍：三维知识面板、主线关系与鸟瞰/地面/平视视角岛",
       summary: "在真实三维空间中组织知识展板、讲解主线、面板内分支步骤与三维力学立体书实验模型，支持三模式与多视角切换。",
       techStack: ["Three.js (CDN)", "原生 HTML / ES JS", "JS Schema 数据驱动", "多主题 CSS"],
       techSummary: "将共用渲染/交互逻辑（app/）与章节、面板、空间坐标配置（data/courseware-data.js）分离，内置三套界面主题并支持 prefers-reduced-motion。",
@@ -98,8 +106,7 @@ window.PROJECT_MAP_DATA = {
         { label: "打开空间课件", url: "http://127.0.0.1:8769/" }
       ],
       startCommand: ".\\courseware\\templates\\spatial-canvas-engine\\scripts\\start.bat",
-      altCommand: "py -m http.server 8769 --bind 127.0.0.1 -d courseware/templates/spatial-canvas-engine",
-      readmePath: "../../courseware/templates/spatial-canvas-engine/README.md",
+      readmePath: "courseware/templates/spatial-canvas-engine/README.md",
       primarySkill: "impeccable",
       companionSkills: ["check"],
       prompts: [
@@ -111,10 +118,13 @@ window.PROJECT_MAP_DATA = {
     {
       id: "papercraft-diorama",
       name: "立体纸艺交互课件模板",
+      shortName: "立体纸艺",
       slug: "papercraft-diorama",
       direction: "courseware",
       directionLabel: "可视化课件",
       port: 8775,
+      previewImage: "docs/map/previews/papercraft-diorama.jpg",
+      previewCaption: "立体纸艺样片：有厚度卡纸折痕铰链、彩色软阴影与移轴微距镜头",
       summary: "基于 Three.js 构建印刷卡纸厚度、折痕铰链、世界色温软阴影与移轴微距镜头的立体书微缩世界，可交互漫游亦可导出视频。",
       techStack: ["Three.js r187", "papercraft 核心库", "Playwright + Chrome", "FFmpeg"],
       techSummary: "通过 importmap 加载 Three.js 与内置 lib/ 纸艺库，harness.js 提供固定三维底座、光照时段预设与固定时钟挂钩；定制学科课件时重写 scene.js。",
@@ -129,8 +139,7 @@ window.PROJECT_MAP_DATA = {
         { label: "纸艺结构样例", url: "http://127.0.0.1:8775/structures.html" }
       ],
       startCommand: ".\\courseware\\templates\\papercraft-diorama\\scripts\\start.bat",
-      altCommand: "py -m http.server 8775 --bind 127.0.0.1 -d courseware/templates/papercraft-diorama",
-      readmePath: "../../courseware/templates/papercraft-diorama/README.md",
+      readmePath: "courseware/templates/papercraft-diorama/README.md",
       primarySkill: "papercraft",
       companionSkills: ["impeccable", "check"],
       prompts: [
@@ -142,10 +151,13 @@ window.PROJECT_MAP_DATA = {
     {
       id: "lemo-animi-studio",
       name: "定格动画视频工作台",
+      shortName: "定格动画",
       slug: "lemo-animi-studio",
       direction: "video",
       directionLabel: "代码视频场景",
       port: 8777,
+      previewImage: "docs/map/previews/lemo-animi-studio.jpg",
+      previewCaption: "Lemo-Animi 工作台实拍：8 种手工材质样片切换与仓库外工程初始化",
       summary: "8 种固定手工材质（黏土/纸艺/铁皮/羊毛毡/纸箱/木偶/钩织/拼布）定格动画短片工作台，附可视化样片预览与一键工程引导。",
       techStack: ["Python 3.11–3.13", "FFmpeg", "本地引导服务 (8777)", "透明 PNG 拍二合成"],
       techSummary: "遵循“生图负责像，代码负责动”：可视化引导页展示 8 套材质样本并在仓库外初始化工程，Python 引擎完成切片、锚点对齐、运镜合成、配乐拟音与 Web 审片。",
@@ -159,8 +171,7 @@ window.PROJECT_MAP_DATA = {
         { label: "打开工作台引导页", url: "http://127.0.0.1:8777/" }
       ],
       startCommand: ".\\video\\templates\\lemo-animi-studio\\scripts\\start.bat",
-      altCommand: ".\\video\\templates\\lemo-animi-studio\\scripts\\new-film.ps1 -ListStyles",
-      readmePath: "../../video/templates/lemo-animi-studio/README.md",
+      readmePath: "video/templates/lemo-animi-studio/README.md",
       primarySkill: "lemo-animi",
       companionSkills: ["impeccable", "check"],
       prompts: [
@@ -172,10 +183,13 @@ window.PROJECT_MAP_DATA = {
     {
       id: "mmd-model-viewer",
       name: "MMD 模型预览器",
+      shortName: "MMD 展厅",
       slug: "mmd-model-viewer",
       direction: "models",
       directionLabel: "3D 模型与展厅",
       port: 8765,
+      previewImage: "docs/map/previews/mmd-model-viewer.jpg",
+      previewCaption: "3D 角色展厅实拍：暗炭香槟金四象限工作台、角色头像与 VMD 播放条",
       summary: "暗炭香槟金四象限悬浮工作台风格的本地 PMX / VMD 3D 角色展厅，支持头像网格、表情特写画中画、骨骼关键帧与摄影抓拍。",
       techStack: ["Vite 6", "Three.js 0.160", "MMDLoader", "完全离线运行"],
       techSummary: "本地 Vite 应用通过 vite.config.js 将 /models/* 映射到 MODELS_DIR 或共享素材库 models/assets/mmd-library/，读取 catalog.json 离线渲染 PMX 与 VMD。",
@@ -189,8 +203,7 @@ window.PROJECT_MAP_DATA = {
         { label: "打开角色展厅", url: "http://127.0.0.1:8765/" }
       ],
       startCommand: "cd models/templates/mmd-model-viewer; npm run dev",
-      altCommand: "cd models/templates/mmd-model-viewer; npm install; npm run dev",
-      readmePath: "../../models/templates/mmd-model-viewer/README.md",
+      readmePath: "models/templates/mmd-model-viewer/README.md",
       primarySkill: "impeccable",
       companionSkills: ["check"],
       prompts: [
@@ -202,10 +215,13 @@ window.PROJECT_MAP_DATA = {
     {
       id: "scene-blocking-studio",
       name: "3D 分镜站位工作台",
+      shortName: "3D 分镜",
       slug: "scene-blocking-studio",
       direction: "models",
       directionLabel: "3D 模型与展厅",
       port: 8773,
+      previewImage: "docs/map/previews/scene-blocking-studio.jpg",
+      previewCaption: "3D 分镜工作台实拍：多镜头列表、三维房间站位、角色姿势与 PNG 导出",
       summary: "面向视频生成与三维动画前期的多镜头站位预演台：规划机位、焦段与画幅比例，摆放骨骼角色与姿势，导出 1920 级参考图。",
       techStack: ["React 19", "TypeScript", "Vite 8", "Three.js 0.186", "Node HTTP + Vitest"],
       techSummary: "React 19 + Three.js 前端配合 Node 内置 HTTP 服务读写本地 projects/<id>/scene.json，以角色空间欧拉角（src/poses.ts）驱动语义骨骼并配自动化落地测试。",
@@ -219,8 +235,7 @@ window.PROJECT_MAP_DATA = {
         { label: "打开分镜工作台", url: "http://127.0.0.1:8773/" }
       ],
       startCommand: ".\\models\\templates\\scene-blocking-studio\\scripts\\start.bat",
-      altCommand: "cd models/templates/scene-blocking-studio; .\\scripts\\start.bat check; .\\scripts\\start.bat setup; .\\scripts\\start.bat",
-      readmePath: "../../models/templates/scene-blocking-studio/README.md",
+      readmePath: "models/templates/scene-blocking-studio/README.md",
       primarySkill: "scene-blocking-studio",
       companionSkills: ["impeccable", "check"],
       prompts: [
@@ -237,7 +252,7 @@ window.PROJECT_MAP_DATA = {
       role: "像素艺术主攻技能",
       whenToUse: "制作带 2D 延迟光照的像素静帧、海报、角色设定表、像素 UI、无缝循环 GIF/MP4 或 2D 像素场景。",
       linkedTemplates: ["pixelcore-studio"],
-      path: "../../.agents/skills/pixelcore/SKILL.md"
+      path: ".agents/skills/pixelcore/SKILL.md"
     },
     {
       id: "papercraft",
@@ -245,7 +260,7 @@ window.PROJECT_MAP_DATA = {
       role: "立体纸艺主攻技能",
       whenToUse: "制作 Three.js 真实三维立体纸艺交互课件，或通过固定时钟导出多画幅纸艺短视频。",
       linkedTemplates: ["papercraft-diorama"],
-      path: "../../.agents/skills/papercraft/SKILL.md"
+      path: ".agents/skills/papercraft/SKILL.md"
     },
     {
       id: "lemo-animi",
@@ -253,7 +268,7 @@ window.PROJECT_MAP_DATA = {
       role: "定格动画主攻技能",
       whenToUse: "用 8 种手工材质制作定格动画短片，或复用其材质规范与底纹纹理到交互课件。",
       linkedTemplates: ["lemo-animi-studio"],
-      path: "../../.agents/skills/lemo-animi/SKILL.md"
+      path: ".agents/skills/lemo-animi/SKILL.md"
     },
     {
       id: "scene-blocking-studio",
@@ -261,7 +276,7 @@ window.PROJECT_MAP_DATA = {
       role: "3D 分镜开发专技能",
       whenToUse: "修改 3D 分镜站位工作台的房间道具、多镜头状态、角色姿势预设、骨骼微调或本地 HTTP 服务。",
       linkedTemplates: ["scene-blocking-studio"],
-      path: "../../.agents/skills/scene-blocking-studio/SKILL.md"
+      path: ".agents/skills/scene-blocking-studio/SKILL.md"
     },
     {
       id: "impeccable",
@@ -269,15 +284,15 @@ window.PROJECT_MAP_DATA = {
       role: "通用前端与视觉验收技能",
       whenToUse: "设计或重构前端界面、空间面板、动效与排版，执行多方案对比与 Chrome 双尺寸实测验收。",
       linkedTemplates: ["code-art-lab", "spatial-canvas-engine", "mmd-model-viewer"],
-      path: "../../.agents/skills/impeccable/SKILL.md"
+      path: ".agents/skills/impeccable/SKILL.md"
     },
     {
       id: "check",
       name: "check",
       role: "通用工程与提交治理技能",
       whenToUse: "代码审查、工作区与差异核对、发布前质量检查与提交/推送前复核。",
-      linkedTemplates: ["全仓库通用"],
-      path: "../../.agents/skills/check/SKILL.md"
+      linkedTemplates: [],
+      path: ".agents/skills/check/SKILL.md"
     }
   ]
 };

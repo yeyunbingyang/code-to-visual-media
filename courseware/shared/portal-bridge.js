@@ -30,6 +30,13 @@
       title: '三维翻页立体书',
       port: 8777,
       relFromTemplates: '../popup-book/index.html'
+    },
+    'isometric-scroll': {
+      id: 'isometric-scroll',
+      seal: '卷',
+      title: '等轴测工笔古建长卷',
+      port: 8778,
+      relFromTemplates: '../isometric-scroll/index.html'
     }
   };
 

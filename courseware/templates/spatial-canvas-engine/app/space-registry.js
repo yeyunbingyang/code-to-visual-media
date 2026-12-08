@@ -237,6 +237,7 @@ function mountSpaceRail() {
       const portals = [
         { id: 'popup-book', seal: '书', title: '翻页立体书', desc: '力学 7 折 · 多实例', params: { instance: 'mechanics' } },
         { id: 'map-sandbox', seal: '图', title: '地图沙盘模板', desc: '解放战争 · 多实例', params: { instance: 'liberation-war' } },
+        { id: 'isometric-scroll', seal: '卷', title: '古建等轴长卷', desc: '宣平门 · 官署礼仪', params: { instance: 'song-city' } },
         { id: 'papercraft-diorama', seal: '纸', title: '立体纸艺箱', desc: '折页纸艺 · 移轴微距', params: {} }
       ];
       portals.forEach(p => {

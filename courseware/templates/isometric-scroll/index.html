@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大宋长卷 · 宣平门与官署 · Isometric Scroll</title>
+<link rel="stylesheet" href="../../shared/curatorial-shell.css">
+<style>
+  .hotspot-card {
+    position: fixed;
+    z-index: 20;
+    right: 16px;
+    top: 66px;
+    width: min(310px, calc(100vw - 32px));
+    padding: 13px 16px;
+    border-radius: 2px;
+    border: 1px solid var(--cur-border-strong);
+    background: var(--cur-surface-glass);
+    box-shadow: var(--cur-plaque-shadow);
+    backdrop-filter: blur(10px);
+  }
+  .hotspot-card[hidden] { display: none; }
+  .hotspot-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .hotspot-card h2 { margin: 0; font-family: var(--cur-serif); font-size: 15px; color: var(--cur-vermilion); }
+  .hotspot-card p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--cur-ink); }
+</style>
+</head>
+<body>
+<div id="stage" class="cur-stage" aria-label="等轴测工笔古建长卷画布"></div>
+
+<header class="cur-topbar">
+  <div class="cur-plaque" id="topLeftPlaque">
+    <div class="cur-brand">
+      <span class="cur-seal" id="instanceSeal">卷</span>
+      <span class="cur-title" id="instanceTitle">大宋长卷 · 宣平门与官署</span>
+    </div>
+  </div>
+
+  <div class="cur-plaque" role="group" aria-label="视角与镜头">
+    <button type="button" class="cur-btn outline" id="btnOverview" aria-keyshortcuts="0">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square"><circle cx="8" cy="8" r="5.2"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2"/></svg>
+      <span>全景长卷</span>
+    </button>
+    <button type="button" class="cur-btn" data-view="bird" aria-pressed="false" aria-keyshortcuts="3">鸟瞰</button>
+    <button type="button" class="cur-btn" data-view="ground" aria-pressed="true" aria-keyshortcuts="2">等轴</button>
+    <button type="button" class="cur-btn" data-view="front" aria-pressed="false" aria-keyshortcuts="1">平视</button>
+  </div>
+
+  <div class="cur-plaque" role="group" aria-label="时辰光影与透视">
+    <label for="todSelect" class="cur-mono" style="margin-inline:4px 2px">时辰</label>
+    <select id="todSelect" class="cur-select" aria-label="切换时辰光照">
+      <option value="afternoon" selected>午后暖阳</option>
+      <option value="morning">清晨薄雾</option>
+      <option value="dusk">暮色点灯</option>
+    </select>
+    <span class="cur-divider" aria-hidden="true"></span>
+    <button type="button" class="cur-btn outline" id="btnRoof" aria-pressed="false">屋顶透视</button>
+  </div>
+</header>
+
+<aside class="hotspot-card" id="hotspotCard" hidden aria-live="polite">
+  <div class="hotspot-card-head">
+    <h2 id="hsTitle">建筑考据</h2>
+    <button type="button" class="cur-btn outline" id="hsClose" style="min-height:24px;padding:0 8px;font-size:12px">关闭</button>
+  </div>
+  <p id="hsBody"></p>
+</aside>
+
+<section class="cur-dock" aria-label="长卷分幕导览">
+  <div class="cur-dock-head">
+    <h1 class="cur-dock-title" id="actTitle">第 01 幕 · 城水相依 · 长卷全景</h1>
+    <span class="cur-dock-meta" id="actMeta"></span>
+  </div>
+  <p class="cur-dock-desc" id="actDesc"></p>
+  <div class="cur-dock-actions">
+    <button type="button" class="cur-btn outline" id="btnPrevAct">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
+      <span>上一幕</span>
+    </button>
+    <button type="button" class="cur-btn primary" id="btnAutoTour">
+      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 3.2 12.5 8l-8 4.8Z"/></svg>
+      <span class="btn-label">自动游览</span>
+    </button>
+    <button type="button" class="cur-btn outline" id="btnNextAct">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+      <span>下一幕</span>
+    </button>
+    <span class="cur-mono" id="actIndicator">01 / 04</span>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="../../shared/portal-bridge.js"></script>
+<script src="./engine/gongbi-textures.js"></script>
+<script src="./instances/song-city/data.js"></script>
+<script src="./instances/registry.js"></script>
+<script src="./engine/isometric-scroll-engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const T = window.THREE;
+  const reg = window.ISOMETRIC_SCROLL_INSTANCES;
+  if (!T || !reg || !window.createIsometricScrollEngine) return;
+
+  const activeInst = reg.getActive();
+  const data = activeInst.getData();
+  document.getElementById('instanceSeal').textContent = activeInst.seal;
+  document.getElementById('instanceTitle').textContent = activeInst.title;
+  document.title = activeInst.title + ' · Isometric Scroll';
+
+  window.COURSEWARE_PORTAL?.mountReturnButton(document.getElementById('topLeftPlaque'));
+
+  const actTitle = document.getElementById('actTitle');
+  const actMeta = document.getElementById('actMeta');
+  const actDesc = document.getElementById('actDesc');
+  const actInd = document.getElementById('actIndicator');
+  const btnPrev = document.getElementById('btnPrevAct');
+  const btnNext = document.getElementById('btnNextAct');
+  const btnTour = document.getElementById('btnAutoTour');
+  const hsCard = document.getElementById('hotspotCard');
+
+  const engine = window.createIsometricScrollEngine({
+    THREE: T,
+    stage: document.getElementById('stage'),
+    data,
+    reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)'),
+    onActChange(idx, act) {
+      actTitle.textContent = act.title;
+      actMeta.textContent = act.meta;
+      actDesc.textContent = act.desc;
+      actInd.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(data.acts.length).padStart(2, '0')}`;
+      btnPrev.disabled = idx === 0;
+      btnNext.disabled = idx === data.acts.length - 1;
+    },
+    onHotspotSelect(hs) {
+      document.getElementById('hsTitle').textContent = hs.title;
+      document.getElementById('hsBody').textContent = hs.body;
+      hsCard.hidden = false;
+    }
+  });
+
+  document.getElementById('hsClose').addEventListener('click', () => { hsCard.hidden = true; });
+  document.getElementById('btnOverview').addEventListener('click', () => { stopTour(); engine.goToAct(0); });
+  document.querySelectorAll('[data-view]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      engine.setViewMode(btn.dataset.view);
+    });
+  });
+  document.getElementById('todSelect').addEventListener('change', e => {
+    engine.setTimeOfDay(e.target.value);
+    document.documentElement.dataset.theme = e.target.value === 'dusk' ? 'dark' : '';
+  });
+  let roofsVisible = true;
+  document.getElementById('btnRoof').addEventListener('click', e => {
+    roofsVisible = !roofsVisible;
+    engine.setRoofVisible(roofsVisible);
+    e.currentTarget.setAttribute('aria-pressed', String(!roofsVisible));
+  });
+
+  let tourTimer = null;
+  function stopTour() {
+    if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
+    btnTour.querySelector('.btn-label').textContent = '自动游览';
+  }
+  btnPrev.addEventListener('click', () => { stopTour(); engine.goToAct(engine.getCurrentAct() - 1); });
+  btnNext.addEventListener('click', () => { stopTour(); engine.goToAct(engine.getCurrentAct() + 1); });
+  btnTour.addEventListener('click', () => {
+    if (tourTimer) { stopTour(); return; }
+    btnTour.querySelector('.btn-label').textContent = '暂停游览';
+    tourTimer = setInterval(() => engine.goToAct((engine.getCurrentAct() + 1) % data.acts.length), 3600);
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.key === '0') engine.goToAct(0);
+    else if (e.key === '3') engine.setViewMode('bird');
+    else if (e.key === '2') engine.setViewMode('ground');
+    else if (e.key === '1') engine.setViewMode('front');
+    else if (e.key === 'ArrowRight') { stopTour(); engine.goToAct(engine.getCurrentAct() + 1); }
+    else if (e.key === 'ArrowLeft') { stopTour(); engine.goToAct(engine.getCurrentAct() - 1); }
+    else if (e.key === 'Escape') hsCard.hidden = true;
+  });
+
+  window.IsometricScrollApp = { engine };
+})();
+</script>
+</body>
+</html>

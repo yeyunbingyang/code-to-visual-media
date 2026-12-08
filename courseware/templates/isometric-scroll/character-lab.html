@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人物方案对照实验室 · 2.5D 四向纸片人 vs 3D 低模 NPR 描边</title>
+<link rel="stylesheet" href="../../shared/curatorial-shell.css">
+<style>
+  .lab-panel {
+    position: fixed;
+    z-index: 20;
+    right: 16px;
+    top: 68px;
+    width: min(326px, calc(100vw - 32px));
+    padding: 14px 16px;
+    border-radius: 2px;
+    border: 1px solid var(--cur-border-strong);
+    background: var(--cur-surface-glass);
+    box-shadow: var(--cur-plaque-shadow);
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .lab-group {
+    border-top: 1px solid var(--cur-border);
+    padding-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .lab-group:first-child { border-top: none; padding-top: 0; }
+  .lab-group-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--cur-serif);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--cur-ink);
+  }
+  .lab-tag {
+    font-family: var(--cur-mono);
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 2px;
+    background: rgba(158, 42, 34, 0.10);
+    color: var(--cur-vermilion);
+    border: 1px solid rgba(158, 42, 34, 0.28);
+  }
+  .lab-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--cur-ink);
+  }
+  .lab-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--cur-vermilion);
+    cursor: pointer;
+  }
+  .lab-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    font-size: 13px;
+    user-select: none;
+  }
+  .lab-toggle input { width: 15px; height: 15px; accent-color: var(--cur-vermilion); cursor: pointer; }
+  .lab-btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lab-btn-row .cur-btn { flex: 1; min-width: 78px; justify-content: center; padding: 0 8px; font-size: 12.5px; }
+  .lab-hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--cur-ink-muted); }
+  .lab-legend {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 15;
+    display: flex;
+    gap: 14px;
+    padding: 8px 16px;
+    border-radius: 2px;
+    border: 1px solid var(--cur-border-strong);
+    background: var(--cur-surface-glass);
+    box-shadow: var(--cur-plaque-shadow);
+    backdrop-filter: blur(10px);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .lab-legend strong { color: var(--cur-vermilion); font-family: var(--cur-serif); }
+  @media (max-width: 1120px) {
+    .lab-panel { top: 64px; right: 12px; width: 292px; padding: 11px 13px; gap: 9px; }
+    .lab-legend { font-size: 12px; padding: 6px 12px; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+<div id="stage" class="cur-stage" aria-label="人物双方案同台对比三维画布"></div>
+
+<header class="cur-topbar">
+  <div class="cur-plaque">
+    <a class="cur-btn outline" href="./index.html" style="text-decoration:none">← 返回大宋长卷</a>
+    <span class="cur-divider" aria-hidden="true"></span>
+    <div class="cur-brand">
+      <span class="cur-seal">比</span>
+      <span class="cur-title">人物方案对照 · 2.5D 纸片 vs 3D NPR</span>
+    </div>
+  </div>
+
+  <div class="cur-plaque" role="group" aria-label="视角预设">
+    <button type="button" class="cur-btn" data-angle="iso" aria-pressed="true">等轴</button>
+    <button type="button" class="cur-btn" data-angle="front" aria-pressed="false">正面</button>
+    <button type="button" class="cur-btn" data-angle="side" aria-pressed="false">侧面</button>
+    <button type="button" class="cur-btn" data-angle="back" aria-pressed="false">背面</button>
+    <span class="cur-divider" aria-hidden="true"></span>
+    <button type="button" class="cur-btn outline" id="btnAutoSpin" aria-pressed="false">自动绕转</button>
+  </div>
+</header>
+
+<aside class="lab-panel" aria-label="双方案实时调试面板">
+  <div class="lab-group">
+    <div class="lab-group-title">
+      <span>切换对比角色</span>
+      <span class="lab-tag">360° 拖拽旋转</span>
+    </div>
+    <div class="lab-btn-row" role="group" aria-label="选择角色">
+      <button type="button" class="cur-btn" data-char="official-green" aria-pressed="true">绿袍官员</button>
+      <button type="button" class="cur-btn" data-char="official-bow" aria-pressed="false">蓝袍揖礼</button>
+      <button type="button" class="cur-btn" data-char="guard-red" aria-pressed="false">铁甲卫兵</button>
+    </div>
+  </div>
+
+  <div class="lab-group">
+    <div class="lab-group-title">
+      <span>左侧 · 方案一（2.5D 四向手绘）</span>
+      <span class="lab-tag" id="dirBadge">朝向：正面</span>
+    </div>
+    <label class="lab-toggle">
+      <input type="checkbox" id="chkBillboard" checked>
+      <span>朝向相机 (Billboard)</span>
+    </label>
+    <p class="lab-hint">旋转视角自动切换前/右/后/左四向手绘贴图，并投射精准人形 3D 阴影；取消勾选后再旋转，可直观看到纸片平面结构。</p>
+  </div>
+
+  <div class="lab-group">
+    <div class="lab-group-title">
+      <span>右侧 · 方案二（3D 低模 + NPR）</span>
+      <span class="lab-tag" id="shaderBadge">工笔 Toon</span>
+    </div>
+    <div class="lab-row">
+      <label for="outlineRange">描边粗细</label>
+      <input type="range" id="outlineRange" min="0" max="0.024" step="0.001" value="0.009">
+      <span class="cur-mono" id="outlineVal">0.009</span>
+    </div>
+    <div class="lab-btn-row" role="group" aria-label="材质着色对比">
+      <button type="button" class="cur-btn" data-shading="toon" aria-pressed="true">工笔 Toon</button>
+      <button type="button" class="cur-btn" data-shading="pbr" aria-pressed="false">普通写实 PBR</button>
+    </div>
+    <p class="lab-hint">采用自定义 GLSL 顶点法线反面挤出 Shader（Inverted Hull）实时勾勒工笔外轮廓，支持一键对比工笔与普通写实材质。</p>
+  </div>
+</aside>
+
+<div class="lab-legend">
+  <span><strong>左侧</strong>：2.5D 四向手绘纸片人（精准人形阴影）</span>
+  <span style="opacity:.35">|</span>
+  <span><strong>右侧</strong>：3D 低模 + 反面法线挤出 NPR 描边</span>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="./engine/gongbi-textures.js"></script>
+<script src="./engine/gongbi-4dir-sprites.js"></script>
+<script src="./engine/song-characters-3d.js"></script>
+<script>
+(() => {
+  'use strict';
+  const T = window.THREE;
+  if (!T || !window.createFourDirSprites || !window.createSongCharacterFactory) return;
+
+  const stage = document.getElementById('stage');
+  const renderer = new T.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.04;
+  stage.appendChild(renderer.domElement);
+
+  const scene = new T.Scene();
+  scene.background = new T.Color(0xe8e1d2);
+
+  // Orthographic Isometric / Orbit Camera
+  const frustum = 5.4;
+  let aspect = window.innerWidth / window.innerHeight;
+  const camera = new T.OrthographicCamera(
+    (-frustum * aspect) / 2, (frustum * aspect) / 2,
+    frustum / 2, -frustum / 2,
+    -40, 80
+  );
+
+  // Warm Song Courtyard Lighting Rig
+  const hemi = new T.HemisphereLight(0xfff8ea, 0x9b8e7a, 0.85);
+  scene.add(hemi);
+  const sun = new T.DirectionalLight(0xfff2d8, 1.35);
+  sun.position.set(-6.5, 11.0, 5.5);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -5.5;
+  sun.shadow.camera.right = 5.5;
+  sun.shadow.camera.top = 5.5;
+  sun.shadow.camera.bottom = -5.5;
+  sun.shadow.bias = -0.0004;
+  scene.add(sun);
+
+  // Shared Song Courtyard Stone Stage + Twin Carved Pedestals
+  const A = window.GONGBI_ASSETS;
+  const floorMat = new T.MeshStandardMaterial({
+    map: A ? A.createFlagstoneTexture(T, 6, 6) : null,
+    color: 0xe6dfd0,
+    roughness: 0.94
+  });
+  const floor = new T.Mesh(new T.BoxGeometry(11.5, 0.36, 7.6), floorMat);
+  floor.position.set(0, -0.18, 0);
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  const inkEdgeMat = new T.LineBasicMaterial({ color: 0x2c221a, transparent: true, opacity: 0.35 });
+  const pedMat = new T.MeshStandardMaterial({ color: 0xd9d1c2, roughness: 0.92 });
+  function addPedestal(x, labelText) {
+    const base = new T.Mesh(new T.BoxGeometry(2.35, 0.16, 2.35), pedMat);
+    base.position.set(x, 0.08, 0);
+    base.receiveShadow = true;
+    base.add(new T.LineSegments(new T.EdgesGeometry(base.geometry), inkEdgeMat));
+    scene.add(base);
+
+    // Subtle ground plaque directly in front of each pedestal
+    const c = document.createElement('canvas');
+    c.width = 320; c.height = 64;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = 'rgba(252,249,242,0.92)';
+    ctx.strokeStyle = '#9e2a22';
+    ctx.lineWidth = 3;
+    ctx.fillRect(3, 3, 314, 58);
+    ctx.strokeRect(3, 3, 314, 58);
+    ctx.fillStyle = '#9e2a22';
+    ctx.fillRect(12, 14, 8, 36);
+    ctx.fillStyle = '#181a19';
+    ctx.font = '700 22px "Songti SC","Noto Serif CJK SC",Georgia,serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(labelText, 30, 33);
+    const tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    const plaque = new T.Mesh(new T.PlaneGeometry(1.9, 0.38), new T.MeshBasicMaterial({ map: tex, transparent: true }));
+    plaque.rotation.x = -Math.PI / 2;
+    plaque.position.set(x, 0.02, 1.52);
+    scene.add(plaque);
+  }
+  addPedestal(-1.65, '方案一 · 2.5D 四向纸片');
+  addPedestal(1.65, '方案二 · 3D 低模 + NPR');
+
+  // Center ink divider line
+  const divLine = new T.Mesh(new T.BoxGeometry(0.03, 0.02, 3.6), new T.MeshBasicMaterial({ color: 0x9e2a22, transparent: true, opacity: 0.45 }));
+  divLine.position.set(0, 0.02, 0.2);
+  scene.add(divLine);
+
+  // =========================================================================
+  // LEFT: OPTION 1 — 2.5D 4-Direction Hand-Painted Cutout with True Alpha Shadow
+  // =========================================================================
+  const spriteCache = {};
+  function getSprites(kind) {
+    if (!spriteCache[kind]) spriteCache[kind] = window.createFourDirSprites(T, kind);
+    return spriteCache[kind];
+  }
+
+  const paperGroup = new T.Group();
+  paperGroup.position.set(-1.65, 0.16, 0);
+  scene.add(paperGroup);
+
+  const paperMat = new T.MeshStandardMaterial({
+    map: getSprites('official-green').front,
+    transparent: true,
+    alphaTest: 0.42,
+    side: T.DoubleSide,
+    roughness: 0.92
+  });
+  const paperDepthMat = new T.MeshDepthMaterial({
+    depthPacking: T.RGBADepthPacking,
+    map: paperMat.map,
+    alphaTest: 0.42
+  });
+  const paperMesh = new T.Mesh(new T.PlaneGeometry(1.38, 2.06), paperMat);
+  paperMesh.position.y = 0.98;
+  paperMesh.castShadow = true;
+  paperMesh.receiveShadow = false;
+  paperMesh.customDepthMaterial = paperDepthMat;
+  paperGroup.add(paperMesh);
+
+  // =========================================================================
+  // RIGHT: OPTION 2 — 3D Low-Poly + True GLSL Inverted-Hull Normal Extrusion Shader
+  // =========================================================================
+  const outlineUniforms = {
+    uOutlineWidth: { value: 0.009 },
+    uOutlineColor: { value: new T.Color(0x281e17) }
+  };
+  const glslOutlineMat = new T.ShaderMaterial({
+    uniforms: outlineUniforms,
+    side: T.BackSide,
+    vertexShader: `
+      uniform float uOutlineWidth;
+      void main() {
+        vec3 extruded = position + normalize(normal) * uOutlineWidth;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(extruded, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uOutlineColor;
+      void main() {
+        gl_FragColor = vec4(uOutlineColor, 1.0);
+      }
+    `
+  });
+
+  const charFactory = window.createSongCharacterFactory(T);
+  const modelMount = new T.Group();
+  modelMount.position.set(1.65, 0.16, 0);
+  scene.add(modelMount);
+
+  let activeModel = null;
+  let activeCharKind = 'official-green';
+  let activeShading = 'toon';
+  let billboardEnabled = true;
+  let autoSpin = false;
+
+  function mount3DCharacter(kind) {
+    if (activeModel) modelMount.remove(activeModel);
+    const root = charFactory.create(kind);
+    // Replace static scale hulls with true GLSL Vertex-Normal Extrusion Outlines & cache Toon/PBR pair
+    const meshesToUpgrade = [];
+    root.traverse(obj => {
+      if (!obj.isMesh) return;
+      if (obj.material && obj.material.side === T.BackSide) {
+        // Hide static scale hull from factory; we attach GLSL normal extrusion below
+        obj.visible = false;
+        return;
+      }
+      if (obj.material && obj.material.transparent && obj.material.depthWrite === false) return; // ground shadow circle
+      meshesToUpgrade.push(obj);
+    });
+    meshesToUpgrade.forEach(mesh => {
+      const toonM = mesh.material;
+      const pbrM = new T.MeshStandardMaterial({
+        color: toonM.color ? toonM.color.clone() : new T.Color(0xffffff),
+        map: toonM.map || null,
+        roughness: 0.42,
+        metalness: 0.14
+      });
+      mesh.userData.toonMat = toonM;
+      mesh.userData.pbrMat = pbrM;
+      mesh.material = activeShading === 'toon' ? toonM : pbrM;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+
+      const outlineMesh = new T.Mesh(mesh.geometry, glslOutlineMat);
+      outlineMesh.userData.isGlslOutline = true;
+      mesh.add(outlineMesh);
+    });
+    modelMount.add(root);
+    activeModel = root;
+  }
+
+  function applyShading(mode) {
+    activeShading = mode;
+    document.getElementById('shaderBadge').textContent = mode === 'toon' ? '工笔 Toon' : '普通写实 PBR';
+    if (!activeModel) return;
+    activeModel.traverse(obj => {
+      if (obj.isMesh && obj.userData.toonMat) {
+        obj.material = mode === 'toon' ? obj.userData.toonMat : obj.userData.pbrMat;
+      }
+    });
+  }
+
+  function setCharacter(kind) {
+    activeCharKind = kind;
+    document.querySelectorAll('[data-char]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.char === kind)));
+    mount3DCharacter(kind);
+    updatePaperDirection(true);
+  }
+
+  // Camera Orbit State (offset target right slightly so right-hand panel never overlaps the 3D character)
+  let camYaw = 0.48, goalYaw = 0.48;
+  let camPitch = 0.42, goalPitch = 0.42;
+  let camZoom = window.innerWidth < 1180 ? 0.92 : 1.05, goalZoom = camZoom;
+  const target = new T.Vector3(window.innerWidth < 1180 ? 0.95 : 0.55, 1.02, 0);
+
+  const dirLabels = { front: '正面', right: '右侧', back: '背面', left: '左侧' };
+  let lastDir = '';
+  function updatePaperDirection(force = false) {
+    const a = Math.atan2(Math.sin(camYaw), Math.cos(camYaw));
+    let dir = 'front';
+    if (a >= -Math.PI * 0.25 && a < Math.PI * 0.25) dir = 'front';
+    else if (a >= Math.PI * 0.25 && a < Math.PI * 0.75) dir = 'right';
+    else if (a <= -Math.PI * 0.25 && a > -Math.PI * 0.75) dir = 'left';
+    else dir = 'back';
+
+    if (force || dir !== lastDir) {
+      lastDir = dir;
+      const tex = getSprites(activeCharKind)[dir];
+      paperMat.map = tex;
+      paperMat.needsUpdate = true;
+      paperDepthMat.map = tex;
+      paperDepthMat.needsUpdate = true;
+      document.getElementById('dirBadge').textContent = '朝向：' + dirLabels[dir];
+    }
+    paperMesh.rotation.y = billboardEnabled ? camYaw : 0;
+  }
+
+  // Pointer drag orbit + wheel zoom
+  let dragging = false, lx = 0, ly = 0;
+  renderer.domElement.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; autoSpin = false; document.getElementById('btnAutoSpin').setAttribute('aria-pressed', 'false'); });
+  window.addEventListener('pointerup', () => { dragging = false; });
+  window.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    goalYaw -= (e.clientX - lx) * 0.008;
+    goalPitch = T.MathUtils.clamp(goalPitch + (e.clientY - ly) * 0.005, 0.12, 1.12);
+    lx = e.clientX; ly = e.clientY;
+  });
+  renderer.domElement.addEventListener('wheel', e => {
+    e.preventDefault();
+    goalZoom = T.MathUtils.clamp(goalZoom * (e.deltaY > 0 ? 0.92 : 1.08), 0.75, 2.2);
+  }, { passive: false });
+
+  // UI Wire-up
+  document.querySelectorAll('[data-char]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-char]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      setCharacter(btn.dataset.char);
+    });
+  });
+
+  document.getElementById('chkBillboard').addEventListener('change', e => {
+    billboardEnabled = e.target.checked;
+    updatePaperDirection(false);
+  });
+
+  const outlineRange = document.getElementById('outlineRange');
+  const outlineVal = document.getElementById('outlineVal');
+  outlineRange.addEventListener('input', () => {
+    const v = parseFloat(outlineRange.value);
+    outlineUniforms.uOutlineWidth.value = v;
+    outlineVal.textContent = v.toFixed(3);
+  });
+
+  document.querySelectorAll('[data-shading]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-shading]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      applyShading(btn.dataset.shading);
+    });
+  });
+
+  document.querySelectorAll('[data-angle]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-angle]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      autoSpin = false;
+      document.getElementById('btnAutoSpin').setAttribute('aria-pressed', 'false');
+      const a = btn.dataset.angle;
+      if (a === 'iso') { goalYaw = 0.48; goalPitch = 0.42; }
+      else if (a === 'front') { goalYaw = 0.0; goalPitch = 0.28; }
+      else if (a === 'side') { goalYaw = Math.PI * 0.46; goalPitch = 0.34; }
+      else if (a === 'back') { goalYaw = Math.PI * 0.96; goalPitch = 0.38; }
+    });
+  });
+
+  document.getElementById('btnAutoSpin').addEventListener('click', e => {
+    autoSpin = !autoSpin;
+    e.currentTarget.setAttribute('aria-pressed', String(autoSpin));
+  });
+
+  window.addEventListener('resize', () => {
+    aspect = window.innerWidth / window.innerHeight;
+    target.x = window.innerWidth < 1180 ? 0.95 : 0.55;
+    camera.left = (-frustum * aspect) / 2;
+    camera.right = (frustum * aspect) / 2;
+    camera.top = frustum / 2;
+    camera.bottom = -frustum / 2;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  setCharacter('official-green');
+
+  // Expose API for automated visual verification
+  window.CharacterLabApp = {
+    setCharacter,
+    setBillboard(v) {
+      billboardEnabled = !!v;
+      document.getElementById('chkBillboard').checked = billboardEnabled;
+      updatePaperDirection(false);
+    },
+    setOutlineWidth(v) {
+      outlineUniforms.uOutlineWidth.value = v;
+      outlineRange.value = String(v);
+      outlineVal.textContent = v.toFixed(3);
+    },
+    setShading(mode) {
+      document.querySelectorAll('[data-shading]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.shading === mode)));
+      applyShading(mode);
+    },
+    setCamera(yaw, pitch, zoom = 1.05) {
+      camYaw = goalYaw = yaw;
+      camPitch = goalPitch = pitch;
+      camZoom = goalZoom = zoom;
+      updatePaperDirection(true);
+    }
+  };
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (autoSpin) goalYaw += 0.012;
+    camYaw += (goalYaw - camYaw) * 0.14;
+    camPitch += (goalPitch - camPitch) * 0.14;
+    camZoom += (goalZoom - camZoom) * 0.14;
+    camera.zoom = camZoom;
+    camera.updateProjectionMatrix();
+
+    const dist = 16;
+    camera.position.set(
+      target.x + dist * Math.cos(camPitch) * Math.sin(camYaw),
+      target.y + dist * Math.sin(camPitch),
+      target.z + dist * Math.cos(camPitch) * Math.cos(camYaw)
+    );
+    camera.lookAt(target);
+    updatePaperDirection(false);
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

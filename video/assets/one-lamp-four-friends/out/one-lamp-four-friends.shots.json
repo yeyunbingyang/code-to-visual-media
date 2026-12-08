@@ -1,0 +1,76 @@
+{
+  "fps": 24,
+  "dur": 40,
+  "shots": [
+    {
+      "name": "station",
+      "label": "斜前方全景",
+      "start": 0,
+      "end": 6,
+      "t": 0,
+      "dur": 6,
+      "place": "微缩站台",
+      "view": "斜前方全景"
+    },
+    {
+      "name": "side",
+      "label": "摇柄侧面中景",
+      "start": 6,
+      "end": 12,
+      "t": 6,
+      "dur": 6,
+      "place": "微缩站台",
+      "view": "摇柄侧面中景"
+    },
+    {
+      "name": "low",
+      "label": "贴地近景",
+      "start": 12,
+      "end": 18,
+      "t": 12,
+      "dur": 6,
+      "place": "微缩站台",
+      "view": "贴地近景"
+    },
+    {
+      "name": "reverse",
+      "label": "齿轮反侧",
+      "start": 18,
+      "end": 22.33,
+      "t": 18,
+      "dur": 4.329999999999998,
+      "place": "微缩站台",
+      "view": "齿轮反侧"
+    },
+    {
+      "name": "insert",
+      "label": "轴孔特写",
+      "start": 22.33,
+      "end": 26,
+      "t": 22.33,
+      "dur": 3.6700000000000017,
+      "place": "微缩站台",
+      "view": "轴孔特写"
+    },
+    {
+      "name": "lamp",
+      "label": "灯罩近景",
+      "start": 26,
+      "end": 33,
+      "t": 26,
+      "dur": 7,
+      "place": "微缩站台",
+      "view": "灯罩近景"
+    },
+    {
+      "name": "return",
+      "label": "站台尾镜",
+      "start": 33,
+      "end": 40,
+      "t": 33,
+      "dur": 7,
+      "place": "微缩站台",
+      "view": "站台尾镜"
+    }
+  ]
+}

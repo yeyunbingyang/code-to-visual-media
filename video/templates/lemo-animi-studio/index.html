@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lemo-Animi 手工材质引导与效果预览工作台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">LA</span>
+        <div>
+          <h1>Lemo-Animi 手工材质工作台</h1>
+          <p class="subtitle">8 套定格材质真实效果预览 · 视频短片生产（主）与课件材质复用（辅）</p>
+        </div>
+      </div>
+
+      <div class="mode-switch" role="tablist" aria-label="应用方向切换">
+        <button id="tab-video" class="mode-btn is-active" role="tab" aria-selected="true" data-mode="video" type="button">
+          <span class="mode-dot mode-dot-video"></span>
+          视频短片方向（主）
+        </button>
+        <button id="tab-courseware" class="mode-btn" role="tab" aria-selected="false" data-mode="courseware" type="button">
+          <span class="mode-dot mode-dot-cw"></span>
+          课件材质方向（辅）
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="style-strip-section" aria-label="8 种手工材质风格选择">
+      <div class="section-head">
+        <h2>选择手工材质风格</h2>
+        <span class="kbd-hint">快捷键：<kbd>1</kbd>–<kbd>8</kbd> 或 <kbd>←</kbd><kbd>→</kbd> 切换</span>
+      </div>
+      <div id="style-grid" class="style-grid" role="listbox" aria-label="手工材质列表"></div>
+    </section>
+
+    <section class="workspace" aria-live="polite">
+      <div class="preview-column">
+        <div class="card stage-card">
+          <div class="stage-header">
+            <div>
+              <div class="stage-title-row">
+                <span id="active-num" class="badge-num">01</span>
+                <h2 id="active-name">加载中…</h2>
+                <span id="active-en" class="en-tag"></span>
+              </div>
+              <p id="active-line" class="stage-tagline"></p>
+            </div>
+            <div class="stage-tools">
+              <button id="btn-checker" class="tool-btn" type="button" title="切换透明棋盘底纹">透明底纹</button>
+              <button id="btn-zoom" class="tool-btn" type="button" title="查看大图">放大查看</button>
+            </div>
+          </div>
+
+          <div id="stage-frame" class="stage-frame">
+            <img id="stage-img" src="" alt="风格效果预览">
+            <span id="stage-badge" class="asset-badge">风格海报</span>
+          </div>
+
+          <div class="thumb-bar-head">
+            <span class="thumb-bar-label">该风格真实素材预览（点击切换）</span>
+            <span id="asset-count" class="muted-meta"></span>
+          </div>
+          <div id="asset-thumbs" class="asset-thumbs"></div>
+        </div>
+
+        <div class="card specs-card">
+          <h3>风格视觉与镜头语言</h3>
+          <dl class="spec-grid">
+            <div class="spec-item">
+              <dt>核心色彩</dt>
+              <dd id="spec-palette">—</dd>
+            </div>
+            <div class="spec-item">
+              <dt>打光设定</dt>
+              <dd id="spec-light">—</dd>
+            </div>
+            <div class="spec-item">
+              <dt>镜头语法</dt>
+              <dd id="spec-camera">—</dd>
+            </div>
+            <div class="spec-item">
+              <dt>配乐与拍数</dt>
+              <dd id="spec-music">—</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <aside class="guide-column">
+        <!-- 视频方向引导面板 -->
+        <div id="panel-video" class="card guide-card">
+          <div class="guide-pill pill-video">视频方向 · 定格动画短片</div>
+          <h3>快速初始化外部影片工程</h3>
+          <p class="guide-lead">按仓库规范，影片素材、中间帧与最终 <code>out/*.mp4</code> 均生成在仓库之外。填写下方参数后点击按钮即可直接创建完整工程目录。</p>
+
+          <form id="init-form" class="init-form">
+            <div class="field-row">
+              <label for="f-name">影片短名称</label>
+              <input id="f-name" name="name" type="text" value="demo-clay" required>
+            </div>
+
+            <div class="field-grid-2">
+              <div class="field-row">
+                <label for="f-dur">时长（秒）</label>
+                <select id="f-dur" name="dur">
+                  <option value="20">20 秒（2–4 镜头）</option>
+                  <option value="40" selected>40 秒（默认 5–8 镜头）</option>
+                  <option value="60">60 秒（6–12 镜头）</option>
+                  <option value="90">90 秒（9–16 镜头）</option>
+                  <option value="120">120 秒（12–22 镜头）</option>
+                </select>
+              </div>
+              <div class="field-row">
+                <label for="f-size">画幅比例</label>
+                <select id="f-size" name="size">
+                  <option value="landscape" selected>横屏 16:9 (1920×1080)</option>
+                  <option value="portrait">竖屏 9:16 (1080×1920)</option>
+                  <option value="square">方形 1:1 (1080×1080)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label for="f-lang">旁白与字幕语言</label>
+              <select id="f-lang" name="lang">
+                <option value="zh" selected>简体中文 (zh)</option>
+                <option value="en">English (en)</option>
+              </select>
+            </div>
+
+            <div class="field-row">
+              <label for="f-out">仓库外输出目录（留空使用系统临时目录）</label>
+              <input id="f-out" name="outputDir" type="text" placeholder="例如 D:\films\demo-clay">
+            </div>
+
+            <button id="btn-init" class="primary-btn" type="submit">一键初始化影片工程</button>
+          </form>
+
+          <div id="init-result" class="result-box" hidden></div>
+
+          <div class="divider"></div>
+          <h4>适合题材参考</h4>
+          <ul id="video-good-for" class="tag-list"></ul>
+        </div>
+
+        <!-- 课件材质方向引导面板 -->
+        <div id="panel-courseware" class="card guide-card" hidden>
+          <div class="guide-pill pill-cw">课件材质方向 · 交互教学复用</div>
+          <h3 id="cw-material-title">手工材质说明</h3>
+          <p id="cw-tip" class="guide-lead"></p>
+
+          <h4>推荐课件应用场景</h4>
+          <ul id="cw-scenarios" class="scenario-list"></ul>
+
+          <div class="divider"></div>
+          <h4>单一事实来源文件</h4>
+          <div class="path-list">
+            <div class="path-row">
+              <span>材质规范</span>
+              <code id="path-style-md"></code>
+            </div>
+            <div class="path-row">
+              <span>打光参数</span>
+              <code id="path-style-json"></code>
+            </div>
+            <div class="path-row">
+              <span>提示词库</span>
+              <code id="path-prompts"></code>
+            </div>
+            <div class="path-row">
+              <span>首选参考图</span>
+              <code id="path-primary-ref"></code>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <h4>一键复制课件材质生成提示</h4>
+          <textarea id="cw-prompt-box" class="prompt-box" rows="4" readonly></textarea>
+          <div class="btn-row">
+            <button id="btn-copy-cw" class="primary-btn btn-cw" type="button">复制课件材质指令</button>
+            <span id="copy-status" class="copy-status" role="status"></span>
+          </div>
+        </div>
+
+        <div class="card footnote-card">
+          <strong>许可与署名提示：</strong>
+          <span>遵循 <code>CC BY-NC 4.0</code>（非商业免费，需署名 <em>lemo-animi by Lemomo (LemoLab)</em>）。所有影片工程与渲染输出请保存在仓库外目录。</span>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="查看大图">
+    <button id="lightbox-close" class="lightbox-close" type="button" aria-label="关闭大图">关闭 (Esc)</button>
+    <img id="lightbox-img" src="" alt="大图预览">
+    <p id="lightbox-cap" class="lightbox-cap"></p>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

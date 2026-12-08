@@ -13,6 +13,8 @@
 )
 
 $ErrorActionPreference = "Stop"
+$env:PYTHONUTF8 = "1"
+$env:PYTHONIOENCODING = "utf-8"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $RepoRoot = Resolve-Path (Join-Path $PSScriptRoot "..\..\..\..")
 $ScriptsDir = Join-Path $RepoRoot ".agents\skills\lemo-animi\scripts"
@@ -20,7 +22,7 @@ $ValidStyles = @("clay", "papercraft", "tin", "felt", "cardboard", "wood", "croc
 $ValidSizes = @("landscape", "portrait", "square")
 
 if ($ListStyles) {
-    & python (Join-Path $ScriptsDir "animi.py") styles --lang $Lang
+    & python -X utf8 (Join-Path $ScriptsDir "animi.py") styles --lang $Lang
     exit $LASTEXITCODE
 }
 
@@ -30,7 +32,7 @@ if ($Interactive) {
     Write-Host "=================================================="
     Write-Host ""
     Write-Host "可选风格列表："
-    & python (Join-Path $ScriptsDir "animi.py") styles --lang zh
+    & python -X utf8 (Join-Path $ScriptsDir "animi.py") styles --lang zh
     if ($LASTEXITCODE -ne 0) {
         Write-Error "读取风格列表失败，请确认本机已安装 Python 3.11-3.13。"
         exit $LASTEXITCODE
@@ -76,7 +78,7 @@ if ([string]::IsNullOrWhiteSpace($OutputDir)) {
 }
 
 Write-Host "正在初始化 lemo-animi 影片工程：$OutputDir"
-& python (Join-Path $ScriptsDir "init_film.py") $OutputDir --style $Style --dur $Dur --size $Size --name $Name --lang $Lang
+& python -X utf8 (Join-Path $ScriptsDir "init_film.py") $OutputDir --style $Style --dur $Dur --size $Size --name $Name --lang $Lang
 if ($LASTEXITCODE -eq 0) {
     Write-Host ""
     Write-Host "[完成] 影片工程已创建：$OutputDir"

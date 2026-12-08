@@ -15,12 +15,15 @@
 | `crochet` | 钩织玩偶定格 | 毛线钩织玩偶与糖果色微缩世界 | [styles/crochet](../../../.agents/skills/lemo-animi/styles/crochet/STYLE.md) |
 | `fabric` | 布偶拼布定格 | 花布、纽扣与针脚缝制的暖阳田园布偶 | [styles/fabric](../../../.agents/skills/lemo-animi/styles/fabric/STYLE.md) |
 
-## 快速初始化影片工程
+## 快速启动与效果预览
 
 所有影片素材、临时帧与最终 `out/*.mp4` 均应放在 **仓库之外** 的目录中。
 
-- **Windows 双击运行（最简单）**：直接双击 [scripts/new-film.bat](scripts/new-film.bat)，按终端提示选择风格、名称、时长、画幅与外部输出目录即可（自动处理 PowerShell 执行策略，无需手动配置）。
-- **PowerShell 命令行**：
+- **可视化 HTML 引导与效果预览（推荐，双击即用）**：双击 [scripts/start.bat](scripts/start.bat)，自动启动本地服务并在浏览器打开 `http://127.0.0.1:8777/`：
+  - 浏览 8 种手工材质的真实海报、场景、角色透明立绘、动作表与底纹图；
+  - 顶部一键切换 **「视频短片方向（主）」** 与 **「课件材质方向（辅）」** 效果预览；
+  - 在页面内直接填写参数并一键在仓库外初始化影片工程（自动启用 UTF-8，避免 Windows 终端 `gbk` 编码报错）。
+- **终端向导 / PowerShell 命令行**：双击 [scripts/new-film.bat](scripts/new-film.bat) 或运行：
 
 ```powershell
 # 查看全部 8 种风格与中文简介

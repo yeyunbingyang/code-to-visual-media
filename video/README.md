@@ -5,7 +5,7 @@
 ## 目录结构
 
 - `docs/`：[代码视频场景研究资料](docs/video-scenes.md)（七大开源路线对比与后续验证题目）
-- `templates/`：[lemo-animi-studio](templates/lemo-animi-studio/README.md)（八大手工材质定格动画工作台）；后续规划接入 HyperFrames / Remotion / Motion Canvas / MCP for Blender
+- `templates/`：[lemo-animi-studio](templates/lemo-animi-studio/README.md)（八大手工材质定格动画可视化预览与工程引导工作台，端口 `8777`，双击 [start.bat](templates/lemo-animi-studio/scripts/start.bat) 启动）；后续规划接入 HyperFrames / Remotion / Motion Canvas / MCP for Blender
 - `assets/`：跨视频模板复用的字体、片头、BGM、字幕样式与转场素材
 
 ## 核心要求

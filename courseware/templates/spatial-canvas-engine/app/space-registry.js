@@ -28,6 +28,18 @@ const SPACES = [
     accentSoft: 'rgba(158, 42, 34, 0.10)',
     thumb: '../map-sandbox/instances/liberation-war/assets/maps/east_asia_base.webp',
     getConfig: () => global.LIBERATION_WAR_COURSEWARE_CONFIG
+  },
+  {
+    id: 'panel-network',
+    seal: '网',
+    title: '面板连线 · 控制模板',
+    shortTitle: '面板连线模板',
+    subtitle: '8 组织模型 · 7 类语义连线 · 4 父子联动 · 5 经典图形',
+    tag: '多模型连线',
+    accent: '#1d7a6e',
+    accentSoft: 'rgba(29, 122, 110, 0.12)',
+    thumb: './docs/images/spatial-template/09-composition-flow.webp',
+    getConfig: () => global.PANEL_NETWORK_COURSEWARE_CONFIG
   }
 ];
 

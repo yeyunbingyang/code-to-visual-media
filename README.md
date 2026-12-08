@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | **图片与图形** | [images/README.md](images/README.md) | [代码绘画实验室](images/templates/code-art-lab/README.md)（Canvas/SVG 双渲染像素画、手绘流程图、AI 图表研究） | `8771` |
 | **可视化交互课件** | [courseware/README.md](courseware/README.md) | [Spatial Canvas Engine](courseware/templates/spatial-canvas-engine/README.md)（空间画布课件，内置力学立体书等四块三维面板） · [立体纸艺交互课件模板](courseware/templates/papercraft-diorama/README.md)（Three.js 立体纸艺微缩课件） | `8769` / `8775` |
-| **代码视频场景** | [video/README.md](video/README.md) | [代码视频场景研究](video/docs/video-scenes.md)（HyperFrames、Remotion、Motion Canvas、FFmpeg、OpenDesign、OpenMontage、MCP for Blender） | — |
+| **代码视频场景** | [video/README.md](video/README.md) | [定格动画视频工作台](video/templates/lemo-animi-studio/README.md)（8 种手工材质定格短片） · [代码视频场景研究](video/docs/video-scenes.md)（HyperFrames、Remotion、Motion Canvas、FFmpeg、OpenDesign、OpenMontage、MCP for Blender） | — |
 | **3D 模型与展厅** | [models/README.md](models/README.md) | [MMD 模型预览器](models/templates/mmd-model-viewer/README.md)（PMX/VMD 三维展厅） · [3D 分镜站位工作台](models/templates/scene-blocking-studio/README.md)（多镜头站位、机位与角色姿势预演） | `8765` / `8773` |
 
 ## 方法论与协作规范
@@ -28,6 +28,7 @@
 | [check](.agents/skills/check/SKILL.md) | 通用 · 工程治理 | 代码审查、工作区与差异核对、发布前检查 |
 | [scene-blocking-studio](.agents/skills/scene-blocking-studio/SKILL.md) | 模型 / 视频前期 · 分镜站位 | 3D 分镜站位工作台的镜头、角色空间姿势、骨骼与本地服务开发指引 |
 | [papercraft](.agents/skills/papercraft/SKILL.md) | 课件（主） / 视频（特定场景） | 立体纸艺（pop-up papercraft）三维交互课件建模、折痕铰链动效与特定场景下的多画幅纸艺视频渲染（源自 `xikhar/papercraft` v0.7.0） |
+| [lemo-animi](.agents/skills/lemo-animi/SKILL.md) | 视频（主） / 课件材质（辅） | 8 种手工材质（黏土/纸艺/铁皮/羊毛毡/纸箱/木偶/钩织/拼布）定格动画短片生产，材质风格包与底纹可复用于课件材质（源自 `lemomo-ai/lemo-animi`，CC BY-NC 4.0） |
 
 ## 仓库目录总览
 

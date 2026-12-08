@@ -5,7 +5,7 @@
 ## 目录结构
 
 - `docs/`：[代码视频场景研究资料](docs/video-scenes.md)（七大开源路线对比与后续验证题目）
-- `templates/`：视频工程模板（规划接入 HyperFrames / Remotion / Motion Canvas / MCP for Blender）
+- `templates/`：[lemo-animi-studio](templates/lemo-animi-studio/README.md)（八大手工材质定格动画工作台）；后续规划接入 HyperFrames / Remotion / Motion Canvas / MCP for Blender
 - `assets/`：跨视频模板复用的字体、片头、BGM、字幕样式与转场素材
 
 ## 核心要求
@@ -15,6 +15,7 @@
 
 ## 关联模板与技能
 
+- 定格动画短片制作（主用方向，8 种手工材质 + 审片台 + 配乐拟音）：[lemo-animi](../.agents/skills/lemo-animi/SKILL.md)（起步入口：[lemo-animi-studio](templates/lemo-animi-studio/README.md)）
 - 视频前期站位、机位与画幅预演：[3D 分镜站位工作台](../models/templates/scene-blocking-studio/README.md)（端口 `8773`）
 - 视觉排版与界面设计：[impeccable](../.agents/skills/impeccable/SKILL.md)
 - 代码审查与提交：[check](../.agents/skills/check/SKILL.md)

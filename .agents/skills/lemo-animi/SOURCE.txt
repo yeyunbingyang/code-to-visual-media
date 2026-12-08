@@ -1,0 +1,19 @@
+# 技能本体溯源
+
+- 技能：lemo-animi（八大手工材质定格动画短片制作与材质风格库）
+- 上游仓库：https://github.com/lemomo-ai/lemo-animi
+- 上游 Commit：13f11846500b184ff53aaaa2023b723b01ea6f3e
+- 开源协议：CC BY-NC 4.0（见同目录 LICENSE；思源黑体遵循 SIL OFL 1.1）
+  - 非商业用途免费，需署名 **lemo-animi by Lemomo (LemoLab)**。
+  - 个人创作者近 12 个月自媒体收入不超过 50,000 元人民币（或 7,000 美元）可免费变现（不含客户商业委托）；其他商业用途需向原作者获取商业授权。
+- 同步日期：2026-12-08
+- 本仓库定位：
+  - **主用方向**：代码视频场景（`video/`，定格动画短片编排、分层合成、配乐拟音与审片台，起步入口见 `video/templates/lemo-animi-studio/`）
+  - **辅用方向**：交互式课件材质（`courseware/`，复用 `styles/<id>/` 下的 8 套手工材质提示词模板、材质规范与纹理参考图，索引见 `courseware/assets/README.md`）
+
+## 维护与运行规则
+
+- 本目录保留上游 `plugin/skills/lemo-animi/` 的完整结构与相对路径，升级时对照上游替换，不随意修改内部相对路径。
+- 首次运行完整视频配乐管线时，上游 `setup.sh` 会在 `~/lemo-animi-env`（仓库之外）下载 Python 环境与乐器采样（约 1.7 GB）。
+- Windows 环境下，核心 Python 脚本（`animi.py`、`init_film.py`、`cut.py`、`layers.py`、`fx.py`、`bookends.py`、`review.py`、`selfcheck.py`、`sound.py`）可直接由本机 Python 3.11–3.13 运行；`.sh` 脚本可在 Git Bash / WSL 或配合自定义生图脚本使用。
+- 制作视频时生成的影片工程目录、透明素材、音频与 `out/*.mp4` 均须输出到仓库之外，不随技能入库。

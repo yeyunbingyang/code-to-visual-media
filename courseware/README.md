@@ -6,7 +6,7 @@
 
 - `docs/`：[课件方法论](docs/README.md) · [空间内容展示通用语言](docs/CONTEXT.md)
 - `templates/`：可运行的交互课件模板
-- `assets/`：跨课件共享的纹理、音频、字体等公共素材
+- `assets/`：[课件共享素材与手工材质索引](assets/README.md)（跨课件复用的纹理、手工材质规范、音频、字体等公共素材）
 
 ## 现有模板
 
@@ -18,5 +18,6 @@
 ## 关联技能
 
 - 立体纸艺三维交互课件制作（主用方向）：[papercraft](../.agents/skills/papercraft/SKILL.md)
+- 课件手工材质与底纹纹理参考（黏土/纸艺/铁皮/羊毛毡/纸箱/木偶/钩织/拼布）：[lemo-animi](../.agents/skills/lemo-animi/SKILL.md)（索引见 [assets/README.md](assets/README.md)）
 - 空间界面、动效与多尺寸实测验收：[impeccable](../.agents/skills/impeccable/SKILL.md)
 - 代码审查与提交：[check](../.agents/skills/check/SKILL.md)

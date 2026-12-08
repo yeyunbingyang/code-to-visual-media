@@ -5,12 +5,22 @@
   const INSTANCES = [
     {
       id: 'liberation-war',
+      mode: '3d-terrain',
       seal: '战',
       title: '解放战争 · 1945—1948',
       subtitle: '完整中国 3D 拼图沙盘 · 16 节点推演 · SRTM DEM + 手绘立牌',
       assetBase: './instances/liberation-war/assets',
       offlineBundle: './instances/liberation-war/assets/offline-bundle.js',
       getData: () => global.LIBERATION_WAR_DATA
+    },
+    {
+      id: 'zhang-qian-westward',
+      mode: '2d-map',
+      seal: '使',
+      title: '张骞出使西域 · 2D 地图',
+      subtitle: '张骞第一次出使（前138—前126）· 2D 示意地图沙盘与四幕行旅推演',
+      assetBase: './instances/zhang-qian-westward/assets',
+      getData: () => global.ZHANG_QIAN_MAP_DATA
     }
   ];
 

@@ -1,0 +1,405 @@
+/* Map Sandbox 2D Illustrated Sandtable Engine Styles */
+html.map2d-mode,
+html.map2d-mode body {
+  overflow: hidden;
+  background: #dce0d5;
+  color: #342919;
+}
+
+html.map2d-mode #courseToolbar {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+html.map2d-mode #courseViewTools,
+html.map2d-mode #courseThemePlaque {
+  display: none;
+}
+
+html.map2d-mode #topLeftPlaque {
+  background: rgba(250, 244, 229, 0.92);
+  border-color: rgba(154, 136, 102, 0.55);
+  box-shadow: 0 4px 16px rgba(64, 49, 24, 0.10);
+}
+
+.map2d-root {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 73fr) minmax(276px, 27fr);
+  width: 100%;
+  height: 100svh;
+  min-height: 600px;
+  border-top: 5px solid #312b1c;
+  background: #dce0d5;
+  color: #342919;
+  font-family: "Noto Serif CJK SC", "Songti SC", "STSong", SimSun, serif;
+}
+
+.map2d-root::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  opacity: 0.08;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.66' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+.map2d-map {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #e8e8d8, #d7dcd1);
+}
+
+.map2d-floor-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.map2d-surface {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 920px;
+  height: 730px;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.map2d-map.flat .map2d-surface {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  box-shadow: none;
+}
+
+.map2d-atlas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.map2d-atlas:active {
+  cursor: grabbing;
+}
+
+.map2d-header,
+.map2d-bottom-dock {
+  z-index: 2;
+}
+
+.map2d-header {
+  position: absolute;
+  top: 70px;
+  left: 16px;
+  padding: 6px 14px 8px 10px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, rgba(235, 237, 226, 0.90) 0%, rgba(235, 237, 226, 0.72) 72%, rgba(235, 237, 226, 0) 100%);
+  pointer-events: none;
+}
+
+.map2d-header small {
+  display: inline-block;
+  letter-spacing: 0.24em;
+  color: #4f3e28;
+  font-size: 13px;
+  font-weight: 600;
+  text-shadow: 0 1px 0 rgba(248, 244, 232, 0.9);
+}
+
+.map2d-header h1 {
+  font-size: clamp(23px, 2.5vw, 40px);
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  margin: 4px 0 0;
+  color: #2b2012;
+  text-shadow: 0 1px 0 rgba(248, 244, 232, 0.92), 0 0 12px rgba(242, 238, 224, 0.72);
+}
+
+.map2d-geo-names {
+  font-size: 18px;
+  letter-spacing: 0.18em;
+  fill: #463e2a;
+  paint-order: stroke;
+  stroke: #e5d4a9;
+  stroke-width: 3px;
+  pointer-events: none;
+}
+
+.map2d-loc {
+  cursor: pointer;
+  outline: none;
+}
+
+.map2d-loc .halo {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.map2d-loc.selected .halo,
+.map2d-loc:focus .halo,
+.map2d-loc:focus-visible .halo,
+.map2d-loc:hover .halo {
+  opacity: 1;
+}
+
+.map2d-loc text {
+  font-size: 17px;
+  paint-order: stroke;
+  stroke: #ece0bf;
+  stroke-width: 4px;
+  fill: #473723;
+}
+
+.map2d-loc use {
+  filter: drop-shadow(2px 5px 2px rgba(95, 73, 43, 0.35));
+}
+
+.map2d-bottom-dock {
+  position: absolute;
+  bottom: 16px;
+  left: 3.5%;
+  right: 3.5%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.map2d-tools {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: rgba(240, 238, 226, 0.94);
+  border: 1px solid #acac94;
+  border-radius: 8px;
+  padding: 3px;
+  box-shadow: 0 4px 14px rgba(56, 48, 30, 0.10);
+}
+
+.map2d-tools button {
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  color: #4f3d28;
+  padding: 5px 10px;
+  border-radius: 5px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.map2d-tools button:hover,
+.map2d-tools button:focus-visible {
+  background: #e6d7b5;
+  outline: 2px solid rgba(57, 88, 75, 0.45);
+  outline-offset: -2px;
+}
+
+.map2d-tools button[aria-pressed="true"] {
+  background: #39584b;
+  color: #ffffff;
+}
+
+.map2d-tools button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.map2d-timeline {
+  pointer-events: auto;
+  width: 100%;
+  background: rgba(243, 240, 225, 0.94);
+  border: 1px solid #b9b89f;
+  border-radius: 7px;
+  padding: 9px 14px;
+  box-shadow: 0 4px 16px rgba(56, 48, 30, 0.08);
+}
+
+.map2d-timeline label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #7d3c27;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.map2d-timeline input[type="range"] {
+  width: 100%;
+  margin: 6px 0 3px;
+  accent-color: #984e33;
+  cursor: pointer;
+}
+
+.map2d-ticks {
+  display: flex;
+  justify-content: space-between;
+  color: #5b4e38;
+  font: 12.5px Georgia, serif;
+}
+
+.map2d-note {
+  font-size: 13px;
+  color: #5b4d37;
+  margin-top: 5px;
+}
+
+.map2d-aside {
+  position: relative;
+  z-index: 3;
+  align-self: stretch;
+  margin: 18px 16px 18px 0;
+  padding: clamp(18px, 2.2vw, 38px);
+  border: 4px double #cdbf9d;
+  background: rgba(250, 244, 229, 0.95);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  box-shadow: 0 7px 26px rgba(96, 73, 27, 0.09);
+}
+
+.map2d-aside small {
+  letter-spacing: 0.24em;
+  color: #634d34;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.map2d-aside h2 {
+  color: #8f432b;
+  font-size: clamp(22px, 2.2vw, 38px);
+  line-height: 1.25;
+  margin: 12px 0 4px;
+}
+
+.map2d-aside h3 {
+  font-size: clamp(18px, 1.55vw, 26px);
+  line-height: 1.3;
+  margin: 0;
+  color: #342919;
+}
+
+.map2d-aside p {
+  line-height: 1.85;
+  font-size: clamp(14px, 1.08vw, 17.5px);
+  color: #4f4432;
+  margin: 12px 0;
+}
+
+.map2d-aside blockquote {
+  align-self: flex-end;
+  writing-mode: vertical-rl;
+  letter-spacing: 0.15em;
+  line-height: 1.85;
+  font-size: clamp(16px, 1.35vw, 23px);
+  color: #342919;
+  margin: 10px 0;
+  max-height: 36vh;
+  flex: 1;
+}
+
+.map2d-aside cite {
+  margin-top: auto;
+  color: #63533b;
+  font-size: 13px;
+  font-style: normal;
+}
+
+.map2d-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.map2d-actions button {
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  border: 1px solid #9c8a66;
+  background: rgba(255, 252, 244, 0.72);
+  color: #4d3b26;
+  padding: 6px 14px;
+  transition: background-color 0.15s ease;
+}
+
+.map2d-actions button:hover,
+.map2d-actions button:focus-visible {
+  background: #e6d7b5;
+  outline: 2px solid rgba(143, 67, 43, 0.45);
+  outline-offset: -2px;
+}
+
+.map2d-actions button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+@media (max-width: 1120px) {
+  .map2d-root {
+    grid-template-columns: minmax(0, 68fr) minmax(272px, 32fr);
+  }
+  .map2d-header h1 {
+    font-size: clamp(22px, 2.3vw, 32px);
+  }
+  .map2d-aside {
+    padding: 18px 20px;
+  }
+  .map2d-aside blockquote {
+    max-height: 30vh;
+    font-size: clamp(15px, 1.5vw, 20px);
+  }
+}
+
+@media (max-width: 760px) {
+  html.map2d-mode,
+  html.map2d-mode body {
+    overflow: auto;
+  }
+  .map2d-root {
+    height: auto;
+    min-height: 100svh;
+    display: block;
+  }
+  .map2d-map {
+    height: 68svh;
+    min-height: 430px;
+  }
+  .map2d-header {
+    top: 66px;
+    left: 14px;
+  }
+  .map2d-header h1 {
+    font-size: 26px;
+  }
+  .map2d-bottom-dock {
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+  }
+  .map2d-aside {
+    margin: 0 12px 16px;
+    padding: 16px;
+  }
+  .map2d-aside blockquote {
+    writing-mode: horizontal-tb;
+    align-self: flex-start;
+    max-height: none;
+    font-size: 16px;
+    margin: 8px 0;
+  }
+  .map2d-actions {
+    margin-top: 8px;
+  }
+}

@@ -3,9 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>三维地图沙盘 · Map Sandbox Template</title>
+<link rel="icon" href="data:,">
+<title>地图沙盘模板 · Map Sandbox Template</title>
 <link rel="stylesheet" href="../../shared/curatorial-shell.css">
 <link rel="stylesheet" href="./engine/map-sandbox.css">
+<link rel="stylesheet" href="./engine/map-sandbox-2d.css">
 <style>
   :root {
     --course-surface: var(--cur-surface);
@@ -47,22 +49,24 @@
     <button type="button" class="cur-btn" data-view="front" aria-pressed="false" aria-keyshortcuts="1">平视</button>
   </div>
 
-  <div class="cur-plaque" role="group" aria-label="主题切换">
+  <div class="cur-plaque" id="courseThemePlaque" role="group" aria-label="主题切换">
     <button type="button" class="cur-btn outline" id="btnTheme">暗色</button>
   </div>
 </header>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="./vendor/three.min.js"></script>
 <script src="../../shared/portal-bridge.js"></script>
 <script src="./instances/liberation-war/data.js"></script>
+<script src="./instances/zhang-qian-westward/data.js"></script>
 <script src="./instances/registry.js"></script>
 <script src="./engine/map-sandbox-engine.js"></script>
+<script src="./engine/map-sandbox-2d.js"></script>
 <script>
 (() => {
   'use strict';
   const T = window.THREE;
   const registry = window.MAP_SANDBOX_INSTANCES;
-  if (!T || !registry || !window.createMapSandboxEngine) return;
+  if (!registry) return;
 
   const activeInst = registry.getActive();
   document.getElementById('instanceSeal').textContent = activeInst.seal;
@@ -84,6 +88,25 @@
     u.searchParams.set('instance', instSel.value);
     location.href = u.toString();
   });
+
+  if (activeInst.mode === '2d-map') {
+    document.documentElement.classList.add('map2d-mode');
+    const stage = document.getElementById('stage');
+    stage.setAttribute('aria-label', activeInst.title + ' 2D 地图沙盘画布');
+    const data2d = activeInst.getData();
+    if (data2d && data2d.pageTitle) document.title = data2d.pageTitle;
+    if (window.createMapSandbox2D && data2d) {
+      window.MapSandbox2DStandalone = window.createMapSandbox2D({
+        container: stage,
+        THREE: T,
+        data: data2d,
+        assetBase: activeInst.assetBase
+      });
+    }
+    return;
+  }
+
+  if (!T || !window.createMapSandboxEngine) return;
 
   function boot() {
     const stage = document.getElementById('stage');

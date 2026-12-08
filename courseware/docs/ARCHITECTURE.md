@@ -13,7 +13,7 @@
 | :--- | :---: | :--- | :--- | :--- |
 | `spatial-canvas-engine` | `8769` | `index.html` + `app/` | `default`（4 面板综合展厅，第 4 组件直接挂载 `popup-book(mechanics)`）· `?space=liberation-war`（直接复用 `map-sandbox(liberation-war)`） | 独立连线画布 + 总导演台 |
 | `popup-book` | `8777` | `engine/popup-book-engine.js` | `mechanics`（物理力学立体书 · 7 折实验） | 独立全屏翻页书 + 画布第 4 组件 |
-| `map-sandbox` | `8776` | `engine/map-sandbox-engine.js` | `liberation-war`（解放战争 · 1945—1948，16 节点高清手绘沙盘） | 独立全屏地图沙盘 + 画布联动空间 |
+| `map-sandbox` | `8776` | `engine/map-sandbox-engine.js` · `engine/map-sandbox-2d.js` | `liberation-war`（3D 地形沙盘 · 解放战争 1945—1948）· `zhang-qian-westward`（2D 地图沙盘 · 张骞出使西域） | 独立全屏地图沙盘 + 画布联动空间 |
 | `papercraft-diorama` | `8775` | `scene.js` + `lib/` | `default` / `examples/*` | 独立立体纸艺箱 + 画布钻入空间 |
 
 ## 3. 共享底座（`courseware/shared/`）

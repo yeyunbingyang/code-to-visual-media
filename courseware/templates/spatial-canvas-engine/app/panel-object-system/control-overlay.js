@@ -8,6 +8,7 @@ function mountControlOverlay({ spec, api }) {
   const panelsById = Object.fromEntries(panels.map(p => [p.id, p]));
   const models = global.PanelLayoutModels?.ORGANIZATION_MODELS || [];
   const expandModes = global.PanelMotionOrchestrator?.EXPAND_MODE_META || [];
+  const connectorStyles = global.PanelConnectorGraph?.CONNECTOR_STYLES || [];
   const relTypes = global.PanelConnectorGraph?.RELATION_TYPES || {};
 
   // Clean up any prior mount
@@ -48,6 +49,12 @@ function mountControlOverlay({ spec, api }) {
           <h4 class="pn-section-title">父子展开模式（4 种）</h4>
         </div>
         <div class="pn-grid-2" id="pnExpandGrid"></div>
+      </section>
+      <section>
+        <div class="pn-section-head">
+          <h4 class="pn-section-title">连线视觉风格（5 套）</h4>
+        </div>
+        <div class="pn-grid-2" id="pnStyleGrid"></div>
       </section>
       <section>
         <div class="pn-section-head">
@@ -142,6 +149,18 @@ function mountControlOverlay({ spec, api }) {
     btn.title = m.desc;
     btn.onclick = () => api.setExpandMode(m.id);
     expandGrid.appendChild(btn);
+  });
+
+  // Populate 5 Connector Visual Styles
+  const styleGrid = drawer.querySelector('#pnStyleGrid');
+  connectorStyles.forEach(s => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pn-chip-btn';
+    btn.dataset.pnStyle = s.id;
+    btn.innerHTML = `<strong>${s.label}</strong><small>${s.sub}</small>`;
+    btn.onclick = () => api.setConnectorStyle(s.id);
+    styleGrid.appendChild(btn);
   });
 
   // Populate 7 Semantic Relation Filters
@@ -240,6 +259,10 @@ function mountControlOverlay({ spec, api }) {
     // Active expand mode highlight
     drawer.querySelectorAll('[data-pn-expand]').forEach(b => {
       b.classList.toggle('is-active', b.dataset.pnExpand === st.expandMode);
+    });
+    // Active connector style highlight
+    drawer.querySelectorAll('[data-pn-style]').forEach(b => {
+      b.classList.toggle('is-active', b.dataset.pnStyle === st.connectorStyle);
     });
     // Active route highlight
     drawer.querySelectorAll('[data-pn-route]').forEach(b => {

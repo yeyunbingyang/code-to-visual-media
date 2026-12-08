@@ -420,6 +420,13 @@ function createPanelNetworkSpace({
     overlay?.sync();
   }
 
+  function setConnectorStyle(style) {
+    connectors.setConnectorStyle(style);
+    rebuildConnectorsNow(false);
+    replayConnectorDraw();
+    overlay?.sync();
+  }
+
   function toggleRelationType(type, visible) {
     connectors.toggleType(type, visible);
     rebuildConnectorsNow(false);
@@ -507,6 +514,7 @@ function createPanelNetworkSpace({
           currentPanelId,
           activeModel,
           expandMode,
+          connectorStyle: connectors.getConnectorStyle(),
           routeType: connectors.getRouteType(),
           visibleRelTypes: connectors.getVisibleTypes(),
           selectedEdgeId,
@@ -522,6 +530,7 @@ function createPanelNetworkSpace({
         switchSibling,
         setModel,
         setExpandMode,
+        setConnectorStyle,
         setRouteType,
         toggleRelationType,
         replayConnectorDraw,
@@ -532,7 +541,9 @@ function createPanelNetworkSpace({
 
   function applyTheme(nextTheme) {
     themeMode = nextTheme || 'atelier';
+    connectors.setThemeMode(themeMode);
     refreshPanelTextures();
+    rebuildConnectorsNow(false);
     overlay?.applyTheme(themeMode);
   }
 
@@ -551,6 +562,7 @@ function createPanelNetworkSpace({
       currentPanelId,
       activeModel,
       expandMode,
+      connectorStyle: connectors.getConnectorStyle(),
       routeType: connectors.getRouteType(),
       visibleRelationTypes: [...connectors.getVisibleTypes()],
       selectedEdgeId,
@@ -580,6 +592,7 @@ function createPanelNetworkSpace({
     switchSibling,
     setModel,
     setExpandMode,
+    setConnectorStyle,
     setRouteType,
     toggleRelationType,
     replayConnectorDraw,

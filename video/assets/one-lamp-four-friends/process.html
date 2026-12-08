@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>一盏灯，四双手｜短片制作过程</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f1f2ef;
+      --surface: #fbfcfa;
+      --inset: #e8eeee;
+      --ink: #241f1a;
+      --muted: #5a524a;
+      --line: #cdd3ce;
+      --accent: #963c24;
+      --blue: #304d63;
+      --stage: #222321;
+      --measure: 1180px;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); line-height: 1.65; }
+    ::selection { color: var(--ink); background: #edd5b8; }
+    a { color: var(--accent); text-underline-offset: .22em; }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+    img { display: block; max-width: 100%; height: auto; }
+    h1, h2, h3, p, figure, dl, ol { margin: 0; }
+    h1, h2, h3 { line-height: 1.22; text-wrap: balance; }
+    p + p { margin-top: .75rem; }
+    .wrap { width: min(calc(100% - 4.5rem), var(--measure)); margin-inline: auto; }
+    .masthead { border-bottom: 1px solid var(--line); }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 63px; }
+    .site-name { color: var(--ink); font-weight: 750; text-decoration: none; }
+    nav { display: flex; gap: clamp(.8rem, 2.5vw, 1.8rem); flex-wrap: wrap; }
+    nav a { color: var(--muted); font-size: .875rem; font-weight: 650; text-decoration: none; }
+    nav a:hover { color: var(--accent); }
+    .skip { position: absolute; z-index: 2; top: .6rem; left: .6rem; padding: .35rem .65rem; background: var(--surface); transform: translateY(-200%); }
+    .skip:focus { transform: none; }
+    .intro { padding: clamp(2.25rem, 5.8vw, 5.3rem) 0 1.8rem; }
+    h1 { font-size: clamp(2.1rem, 5vw, 4.25rem); letter-spacing: -.03em; }
+    .lede { color: var(--muted); max-width: 66ch; font-size: clamp(1rem, 1.5vw, 1.15rem); margin-top: .95rem; }
+    .spec { display: flex; flex-wrap: wrap; gap: .3rem 1.25rem; margin-top: .85rem; color: var(--blue); font-size: .875rem; font-weight: 750; }
+    .screening { display: grid; grid-template-columns: minmax(0, 2.6fr) minmax(15rem, 1fr); align-items: start; gap: 1.15rem; }
+    .screening > * { min-width: 0; }
+    .player-frame { overflow: hidden; padding: 8px; background: var(--stage); border-radius: 14px; }
+    .player-frame a { color: #f4d9c4; }
+    video { display: block; width: 100%; aspect-ratio: 16/9; object-fit: contain; background: var(--stage); }
+    .player-tools { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; justify-content: space-between; padding: .65rem .15rem 0; font-size: .86rem; color: var(--muted); }
+    .timeline { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: .95rem 1rem .4rem; }
+    .timeline h2 { font-size: 1.08rem; margin-bottom: .5rem; }
+    .timeline ol { padding: 0; list-style: none; }
+    .timeline li { border-top: 1px solid var(--line); }
+    .cue { appearance: none; display: grid; grid-template-columns: 3.7rem 1fr; align-items: center; width: 100%; gap: .6rem; padding: .62rem .33rem; text-align: left; color: var(--ink); background: transparent; border: 0; font: inherit; font-size: .86rem; cursor: pointer; }
+    .cue time { color: var(--blue); font-variant-numeric: tabular-nums; font-weight: 700; }
+    .cue:hover, .cue[aria-current="true"] { background: var(--inset); }
+    .cue[aria-current="true"] { font-weight: 750; }
+    .timeline-hint { margin: .42rem 0 .5rem; font-size: .82rem; color: var(--muted); }
+    .section { padding-block: clamp(2.8rem, 6vw, 5rem); border-bottom: 1px solid var(--line); }
+    .section:last-child { border-bottom: 0; }
+    .section h2 { font-size: clamp(1.75rem, 3vw, 2.55rem); letter-spacing: -.025em; margin: 0 0 .8rem; }
+    .section h3 { font-size: 1.12rem; margin-bottom: .25rem; }
+    .section > p { max-width: 70ch; }
+    .section p, figcaption { color: var(--muted); }
+    .how { margin-top: 1.45rem; padding: 0; list-style: none; counter-reset: step; }
+    .how li { counter-increment: step; display: grid; grid-template-columns: minmax(11.5rem, .75fr) minmax(0, 1.75fr); gap: .75rem 2.5rem; padding: 1.12rem 0; border-top: 1px solid var(--line); }
+    .step-label { display: flex; gap: .65rem; align-items: baseline; }
+    .step-label::before { content: counter(step, decimal-leading-zero); color: var(--accent); font-size: .88rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .how h3 { margin: 0; }
+    .evidence { display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); gap: 1.15rem; margin-top: 1.45rem; }
+    .figure-img { width: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--inset); }
+    .sheet-img { max-height: 330px; object-fit: contain; }
+    figcaption { margin-top: .55rem; font-size: .88rem; }
+    .figure-title { display: block; color: var(--ink); font-weight: 750; }
+    .role-links { display: flex; flex-wrap: wrap; gap: .35rem 1.15rem; margin-top: .8rem; font-size: .9rem; }
+    .cadence { margin-top: 1.45rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 55rem; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .cadence > div { display: grid; gap: .15rem; align-content: start; padding: .75rem .95rem; background: var(--surface); }
+    .cadence dt { font-size: .85rem; color: var(--muted); }
+    .cadence dd { margin: 0; font-size: 1.16rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .sound-table { width: min(100%, 42rem); margin-top: 1rem; border-collapse: collapse; }
+    .sound-table th, .sound-table td { border-bottom: 1px solid var(--line); padding: .55rem .5rem; text-align: left; vertical-align: top; }
+    .sound-table th { color: var(--blue); font-size: .88rem; }
+    .sound-table td:first-child { width: 7rem; color: var(--blue); font-variant-numeric: tabular-nums; }
+    .contact { margin-top: 1.15rem; }
+    .resources { display: flex; gap: .55rem 1.4rem; flex-wrap: wrap; }
+    .footer { border-top: 1px solid var(--line); padding-block: 1.15rem 2.2rem; color: var(--muted); font-size: .84rem; }
+    @media (max-width: 880px) {
+      .wrap { width: min(calc(100% - 2rem), var(--measure)); }
+      .screening { grid-template-columns: minmax(0, 1fr); }
+      .timeline ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .8rem; }
+      .how li { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+    }
+    @media (max-width: 550px) {
+      .top { align-items: flex-start; justify-content: center; flex-direction: column; padding-block: .65rem; gap: .35rem; }
+      .evidence { grid-template-columns: minmax(0, 1fr); }
+      .cadence > div { padding-inline: .55rem; }
+      .cue { grid-template-columns: 2.9rem 1fr; gap: .28rem; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="wrap top">
+      <a class="site-name" href="#main">短片制作手记</a>
+      <nav aria-label="页内导航">
+        <a href="#film">成片</a>
+        <a href="#steps">制作步骤</a>
+        <a href="#review">检查与修订</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section id="film" aria-labelledby="title">
+      <div class="intro">
+        <h1 id="title">一盏灯，四双手</h1>
+        <p class="lede">天快黑了，四个小家伙得先修好站灯，才能看清手上的地图。角色和布景图片由 AI 生成，再用代码逐格编排动作、镜头和声音。</p>
+        <p class="spec"><span>40 秒</span><span>7 个镜头</span><span>黏土风定格</span><span>1920 × 1080</span></p>
+      </div>
+      <div class="screening">
+        <div>
+          <div class="player-frame">
+            <video id="player" controls playsinline preload="metadata" poster="src/return.png" aria-label="《一盏灯，四双手》修订版正片">
+              <source src="out/one-lamp-four-friends.mp4" type="video/mp4">
+              <a href="out/one-lamp-four-friends.mp4">打开修订版 MP4</a>
+            </video>
+          </div>
+          <div class="player-tools">
+            <span id="player-status" role="status">修订版正片</span>
+            <a href="out/one-lamp-four-friends.mp4">单独打开 MP4</a>
+          </div>
+        </div>
+        <aside class="timeline" aria-labelledby="timeline-title">
+          <h2 id="timeline-title">镜头索引</h2>
+          <ol id="cues">
+            <li><button class="cue" type="button" data-start="0"><time datetime="PT0S">00:00</time>站台与地图</button></li>
+            <li><button class="cue" type="button" data-start="6"><time datetime="PT6S">00:06</time>摇柄空转</button></li>
+            <li><button class="cue" type="button" data-start="12"><time datetime="PT12S">00:12</time>糯糯蹲下检查</button></li>
+            <li><button class="cue" type="button" data-start="18"><time datetime="PT18S">00:18</time>Doro 垫稳传动轴</button></li>
+            <li><button class="cue" type="button" data-start="22.33"><time datetime="PT22.33S">00:22.33</time>发夹插入轴孔</button></li>
+            <li><button class="cue" type="button" data-start="26"><time datetime="PT26S">00:26</time>站灯亮起</button></li>
+            <li><button class="cue" type="button" data-start="33"><time datetime="PT33S">00:33</time>四人回看地图</button></li>
+          </ol>
+          <p class="timeline-hint">选择一个镜头，播放器跳到对应位置。</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="steps" class="section" aria-labelledby="steps-title">
+      <h2 id="steps-title">从角色参考到成片</h2>
+      <ol class="how">
+        <li><div class="step-label"><h3>确定故事和分镜</h3></div><p>先交代天黑后看不清地图，再安排摇灯失败、发现轴孔、合力修灯和回看地图。修灯动作拆成两个镜头，让观众看清菲比的蓝发夹是怎么插进去的。把故事定为七个镜头后，再决定每场需要哪些姿势和背景。</p></li>
+        <li><div class="step-label"><h3>生成角色和布景</h3></div><p>以四位角色的三视图为造型参考，分别生成黏土风四视图，保留发型、围巾、帽子和发夹等识别特征。先定下微缩车站的全景，再沿用同一站台的窗户、屋檐和灯柱，生成侧面、低视角、反侧与亮灯后的画面。</p></li>
+        <li><div class="step-label"><h3>拆分动作画格</h3></div><p>把同一角色的几个动作生成在一张透明图上。比如 GUGA 的八格动作先伸手、再用力、最后失衡和站稳。代码将画格裁开、处理透明边缘，按时间切换姿势，并把角色脚底对到各镜头的落点。</p></li>
+        <li><div class="step-label"><h3>合成画面和光线</h3></div><p>Python 把角色画格和道具放到镜头对应的舞台坐标中，再根据相机角度投影、按远近排序并加上接触阴影。摇柄绕固定轴心转动，发夹有单独的特写画格。站灯亮起时，代码同时改变灯泡和墙面受光。</p></li>
+        <li><div class="step-label"><h3>加声音并导出</h3></div><p>依据时间表制作配乐和拟音，将脚步、齿轮声、发夹扣入和亮灯音效对准画面。FFmpeg 将 480 个画格各保持两帧，合成 960 帧视频，最后与配乐、拟音一起导出为 MP4。</p></li>
+      </ol>
+      <div class="evidence">
+        <figure>
+          <img class="figure-img" src="preview/preview-board.jpg" width="1600" height="1100" loading="lazy" alt="黏土车站布景和四位角色的造型预览">
+          <figcaption><span class="figure-title">造型和场景定稿</span>从左到右是糯糯、GUGA、Doro 和菲比。预览板上方是全景布景，下方是角色造型。</figcaption>
+          <div class="role-links" aria-label="角色四视图">
+            <a href="preview/nuo-nuo.png">糯糯四视图</a>
+            <a href="preview/guga.png">GUGA 四视图</a>
+            <a href="preview/doro.png">Doro 四视图</a>
+            <a href="preview/fibi.png">菲比四视图</a>
+          </div>
+        </figure>
+        <figure>
+          <img class="figure-img sheet-img" src="src/guga-crank.png" width="1536" height="1024" loading="lazy" alt="GUGA 从伸手、摇柄、用力到踉跄后站稳的八个姿势">
+          <figcaption><span class="figure-title">一张动作表，八个姿势</span>从左到右先读上排，再读下排。代码可以把同一个姿势多留几格，让试探、使劲和落脚各有节奏。</figcaption>
+        </figure>
+      </div>
+      <dl class="cadence">
+        <div><dt>每秒定格画面</dt><dd>12 格</dd></div>
+        <div><dt>每个画格保持</dt><dd>2 帧</dd></div>
+        <div><dt>成片输出</dt><dd>24 帧／秒</dd></div>
+      </dl>
+    </section>
+
+    <section class="section" aria-labelledby="sound-title">
+      <h2 id="sound-title">声音如何对上动作</h2>
+      <p>短片只有配乐和拟音。摇柄失去阻力时，音乐让出一点空间，观众先听见机械声，再听见 GUGA 落脚。发夹入轴与灯亮分别有清楚的声音提示。</p>
+      <table class="sound-table">
+        <thead><tr><th scope="col">成片时间</th><th scope="col">画面和声音</th></tr></thead>
+        <tbody>
+          <tr><td>09.33 秒</td><td>摇柄脱力，机械声响起。</td></tr>
+          <tr><td>10.08 秒</td><td>GUGA 踉跄后落脚。</td></tr>
+          <tr><td>23.75 秒</td><td>蓝发夹进入轴孔，对上扣合声。</td></tr>
+          <tr><td>28.75 秒</td><td>站灯亮起，配乐加上一串清脆高音。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="review" class="section" aria-labelledby="review-title">
+      <h2 id="review-title">检查与修订</h2>
+      <p>导出后抽检镜头切点、角色落脚、发夹接触和灯光变化，并确认视频可完整解码。尾镜初版的糯糯落脚太靠左，踩到了站台侧板。修订时沿站台边缘的透视重排四个落点，再逐格检查尾镜的 84 个画格。</p>
+      <p>尾镜沿用原来的角色画格和黏土材质。合回成片后校验了前六镜的 792 帧和完整音轨，两者与初版一致。</p>
+      <figure class="contact">
+        <img class="figure-img" src="out/contact.jpg" width="1600" height="496" loading="lazy" alt="修订版关键画面，包含摇柄、找轴孔、发夹入轴、灯亮和四人在站台内的结尾">
+        <figcaption>修订版关键帧。右下角是站位修正后的尾镜。</figcaption>
+      </figure>
+    </section>
+
+    <section class="section" aria-labelledby="resources-title">
+      <h2 id="resources-title">制作文件</h2>
+      <div class="resources">
+        <a href="production-log.md">制作记录与重渲染命令</a>
+        <a href="tools/film.py">逐帧合成脚本</a>
+        <a href="prompts/prompts.json">动作与布景提示词</a>
+        <a href="sound.json">声音时间表</a>
+        <a href="out/one-lamp-four-friends.shots.json">镜头数据</a>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap">黏土材质风格与声音管线使用 lemo-animi by Lemomo (LemoLab)。</div></footer>
+
+  <script>
+    const player = document.getElementById('player');
+    const status = document.getElementById('player-status');
+    const cues = [...document.querySelectorAll('#cues button')];
+    let pendingCue = null;
+
+    function markCurrentCue() {
+      const active = cues.findLast((cue) => Number(cue.dataset.start) <= player.currentTime + 0.01);
+      for (const cue of cues) {
+        if (cue === active) cue.setAttribute('aria-current', 'true');
+        else cue.removeAttribute('aria-current');
+      }
+    }
+
+    function applyPendingCue() {
+      if (!pendingCue || player.readyState === 0) return;
+      player.currentTime = Number(pendingCue.dataset.start);
+      status.textContent = '已跳转至 ' + pendingCue.textContent.trim();
+      pendingCue = null;
+      markCurrentCue();
+    }
+
+    for (const cue of cues) {
+      cue.addEventListener('click', () => {
+        pendingCue = cue;
+        applyPendingCue();
+      });
+    }
+    player.addEventListener('loadedmetadata', applyPendingCue);
+    player.addEventListener('timeupdate', markCurrentCue);
+    player.addEventListener('error', () => {
+      status.textContent = '内嵌播放器无法读取视频，请单独打开 MP4。';
+    });
+    markCurrentCue();
+  </script>
+</body>
+</html>

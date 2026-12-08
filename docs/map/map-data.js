@@ -586,5 +586,55 @@ window.PROJECT_MAP_DATA = {
       linkedTemplates: [],
       path: ".agents/skills/check/SKILL.md"
     }
+  ],
+  plannedStyles: [
+    {
+      id: "minecraft-voxel",
+      seal: "块",
+      name: "我的世界风",
+      subtitle: "体素方块与 3D 沙盒建造",
+      direction: "courseware",
+      directionLabel: "互动网页 · 3D 体素",
+      status: "待建设",
+      motif: "voxel",
+      summary: "基于体素网格与 InstancedMesh 构建方块地形、像素贴图材质、光照阴影与可拆解建筑模块，适合地理地貌、建筑结构与机制演示。",
+      tags: ["体素网格", "InstancedMesh", "方块光影", "可拆解搭建"]
+    },
+    {
+      id: "lego-bricks",
+      seal: "积",
+      name: "乐高风",
+      subtitle: "颗粒积木与分步拼搭演示",
+      direction: "courseware",
+      directionLabel: "互动网页 · 3D 积木",
+      status: "待建设",
+      motif: "lego",
+      summary: "还原经典圆点凸起颗粒、ABS 塑料高光与咬合缝隙，支持分步骤拼搭动画、爆炸视图拆解与小人仔交互演示。",
+      tags: ["颗粒凸点", "分步拼搭动画", "ABS 塑料材质", "爆炸拆解"]
+    },
+    {
+      id: "comic-manga",
+      seal: "漫",
+      name: "漫画风",
+      subtitle: "赛璐珞描边与网点分镜叙事",
+      direction: "courseware",
+      directionLabel: "互动网页 · 漫绘分镜",
+      status: "待建设",
+      motif: "comic",
+      summary: "结合 3D Toon Shader 赛璐珞色阶、轮廓墨线、网点半调阴影、速度线与动态分格对话框，呈现强叙事感互动漫画体验。",
+      tags: ["Toon 赛璐珞", "墨线描边", "网点半调", "分镜对话框"]
+    },
+    {
+      id: "science-discipline",
+      seal: "科",
+      name: "科研学科风",
+      subtitle: "数理化生工程实验与科学可视化",
+      direction: "courseware",
+      directionLabel: "互动网页 · 科学实验",
+      status: "待建设",
+      motif: "science",
+      summary: "面向物理、化学、生物与工程学科的严谨 3D 实验台与数据图谱风格，支持公式与坐标系联动、参数实时调节与实验现象可视化。",
+      tags: ["3D 实验装置", "公式参数联动", "坐标系图谱", "严谨学术配色"]
+    }
   ]
 };

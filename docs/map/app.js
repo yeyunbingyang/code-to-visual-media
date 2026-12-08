@@ -29,6 +29,9 @@
     searchInput: document.getElementById("search-input"),
     resultsMeta: document.getElementById("results-meta"),
     templateGrid: document.getElementById("template-grid"),
+    plannedSection: document.getElementById("planned-styles-section"),
+    plannedCount: document.getElementById("planned-styles-count"),
+    plannedGrid: document.getElementById("planned-styles-grid"),
     templateTabstrip: document.getElementById("template-tabstrip"),
     detailStage: document.getElementById("template-detail-stage"),
     skillsGrid: document.getElementById("skills-grid"),
@@ -268,11 +271,156 @@
       .join("");
   }
 
+  function getFilteredPlannedStyles() {
+    const planned = Array.isArray(data.plannedStyles) ? data.plannedStyles : [];
+    const q = state.query.trim().toLowerCase();
+    return planned.filter((item) => {
+      if (state.direction !== "all" && item.direction !== state.direction) {
+        return false;
+      }
+      if (!q) return true;
+      const haystack = [
+        item.name,
+        item.subtitle,
+        item.directionLabel,
+        item.status,
+        item.summary,
+        ...(item.tags || [])
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }
+
+  function renderPlannedMotif(motif) {
+    if (motif === "voxel") {
+      return `
+        <svg class="planned-motif-svg" viewBox="0 0 320 140" fill="none" aria-hidden="true">
+          <rect width="320" height="140" fill="currentColor" opacity="0.04"/>
+          <g stroke="currentColor" stroke-opacity="0.26" stroke-width="1.2">
+            <polygon points="116,44 156,22 196,44 156,66" fill="#639a48" fill-opacity="0.72"/>
+            <polygon points="116,44 156,66 156,106 116,84" fill="#7c5b3e" fill-opacity="0.74"/>
+            <polygon points="196,44 156,66 156,106 196,84" fill="#5b412c" fill-opacity="0.78"/>
+            <polygon points="116,44 156,66 156,75 116,53" fill="#52823b" fill-opacity="0.88"/>
+            <polygon points="196,44 156,66 156,75 196,53" fill="#426b2f" fill-opacity="0.88"/>
+            <polygon points="62,72 90,56 118,72 90,88" fill="#78b159" fill-opacity="0.65"/>
+            <polygon points="62,72 90,88 90,116 62,100" fill="#8b6948" fill-opacity="0.65"/>
+            <polygon points="118,72 90,88 90,116 118,100" fill="#664b33" fill-opacity="0.7"/>
+            <polygon points="202,68 232,51 262,68 232,85" fill="#7c8791" fill-opacity="0.58"/>
+            <polygon points="202,68 232,85 232,115 202,98" fill="#68727b" fill-opacity="0.62"/>
+            <polygon points="262,68 232,85 232,115 262,98" fill="#525b63" fill-opacity="0.7"/>
+          </g>
+        </svg>
+      `;
+    }
+    if (motif === "lego") {
+      return `
+        <svg class="planned-motif-svg" viewBox="0 0 320 140" fill="none" aria-hidden="true">
+          <rect width="320" height="140" fill="currentColor" opacity="0.04"/>
+          <g stroke="currentColor" stroke-opacity="0.25" stroke-width="1.3">
+            <rect x="66" y="64" width="124" height="48" rx="4" fill="#c93b2b" fill-opacity="0.8"/>
+            <rect x="78" y="52" width="22" height="12" rx="3" fill="#d94e3f" fill-opacity="0.88"/>
+            <rect x="112" y="52" width="22" height="12" rx="3" fill="#d94e3f" fill-opacity="0.88"/>
+            <rect x="146" y="52" width="22" height="12" rx="3" fill="#d94e3f" fill-opacity="0.88"/>
+            <rect x="150" y="34" width="102" height="40" rx="4" fill="#e0a92b" fill-opacity="0.84"/>
+            <rect x="164" y="23" width="20" height="11" rx="3" fill="#ebb942" fill-opacity="0.92"/>
+            <rect x="194" y="23" width="20" height="11" rx="3" fill="#ebb942" fill-opacity="0.92"/>
+            <rect x="224" y="23" width="20" height="11" rx="3" fill="#ebb942" fill-opacity="0.92"/>
+            <rect x="196" y="74" width="66" height="38" rx="4" fill="#2c6ea3" fill-opacity="0.82"/>
+          </g>
+        </svg>
+      `;
+    }
+    if (motif === "comic") {
+      return `
+        <svg class="planned-motif-svg" viewBox="0 0 320 140" fill="none" aria-hidden="true">
+          <rect width="320" height="140" fill="currentColor" opacity="0.04"/>
+          <g stroke="currentColor" stroke-width="2" stroke-opacity="0.72">
+            <rect x="34" y="22" width="118" height="96" fill="currentColor" fill-opacity="0.06"/>
+            <polygon points="164,22 286,22 286,70 164,82" fill="#9e2a22" fill-opacity="0.16"/>
+            <polygon points="164,90 286,78 286,118 164,118" fill="#1d7a6e" fill-opacity="0.14"/>
+          </g>
+          <g fill="currentColor" opacity="0.28">
+            <circle cx="54" cy="40" r="2.2"/><circle cx="68" cy="40" r="2.2"/><circle cx="82" cy="40" r="2.2"/>
+            <circle cx="54" cy="54" r="2.2"/><circle cx="68" cy="54" r="2.2"/><circle cx="82" cy="54" r="2.2"/>
+            <circle cx="54" cy="68" r="2.2"/><circle cx="68" cy="68" r="2.2"/>
+          </g>
+          <path d="M180 34h76a10 10 0 0 1 10 10v10a10 10 0 0 1-10 10h-46l-14 10 2-10h-18a10 10 0 0 1-10-10V44a10 10 0 0 1 10-10Z" fill="var(--paper-surface)" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.75"/>
+          <path d="M196 48h44M196 55h28" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-opacity="0.6"/>
+        </svg>
+      `;
+    }
+    return `
+      <svg class="planned-motif-svg" viewBox="0 0 320 140" fill="none" aria-hidden="true">
+        <rect width="320" height="140" fill="currentColor" opacity="0.04"/>
+        <g stroke="currentColor" stroke-opacity="0.14" stroke-width="1">
+          <path d="M40 20v100M80 20v100M120 20v100M160 20v100M200 20v100M240 20v100M280 20v100"/>
+          <path d="M30 40h260M30 70h260M30 100h260"/>
+        </g>
+        <path d="M36 96 C 72 96, 84 36, 120 36 C 156 36, 168 104, 204 104 C 240 104, 252 46, 284 46" stroke="#1d7a6e" stroke-width="2.4" fill="none"/>
+        <ellipse cx="160" cy="70" rx="52" ry="18" transform="rotate(-24 160 70)" stroke="#9e2a22" stroke-width="1.6" stroke-opacity="0.75"/>
+        <ellipse cx="160" cy="70" rx="52" ry="18" transform="rotate(24 160 70)" stroke="#1d7a6e" stroke-width="1.6" stroke-opacity="0.75"/>
+        <circle cx="160" cy="70" r="6" fill="#9e2a22" fill-opacity="0.88"/>
+        <circle cx="120" cy="36" r="3.5" fill="#1d7a6e"/>
+        <circle cx="204" cy="104" r="3.5" fill="#1d7a6e"/>
+      </svg>
+    `;
+  }
+
+  function renderPlannedStyles() {
+    if (!els.plannedSection || !els.plannedGrid) return;
+    const list = getFilteredPlannedStyles();
+    if (els.plannedCount) {
+      els.plannedCount.textContent = String(list.length);
+    }
+    if (list.length === 0) {
+      els.plannedSection.hidden = true;
+      els.plannedGrid.innerHTML = "";
+      return;
+    }
+
+    els.plannedSection.hidden = false;
+    els.plannedGrid.innerHTML = list
+      .map((item) => {
+        return `
+          <article class="planned-card" id="planned-${escapeHtml(item.id)}">
+            <div class="planned-visual">
+              ${renderPlannedMotif(item.motif)}
+              <div class="media-top-badges">
+                <span class="media-badge">${escapeHtml(item.directionLabel)}</span>
+                <span class="media-badge is-planned">${escapeHtml(item.status)}</span>
+              </div>
+            </div>
+            <div class="planned-card-body">
+              <div class="card-title-row">
+                <span class="card-seal is-planned" aria-hidden="true">${escapeHtml(item.seal)}</span>
+                <div>
+                  <h3 class="card-title">${escapeHtml(item.name)}</h3>
+                  <p class="planned-subtitle">${escapeHtml(item.subtitle)}</p>
+                </div>
+              </div>
+              <p class="card-summary">${escapeHtml(item.summary)}</p>
+              <div class="tech-tags">
+                ${(item.tags || []).map((tag) => `<span class="tech-tag">${escapeHtml(tag)}</span>`).join("")}
+              </div>
+              <div class="planned-footer">
+                <span class="planned-pill">规划中 · 待建设</span>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+  }
+
   function renderGallery() {
     const list = getFilteredTemplates();
+    const plannedList = getFilteredPlannedStyles();
     const total = data.templates.length;
     if (state.query.trim()) {
-      els.resultsMeta.textContent = `匹配到 ${list.length} / ${total} 套模板（关键词：“${state.query.trim()}”）`;
+      const plannedSuffix = plannedList.length ? ` · 另匹配 ${plannedList.length} 项待建设风格` : "";
+      els.resultsMeta.textContent = `匹配到 ${list.length} / ${total} 套模板${plannedSuffix}（关键词：“${state.query.trim()}”）`;
     } else if (state.direction !== "all") {
       const dirObj = data.directions.find((d) => d.id === state.direction);
       els.resultsMeta.textContent = `${dirObj ? dirObj.label : state.direction} · ${list.length} 套模板${dirObj && dirObj.desc ? ` · ${dirObj.desc}` : ""}`;
@@ -281,15 +429,24 @@
     }
 
     if (list.length === 0) {
-      els.templateGrid.innerHTML = `
-        <div class="empty-state">
-          <h3>没有找到匹配的模板</h3>
-          <p>可以尝试搜索 Three.js、WebGL2、FFmpeg、像素、纸艺、立体书或清空当前筛选条件。</p>
-          <button type="button" class="btn btn-secondary" id="reset-filters-btn">重置筛选条件</button>
-        </div>
-      `;
+      els.templateGrid.innerHTML = plannedList.length
+        ? `
+          <div class="empty-state">
+            <h3>已建成模板中无匹配项</h3>
+            <p>下方「待建设风格」分区中有 ${plannedList.length} 项匹配结果，或清空筛选查看全部模板。</p>
+            <button type="button" class="btn btn-secondary" id="reset-filters-btn">重置筛选条件</button>
+          </div>
+        `
+        : `
+          <div class="empty-state">
+            <h3>没有找到匹配的模板</h3>
+            <p>可以尝试搜索 Three.js、WebGL2、FFmpeg、像素、纸艺、立体书、乐高、漫画、科研或清空当前筛选条件。</p>
+            <button type="button" class="btn btn-secondary" id="reset-filters-btn">重置筛选条件</button>
+          </div>
+        `;
       const resetBtn = document.getElementById("reset-filters-btn");
       if (resetBtn) resetBtn.addEventListener("click", resetFilters);
+      renderPlannedStyles();
       return;
     }
 
@@ -343,6 +500,8 @@
         `;
       })
       .join("");
+
+    renderPlannedStyles();
   }
 
   function renderDetailView() {

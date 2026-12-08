@@ -330,6 +330,92 @@
       cursor: pointer;
     }
     .btn-newwin:hover { border-color: var(--teal); color: var(--teal); }
+
+    .planned-section {
+      padding-top: 22px;
+      border-top: 1px dashed var(--border-strong);
+    }
+    .planned-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 1120px) {
+      .planned-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .planned-grid { grid-template-columns: 1fr; }
+    }
+    .planned-card {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .planned-thumb {
+      position: relative;
+      aspect-ratio: 16 / 7;
+      background: var(--surface-alt);
+      border-bottom: 1px dashed var(--border);
+      color: var(--ink);
+      overflow: hidden;
+    }
+    .planned-thumb svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .planned-badge-row {
+      position: absolute;
+      top: 9px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .planned-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(24, 28, 30, 0.78);
+      color: #fffaf0;
+      font-size: 12px;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+    }
+    .planned-badge.is-status {
+      background: rgba(118, 74, 13, 0.9);
+    }
+    .planned-seal {
+      background: rgba(158, 42, 34, 0.14);
+      color: var(--vermilion);
+      border: 1px solid var(--border-strong);
+    }
+    .planned-subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .planned-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .planned-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -372,6 +458,17 @@
       </div>
       <div id="templateGrid" class="template-grid"></div>
     </section>
+
+    <!-- Section 3: Planned Styles -->
+    <section id="plannedSection" class="planned-section" aria-labelledby="secPlanned">
+      <div class="section-head">
+        <div>
+          <h2 id="secPlanned">待建设风格（<span id="plannedCount">4</span>）</h2>
+          <p>规划中的三维与互动课件风格方向，不影响上方 8 大已建成模板计数</p>
+        </div>
+      </div>
+      <div id="plannedGrid" class="planned-grid"></div>
+    </section>
   </main>
 
   <script src="./shared/portal-bridge.js?v=1.2.0"></script>
@@ -406,6 +503,120 @@
         { id: 'paper', label: '纸艺与古建' },
         { id: 'pixel', label: '像素风（2D / 3D）' }
       ];
+
+      const PLANNED_STYLES = [
+        {
+          id: 'minecraft-voxel',
+          seal: '块',
+          title: '我的世界风',
+          subtitle: '体素方块与 3D 沙盒建造',
+          badge: '3D 体素',
+          status: '待建设',
+          motif: 'voxel',
+          desc: '基于体素网格与 InstancedMesh 构建方块地形、像素贴图材质、光照阴影与可拆解建筑模块，适合地理地貌、建筑结构与机制演示。',
+          tags: ['体素网格', 'InstancedMesh', '方块光影', '可拆解搭建']
+        },
+        {
+          id: 'lego-bricks',
+          seal: '积',
+          title: '乐高风',
+          subtitle: '颗粒积木与分步拼搭演示',
+          badge: '3D 积木',
+          status: '待建设',
+          motif: 'lego',
+          desc: '还原经典圆点凸起颗粒、ABS 塑料高光与咬合缝隙，支持分步骤拼搭动画、爆炸视图拆解与小人仔交互演示。',
+          tags: ['颗粒凸点', '分步拼搭动画', 'ABS 塑料材质', '爆炸拆解']
+        },
+        {
+          id: 'comic-manga',
+          seal: '漫',
+          title: '漫画风',
+          subtitle: '赛璐珞描边与网点分镜叙事',
+          badge: '漫绘分镜',
+          status: '待建设',
+          motif: 'comic',
+          desc: '结合 3D Toon Shader 赛璐珞色阶、轮廓墨线、网点半调阴影、速度线与动态分格对话框，呈现强叙事感互动漫画体验。',
+          tags: ['Toon 赛璐珞', '墨线描边', '网点半调', '分镜对话框']
+        },
+        {
+          id: 'science-discipline',
+          seal: '科',
+          title: '科研学科风',
+          subtitle: '数理化生工程实验与科学可视化',
+          badge: '科学实验',
+          status: '待建设',
+          motif: 'science',
+          desc: '面向物理、化学、生物与工程学科的严谨 3D 实验台与数据图谱风格，支持公式与坐标系联动、参数实时调节与实验现象可视化。',
+          tags: ['3D 实验装置', '公式参数联动', '坐标系图谱', '严谨学术配色']
+        }
+      ];
+
+      function renderPlannedMotif(motif) {
+        if (motif === 'voxel') {
+          return `<svg viewBox="0 0 320 140" fill="none" aria-hidden="true">
+            <rect width="320" height="140" fill="currentColor" opacity="0.04"/>
+            <g stroke="currentColor" stroke-opacity="0.26" stroke-width="1.2">
+              <polygon points="116,44 156,22 196,44 156,66" fill="#639a48" fill-opacity="0.72"/>
+              <polygon points="116,44 156,66 156,106 116,84" fill="#7c5b3e" fill-opacity="0.74"/>
+              <polygon points="196,44 156,66 156,106 196,84" fill="#5b412c" fill-opacity="0.78"/>
+              <polygon points="116,44 156,66 156,75 116,53" fill="#52823b" fill-opacity="0.88"/>
+              <polygon points="196,44 156,66 156,75 196,53" fill="#426b2f" fill-opacity="0.88"/>
+              <polygon points="62,72 90,56 118,72 90,88" fill="#78b159" fill-opacity="0.65"/>
+              <polygon points="62,72 90,88 90,116 62,100" fill="#8b6948" fill-opacity="0.65"/>
+              <polygon points="118,72 90,88 90,116 118,100" fill="#664b33" fill-opacity="0.7"/>
+              <polygon points="202,68 232,51 262,68 232,85" fill="#7c8791" fill-opacity="0.58"/>
+              <polygon points="202,68 232,85 232,115 202,98" fill="#68727b" fill-opacity="0.62"/>
+              <polygon points="262,68 232,85 232,115 262,98" fill="#525b63" fill-opacity="0.7"/>
+            </g>
+          </svg>`;
+        }
+        if (motif === 'lego') {
+          return `<svg viewBox="0 0 320 140" fill="none" aria-hidden="true">
+            <rect width="320" height="140" fill="currentColor" opacity="0.04"/>
+            <g stroke="currentColor" stroke-opacity="0.25" stroke-width="1.3">
+              <rect x="66" y="64" width="124" height="48" rx="4" fill="#c93b2b" fill-opacity="0.8"/>
+              <rect x="78" y="52" width="22" height="12" rx="3" fill="#d94e3f" fill-opacity="0.88"/>
+              <rect x="112" y="52" width="22" height="12" rx="3" fill="#d94e3f" fill-opacity="0.88"/>
+              <rect x="146" y="52" width="22" height="12" rx="3" fill="#d94e3f" fill-opacity="0.88"/>
+              <rect x="150" y="34" width="102" height="40" rx="4" fill="#e0a92b" fill-opacity="0.84"/>
+              <rect x="164" y="23" width="20" height="11" rx="3" fill="#ebb942" fill-opacity="0.92"/>
+              <rect x="194" y="23" width="20" height="11" rx="3" fill="#ebb942" fill-opacity="0.92"/>
+              <rect x="224" y="23" width="20" height="11" rx="3" fill="#ebb942" fill-opacity="0.92"/>
+              <rect x="196" y="74" width="66" height="38" rx="4" fill="#2c6ea3" fill-opacity="0.82"/>
+            </g>
+          </svg>`;
+        }
+        if (motif === 'comic') {
+          return `<svg viewBox="0 0 320 140" fill="none" aria-hidden="true">
+            <rect width="320" height="140" fill="currentColor" opacity="0.04"/>
+            <g stroke="currentColor" stroke-width="2" stroke-opacity="0.72">
+              <rect x="34" y="22" width="118" height="96" fill="currentColor" fill-opacity="0.06"/>
+              <polygon points="164,22 286,22 286,70 164,82" fill="#9e2a22" fill-opacity="0.16"/>
+              <polygon points="164,90 286,78 286,118 164,118" fill="#1d7a6e" fill-opacity="0.14"/>
+            </g>
+            <g fill="currentColor" opacity="0.28">
+              <circle cx="54" cy="40" r="2.2"/><circle cx="68" cy="40" r="2.2"/><circle cx="82" cy="40" r="2.2"/>
+              <circle cx="54" cy="54" r="2.2"/><circle cx="68" cy="54" r="2.2"/><circle cx="82" cy="54" r="2.2"/>
+              <circle cx="54" cy="68" r="2.2"/><circle cx="68" cy="68" r="2.2"/>
+            </g>
+            <path d="M180 34h76a10 10 0 0 1 10 10v10a10 10 0 0 1-10 10h-46l-14 10 2-10h-18a10 10 0 0 1-10-10V44a10 10 0 0 1 10-10Z" fill="var(--surface)" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.75"/>
+            <path d="M196 48h44M196 55h28" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-opacity="0.6"/>
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 320 140" fill="none" aria-hidden="true">
+          <rect width="320" height="140" fill="currentColor" opacity="0.04"/>
+          <g stroke="currentColor" stroke-opacity="0.14" stroke-width="1">
+            <path d="M40 20v100M80 20v100M120 20v100M160 20v100M200 20v100M240 20v100M280 20v100"/>
+            <path d="M30 40h260M30 70h260M30 100h260"/>
+          </g>
+          <path d="M36 96 C 72 96, 84 36, 120 36 C 156 36, 168 104, 204 104 C 240 104, 252 46, 284 46" stroke="#1d7a6e" stroke-width="2.4" fill="none"/>
+          <ellipse cx="160" cy="70" rx="52" ry="18" transform="rotate(-24 160 70)" stroke="#9e2a22" stroke-width="1.6" stroke-opacity="0.75"/>
+          <ellipse cx="160" cy="70" rx="52" ry="18" transform="rotate(24 160 70)" stroke="#1d7a6e" stroke-width="1.6" stroke-opacity="0.75"/>
+          <circle cx="160" cy="70" r="6" fill="#9e2a22" fill-opacity="0.88"/>
+          <circle cx="120" cy="36" r="3.5" fill="#1d7a6e"/>
+          <circle cx="204" cy="104" r="3.5" fill="#1d7a6e"/>
+        </svg>`;
+      }
 
       let activeCategory = 'all';
       let keyword = '';
@@ -489,9 +700,53 @@
         filtered.forEach(t => grid.appendChild(createCard(t, false)));
       }
 
+      function renderPlanned() {
+        const sec = document.getElementById('plannedSection');
+        const grid = document.getElementById('plannedGrid');
+        const countEl = document.getElementById('plannedCount');
+        const q = keyword.trim().toLowerCase();
+        const filtered = PLANNED_STYLES.filter(item => {
+          if (!q) return true;
+          return (item.title + ' ' + item.subtitle + ' ' + item.desc + ' ' + item.status + ' ' + item.tags.join(' ')).toLowerCase().includes(q);
+        });
+        if (countEl) countEl.textContent = String(filtered.length);
+        if (!filtered.length) {
+          sec.hidden = true;
+          grid.innerHTML = '';
+          return;
+        }
+        sec.hidden = false;
+        grid.innerHTML = filtered.map(item => `
+          <article class="planned-card" id="planned-${item.id}">
+            <div class="planned-thumb">
+              ${renderPlannedMotif(item.motif)}
+              <div class="planned-badge-row">
+                <span class="planned-badge">${item.badge}</span>
+                <span class="planned-badge is-status">${item.status}</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-title-row">
+                <span class="card-seal planned-seal">${item.seal}</span>
+                <div>
+                  <h3>${item.title}</h3>
+                  <p class="planned-subtitle">${item.subtitle}</p>
+                </div>
+              </div>
+              <p class="card-desc">${item.desc}</p>
+              <div class="card-tags">${item.tags.map(t => `<span class="card-tag">${t}</span>`).join('')}</div>
+              <div class="planned-footer">
+                <span class="planned-pill">规划中 · 待建设</span>
+              </div>
+            </div>
+          </article>
+        `).join('');
+      }
+
       document.getElementById('hubSearch').addEventListener('input', e => {
         keyword = e.target.value || '';
         renderTemplates();
+        renderPlanned();
       });
 
       const themeBtn = document.getElementById('themeToggle');
@@ -510,6 +765,7 @@
       renderFeatured();
       renderFilters();
       renderTemplates();
+      renderPlanned();
     })();
   </script>
 </body>

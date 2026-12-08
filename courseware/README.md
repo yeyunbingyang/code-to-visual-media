@@ -27,6 +27,15 @@ Windows 双击 [start.bat](start.bat) 启动单端口本地服务，打开 **`ht
 | **像素风 · 2D 光照互动** | [pixel2d-lit-courseware](templates/pixel2d-lit-courseware/README.md)：二维四通道实时光照教学（横版视差 / 竖井光影 / 室内实验舱） | 端口 `8783` · [index.html](templates/pixel2d-lit-courseware/index.html) |
 | **像素风 · 2D 故事画卷** | [pixel-story-courseware](templates/pixel-story-courseware/README.md)：纯二维 1:1 像素网格与多层视差（炉草镇 / 森林峡谷 / 水晶尖塔） | 端口 `8785` · [index.html](templates/pixel-story-courseware/index.html) |
 
+## 待建设风格规划（4 项）
+
+| 风格名称 | 状态 | 核心视觉与技术方向 |
+| --- | --- | --- |
+| **我的世界风** | 待建设 | 体素网格、`InstancedMesh` 方块地形、像素贴图材质与可拆解建造演示 |
+| **乐高风** | 待建设 | 颗粒凸点积木、ABS 塑料高光、分步骤拼搭动画与爆炸视图拆解 |
+| **漫画风** | 待建设 | 3D Toon Shader 赛璐珞色阶、墨线描边、网点半调阴影与分镜对话框 |
+| **科研学科风** | 待建设 | 数理化生工程 3D 实验台、公式与坐标系联动、参数实时调节与数据图谱 |
+
 ## 关联技能
 
 - 立体纸艺三维交互课件制作（主用方向）：[papercraft](../.agents/skills/papercraft/SKILL.md)

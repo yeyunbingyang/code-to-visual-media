@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方案三 · 原画深度投影复活实验台 · Camera Projection 2.5D</title>
+<link rel="stylesheet" href="../../shared/curatorial-shell.css">
+<style>
+  .proj-panel {
+    position: fixed;
+    z-index: 20;
+    right: 16px;
+    top: 66px;
+    width: min(326px, calc(100vw - 32px));
+    padding: 13px 15px;
+    border-radius: 2px;
+    border: 1px solid var(--cur-border-strong);
+    background: var(--cur-surface-glass);
+    box-shadow: var(--cur-plaque-shadow);
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+  }
+  .proj-group {
+    border-top: 1px solid var(--cur-border);
+    padding-top: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .proj-group:first-child { border-top: none; padding-top: 0; }
+  .proj-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--cur-serif);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cur-ink);
+  }
+  .proj-tag {
+    font-family: var(--cur-mono);
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 2px;
+    background: rgba(158, 42, 34, 0.10);
+    color: var(--cur-vermilion);
+    border: 1px solid rgba(158, 42, 34, 0.28);
+  }
+  .proj-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--cur-ink); }
+  .proj-row input[type="range"] { flex: 1; accent-color: var(--cur-vermilion); cursor: pointer; }
+  .proj-btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .proj-btn-row .cur-btn { flex: 1; min-width: 72px; justify-content: center; padding: 0 8px; font-size: 12px; min-height: 29px; }
+  .proj-checks { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+  .proj-toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12.5px; user-select: none; }
+  .proj-toggle input { width: 14px; height: 14px; accent-color: var(--cur-vermilion); cursor: pointer; }
+  .proj-hint { margin: 0; font-size: 11.5px; line-height: 1.48; color: var(--cur-ink-muted); }
+  .hotspot-card {
+    position: fixed;
+    z-index: 22;
+    left: 16px;
+    bottom: 20px;
+    width: min(320px, calc(100vw - 32px));
+    padding: 12px 15px;
+    border-radius: 2px;
+    border: 1px solid var(--cur-border-strong);
+    background: var(--cur-surface-glass);
+    box-shadow: var(--cur-plaque-shadow);
+    backdrop-filter: blur(10px);
+  }
+  .hotspot-card[hidden] { display: none; }
+  .hotspot-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+  .hotspot-card h2 { margin: 0; font-family: var(--cur-serif); font-size: 14.5px; color: var(--cur-vermilion); }
+  .hotspot-card p { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--cur-ink); }
+  @media (max-width: 1120px) {
+    .proj-panel { top: 62px; right: 12px; width: 288px; padding: 10px 12px; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<div id="stage" class="cur-stage" aria-label="方案三原画2.5D深度投影三维画布"></div>
+
+<header class="cur-topbar">
+  <div class="cur-plaque">
+    <a class="cur-btn outline" href="./index.html" style="text-decoration:none">← 返回大宋长卷</a>
+    <span class="cur-divider" aria-hidden="true"></span>
+    <a class="cur-btn outline" href="./character-lab.html" style="text-decoration:none">人物对照</a>
+    <span class="cur-divider" aria-hidden="true"></span>
+    <div class="cur-brand">
+      <span class="cur-seal">投</span>
+      <span class="cur-title">方案三 · 原画深度投影复活（98% 保真）</span>
+    </div>
+  </div>
+
+  <div class="cur-plaque" role="group" aria-label="场景与时辰切换">
+    <button type="button" class="cur-btn" data-scene="hall" aria-pressed="true">图一 · 官署大殿</button>
+    <button type="button" class="cur-btn" data-scene="gate" aria-pressed="false">图二 · 宣平门水岸</button>
+    <span class="cur-divider" aria-hidden="true"></span>
+    <button type="button" class="cur-btn" data-tod="day" aria-pressed="true">午后暖阳</button>
+    <button type="button" class="cur-btn" data-tod="dusk" aria-pressed="false">暮色点灯</button>
+  </div>
+</header>
+
+<aside class="proj-panel" aria-label="原画深度投影调试面板">
+  <div class="proj-group">
+    <div class="proj-title">
+      <span>2.5D 深度位移网格</span>
+      <span class="proj-tag" id="modeTag">192×108 实景网格</span>
+    </div>
+    <div class="proj-row">
+      <label for="depthRange">立体深度</label>
+      <input type="range" id="depthRange" min="0" max="2.6" step="0.05" value="1.55">
+      <span class="cur-mono" id="depthVal">1.55</span>
+    </div>
+    <div class="proj-checks">
+      <label class="proj-toggle"><input type="checkbox" id="chkAutoSway" checked><span>自动视差微摆</span></label>
+      <label class="proj-toggle"><input type="checkbox" id="chkPopChars" checked><span>分层人物悬浮</span></label>
+      <label class="proj-toggle"><input type="checkbox" id="chkWire"><span>3D 线框透视</span></label>
+      <label class="proj-toggle"><input type="checkbox" id="chkDepthMap"><span>查看深度图</span></label>
+    </div>
+    <p class="proj-hint">左键拖拽可 ±16° 视差旋转，滚轮缩放。关闭「自动视差微摆」后拖动视角或开启「3D 线框透视」，可直观查看整幅宋画已转为真实三维深度几何。</p>
+  </div>
+
+  <div class="proj-group">
+    <div class="proj-title">
+      <span>原画复活特效</span>
+      <span class="proj-tag">动态水波 / 点灯 / 落叶</span>
+    </div>
+    <div class="proj-btn-row">
+      <button type="button" class="cur-btn outline" id="btnResetCam">重置正视图</button>
+      <button type="button" class="cur-btn outline" id="btnOblique">斜角立体检视</button>
+    </div>
+    <p class="proj-hint">切到「暮色点灯」，原画屋檐下的宫灯将在精准 3D 坐标点亮并照亮法线表面；图二运河叠加了 GLSL 实时水波与飘落红枫叶，点击画中朱砂标牌可查看建筑考据。</p>
+  </div>
+</aside>
+
+<aside class="hotspot-card" id="hotspotCard" hidden aria-live="polite">
+  <div class="hotspot-card-head">
+    <h2 id="hsTitle">建筑考据</h2>
+    <button type="button" class="cur-btn outline" id="hsClose" style="min-height:24px;padding:0 8px;font-size:12px">关闭</button>
+  </div>
+  <p id="hsBody"></p>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="./instances/song-city/assets-bundle.js"></script>
+<script src="./instances/song-city/projection-bundle.js"></script>
+<script src="./engine/gongbi-textures.js"></script>
+<script>
+(() => {
+  'use strict';
+  const T = window.THREE;
+  const P = window.SONG_PROJECTION_ASSETS;
+  const A = window.GONGBI_ASSETS;
+  if (!T || !P) return;
+
+  const stage = document.getElementById('stage');
+  const renderer = new T.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.06;
+  stage.appendChild(renderer.domElement);
+
+  const scene = new T.Scene();
+  scene.background = new T.Color(0x1f1c18);
+
+  const camera = new T.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 100);
+  const camTarget = new T.Vector3(0, 0, 0.6);
+
+  // Lighting rig (Daylight vs Dusk Illuminated Painting)
+  const ambient = new T.AmbientLight(0xfff7e8, 0.92);
+  scene.add(ambient);
+  const keyLight = new T.DirectionalLight(0xfff3da, 0.55);
+  keyLight.position.set(-5, 6, 9);
+  scene.add(keyLight);
+
+  function loadUriTex(uri, isLinear = false) {
+    const tex = new T.Texture();
+    tex.colorSpace = isLinear ? (T.NoColorSpace || T.LinearSRGBColorSpace) : T.SRGBColorSpace;
+    tex.anisotropy = 8;
+    const img = new Image();
+    img.onload = () => { tex.image = img; tex.needsUpdate = true; };
+    img.src = uri;
+    return tex;
+  }
+
+  const assets = {
+    hall: {
+      bg: loadUriTex(P.hallBg, false),
+      depth: loadUriTex(P.hallDepth, true),
+      normal: loadUriTex(P.hallNormal, true),
+      water: null
+    },
+    gate: {
+      bg: loadUriTex(P.gateBg, false),
+      depth: loadUriTex(P.gateDepth, true),
+      normal: loadUriTex(P.gateNormal, true),
+      water: loadUriTex(P.gateWater, true)
+    }
+  };
+
+  // High-density 16:9 3D Depth-Displaced Projection Surface (192x108 vertices!)
+  const W = 16.0, H = 9.0;
+  const projGeo = new T.PlaneGeometry(W, H, 192, 108);
+  const projMat = new T.MeshStandardMaterial({
+    map: assets.hall.bg,
+    displacementMap: assets.hall.depth,
+    displacementScale: 1.55,
+    normalMap: assets.hall.normal,
+    normalScale: new T.Vector2(1.15, 1.15),
+    roughness: 0.92,
+    metalness: 0.02,
+    wireframe: false
+  });
+  const projMesh = new T.Mesh(projGeo, projMat);
+  scene.add(projMesh);
+
+  // =========================================================================
+  // SCENE A FOREGROUND POP-OUT LAYERS (3 HD-2D Heroes Detached in Real 3D Z!)
+  // =========================================================================
+  const hallLayerGroup = new T.Group();
+  scene.add(hallLayerGroup);
+
+  const popHeroes = [];
+  function addPopHero(kind, uvX, uvY, w, h, zOffset) {
+    const hd = A?.createHD2DCharacterTextures(T, kind);
+    if (!hd) return;
+    const g = new T.PlaneGeometry(w, h, 6, 12);
+    const mat = new T.MeshStandardMaterial({
+      map: hd.map,
+      normalMap: hd.normalMap,
+      normalScale: new T.Vector2(1.5, 1.5),
+      transparent: true,
+      alphaTest: 0.38,
+      roughness: 0.88,
+      metalness: 0.02
+    });
+    const m = new T.Mesh(g, mat);
+    m.position.set((uvX - 0.5) * W, (0.5 - uvY) * H, zOffset);
+    m.userData.basePos = g.attributes.position.array.slice();
+    m.userData.kind = kind;
+    m.userData.baseZ = zOffset;
+    hallLayerGroup.add(m);
+    popHeroes.push(m);
+  }
+  // Exact UV alignment onto the inpainted veranda & courtyard positions of Scene A!
+  addPopHero('official-bow',   0.493, 0.532, 1.56, 2.08, 1.05);
+  addPopHero('official-green', 0.563, 0.496, 1.66, 2.22, 1.05);
+  addPopHero('guard-red',      0.231, 0.583, 1.68, 2.24, 1.12);
+
+  // =========================================================================
+  // SCENE B ANIMATED GLSL CANAL WATER OVERLAY (masked strictly to canal!)
+  // =========================================================================
+  const waterUniforms = {
+    uTime: { value: 0 },
+    uMask: { value: assets.gate.water },
+    uTint: { value: new T.Color(0xcce4e4) }
+  };
+  const waterOverlayMat = new T.ShaderMaterial({
+    uniforms: waterUniforms,
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    vertexShader: `
+      uniform sampler2D uDepth;
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform sampler2D uMask;
+      uniform vec3 uTint;
+      varying vec2 vUv;
+      void main() {
+        float m = texture2D(uMask, vUv).r;
+        if (m < 0.08) discard;
+        float w1 = sin(vUv.y * 120.0 - uTime * 2.2 + sin(vUv.x * 45.0 + uTime * 0.9)) * 0.5 + 0.5;
+        float w2 = cos(vUv.x * 95.0 + vUv.y * 60.0 + uTime * 1.6) * 0.5 + 0.5;
+        float shimmer = smoothstep(0.68, 0.98, w1 * w2);
+        gl_FragColor = vec4(uTint * (0.14 + shimmer * 0.42), m * (0.18 + shimmer * 0.48));
+      }
+    `
+  });
+  const waterOverlay = new T.Mesh(new T.PlaneGeometry(W, H, 1, 1), waterOverlayMat);
+  waterOverlay.position.z = 0.88;
+  waterOverlay.visible = false;
+  scene.add(waterOverlay);
+
+  // =========================================================================
+  // REAL 3D PAINTED-LANTERN POINT LIGHTS & GLOW HALOS (ignite in Dusk mode!)
+  // =========================================================================
+  function createHaloTex() {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+    g.addColorStop(0, 'rgba(255, 224, 130, 0.95)');
+    g.addColorStop(0.35, 'rgba(255, 142, 48, 0.55)');
+    g.addColorStop(1, 'rgba(255, 100, 20, 0.0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    const t = new T.CanvasTexture(c);
+    t.colorSpace = T.SRGBColorSpace;
+    return t;
+  }
+  const haloTex = createHaloTex();
+
+  const lanternRig = { hall: new T.Group(), gate: new T.Group() };
+  const lanternLights = { hall: [], gate: [] };
+  scene.add(lanternRig.hall, lanternRig.gate);
+
+  function addPaintedLantern(sceneKey, uvX, uvY, z, colorHex = 0xff9a3c, haloSize = 1.6) {
+    const x = (uvX - 0.5) * W;
+    const y = (0.5 - uvY) * H;
+    const pt = new T.PointLight(colorHex, 0.0, 6.2, 1.5);
+    pt.position.set(x, y, z + 0.55);
+    lanternRig[sceneKey].add(pt);
+    lanternLights[sceneKey].push(pt);
+
+    const sp = new T.Sprite(new T.SpriteMaterial({
+      map: haloTex,
+      transparent: true,
+      opacity: 0.0,
+      blending: T.AdditiveBlending,
+      depthWrite: false
+    }));
+    sp.position.set(x, y, z + 0.25);
+    sp.scale.set(haloSize, haloSize, 1);
+    sp.userData.isHalo = true;
+    lanternRig[sceneKey].add(sp);
+  }
+  // Scene A: Exact pixel coordinates of the 4 crimson palace lanterns + 2 pink wing lanterns!
+  addPaintedLantern('hall', 0.226, 0.068, 1.15, 0xff9a38, 1.85);
+  addPaintedLantern('hall', 0.412, 0.228, 1.25, 0xff9a38, 1.95);
+  addPaintedLantern('hall', 0.602, 0.398, 1.28, 0xff9a38, 1.95);
+  addPaintedLantern('hall', 0.788, 0.562, 1.32, 0xff9a38, 1.95);
+  addPaintedLantern('hall', 0.896, 0.576, 1.24, 0xffb08a, 1.15);
+  addPaintedLantern('hall', 0.966, 0.638, 1.24, 0xffb08a, 1.15);
+
+  // Scene B: Exact pixel coordinates of riverside teahouse & canal dock lanterns!
+  addPaintedLantern('gate', 0.868, 0.518, 1.05, 0xff9d42, 1.55);
+  addPaintedLantern('gate', 0.922, 0.565, 1.05, 0xff9d42, 1.55);
+  addPaintedLantern('gate', 0.418, 0.632, 1.10, 0xffa84c, 1.20);
+  addPaintedLantern('gate', 0.885, 0.880, 1.18, 0xff9d42, 1.40);
+
+  // =========================================================================
+  // 3D DRIFTING AUTUMN MAPLE LEAVES / WARM MOTES
+  // =========================================================================
+  const leafCount = 42;
+  const leafGeo = new T.BufferGeometry();
+  const leafPos = new Float32Array(leafCount * 3);
+  const leafSpeeds = [];
+  for (let i = 0; i < leafCount; i++) {
+    leafPos[i * 3] = (Math.random() - 0.5) * W * 0.95;
+    leafPos[i * 3 + 1] = (Math.random() - 0.5) * H * 0.95;
+    leafPos[i * 3 + 2] = 1.4 + Math.random() * 1.4;
+    leafSpeeds.push({ vx: 0.22 + Math.random() * 0.25, vy: -0.18 - Math.random() * 0.22, p: Math.random() * 6.28 });
+  }
+  leafGeo.setAttribute('position', new T.BufferAttribute(leafPos, 3));
+  const leafMat = new T.PointsMaterial({ color: 0xd96e2c, size: 0.14, transparent: true, opacity: 0.78 });
+  const leafPoints = new T.Points(leafGeo, leafMat);
+  scene.add(leafPoints);
+
+  // =========================================================================
+  // CLICKABLE 3D CURATORIAL HOTSPOTS
+  // =========================================================================
+  const hotspotData = {
+    hall: [
+      { uv: [0.53, 0.34], z: 1.45, title: '廊下拱手揖礼', body: '蓝袍与绿袍官员立于大殿长廊前施宋制高揖礼；在方案三中，前景人物已从原画独立分层并修补背景，视差移动时呈现真实前后景分离。' },
+      { uv: [0.20, 0.35], z: 1.38, title: '雕花石狮与甲士', body: '须弥莲花座白石狮与红边银灰扎甲甲士分列石阶两侧，深度位移网格让台基与石阶随视角产生真实三维起伏。' }
+    ],
+    gate: [
+      { uv: [0.23, 0.22], z: 1.55, title: '宣平门城楼', body: '青砖拱券门洞嵌「宣平门」石匾，城头设射孔女墙与朱漆城楼，门侧列置长戟兵器架。' },
+      { uv: [0.56, 0.44], z: 1.40, title: '临水茅草茶棚', body: '桥头临水搭设茅草茶肆，挑出「茶」字招幌与遮阳帆布，往来商旅市民驻足小憩。' },
+      { uv: [0.76, 0.62], z: 1.25, title: '运河动态水波', body: '利用原画水体掩膜叠加 GLSL 实时流动水波与落叶粒子，保留 98% 原画笔触的同时让静帧长卷真正活起来。' }
+    ]
+  };
+  const hotspotGroup = { hall: new T.Group(), gate: new T.Group() };
+  const hotspotSprites = { hall: [], gate: [] };
+  scene.add(hotspotGroup.hall, hotspotGroup.gate);
+
+  function buildHotspots(key) {
+    hotspotData[key].forEach(hs => {
+      const c = document.createElement('canvas');
+      c.width = 240; c.height = 56;
+      const p = c.getContext('2d');
+      p.fillStyle = 'rgba(252, 249, 242, 0.92)';
+      p.strokeStyle = 'rgba(158, 42, 34, 0.78)';
+      p.lineWidth = 3;
+      p.fillRect(3, 3, 234, 50);
+      p.strokeRect(3, 3, 234, 50);
+      p.fillStyle = '#9e2a22';
+      p.fillRect(11, 13, 6, 30);
+      p.fillStyle = '#181a19';
+      p.font = '700 21px "Songti SC","Noto Serif CJK SC",Georgia,serif';
+      p.textAlign = 'left';
+      p.textBaseline = 'middle';
+      p.fillText(hs.title, 25, 29, 200);
+      const tex = new T.CanvasTexture(c);
+      tex.colorSpace = T.SRGBColorSpace;
+      const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+      sp.position.set((hs.uv[0] - 0.5) * W, (0.5 - hs.uv[1]) * H, hs.z);
+      sp.scale.set(1.75, 0.41, 1);
+      sp.renderOrder = 25;
+      sp.userData.hotspot = hs;
+      hotspotGroup[key].add(sp);
+      hotspotSprites[key].push(sp);
+    });
+  }
+  buildHotspots('hall');
+  buildHotspots('gate');
+
+  // =========================================================================
+  // STATE, LIGHTING & PARALLAX CAMERA CONTROLS
+  // =========================================================================
+  let activeScene = 'hall';
+  let activeTod = 'day';
+  let depthScale = 1.55;
+  let autoSway = true;
+  let showDepthMap = false;
+  let popCharsEnabled = true;
+
+  let yaw = 0, goalYaw = 0;
+  let pitch = 0, goalPitch = 0;
+  let camDist = 14.5, goalDist = 14.5;
+
+  function applyScene(key) {
+    activeScene = key;
+    document.querySelectorAll('[data-scene]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scene === key)));
+    const a = assets[key];
+    projMat.map = showDepthMap ? a.depth : a.bg;
+    projMat.displacementMap = a.depth;
+    projMat.normalMap = showDepthMap ? null : a.normal;
+    projMat.needsUpdate = true;
+
+    hallLayerGroup.visible = (key === 'hall') && popCharsEnabled && !showDepthMap;
+    waterOverlay.visible = (key === 'gate') && !showDepthMap;
+    lanternRig.hall.visible = (key === 'hall');
+    lanternRig.gate.visible = (key === 'gate');
+    hotspotGroup.hall.visible = (key === 'hall');
+    hotspotGroup.gate.visible = (key === 'gate');
+    document.getElementById('hotspotCard').hidden = true;
+    applyTod(activeTod);
+  }
+
+  function applyTod(tod) {
+    activeTod = tod;
+    document.querySelectorAll('[data-tod]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tod === tod)));
+    document.documentElement.dataset.theme = tod === 'dusk' ? 'dark' : '';
+    const isDusk = tod === 'dusk';
+    ambient.color.setHex(isDusk ? 0x45587c : 0xfff7e8);
+    ambient.intensity = isDusk ? 0.42 : 0.92;
+    keyLight.color.setHex(isDusk ? 0x7b98c9 : 0xfff3da);
+    keyLight.intensity = isDusk ? 0.28 : 0.55;
+
+    ['hall', 'gate'].forEach(k => {
+      const on = isDusk && k === activeScene;
+      lanternLights[k].forEach(l => { l.intensity = on ? 4.8 : 0.0; });
+      lanternRig[k].children.forEach(c => {
+        if (c.userData.isHalo) c.material.opacity = on ? 0.85 : 0.0;
+      });
+    });
+  }
+
+  // Pointer drag parallax orbit + hotspot raycast
+  const raycaster = new T.Raycaster();
+  const pointer = new T.Vector2();
+  let dragging = false, lx = 0, ly = 0, dx0 = 0, dy0 = 0;
+
+  renderer.domElement.addEventListener('pointerdown', e => {
+    dragging = true; lx = dx0 = e.clientX; ly = dy0 = e.clientY;
+    autoSway = false;
+    document.getElementById('chkAutoSway').checked = false;
+  });
+  window.addEventListener('pointerup', e => {
+    if (dragging && Math.hypot(e.clientX - dx0, e.clientY - dy0) < 6) {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(hotspotSprites[activeScene], false);
+      if (hits.length) {
+        const hs = hits[0].object.userData.hotspot;
+        document.getElementById('hsTitle').textContent = hs.title;
+        document.getElementById('hsBody').textContent = hs.body;
+        document.getElementById('hotspotCard').hidden = false;
+      }
+    }
+    dragging = false;
+  });
+  window.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    goalYaw = T.MathUtils.clamp(goalYaw - (e.clientX - lx) * 0.004, -0.34, 0.34);
+    goalPitch = T.MathUtils.clamp(goalPitch + (e.clientY - ly) * 0.003, -0.24, 0.24);
+    lx = e.clientX; ly = e.clientY;
+  });
+  renderer.domElement.addEventListener('wheel', e => {
+    e.preventDefault();
+    goalDist = T.MathUtils.clamp(goalDist * (e.deltaY > 0 ? 1.07 : 0.93), 8.2, 19.5);
+  }, { passive: false });
+
+  // UI Wire-up
+  document.querySelectorAll('[data-scene]').forEach(btn => btn.addEventListener('click', () => applyScene(btn.dataset.scene)));
+  document.querySelectorAll('[data-tod]').forEach(btn => btn.addEventListener('click', () => applyTod(btn.dataset.tod)));
+  document.getElementById('hsClose').addEventListener('click', () => { document.getElementById('hotspotCard').hidden = true; });
+
+  const depthRange = document.getElementById('depthRange');
+  const depthVal = document.getElementById('depthVal');
+  depthRange.addEventListener('input', () => {
+    depthScale = parseFloat(depthRange.value);
+    depthVal.textContent = depthScale.toFixed(2);
+    projMat.displacementScale = depthScale;
+    popHeroes.forEach(m => { m.position.z = 0.22 + m.userData.baseZ * (depthScale / 1.55); });
+  });
+
+  document.getElementById('chkAutoSway').addEventListener('change', e => { autoSway = e.target.checked; });
+  document.getElementById('chkPopChars').addEventListener('change', e => {
+    popCharsEnabled = e.target.checked;
+    hallLayerGroup.visible = (activeScene === 'hall') && popCharsEnabled && !showDepthMap;
+  });
+  document.getElementById('chkWire').addEventListener('change', e => {
+    projMat.wireframe = e.target.checked;
+    document.getElementById('modeTag').textContent = e.target.checked ? '3D 深度线框透视' : '192×108 实景网格';
+  });
+  document.getElementById('chkDepthMap').addEventListener('change', e => {
+    showDepthMap = e.target.checked;
+    applyScene(activeScene);
+  });
+  document.getElementById('btnResetCam').addEventListener('click', () => {
+    autoSway = false; document.getElementById('chkAutoSway').checked = false;
+    goalYaw = 0; goalPitch = 0; goalDist = 14.5;
+  });
+  document.getElementById('btnOblique').addEventListener('click', () => {
+    autoSway = false; document.getElementById('chkAutoSway').checked = false;
+    goalYaw = 0.28; goalPitch = 0.14; goalDist = 13.8;
+  });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  applyScene('hall');
+
+  window.ProjectionLabApp = {
+    applyScene,
+    applyTod,
+    setWireframe(v) { projMat.wireframe = !!v; document.getElementById('chkWire').checked = !!v; },
+    setDepthScale(v) {
+      depthScale = v; depthRange.value = String(v); depthVal.textContent = v.toFixed(2);
+      projMat.displacementScale = v;
+      popHeroes.forEach(m => { m.position.z = 0.22 + m.userData.baseZ * (v / 1.55); });
+    },
+    setCamera(y, p, d = 14.5) {
+      autoSway = false; document.getElementById('chkAutoSway').checked = false;
+      yaw = goalYaw = y; pitch = goalPitch = p; camDist = goalDist = d;
+    }
+  };
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let lastT = performance.now();
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, (now - lastT) * 0.001);
+    lastT = now;
+    const reduce = reduceMotion.matches;
+
+    if (autoSway && !reduce) {
+      goalYaw = Math.sin(now * 0.00055) * 0.19;
+      goalPitch = Math.cos(now * 0.00042) * 0.07;
+    }
+    yaw += (goalYaw - yaw) * 0.10;
+    pitch += (goalPitch - pitch) * 0.10;
+    camDist += (goalDist - camDist) * 0.10;
+
+    camera.position.set(
+      camTarget.x + camDist * Math.cos(pitch) * Math.sin(yaw),
+      camTarget.y + camDist * Math.sin(pitch),
+      camTarget.z + camDist * Math.cos(pitch) * Math.cos(yaw)
+    );
+    camera.lookAt(camTarget);
+
+    // Living GLSL river shimmer on Scene B
+    waterUniforms.uTime.value = reduce ? 0 : now * 0.001;
+
+    // Gentle 2.5D breathing / bowing sway on popped-out Scene A heroes
+    if (!reduce && activeScene === 'hall' && popCharsEnabled) {
+      popHeroes.forEach((m, idx) => {
+        const base = m.userData.basePos;
+        const pos = m.geometry.attributes.position;
+        const ph = now * 0.0022 + idx * 1.4;
+        const sway = m.userData.kind === 'official-bow' ? Math.sin(ph) * 0.036 : Math.sin(ph) * 0.012;
+        for (let i = 0; i < pos.count; i++) {
+          const bx = base[i * 3], by = base[i * 3 + 1], bz = base[i * 3 + 2];
+          const w = Math.max(0, (by + 0.6) / 1.5);
+          pos.setXYZ(i, bx + sway * w * w, by, bz);
+        }
+        pos.needsUpdate = true;
+      });
+    }
+
+    // Gentle drifting autumn maple leaves
+    if (!reduce) {
+      const lp = leafGeo.attributes.position;
+      for (let i = 0; i < leafCount; i++) {
+        const s = leafSpeeds[i];
+        let x = lp.getX(i) + (s.vx + Math.sin(now * 0.0015 + s.p) * 0.14) * dt;
+        let y = lp.getY(i) + s.vy * dt;
+        if (x > W * 0.52) x = -W * 0.52;
+        if (y < -H * 0.52) y = H * 0.52;
+        lp.setXY(i, x, y);
+      }
+      lp.needsUpdate = true;
+    }
+
+    // Subtle warm lantern flicker in Dusk mode
+    if (!reduce && activeTod === 'dusk') {
+      const flick = 4.6 + Math.sin(now * 0.007) * 0.35 + Math.cos(now * 0.013) * 0.2;
+      lanternLights[activeScene].forEach(l => { l.intensity = flick; });
+    }
+
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

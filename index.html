@@ -53,6 +53,10 @@
             <span>技能协作矩阵</span>
             <span class="tab-badge">6</span>
           </button>
+          <button type="button" role="tab" class="view-tab" data-view="docs" aria-selected="false">
+            <span>文档阅读</span>
+            <span class="tab-badge">MD</span>
+          </button>
         </div>
         <div class="nav-hint">快捷键：<code>/</code> 搜索 · <code>← / →</code> 切模板 · <code>Esc</code> 重置</div>
       </div>
@@ -104,6 +108,21 @@
       </div>
       <div class="skills-grid" id="skills-grid"></div>
     </section>
+
+    <section id="view-docs" class="view-panel" role="tabpanel" aria-label="Markdown 文档阅读" hidden>
+      <div class="doc-toolbar">
+        <div class="doc-quick-tabs" id="doc-quick-tabs" role="tablist" aria-label="常用文档快速切换"></div>
+        <div class="doc-toolbar-actions">
+          <button type="button" class="btn btn-sm btn-ghost" id="doc-back-btn" hidden>← 返回上一篇</button>
+          <span class="doc-path-pill" id="doc-current-path">docs/PROJECT_MAP.md</span>
+          <a class="btn btn-sm btn-ghost" id="doc-raw-link" href="docs/PROJECT_MAP.md" target="_blank" rel="noopener noreferrer">查看原文</a>
+        </div>
+      </div>
+      <div class="doc-layout">
+        <aside class="doc-toc" id="doc-toc" aria-label="文档目录"></aside>
+        <article class="doc-article" id="doc-article"></article>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -125,6 +144,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="docs/map/map-data.js"></script>
+  <script src="docs/map/md-viewer.js"></script>
   <script src="docs/map/app.js"></script>
 </body>
 </html>

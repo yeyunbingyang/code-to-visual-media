@@ -7,14 +7,30 @@
     direction: "all",
     query: "",
     activeTemplateId: data.templates[0].id,
+    activeDocPath: "docs/PROJECT_MAP.md",
+    docHistory: [],
     portStatus: new Map()
   };
+
+  const QUICK_DOCS = [
+    { label: "项目地图", path: "docs/PROJECT_MAP.md" },
+    { label: "仓库总览", path: "README.md" },
+    { label: "制作方法论", path: "docs/METHODOLOGY.md" },
+    { label: "协作规则", path: "AGENTS.md" }
+  ];
 
   const els = {
     viewTabs: document.getElementById("view-tabs"),
     viewGallery: document.getElementById("view-gallery"),
     viewDetail: document.getElementById("view-detail"),
     viewSkills: document.getElementById("view-skills"),
+    viewDocs: document.getElementById("view-docs"),
+    docQuickTabs: document.getElementById("doc-quick-tabs"),
+    docBackBtn: document.getElementById("doc-back-btn"),
+    docCurrentPath: document.getElementById("doc-current-path"),
+    docRawLink: document.getElementById("doc-raw-link"),
+    docToc: document.getElementById("doc-toc"),
+    docArticle: document.getElementById("doc-article"),
     intentList: document.getElementById("intent-list"),
     directionTabs: document.getElementById("direction-tabs"),
     searchInput: document.getElementById("search-input"),
@@ -122,10 +138,13 @@
     return { cls: "is-checking", text: `检测中 · :${port}` };
   }
 
-  function switchView(viewName, templateId) {
+  function switchView(viewName, param) {
     state.view = viewName;
-    if (templateId && data.templates.some((t) => t.id === templateId)) {
-      state.activeTemplateId = templateId;
+    if (viewName === "detail" && param && data.templates.some((t) => t.id === param)) {
+      state.activeTemplateId = param;
+    }
+    if (viewName === "docs" && param) {
+      openMarkdownDoc(param, { pushHistory: false, updateView: false });
     }
 
     els.viewTabs.querySelectorAll(".view-tab").forEach((tab) => {
@@ -135,11 +154,17 @@
     els.viewGallery.hidden = state.view !== "gallery";
     els.viewDetail.hidden = state.view !== "detail";
     els.viewSkills.hidden = state.view !== "skills";
+    if (els.viewDocs) {
+      els.viewDocs.hidden = state.view !== "docs";
+    }
 
     if (state.view === "detail") {
       renderDetailView();
     } else if (state.view === "gallery") {
       renderGallery();
+    } else if (state.view === "docs") {
+      renderDocQuickTabs();
+      loadMarkdownDoc(state.activeDocPath);
     }
 
     const nextHash =
@@ -147,7 +172,9 @@
         ? `#detail/${state.activeTemplateId}`
         : state.view === "skills"
           ? "#skills"
-          : "#gallery";
+          : state.view === "docs"
+            ? `#doc/${state.activeDocPath}`
+            : "#gallery";
     if (window.location.hash !== nextHash) {
       history.replaceState(null, "", nextHash);
     }
@@ -158,12 +185,105 @@
     if (hash.startsWith("detail/")) {
       const id = hash.slice("detail/".length);
       switchView("detail", id);
+    } else if (hash.startsWith("doc/")) {
+      const docPath = decodeURIComponent(hash.slice("doc/".length));
+      switchView("docs", docPath);
+    } else if (hash === "docs") {
+      switchView("docs");
     } else if (hash === "skills") {
       switchView("skills");
     } else if (hash === "detail") {
       switchView("detail");
     } else {
       switchView("gallery");
+    }
+  }
+
+  function renderDocQuickTabs() {
+    if (!els.docQuickTabs) return;
+    els.docQuickTabs.innerHTML = QUICK_DOCS.map((doc) => {
+      const active = state.activeDocPath === doc.path;
+      return `
+        <button
+          type="button"
+          role="tab"
+          class="filter-tab"
+          aria-selected="${active ? "true" : "false"}"
+          data-md-doc="${escapeHtml(doc.path)}"
+        >
+          <span>${escapeHtml(doc.label)}</span>
+        </button>
+      `;
+    }).join("");
+  }
+
+  function openMarkdownDoc(docPath, options = {}) {
+    const { pushHistory = true, updateView = true } = options;
+    const clean = String(docPath || "docs/PROJECT_MAP.md").split("#")[0].replace(/^\.\//, "");
+    if (pushHistory && state.activeDocPath && state.activeDocPath !== clean) {
+      state.docHistory.push(state.activeDocPath);
+      if (state.docHistory.length > 20) state.docHistory.shift();
+    }
+    state.activeDocPath = clean;
+    if (els.docBackBtn) {
+      els.docBackBtn.hidden = state.docHistory.length === 0;
+    }
+    if (updateView) {
+      switchView("docs");
+      window.scrollTo({
+        top: 0,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+      });
+    }
+  }
+
+  async function loadMarkdownDoc(docPath) {
+    if (!els.docArticle || !window.MarkdownViewer) return;
+    els.docCurrentPath.textContent = docPath;
+    els.docRawLink.href = docPath;
+    if (els.docBackBtn) {
+      els.docBackBtn.hidden = state.docHistory.length === 0;
+    }
+    els.docArticle.innerHTML = `<p class="md-loading">正在加载并渲染 <code>${escapeHtml(docPath)}</code>…</p>`;
+    els.docToc.innerHTML = "";
+
+    try {
+      const res = await fetch(docPath, { cache: "no-store" });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const raw = await res.text();
+      const { html, headings } = window.MarkdownViewer.renderMarkdown(raw, docPath);
+      els.docArticle.innerHTML = html;
+
+      if (headings.length > 0) {
+        els.docToc.innerHTML = `
+          <div class="doc-toc-title">本页目录</div>
+          <nav class="doc-toc-list">
+            ${headings
+              .map(
+                (h) =>
+                  `<a class="doc-toc-link is-l${h.level}" href="#${escapeHtml(h.id)}" data-toc-target="${escapeHtml(h.id)}">${escapeHtml(h.text)}</a>`
+              )
+              .join("")}
+          </nav>
+        `;
+      } else {
+        els.docToc.innerHTML = `<div class="doc-toc-title">本页目录</div><p class="section-note">当前文档无二级标题</p>`;
+      }
+    } catch (err) {
+      const isFileProto = window.location.protocol === "file:";
+      els.docArticle.innerHTML = `
+        <div class="md-error">
+          <h3>无法直接读取 <code>${escapeHtml(docPath)}</code></h3>
+          <p>${
+            isFileProto
+              ? "浏览器在直接双击 file:// 打开页面时，会因本地安全策略拦截脚本读取同目录 .md 文件。请运行仓库根目录的 <code>start.bat</code>，在 <code>http://127.0.0.1:8770/</code> 下打开即可完整渲染所有 Markdown 文档。"
+              : `请求失败（${escapeHtml(err.message)}），请确认文件路径是否存在。`
+          }</p>
+          <a class="btn btn-secondary btn-sm" href="${escapeHtml(docPath)}" target="_blank" rel="noopener noreferrer">直接打开原文件</a>
+        </div>
+      `;
     }
   }
 
@@ -671,8 +791,47 @@
 
       if (e.target.closest("[data-close-lightbox]")) {
         closeLightbox();
+        return;
+      }
+
+      const tocLink = e.target.closest("[data-toc-target]");
+      if (tocLink) {
+        e.preventDefault();
+        const targetEl = document.getElementById(tocLink.dataset.tocTarget);
+        if (targetEl) {
+          targetEl.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+            block: "start"
+          });
+        }
+        return;
+      }
+
+      const mdTrigger = e.target.closest("[data-md-doc]");
+      if (mdTrigger) {
+        e.preventDefault();
+        openMarkdownDoc(mdTrigger.dataset.mdDoc);
+        return;
+      }
+
+      const anchor = e.target.closest("a[href]");
+      if (anchor && anchor.id !== "doc-raw-link") {
+        const href = anchor.getAttribute("href") || "";
+        if (/\.md(?:#.*)?$/i.test(href) && !/^https?:\/\//i.test(href)) {
+          e.preventDefault();
+          openMarkdownDoc(href);
+        }
       }
     });
+
+    if (els.docBackBtn) {
+      els.docBackBtn.addEventListener("click", () => {
+        const prev = state.docHistory.pop();
+        if (prev) {
+          openMarkdownDoc(prev, { pushHistory: false, updateView: true });
+        }
+      });
+    }
 
     els.recheckBtn.addEventListener("click", () => {
       probeAllPorts();

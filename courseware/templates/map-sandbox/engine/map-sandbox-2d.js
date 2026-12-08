@@ -16,9 +16,9 @@
     },
     ground: {
       elevation: 45,
-      azimuth: -8,
+      azimuth: 0,
       targetY: 0.12,
-      distScale: 0.94,
+      distScale: 1.02,
       standeeOpen: 1,
       cardOpen: 0,
       label: '地面'
@@ -1115,9 +1115,9 @@
         };
       }
       return {
-        x: pt.x * 0.62 + cx0 * 0.38,
-        y: pt.y * 0.62 + cy0 * 0.38,
-        z: data.acts[current]?.zoom ?? 1.18
+        x: pt.x * 0.32 + cx0 * 0.68,
+        y: pt.y * 0.32 + cy0 * 0.68,
+        z: 1.04
       };
     }
 

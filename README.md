@@ -23,6 +23,7 @@
 ## 方法论与协作规范
 
 - [跨方向制作方法论](docs/METHODOLOGY.md) · 从需求调研、3D 空间建模、模板沉淀到视觉验收的通用闭环。
+- [多模态逆向复原 Agent Skills 架构方案 v1.1](docs/MULTIMODAL_REVERSE_ARCHITECTURE.md) · 视频/图片/代码 → 2D/2.5D/3D 课件与视频的 6 维空间识别、维度门禁、闭环验证与逃生舱架构（配套 [ir_spec.schema.json](docs/schemas/ir_spec.schema.json)）。
 - [项目协作与案例验收规则](AGENTS.md) · 3D 复现红线、前端视觉验收标准、目录结构规范与 Git 提交约束。
 
 ## 项目技能（`.agents/skills/`）

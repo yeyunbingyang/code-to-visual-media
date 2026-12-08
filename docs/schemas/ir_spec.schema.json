@@ -1,0 +1,374 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://code-to-visual-media.local/schemas/ir_spec.schema.json",
+  "title": "Multimodal Reverse-Engineering IR Spec (v1.1)",
+  "description": "Unified intermediate representation for reverse-engineering video, image, or code assets into verifiable 3D / 2.5D / explicit-2D interactive courseware or deterministic motion videos in code-to-visual-media.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project_id",
+    "run_workspace_external",
+    "provenance_and_license",
+    "spatial_profile",
+    "dimension_decision",
+    "canvas_spec",
+    "determinism",
+    "verification_profile",
+    "units"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.1.0"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$",
+      "description": "Unique identifier for the reverse-engineering project."
+    },
+    "run_workspace_external": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Absolute path OUTSIDE the git repository for raw extracts, ground truth keyframes, loop diff images, screenshots, caches, and rendered videos."
+    },
+    "provenance_and_license": {
+      "type": "object",
+      "required": ["source_type", "upstream_skill_licenses"],
+      "additionalProperties": false,
+      "properties": {
+        "source_type": {
+          "type": "string",
+          "enum": ["video", "image", "code"]
+        },
+        "source_path_external": {
+          "type": "string"
+        },
+        "source_license": {
+          "type": "string"
+        },
+        "upstream_skill_licenses": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "spatial_profile": {
+      "type": "object",
+      "description": "6-dimensional spatial structure profile extracted by asset-analyzer.",
+      "required": [
+        "projection",
+        "primary_viewpoint",
+        "camera_motion",
+        "spatial_evidence",
+        "depth_layers",
+        "occlusion_graph"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "projection": {
+          "type": "string",
+          "enum": ["perspective", "orthographic_isometric", "flat_orthographic"]
+        },
+        "primary_viewpoint": {
+          "type": "string",
+          "enum": ["aerial", "ground", "eye_level", "isometric", "front_flat"]
+        },
+        "camera_motion": {
+          "type": "string",
+          "enum": ["static", "pan_zoom_2d", "orbit_dolly_3d"]
+        },
+        "spatial_evidence": {
+          "type": "string",
+          "enum": ["native_3d", "layered_2_5d", "flat_2d"]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "evidence_summary": {
+          "type": "string"
+        },
+        "lighting_cues": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "key_light_dir": { "type": "string" },
+            "has_contact_shadow": { "type": "boolean" },
+            "has_cast_shadow": { "type": "boolean" },
+            "volumetric_shading": { "type": "boolean" }
+          }
+        },
+        "depth_layers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["layer", "role", "z"],
+            "additionalProperties": false,
+            "properties": {
+              "layer": { "type": "integer", "minimum": 0 },
+              "role": { "type": "string" },
+              "z": { "type": "number" }
+            }
+          }
+        },
+        "occlusion_graph": {
+          "type": "array",
+          "description": "Triples of [frontElementId, 'occludes', backElementId].",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              { "type": "string" },
+              { "type": "string", "const": "occludes" },
+              { "type": "string" }
+            ],
+            "minItems": 3,
+            "maxItems": 3
+          }
+        }
+      }
+    },
+    "dimension_decision": {
+      "type": "object",
+      "description": "Dimension routing decision aligned with AGENTS.md real-3D-first rule and Strategy B (pause and ask user for flat_2d when unspecified).",
+      "required": [
+        "user_explicit_2d",
+        "hitl_flat_2d_policy",
+        "target_mode",
+        "target_dimension",
+        "recommended_stack"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "user_explicit_2d": {
+          "type": "boolean",
+          "description": "True only when the user explicitly requests a 2D output."
+        },
+        "hitl_flat_2d_policy": {
+          "type": "string",
+          "const": "pause_and_ask_user"
+        },
+        "hitl_resolution": {
+          "type": "string",
+          "enum": ["not_required", "pending_user_choice", "user_chose_upgrade_3d", "user_confirmed_2d"]
+        },
+        "target_mode": {
+          "type": "string",
+          "enum": ["interactive_courseware", "motion_video"]
+        },
+        "target_dimension": {
+          "type": "string",
+          "enum": ["real_3d", "2.5d_in_real_3d", "explicit_2d"]
+        },
+        "recommended_stack": {
+          "type": "string"
+        },
+        "target_template": {
+          "type": "string",
+          "description": "Relative path to an existing repo template when reusing a template engine."
+        },
+        "instance_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+        },
+        "delegated_skills": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "target_dimension": { "const": "explicit_2d" }
+            }
+          },
+          "then": {
+            "properties": {
+              "user_explicit_2d": { "const": true }
+            }
+          }
+        }
+      ]
+    },
+    "canvas_spec": {
+      "type": "object",
+      "required": ["width", "height", "bg_color"],
+      "additionalProperties": false,
+      "properties": {
+        "width": { "type": "integer", "minimum": 320 },
+        "height": { "type": "integer", "minimum": 240 },
+        "aspect_ratio": { "type": "string" },
+        "bg_color": { "type": "string" }
+      }
+    },
+    "determinism": {
+      "type": "object",
+      "required": ["seed", "virtual_clock_param", "viewport_presets", "reduced_motion_supported"],
+      "additionalProperties": false,
+      "properties": {
+        "seed": { "type": "integer" },
+        "virtual_clock_param": { "type": "string" },
+        "fps": { "type": "integer", "minimum": 1, "maximum": 120 },
+        "viewport_presets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              { "type": "integer", "minimum": 320 },
+              { "type": "integer", "minimum": 240 }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "reduced_motion_supported": { "type": "boolean" }
+      }
+    },
+    "verification_profile": {
+      "type": "object",
+      "required": [
+        "required_viewpoints",
+        "check_double_viewport",
+        "min_body_font_px",
+        "min_contrast_ratio",
+        "vlm_score_min",
+        "allow_p0_defects"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "required_viewpoints": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": ["primary", "aerial", "ground", "eye_level", "side_offset_pos20", "side_offset_neg20"]
+          }
+        },
+        "check_double_viewport": { "type": "boolean" },
+        "min_body_font_px": { "type": "number", "minimum": 13 },
+        "min_contrast_ratio": { "type": "number", "minimum": 4.5 },
+        "vlm_score_min": { "type": "number", "minimum": 0, "maximum": 100 },
+        "allow_p0_defects": { "type": "boolean", "const": false }
+      }
+    },
+    "units": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["unit_id", "type", "ground_truth_ref", "elements"],
+        "additionalProperties": false,
+        "properties": {
+          "unit_id": { "type": "string", "minLength": 1 },
+          "type": {
+            "type": "string",
+            "enum": ["interactive_state", "video_shot"]
+          },
+          "source_timestamp_sec": {
+            "type": "array",
+            "prefixItems": [
+              { "type": "number", "minimum": 0 },
+              { "type": "number", "minimum": 0 }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "ground_truth_ref": { "type": "string", "minLength": 1 },
+          "camera_rig": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "position": { "$ref": "#/$defs/vec3" },
+              "target": { "$ref": "#/$defs/vec3" },
+              "fov": { "type": "number", "minimum": 5, "maximum": 150 },
+              "zoom": { "type": "number", "minimum": 0.01 }
+            }
+          },
+          "elements": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "role", "screen_bbox", "asset_mode"],
+              "additionalProperties": false,
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "role": { "type": "string" },
+                "screen_bbox": {
+                  "type": "array",
+                  "prefixItems": [
+                    { "type": "number" },
+                    { "type": "number" },
+                    { "type": "number", "minimum": 0 },
+                    { "type": "number", "minimum": 0 }
+                  ],
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "world_transform": {
+                  "type": "object",
+                  "required": ["position", "rotation", "scale"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "position": { "$ref": "#/$defs/vec3" },
+                    "rotation": { "$ref": "#/$defs/vec3" },
+                    "scale": { "$ref": "#/$defs/vec3" }
+                  }
+                },
+                "depth_layer": { "type": "integer", "minimum": 0 },
+                "asset_mode": {
+                  "type": "string",
+                  "enum": ["procedural_code", "cutout_sprite", "vectorized_svg", "external_glb", "offline_render_layer"]
+                },
+                "asset_ref": { "type": "string" }
+              }
+            }
+          },
+          "interactions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["trigger", "effect"],
+              "additionalProperties": false,
+              "properties": {
+                "trigger": { "type": "string" },
+                "effect": { "type": "string" },
+                "next_unit_id": { "type": "string" }
+              }
+            }
+          },
+          "audio_sync": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "transcript": { "type": "string" },
+              "cue_timestamps_sec": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0 }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "prefixItems": [
+        { "type": "number" },
+        { "type": "number" },
+        { "type": "number" }
+      ],
+      "minItems": 3,
+      "maxItems": 3
+    }
+  }
+}

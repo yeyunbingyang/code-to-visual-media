@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>立体纸艺交互课件模板 · Papercraft Diorama</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #c9b27e; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  .hint { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); font: 14px/1.4 "PingFang SC", "Microsoft YaHei", Georgia, serif;
+          color: #fff6e4; opacity: .9; letter-spacing: .02em; pointer-events: none; text-shadow: 0 1px 3px #5a3a20; white-space: nowrap; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js", "papercraft/": "./" } }</script>
+</head>
+<body>
+<div class="hint" id="hint">方向键 / WASD 漫游 · 点击折叠或展开立体场景 · 拖拽调整视角</div>
+<!-- 三维立体纸艺交互课件起步模板（源自 .agents/skills/papercraft/assets/templates/popup-3d/）。
+     harness.js 为固定三维底座（渲染、灯光、移轴微距镜头、固定时钟、行走碰撞与截图挂钩）；
+     scene.js 为示例场景，制作具体课件时请按学科主题重写 scene.js。
+     支持参数：?mood=golden|dusk|night ?still ?roam ?test ?size=1080x1920 ?aspect=9:16 ?diag=key -->
+<script type="module" src="./scene.js"></script>
+</body>
+</html>

@@ -13,8 +13,10 @@
 | 模板 | 说明 | 入口与预览 |
 | --- | --- | --- |
 | [spatial-canvas-engine](templates/spatial-canvas-engine/README.md) | 三维空间画布课件引擎，支持鸟瞰/地面/平视切换、主线讲解、面板内分支及内置力学立体书三维实验 | 端口 `8769` · [index.html](templates/spatial-canvas-engine/index.html) · [start.bat](templates/spatial-canvas-engine/scripts/start.bat) |
+| [papercraft-diorama](templates/papercraft-diorama/README.md) | 基于 `papercraft` 技能的三维立体纸艺交互课件起步模板，支持折叠展开铰链、移轴微距镜头、漫游与结构类型对照 | 端口 `8775` · [index.html](templates/papercraft-diorama/index.html) · [start.bat](templates/papercraft-diorama/scripts/start.bat) |
 
 ## 关联技能
 
+- 立体纸艺三维交互课件制作（主用方向）：[papercraft](../.agents/skills/papercraft/SKILL.md)
 - 空间界面、动效与多尺寸实测验收：[impeccable](../.agents/skills/impeccable/SKILL.md)
 - 代码审查与提交：[check](../.agents/skills/check/SKILL.md)

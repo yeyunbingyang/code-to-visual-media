@@ -23,9 +23,9 @@ Windows 双击 [start.bat](start.bat) 启动单端口本地服务，打开 **`ht
 | **三维地图推演沙盘** | [map-sandbox](templates/map-sandbox/README.md)：地理坐标投影与 3D 地形浮雕推演（`liberation-war`）及 2D 行旅时间轴（`zhang-qian-westward`） | 端口 `8776` · [index.html](templates/map-sandbox/index.html) |
 | **三维翻页立体书** | [popup-book](templates/popup-book/README.md)：真实书脊折页动画、页内弹出式 3D 立体机关与跨材质皮肤切换 | 端口 `8777` · [index.html](templates/popup-book/index.html) |
 | **等轴测古建长卷** | [isometric-scroll](templates/isometric-scroll/README.md)：正交等轴测真 3D 宋风古建、GLSL 水波与三时辰点灯光影 | 端口 `8778` · [index.html](templates/isometric-scroll/index.html) |
-| **高清像素真三维课件** | [hd2d-pixel-courseware](templates/hd2d-pixel-courseware/README.md)：暖灯微缩剧场 / 像素博物实验室 / 夜幕战术沙盘三套真 3D 场景 | 端口 `8781` · [index.html](templates/hd2d-pixel-courseware/index.html) |
-| **二维光照像素互动课件** | [pixel2d-lit-courseware](templates/pixel2d-lit-courseware/README.md)：横版视差 / 竖井光影 / 室内实验舱三套场景与 4 通道光照视图 | 端口 `8783` · [index.html](templates/pixel2d-lit-courseware/index.html) |
-| **像素风三维故事课件** | [pixel-story-courseware](templates/pixel-story-courseware/README.md)：炉草镇故事 / 森林峡谷 / 水晶尖塔三大像素故事画卷 | 端口 `8785` · [index.html](templates/pixel-story-courseware/index.html) |
+| **像素风 · 3D 微缩剧场** | [hd2d-pixel-courseware](templates/hd2d-pixel-courseware/README.md)：真三维空间与像素贴图（暖灯微缩剧场 / 像素博物实验室 / 夜幕战术沙盘） | 端口 `8781` · [index.html](templates/hd2d-pixel-courseware/index.html) |
+| **像素风 · 2D 光照互动** | [pixel2d-lit-courseware](templates/pixel2d-lit-courseware/README.md)：二维四通道实时光照教学（横版视差 / 竖井光影 / 室内实验舱） | 端口 `8783` · [index.html](templates/pixel2d-lit-courseware/index.html) |
+| **像素风 · 2D 故事画卷** | [pixel-story-courseware](templates/pixel-story-courseware/README.md)：纯二维 1:1 像素网格与多层视差（炉草镇 / 森林峡谷 / 水晶尖塔） | 端口 `8785` · [index.html](templates/pixel-story-courseware/index.html) |
 
 ## 关联技能
 

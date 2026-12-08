@@ -682,10 +682,10 @@ function createLiberationWarSpace({
         <div class="war-sub-en" id="warSubEn"></div>
       </div>
       <div class="war-dock-controls">
-        <button type="button" class="war-btn" id="warPrevBtn">上一步</button>
-        <button type="button" class="war-btn primary" id="warPlayBtn">播放推演</button>
-        <button type="button" class="war-btn" id="warNextBtn">下一步</button>
-        <button type="button" class="war-btn" id="warReplayBtn">重播</button>
+        <button type="button" class="war-btn" id="warPrevBtn"><span class="ui-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter"><path d="M10 3.5 5.5 8 10 12.5"/></svg></span><span class="btn-label">上一步</span></button>
+        <button type="button" class="war-btn primary" id="warPlayBtn"><span class="ui-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 3.2 12.5 8l-8 4.8Z"/></svg></span><span class="btn-label">播放推演</span></button>
+        <button type="button" class="war-btn" id="warNextBtn"><span class="ui-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span><span class="btn-label">下一步</span></button>
+        <button type="button" class="war-btn" id="warReplayBtn"><span class="ui-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.2 7.5A4.8 4.8 0 1 1 4.6 11"/><path d="M3.2 3.8v3.7h3.7"/></svg></span><span class="btn-label">重播</span></button>
         <span class="war-progress-text" id="warProgressText">01 / 16</span>
         <div class="war-timeline-dots" id="warTimelineDots" role="group" aria-label="16 个历史节点"></div>
       </div>
@@ -798,12 +798,18 @@ function createLiberationWarSpace({
     }
   }
 
+  function setPlayBtnLabel(text) {
+    const lbl = playBtn.querySelector('.btn-label');
+    if (lbl) lbl.textContent = text;
+    else playBtn.textContent = text;
+  }
+
   function stopAutoplay() {
     if (autoplayTimer) {
       clearInterval(autoplayTimer);
       autoplayTimer = null;
     }
-    playBtn.textContent = '播放推演';
+    setPlayBtnLabel('播放推演');
     playBtn.setAttribute('aria-pressed', 'false');
   }
 
@@ -815,7 +821,7 @@ function createLiberationWarSpace({
     if (currentIndex >= nodes.length - 1) {
       goToNode(0, true);
     }
-    playBtn.textContent = '暂停推演';
+    setPlayBtnLabel('暂停推演');
     playBtn.setAttribute('aria-pressed', 'true');
     autoplayTimer = setInterval(() => {
       if (currentIndex >= nodes.length - 1) {
@@ -942,7 +948,7 @@ function createLiberationWarSpace({
       immersive ? 16 : (toolbarEl ? toolbarEl.getBoundingClientRect().bottom : 62),
       viewToolsEl ? viewToolsEl.getBoundingClientRect().bottom : 62
     ) + 12;
-    const calLeft = Math.max(leftInset + 14, immersive ? 18 : 82);
+    const calLeft = Math.max(leftInset + 14, 16);
     hudRoot.style.setProperty('--war-top-clear', `${Math.round(topClear)}px`);
     hudRoot.style.setProperty('--war-cal-left', `${Math.round(calLeft)}px`);
     hudRoot.style.setProperty('--war-dock-left', `${Math.round(calLeft)}px`);

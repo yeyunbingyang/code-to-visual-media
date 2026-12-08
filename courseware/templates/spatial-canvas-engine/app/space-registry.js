@@ -1,4 +1,4 @@
-/* Spatial Canvas Engine · Isolated Multi-Space Registry & Scheme B Left Rail */
+/* Spatial Canvas Engine · Isolated Multi-Space Registry & Curatorial Dropdown Switcher */
 (function(global){
 'use strict';
 
@@ -8,11 +8,12 @@ const SPACES = [
   {
     id: 'default',
     seal: '展',
-    title: '综合展厅',
+    title: '空间课件 · 综合展厅',
+    shortTitle: '空间课件',
     subtitle: '幻境肖像 · 动效 · 全息屏 · 力学立体书',
     tag: '四面板展厅',
-    accent: '#1c6b5a',
-    accentSoft: '#e2f0eb',
+    accent: '#9e2a22',
+    accentSoft: 'rgba(158, 42, 34, 0.10)',
     thumb: './docs/images/spatial-template/01-overview.webp',
     getConfig: () => global.SPATIAL_COURSEWARE_CONFIG
   },
@@ -20,10 +21,11 @@ const SPACES = [
     id: 'liberation-war',
     seal: '战',
     title: '解放战争 · 1945—1948',
+    shortTitle: '解放战争 · 1945—1948',
     subtitle: '完整中国 3D 拼图沙盘 · 16 节点推演',
     tag: '3D 历史地图',
     accent: '#9e2a22',
-    accentSoft: '#f9e7e4',
+    accentSoft: 'rgba(158, 42, 34, 0.10)',
     thumb: './assets/liberation-war/maps/east_asia_base.webp',
     getConfig: () => global.LIBERATION_WAR_COURSEWARE_CONFIG
   }
@@ -116,165 +118,169 @@ function navigateToSpace(spaceId, options = {}) {
 
 function mountSpaceRail() {
   const activeId = getActiveSpaceId();
+  const activeSpace = getSpaceById(activeId);
   document.documentElement.dataset.activeSpace = activeId;
   document.body.dataset.activeSpace = activeId;
 
-  const existing = document.getElementById('spaceRail');
-  if (existing) existing.remove();
+  // Clean up any legacy rail or existing dropdown menu
+  document.getElementById('spaceRail')?.remove();
+  document.getElementById('spaceRailPreview')?.remove();
+  document.getElementById('spaceSwitcherMenu')?.remove();
 
-  const rail = document.createElement('nav');
-  rail.id = 'spaceRail';
-  rail.className = 'space-rail';
-  rail.setAttribute('aria-label', '独立三维空间切换');
+  const brandEl = document.querySelector('#courseToolbar .brand');
+  if (!brandEl) return;
 
-  const head = document.createElement('div');
-  head.className = 'space-rail-head';
-  head.textContent = '空间';
-  rail.appendChild(head);
+  // Upgrade the top-left brand into a clean curatorial dropdown trigger
+  const trigger = document.createElement('button');
+  trigger.id = 'spaceSwitcherBtn';
+  trigger.type = 'button';
+  trigger.className = 'brand space-switcher-btn';
+  trigger.setAttribute('aria-haspopup', 'menu');
+  trigger.setAttribute('aria-expanded', 'false');
+  trigger.setAttribute('aria-controls', 'spaceSwitcherMenu');
+  trigger.setAttribute('title', '切换独立三维空间（Alt+S）');
+  trigger.innerHTML = `
+    <span class="brand-mark">${activeSpace.seal}</span>
+    <span class="brand-name">${activeSpace.shortTitle}</span>
+    <span class="space-switcher-caret" aria-hidden="true">
+      <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 5.25 7 8.75l3.5-3.5"/></svg>
+    </span>
+  `;
+  brandEl.replaceWith(trigger);
 
-  const list = document.createElement('div');
-  list.className = 'space-rail-list';
-  list.setAttribute('role', 'list');
+  // Build refined curatorial dropdown menu
+  const menu = document.createElement('div');
+  menu.id = 'spaceSwitcherMenu';
+  menu.className = 'space-switcher-menu';
+  menu.setAttribute('role', 'menu');
+  menu.setAttribute('aria-label', '选择独立三维空间');
+  menu.hidden = true;
 
-  const preview = document.createElement('div');
-  preview.id = 'spaceRailPreview';
-  preview.className = 'space-rail-preview';
-  preview.hidden = true;
-  preview.setAttribute('role', 'region');
-  preview.setAttribute('aria-label', '空间预览');
+  function renderMenuItems() {
+    menu.innerHTML = '';
+    const header = document.createElement('div');
+    header.className = 'space-menu-head';
+    header.innerHTML = '<span>独立三维空间</span><span class="space-menu-kbd">Alt + S</span>';
+    menu.appendChild(header);
 
-  let hideTimer = null;
-  let hoveredSpaceId = null;
+    const list = document.createElement('div');
+    list.className = 'space-menu-list';
 
-  function clearHideTimer() {
-    if (hideTimer) {
-      clearTimeout(hideTimer);
-      hideTimer = null;
-    }
-  }
+    SPACES.forEach(space => {
+      const isActive = space.id === activeId;
+      const prog = readSpaceProgress(space.id);
+      const progText = prog && prog.label ? `上次停留：${prog.label}` : (isActive ? '当前运行中 · 场景独立隔离' : '点击进入独立三维空间');
 
-  function scheduleHide() {
-    clearHideTimer();
-    hideTimer = setTimeout(() => {
-      preview.hidden = true;
-      hoveredSpaceId = null;
-    }, 180);
-  }
+      const row = document.createElement('div');
+      row.className = 'space-menu-row' + (isActive ? ' is-active' : '');
 
-  function showPreview(space, anchorBtn) {
-    clearHideTimer();
-    hoveredSpaceId = space.id;
-    const isActive = space.id === activeId;
-    const prog = readSpaceProgress(space.id);
-    const progText = prog && prog.label ? `上次停留：${prog.label}` : (isActive ? '当前运行中 · 场景完全隔离' : '点击立即启动独立三维空间');
+      const mainBtn = document.createElement('button');
+      mainBtn.type = 'button';
+      mainBtn.className = 'space-menu-item';
+      mainBtn.setAttribute('role', 'menuitemradio');
+      mainBtn.setAttribute('aria-checked', String(isActive));
+      mainBtn.dataset.spaceId = space.id;
 
-    preview.innerHTML = '';
-    const thumbWrap = document.createElement('div');
-    thumbWrap.className = 'space-preview-thumb';
-    const img = document.createElement('img');
-    img.src = space.thumb;
-    img.alt = space.title;
-    img.loading = 'lazy';
-    thumbWrap.appendChild(img);
+      const thumb = document.createElement('span');
+      thumb.className = 'space-menu-thumb';
+      const img = document.createElement('img');
+      img.src = space.thumb;
+      img.alt = '';
+      img.loading = 'lazy';
+      thumb.appendChild(img);
 
-    const copy = document.createElement('div');
-    copy.className = 'space-preview-copy';
-    const h = document.createElement('strong');
-    h.textContent = space.title;
-    h.style.color = isActive ? space.accent : '';
-    const sub = document.createElement('p');
-    sub.textContent = space.subtitle;
-    const meta = document.createElement('div');
-    meta.className = 'space-preview-meta';
-    const badge = document.createElement('span');
-    badge.className = 'space-preview-badge';
-    badge.textContent = isActive ? '运行中 · 隔离' : space.tag;
-    if (isActive) {
-      badge.style.background = space.accentSoft;
-      badge.style.color = space.accent;
-    }
-    const progEl = document.createElement('span');
-    progEl.className = 'space-preview-progress';
-    progEl.textContent = progText;
-    meta.append(badge, progEl);
+      const copy = document.createElement('span');
+      copy.className = 'space-menu-copy';
+      copy.innerHTML = `
+        <span class="space-menu-title-row">
+          <span class="space-menu-seal">${space.seal}</span>
+          <strong>${space.title}</strong>
+          ${isActive ? '<span class="space-menu-current">当前</span>' : `<span class="space-menu-tag">${space.tag}</span>`}
+        </span>
+        <span class="space-menu-sub">${space.subtitle}</span>
+        <span class="space-menu-prog">${progText}</span>
+      `;
 
-    const actions = document.createElement('div');
-    actions.className = 'space-preview-actions';
-    const launchBtn = document.createElement('button');
-    launchBtn.type = 'button';
-    launchBtn.className = 'space-preview-btn primary';
-    launchBtn.textContent = isActive ? '当前空间' : '进入此空间';
-    launchBtn.disabled = isActive;
-    launchBtn.style.setProperty('--space-btn-accent', space.accent);
-    launchBtn.addEventListener('click', () => navigateToSpace(space.id));
+      mainBtn.append(thumb, copy);
+      mainBtn.addEventListener('click', () => {
+        closeMenu();
+        if (!isActive) navigateToSpace(space.id);
+      });
 
-    const newWinBtn = document.createElement('button');
-    newWinBtn.type = 'button';
-    newWinBtn.className = 'space-preview-btn';
-    newWinBtn.textContent = '新窗口打开';
-    newWinBtn.addEventListener('click', () => navigateToSpace(space.id, { newWindow: true }));
+      const newWinBtn = document.createElement('button');
+      newWinBtn.type = 'button';
+      newWinBtn.className = 'space-menu-newwin';
+      newWinBtn.setAttribute('title', `在新窗口打开「${space.title}」`);
+      newWinBtn.setAttribute('aria-label', `在新窗口打开${space.title}`);
+      newWinBtn.innerHTML = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M8.5 2.5h3v3"/><path d="M6.5 7.5 11.5 2.5"/><path d="M10.5 7.8v3.7h-8v-8h3.7"/></svg>';
+      newWinBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        closeMenu();
+        navigateToSpace(space.id, { newWindow: true });
+      });
 
-    actions.append(launchBtn, newWinBtn);
-    copy.append(h, sub, meta, actions);
-    preview.append(thumbWrap, copy);
-
-    const rect = anchorBtn.getBoundingClientRect();
-    const topPos = Math.max(14, Math.min(global.innerHeight - 168, rect.top - 8));
-    preview.style.top = `${Math.round(topPos)}px`;
-    preview.hidden = false;
-  }
-
-  SPACES.forEach(space => {
-    const isActive = space.id === activeId;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'space-rail-btn' + (isActive ? ' is-active' : '');
-    btn.dataset.spaceId = space.id;
-    btn.setAttribute('aria-label', `${space.title}（${isActive ? '当前空间' : '点击切换'}）`);
-    if (isActive) btn.setAttribute('aria-current', 'page');
-    btn.style.setProperty('--space-accent', space.accent);
-    btn.style.setProperty('--space-accent-soft', space.accentSoft);
-    btn.innerHTML = `<span class="space-rail-seal">${space.seal}</span>`;
-
-    btn.addEventListener('click', () => {
-      if (!isActive) {
-        navigateToSpace(space.id);
-      } else {
-        showPreview(space, btn);
-      }
-    });
-    btn.addEventListener('mouseenter', () => showPreview(space, btn));
-    btn.addEventListener('focus', () => showPreview(space, btn));
-    btn.addEventListener('mouseleave', scheduleHide);
-    btn.addEventListener('blur', e => {
-      if (!preview.contains(e.relatedTarget)) scheduleHide();
+      row.append(mainBtn, newWinBtn);
+      list.appendChild(row);
     });
 
-    list.appendChild(btn);
+    menu.appendChild(list);
+  }
+
+  function positionMenu() {
+    const rect = trigger.getBoundingClientRect();
+    const topPos = Math.round(rect.bottom + 8);
+    const leftPos = Math.max(10, Math.round(rect.left - 7));
+    menu.style.top = `${topPos}px`;
+    menu.style.left = `${leftPos}px`;
+  }
+
+  function openMenu() {
+    renderMenuItems();
+    positionMenu();
+    menu.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeMenu(returnFocus = false) {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    if (returnFocus) trigger.focus();
+  }
+
+  trigger.addEventListener('click', e => {
+    e.stopPropagation();
+    if (menu.hidden) openMenu();
+    else closeMenu();
   });
 
-  preview.addEventListener('mouseenter', clearHideTimer);
-  preview.addEventListener('mouseleave', scheduleHide);
+  document.addEventListener('click', e => {
+    if (!menu.hidden && !menu.contains(e.target) && !trigger.contains(e.target)) {
+      closeMenu();
+    }
+  });
+
+  global.addEventListener('resize', () => {
+    if (!menu.hidden) positionMenu();
+  });
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !preview.hidden) {
-      preview.hidden = true;
-      hoveredSpaceId = null;
+    if (e.key === 'Escape' && !menu.hidden) {
+      e.stopPropagation();
+      closeMenu(true);
     }
     if (e.altKey && (e.key === 's' || e.key === 'S')) {
       e.preventDefault();
-      const nextIndex = (SPACES.findIndex(s => s.id === activeId) + 1) % SPACES.length;
-      const nextSpace = SPACES[nextIndex];
-      const nextBtn = rail.querySelector(`[data-space-id="${nextSpace.id}"]`);
-      if (nextBtn) {
-        nextBtn.focus();
-        showPreview(nextSpace, nextBtn);
+      if (menu.hidden) {
+        openMenu();
+        menu.querySelector('.space-menu-item')?.focus();
+      } else {
+        closeMenu(true);
       }
     }
   });
 
-  rail.appendChild(list);
-  document.body.append(rail, preview);
+  document.body.appendChild(menu);
 
   // Fade out arrival curtain if present
   requestAnimationFrame(() => {

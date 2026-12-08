@@ -14,6 +14,7 @@ window.PROJECT_MAP_DATA = {
     { id: "intent-spatial", label: "三维空间知识画布课件", templateId: "spatial-canvas-engine" },
     { id: "intent-papercraft", label: "立体纸艺微缩课件 / 短视频", templateId: "papercraft-diorama" },
     { id: "intent-stopmotion", label: "8 种手工材质定格动画", templateId: "lemo-animi-studio" },
+    { id: "intent-opuscar", label: "99 种纯代码驱动短片风格", templateId: "lemo-opuscar-studio" },
     { id: "intent-mmd", label: "PMX / VMD 本地 3D 角色展厅", templateId: "mmd-model-viewer" },
     { id: "intent-blocking", label: "多镜头 3D 分镜站位预演", templateId: "scene-blocking-studio" }
   ],
@@ -181,6 +182,38 @@ window.PROJECT_MAP_DATA = {
       prerequisites: "核心脚本需 Python 3.11–3.13 与 FFmpeg；完整配乐采样约 1.7 GB；遵循 CC BY-NC 4.0，影片工程与成片须存放在仓库外。"
     },
     {
+      id: "lemo-opuscar-studio",
+      name: "代码电影风格工作台",
+      shortName: "99 种代码短片",
+      slug: "lemo-opuscar-studio",
+      direction: "video",
+      directionLabel: "代码视频场景",
+      port: 8787,
+      previewImage: "docs/map/previews/lemo-opuscar-studio.jpg",
+      previewCaption: "Lemo-Opuscar 工作台实拍：15 大类 99 种纯代码短片风格联系表与导演提示词生成器",
+      summary: "15 大类 99 种纯代码驱动短片风格检索与导演提示词工作台，零视频模型、全流程代码渲染与配乐混音。",
+      techStack: ["Canvas / WebGL / Three.js", "Playwright 逐帧渲染", "Python 音频 + FFmpeg", "纯静态工作台 (8787)"],
+      techSummary: "工作台离线展示 99 种风格联系表与导演提示词生成器；制片时由 lemo-opuscar 技能将上游风格库稀疏克隆至仓库外（~/lemo-opuscar）并驱动逐帧渲染与混音。",
+      capabilities: [
+        "15 大类 99 种风格即时搜索与分类筛选，含 98 张官方样片缩略海报与 ✦ 需生图标记",
+        "一键生成包含风格 slug、主题、时长、画幅、分镜/配音/配乐与仓库外路径的导演提示词",
+        "支持基于库内风格改造成专属品牌风格，或从空白创建新风格（~/lemo-my-styles/）",
+        "配套 setup.sh 一键管理仓库外风格库与 core / voice / music 分层依赖"
+      ],
+      previewLinks: [
+        { label: "打开 99 风格工作台", url: "http://127.0.0.1:8787/" }
+      ],
+      startCommand: ".\\video\\templates\\lemo-opuscar-studio\\scripts\\start.bat",
+      readmePath: "video/templates/lemo-opuscar-studio/README.md",
+      primarySkill: "lemo-opuscar",
+      companionSkills: ["impeccable", "check"],
+      prompts: [
+        "使用 lemo-opuscar 技能，采用「水彩笔刷 / Watercolor Brush」（watercolor）风格，制作一支 45 秒横屏纯代码短片，先看分镜，工程输出到 D:\\films\\tea-watercolor。",
+        "使用 lemo-opuscar 技能，用「产品拆解 / Exploded Teardown」（teardown）风格做一支 40 秒机械键盘结构解说短片，工程建在 D:\\films\\keyboard-teardown。"
+      ],
+      prerequisites: "工作台预览零依赖；实际制片需 Node.js 20+、FFmpeg 7+ 与 Python 3.11+（或 uv）；风格库缓存与成片须存放在仓库之外。"
+    },
+    {
       id: "mmd-model-viewer",
       name: "MMD 模型预览器",
       shortName: "MMD 展厅",
@@ -269,6 +302,14 @@ window.PROJECT_MAP_DATA = {
       whenToUse: "用 8 种手工材质制作定格动画短片，或复用其材质规范与底纹纹理到交互课件。",
       linkedTemplates: ["lemo-animi-studio"],
       path: ".agents/skills/lemo-animi/SKILL.md"
+    },
+    {
+      id: "lemo-opuscar",
+      name: "lemo-opuscar",
+      role: "纯代码短片主攻技能",
+      whenToUse: "用纯代码（Canvas / WebGL / Three.js + Python 音频 + FFmpeg）制作 99 种风格短片、数据/档案纪实或自建专属风格。",
+      linkedTemplates: ["lemo-opuscar-studio"],
+      path: ".agents/skills/lemo-opuscar/SKILL.md"
     },
     {
       id: "scene-blocking-studio",

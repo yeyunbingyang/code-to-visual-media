@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lemo-Opuscar 代码电影风格工作台（99 种风格）</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">LO</span>
+        <div class="brand-text">
+          <h1>Lemo-Opuscar 代码电影风格工作台</h1>
+          <p class="subtitle">15 大类 · 99 种纯代码驱动短片风格库 · Canvas / WebGL / Three.js + Python 音频 + FFmpeg</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="search-box" aria-label="检索风格">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="search-input" type="search" placeholder="搜索中文名 / 英文名 / slug / 用途…（按 / 聚焦）" autocomplete="off">
+          <button id="search-clear" class="search-clear" type="button" hidden aria-label="清空搜索">×</button>
+        </label>
+        <a class="ext-link" href="https://lemomo-ai.github.io/lemo-opuscar/zh/" target="_blank" rel="noopener noreferrer">官方中文画廊 ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="filter-bar" aria-label="风格分类筛选">
+    <div class="filter-inner">
+      <div id="category-pills" class="category-pills" role="tablist" aria-label="15 大视觉分类"></div>
+      <div class="filter-meta">
+        <label class="toggle-chip">
+          <input id="filter-pure-code" type="checkbox">
+          <span>仅看纯代码（隐藏 ✦ 需外部生图）</span>
+        </label>
+        <span id="result-count" class="result-count">99 / 99</span>
+      </div>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <section class="catalog-pane" aria-label="99 种短片风格列表">
+      <div class="pane-head">
+        <span class="pane-title">风格联系表（Contact Sheet）</span>
+        <span class="kbd-hint"><kbd>/</kbd> 搜索 · <kbd>←</kbd><kbd>→</kbd> 切换风格 · 点击卡片查看详情</span>
+      </div>
+      <div id="style-grid" class="style-grid" role="listbox" aria-label="短片风格网格"></div>
+      <div id="empty-state" class="empty-state" hidden>
+        <p>未找到匹配的风格，请尝试更换关键词或切换回「全部」。</p>
+        <button id="reset-filters" class="btn-secondary" type="button">重置筛选</button>
+      </div>
+    </section>
+
+    <aside class="inspector-pane" aria-live="polite" aria-label="当前选中风格详情与导演提示词生成器">
+      <div class="inspector-card">
+        <div class="inspector-head">
+          <div class="inspector-title-row">
+            <span id="detail-num" class="badge-num">#01</span>
+            <h2 id="detail-cn">加载中…</h2>
+            <span id="detail-img-flag" class="flag-chip" hidden title="该风格需要额外接入外部图像生成工具">✦ 需外部生图</span>
+          </div>
+          <div class="inspector-sub-row">
+            <span id="detail-en" class="detail-en"></span>
+            <code id="detail-slug" class="slug-code"></code>
+          </div>
+        </div>
+
+        <div id="detail-stage" class="detail-stage">
+          <img id="detail-poster" src="" alt="风格样片海报">
+          <div id="detail-placeholder" class="poster-placeholder" hidden>
+            <span class="placeholder-tag">按上游许可排除第三方角色海报</span>
+            <strong id="placeholder-title"></strong>
+            <span>完整演示请前往官方中文画廊查看</span>
+          </div>
+          <span id="detail-cat" class="stage-cat-badge"></span>
+          <button id="btn-zoom" class="stage-zoom-btn" type="button" title="放大查看海报">放大</button>
+        </div>
+
+        <div class="detail-body">
+          <p id="detail-line-cn" class="line-cn"></p>
+          <p id="detail-line-en" class="line-en"></p>
+
+          <dl class="meta-grid">
+            <div class="meta-item">
+              <dt>官方代码样片</dt>
+              <dd id="detail-film">—</dd>
+            </div>
+            <div class="meta-item">
+              <dt>样片时长 / 分类</dt>
+              <dd id="detail-dur">—</dd>
+            </div>
+          </dl>
+
+          <div class="uses-row">
+            <span class="uses-label">适用场景</span>
+            <div id="detail-uses" class="uses-tags"></div>
+          </div>
+
+          <div class="detail-links">
+            <a id="link-official" class="btn-link" href="#" target="_blank" rel="noopener noreferrer">打开官方风格详情与样片 ↗</a>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="prompt-builder">
+          <div class="builder-head">
+            <h3>导演提示词与环境命令</h3>
+            <span class="builder-tag">仓库外产出</span>
+          </div>
+
+          <div class="form-row">
+            <label for="in-topic">影片主题 / 故事简介</label>
+            <input id="in-topic" type="text" value="用 45 秒讲清“为什么高铁轨道接缝越来越少，却不怕热胀冷缩”">
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="in-dur">目标时长</label>
+              <select id="in-dur">
+                <option value="30">30 秒</option>
+                <option value="45" selected>45 秒</option>
+                <option value="60">60 秒</option>
+                <option value="90">90 秒</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="in-size">画幅尺寸</label>
+              <select id="in-size">
+                <option value="1920x1080（16:9 横屏）" selected>16:9 横屏 (1920×1080)</option>
+                <option value="1080x1920（9:16 竖屏）">9:16 竖屏 (1080×1920)</option>
+                <option value="1080x1080（1:1 方形）">1:1 方形 (1080×1080)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="in-outdir">仓库外输出目录</label>
+            <input id="in-outdir" type="text" value="D:\films\opuscar-demo">
+          </div>
+
+          <div class="checks-row">
+            <label><input id="chk-storyboard" type="checkbox" checked> 先看关键帧分镜</label>
+            <label><input id="chk-voice" type="checkbox" checked> 旁白配音 (voice)</label>
+            <label><input id="chk-music" type="checkbox" checked> 原创配乐 (music)</label>
+          </div>
+
+          <pre id="prompt-output" class="code-box" tabindex="0"></pre>
+
+          <div class="btn-row">
+            <button id="btn-copy-prompt" class="btn-primary" type="button">复制导演提示词</button>
+            <button id="btn-copy-setup" class="btn-secondary" type="button">复制首次环境命令</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span>Lemo-Opuscar by Lemomo (LemoLab) · 上游仓库：<a href="https://github.com/lemomo-ai/lemo-opuscar" target="_blank" rel="noopener noreferrer">github.com/lemomo-ai/lemo-opuscar</a> · 文档 CC BY-NC 4.0（含商业成片制作许可） / 样片与海报 CC BY 4.0 / 代码 MIT</span>
+  </footer>
+
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="海报放大预览">
+    <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+    <figure class="lightbox-content">
+      <button id="lightbox-close" class="lightbox-close" type="button" aria-label="关闭放大预览">× 关闭 (Esc)</button>
+      <img id="lightbox-img" src="" alt="风格海报大图">
+      <figcaption id="lightbox-cap"></figcaption>
+    </figure>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

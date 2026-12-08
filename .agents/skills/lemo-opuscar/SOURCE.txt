@@ -1,0 +1,21 @@
+# 技能本体溯源
+
+- 技能：lemo-opuscar（99 种代码驱动短片风格库与全流程导演技能）
+- 上游仓库：https://github.com/lemomo-ai/lemo-opuscar
+- 上游 Commit：439b98af08b04400f8fd8a8dd19cd773c0c96532
+- 开源协议（多层级许可，详见同目录 LICENSE 与上游 REUSE.toml）：
+  - **文档与风格提示词（`*.md`、`styles/*/demo/prompts/`）**：CC BY-NC 4.0（非商业用途免费；作者额外授予制作个人/客户/商业影片时阅读、遵循与改编文档的全球免版税不可撤销许可；详见 `LICENSE` 的 `ADDITIONAL PERMISSION FOR THE DOCS`）。
+  - **官方样片与衍生图片（`poster.jpg`、`docs/readme/cards/` 等）**：CC BY 4.0（署名 **Lemo-Opuscar by Lemomo (LemoLab)**，并附仓库链接与协议链接；第三方素材遵循各自 CREDITS 协议）。
+  - **代码（`core/`、`tools/`、`styleboard/`、`plugin/` 与样片源码）**：MIT License。
+  - **特别排除项**：`Clawd` 角色形象与第三方商标/界面（如 `living-screencast` / Mascot Screencast 样片与对应海报）不在上述许可范围内，本仓库未收录该海报图。
+- 同步日期：2026-12-08
+- 本仓库定位：
+  - **主用方向**：代码视频场景（`video/`，用纯代码 HTML5 Canvas / WebGL / Three.js / Python 音频 / FFmpeg 逐帧渲染 15 大类 99 种风格的短片，起步预览与提示词工作台见 `video/templates/lemo-opuscar-studio/`）
+
+## 维护与运行规则
+
+- 本目录完整保留上游 `plugin/skills/lemo-opuscar/` 的 `SKILL.md` 与 `scripts/setup.sh` 相对路径，升级时对照上游替换，不随意改动内部相对路径。
+- 额外收录上游 `styles/README.md` 至 `references/styles-index.md`，便于在尚未拉取 `~/lemo-opuscar` 时离线检索 99 种风格的中英文名与目录 slug。
+- 首次运行时，`scripts/setup.sh` 会在 `~/lemo-opuscar`（或环境变量 `LEMO_OPUSCAR_HOME` 指定目录，均位于本仓库之外）自动稀疏克隆上游风格库与渲染工具；运行 `sh scripts/setup.sh deps` 安装 Node/Playwright/Python 核心依赖，按需加装 `voice`（TTS）或 `music`（配乐）。
+- 本机需具备 Node.js 20+、FFmpeg 7+ 与 Python 3.11+（或 `uv`）；其中标有 `✦` 的 3 种风格（Manga Panels / Text Flash Cuts / Comic History Cartoon）需额外接入外部生图工具。
+- 制作视频时生成的影片工程目录、中间帧、音频与最终 `*.mp4` 均须输出到仓库之外，不随技能或模板入库。

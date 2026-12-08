@@ -17,6 +17,7 @@ flowchart LR
     Goal --> G3["三维空间知识画布 / 多视角交互课件"]
     Goal --> G4["立体纸艺微缩课件 / 折纸动画短视频"]
     Goal --> G5["8 种手工材质定格动画短片 / 课件底纹"]
+    Goal --> G8["99 种纯代码驱动短片风格（科普/纪录/插画/数据地图）"]
     Goal --> G6["PMX / VMD 本地 3D 角色展厅与动作试播"]
     Goal --> G7["视频前期多镜头 3D 站位与姿势预演"]
 
@@ -25,6 +26,7 @@ flowchart LR
     G3 --> T3["spatial-canvas-engine · :8769"] --> S3["主用技能: impeccable（空间面板与动效）"]
     G4 --> T4["papercraft-diorama · :8775"] --> S4["主用技能: papercraft"]
     G5 --> T5["lemo-animi-studio · :8777"] --> S5["主用技能: lemo-animi"]
+    G8 --> T8["lemo-opuscar-studio · :8787"] --> S8["主用技能: lemo-opuscar"]
     G6 --> T6["mmd-model-viewer · :8765"] --> S6["配套技能: impeccable + check"]
     G7 --> T7["scene-blocking-studio · :8773"] --> S7["主用技能: scene-blocking-studio"]
 ```
@@ -40,6 +42,7 @@ flowchart LR
 | [spatial-canvas-engine](../courseware/templates/spatial-canvas-engine/README.md) | 可视化课件 | `8769` | 原生 HTML/JS · Three.js（CDN） | 三维空间知识画布、分支讲解与力学立体书实验 | `impeccable` | `courseware/templates/spatial-canvas-engine/scripts/start.bat` |
 | [papercraft-diorama](../courseware/templates/papercraft-diorama/README.md) | 可视化课件 | `8775` | Three.js r187 · `papercraft` 库 · Playwright/FFmpeg | 可折叠立体纸艺微缩世界、多画幅纸艺短视频 | `papercraft` | `courseware/templates/papercraft-diorama/scripts/start.bat` |
 | [lemo-animi-studio](../video/templates/lemo-animi-studio/README.md) | 代码视频场景 | `8777` | Python 3.11–3.13 + FFmpeg + 本地审片/引导服务 | 8 种手工材质定格动画短片、课件材质底纹 | `lemo-animi` | `video/templates/lemo-animi-studio/scripts/start.bat` |
+| [lemo-opuscar-studio](../video/templates/lemo-opuscar-studio/README.md) | 代码视频场景 | `8787` | HTML5 Canvas / WebGL / Three.js + Python 音频 + FFmpeg | 15 大类 99 种纯代码驱动短片（科普/解说/绘本/数据地图/档案纪实） | `lemo-opuscar` | `video/templates/lemo-opuscar-studio/scripts/start.bat` |
 | [mmd-model-viewer](../models/templates/mmd-model-viewer/README.md) | 3D 模型与展厅 | `8765` | Vite 6 + Three.js 0.160 + MMDLoader | PMX/VMD 3D 角色展厅、表情特写、骨骼 VMD 导出 | `impeccable` | `cd models/templates/mmd-model-viewer && npm run dev` |
 | [scene-blocking-studio](../models/templates/scene-blocking-studio/README.md) | 3D 模型与展厅 | `8773` | React 19 + TypeScript + Vite 8 + Three.js 0.186 + Node HTTP | 多镜头站位与角色姿势预演、1920 级参考 PNG | `scene-blocking-studio` | `models/templates/scene-blocking-studio/scripts/start.bat` |
 
@@ -181,6 +184,32 @@ flowchart LR
 
 ---
 
+### 3.5b 代码电影风格工作台（`lemo-opuscar-studio`） · 代码视频场景
+
+![代码电影风格工作台实拍示例](map/previews/lemo-opuscar-studio.jpg)
+
+- **能做什么效果**：零视频生成模型、零素材库，用纯代码驱动 15 大类 **99 种短片风格**（涵盖剪辑纪实、油画/水彩插画、白板/黑板速写、水墨/皮影/浮世绘、版画/平面排版、蓝图/拆解图解、卡通、数据地图、卫星/激光雷达简报与 3D 微缩），并支持基于库内风格改出或从空白创建自己的专属风格。
+- **技术说明与实现机制**：
+  - **风格检索与导演提示词工作台**：零依赖纯静态前端（端口 `8787`），离线加载 99 种风格目录与 98 张官方样片缩略海报，按分类与关键词即时检索并生成仓库外导演提示词与环境初始化命令。
+  - **代码制片引擎层**：位于 `.agents/skills/lemo-opuscar/` 的 `SKILL.md` 与 `scripts/setup.sh` 在首次运行时将上游风格库稀疏克隆至 `~/lemo-opuscar`（仓库外），用 Playwright 逐帧渲染 Canvas / WebGL / Three.js 页面，并用 Python 合成配乐与 TTS 旁白、FFmpeg 混音封装。
+- **采用的核心能力**：
+  - **15 大类 99 种可检索风格联系表**：覆盖中英文名、slug、样片时长、适用场景与 `✦` 需外部生图标记。
+  - **全流程导演与技术规范**：上游 `DIRECTOR.md` / `TECHNIQUE.md` / `STYLE.md` 约束分镜、运镜、节奏、旁白、配乐与自检。
+  - **自建专属风格**：支持将任意库内风格改造成自有品牌色与角色，或从零建立新风格保存到 `~/lemo-my-styles/`。
+- **如何查看模板**：
+  双击 [video/templates/lemo-opuscar-studio/scripts/start.bat](../video/templates/lemo-opuscar-studio/scripts/start.bat)，或运行：
+  ```powershell
+  py -m http.server 8787 --bind 127.0.0.1 -d video/templates/lemo-opuscar-studio
+  ```
+  浏览器打开 `http://127.0.0.1:8787/`。
+- **如何用技能创建新媒体效果 & 前置条件**：
+  - 主用技能：[lemo-opuscar](../.agents/skills/lemo-opuscar/SKILL.md)。
+  - **示例提示词 1**：`使用 lemo-opuscar 技能，采用「水彩笔刷 / Watercolor Brush」（watercolor）风格，制作一支 45 秒横屏纯代码短片，讲我们家乡老茶厂一天的制茶过程，先看分镜，工程输出到 D:\films\tea-watercolor。`
+  - **示例提示词 2**：`使用 lemo-opuscar 技能，用「产品拆解 / Exploded Teardown」（teardown）风格做一支 40 秒机械键盘结构解说短片，工程建在 D:\films\keyboard-teardown。`
+  - **前置条件**：需 Node.js 20+、FFmpeg 7+ 与 Python 3.11+（或 `uv`）；其中标有 `✦` 的 3 种风格需外部生图工具。风格库缓存（`~/lemo-opuscar`）、影片工程与渲染成片均须存放在仓库之外。
+
+---
+
 ### 3.6 MMD 模型预览器（`mmd-model-viewer`） · 3D 模型与展厅
 
 ![MMD 模型预览器实拍示例](map/previews/mmd-model-viewer.jpg)
@@ -245,6 +274,7 @@ flowchart LR
 | [pixelcore](../.agents/skills/pixelcore/SKILL.md) | 像素创作主技能 | 制作带 2D 实时光照的像素静帧、海报、角色表、UI、无缝循环 GIF/MP4 或 2D 像素场景 | `pixelcore-studio` |
 | [papercraft](../.agents/skills/papercraft/SKILL.md) | 纸艺创作主技能 | 制作 Three.js 真实三维立体纸艺交互课件，或导出多画幅纸艺短视频 | `papercraft-diorama` |
 | [lemo-animi](../.agents/skills/lemo-animi/SKILL.md) | 定格动画主技能 | 制作 8 种手工材质定格动画短片，或借用其风格规范与底纹做课件材质 | `lemo-animi-studio` |
+| [lemo-opuscar](../.agents/skills/lemo-opuscar/SKILL.md) | 代码电影主技能 | 用纯代码（Canvas / WebGL / Three.js + Python 音频 + FFmpeg）制作 99 种风格短片或自建专属风格 | `lemo-opuscar-studio` |
 | [scene-blocking-studio](../.agents/skills/scene-blocking-studio/SKILL.md) | 分镜工作台专技能 | 改造 3D 分镜站位工作台的房间、多镜头、角色姿势预设、骨骼微调或本地 API | `scene-blocking-studio` |
 | [impeccable](../.agents/skills/impeccable/SKILL.md) | 通用设计验收技能 | 任何前端页面、空间面板、展厅 UI、动效重构、多方案比选与双尺寸视觉验收 | 全部 Web 模板 |
 | [check](../.agents/skills/check/SKILL.md) | 通用工程治理技能 | 代码审查、提交前核对工作区与差异、发布前质量闸门检查 | 全仓库 |

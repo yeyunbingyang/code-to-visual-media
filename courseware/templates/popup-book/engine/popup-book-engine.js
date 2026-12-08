@@ -146,54 +146,250 @@ function createMechanicsBookPanel({
     p.stroke();
   }
 
-  function mesh(geometry, color, x, y, z, parent = bookRoot) {
-    const item = new T.Mesh(
-      geometry,
-      new T.MeshStandardMaterial({ color, roughness: 0.9, flatShading: true })
-    );
+  function mesh(geometry, colorOrMat, x, y, z, parent = bookRoot) {
+    const material = colorOrMat && colorOrMat.isMaterial
+      ? colorOrMat
+      : new T.MeshStandardMaterial({ color: colorOrMat, roughness: 0.86, flatShading: false });
+    const item = new T.Mesh(geometry, material);
     item.position.set(x, y, z);
     item.castShadow = item.receiveShadow = true;
     parent.add(item);
     return item;
   }
 
-  function box(color, x, y, z, w, h, d, parent = bookRoot) {
-    return mesh(new T.BoxGeometry(w, h, d), color, x, y, z, parent);
+  function box(colorOrMat, x, y, z, w, h, d, parent = bookRoot) {
+    return mesh(new T.BoxGeometry(w, h, d), colorOrMat, x, y, z, parent);
   }
 
-  // ---------- FIXED HARDCOVER BOOK BASE ----------
-  box(0x9b492e, 0, -0.24, 0, 13, 0.22, 6.4);
-  for (const side of [-1, 1]) {
-    box(0xd4cbb8, side * 3.19, -0.065, 0, 6.33, 0.23, 6.12);
-    box(0xe8e1d2, side * 3.19, 0.075, 0, 6.33, 0.09, 6.12);
+  // ---------- HIGH-CRAFT PBR MATERIAL & PROCEDURAL TEXTURE LIBRARY ----------
+  function makeWoodTexture(baseHex, grainHex) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.strokeStyle = grainHex;
+    for (let i = 0; i < 68; i++) {
+      ctx.globalAlpha = 0.08 + (i % 5) * 0.03;
+      ctx.lineWidth = 1 + (i % 3);
+      ctx.beginPath();
+      const y0 = (i / 68) * 256;
+      ctx.moveTo(0, y0);
+      for (let x = 0; x <= 256; x += 32) {
+        ctx.lineTo(x, y0 + Math.sin(x * 0.04 + i) * 3.5);
+      }
+      ctx.stroke();
+    }
+    const tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    tex.wrapS = tex.wrapT = T.RepeatWrapping;
+    return tex;
   }
-  box(0xb88d54, 0, -0.07, 0.06, 0.13, 0.21, 6.45);
-  for (const side of [-1, 1]) {
-    for (let layer = 0; layer < 4; layer++) {
-      box(0xe7d3ae, side * 3.19, -0.13 + layer * 0.043, 3.061, 6.3, 0.012, 0.012);
+
+  function makeLeatherTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 512, 512);
+    g.addColorStop(0, '#7c2e22');
+    g.addColorStop(0.5, '#68241a');
+    g.addColorStop(1, '#551c14');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
+    // Subtle woven bookcloth / leather pebble texture
+    ctx.fillStyle = 'rgba(255, 224, 185, 0.035)';
+    for (let y = 0; y < 512; y += 4) ctx.fillRect(0, y, 512, 1);
+    ctx.fillStyle = 'rgba(20, 8, 5, 0.05)';
+    for (let x = 0; x < 512; x += 4) ctx.fillRect(x, 0, 1, 512);
+    // Gilded gold double perimeter tooling
+    ctx.strokeStyle = 'rgba(218, 178, 102, 0.72)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(18, 18, 476, 476);
+    ctx.strokeStyle = 'rgba(218, 178, 102, 0.42)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(28, 28, 456, 456);
+    const tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    return tex;
+  }
+
+  function makePageEdgeTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#e7decb';
+    ctx.fillRect(0, 0, 256, 128);
+    for (let y = 0; y < 128; y += 3) {
+      ctx.fillStyle = y % 6 === 0 ? 'rgba(130, 110, 78, 0.24)' : 'rgba(255, 250, 238, 0.35)';
+      ctx.fillRect(0, y, 256, 1.4);
+    }
+    const tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    tex.wrapS = tex.wrapT = T.RepeatWrapping;
+    tex.repeat.set(3, 1);
+    return tex;
+  }
+
+  const matLeather = new T.MeshStandardMaterial({ map: makeLeatherTexture(), roughness: 0.74, metalness: 0.06 });
+  const matSpineLeather = new T.MeshStandardMaterial({ color: 0x5d2017, roughness: 0.68, metalness: 0.08 });
+  const matBrass = new T.MeshStandardMaterial({ color: 0xc99c52, roughness: 0.28, metalness: 0.76 });
+  const matDarkBronze = new T.MeshStandardMaterial({ color: 0x2c3835, roughness: 0.36, metalness: 0.56 });
+  const matSteel = new T.MeshStandardMaterial({ color: 0xcfd6d8, roughness: 0.24, metalness: 0.82 });
+  const matWalnut = new T.MeshStandardMaterial({ map: makeWoodTexture('#6b472d', '#3e2615'), roughness: 0.58, metalness: 0.05 });
+  const matMaple = new T.MeshStandardMaterial({ map: makeWoodTexture('#d8bc90', '#9f7b4c'), roughness: 0.54, metalness: 0.04 });
+  const matEnamelRed = new T.MeshStandardMaterial({ color: 0xb93728, roughness: 0.24, metalness: 0.08 });
+  const matEnamelTeal = new T.MeshStandardMaterial({ color: 0x2c6e63, roughness: 0.30, metalness: 0.12 });
+  const matPageEdge = new T.MeshStandardMaterial({ map: makePageEdgeTexture(), roughness: 0.90, metalness: 0.02 });
+  const matRibbon = new T.MeshStandardMaterial({ color: 0x9e251d, roughness: 0.42, metalness: 0.08, side: T.DoubleSide });
+
+  // ---------- REFINED HARDCOVER BOOK BASE (CURVED SPINE, BRASS CORNERS, ARCHED PAGES) ----------
+  // Left & Right beveled leather covers + curved spine cylinder with 5 raised binding ribs
+  box(matLeather, -3.32, -0.24, 0, 6.46, 0.20, 6.56);
+  box(matLeather, 3.32, -0.24, 0, 6.46, 0.20, 6.56);
+  const spineGeo = new T.CylinderGeometry(0.32, 0.32, 6.58, 24, 1, false, Math.PI * 0.5, Math.PI);
+  const spineMesh = mesh(spineGeo, matSpineLeather, 0, -0.22, 0);
+  spineMesh.rotation.x = Math.PI / 2;
+  // 5 raised gilded spine ribs & endbands
+  for (const rz of [-2.4, -1.2, 0, 1.2, 2.4]) {
+    const rib = mesh(new T.TorusGeometry(0.325, 0.028, 8, 20, Math.PI), matBrass, 0, -0.22, rz);
+    rib.rotation.z = Math.PI;
+  }
+  // 8 Antique Brass Corner Protectors (top & bottom of all 4 outer cover corners)
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      const cx = sx * 6.42;
+      const cz = sz * 3.16;
+      box(matBrass, cx - sx * 0.18, -0.23, cz, 0.54, 0.23, 0.24);
+      box(matBrass, cx, -0.23, cz - sz * 0.18, 0.24, 0.23, 0.54);
     }
   }
-  box(0xad4e30, 0.13, -0.19, 3.63, 0.2, 0.04, 1.3);
+  // Central brass spine gutter rod
+  mesh(new T.CylinderGeometry(0.065, 0.065, 6.26, 16), matBrass, 0, -0.05, 0).rotation.x = Math.PI / 2;
 
-  for (const side of [-1, 1]) {
-    const inset = paperPrint(512, 480, p => {
-      p.fillStyle = side < 0 ? '#dfd4bd' : '#e0d7c2';
-      p.beginPath();
-      p.roundRect(0, 0, 512, 480, 14);
-      p.fill();
-      if (side < 0) {
-        p.fillStyle = '#514b3d';
-        p.font = 'bold 16px "Songti SC", Georgia, serif';
-        p.fillText('体重秤示数', 24, 38);
-        p.font = 'italic 14px Georgia, serif';
-        p.fillText('N = m (g + a)', 24, 58);
+  // Multi-tiered arched page blocks with striated paper fore-edges
+  function makeArchedPageBlock(side) {
+    const geo = new T.BoxGeometry(6.28, 0.26, 6.12, 24, 1, 1);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const lx = pos.getX(i); // -3.14 .. +3.14
+      const ly = pos.getY(i);
+      const u = side > 0 ? (lx + 3.14) / 6.28 : (3.14 - lx) / 6.28; // 0 at spine -> 1 at outer edge
+      const arch = Math.sin(u * Math.PI) * 0.085 - (1 - u) * 0.045;
+      if (ly > 0) pos.setY(i, ly + arch);
+    }
+    geo.computeVertexNormals();
+    const m = new T.Mesh(geo, [matPageEdge, matPageEdge, new T.MeshStandardMaterial({ color: 0xf4ecdc, roughness: 0.94 }), matPageEdge, matPageEdge, matPageEdge]);
+    m.position.set(side * 3.18, -0.015, 0);
+    m.castShadow = m.receiveShadow = true;
+    bookRoot.add(m);
+    return m;
+  }
+  makeArchedPageBlock(-1);
+  makeArchedPageBlock(1);
+
+  // Curved swallowtail silk ribbon bookmark draping over front edge
+  const ribbonCurve = new T.CatmullRomCurve3([
+    new T.Vector3(0.06, -0.06, 2.85),
+    new T.Vector3(0.14, -0.08, 3.22),
+    new T.Vector3(0.22, -0.22, 3.56),
+    new T.Vector3(0.28, -0.33, 4.18)
+  ]);
+  const ribbonGeo = new T.PlaneGeometry(0.26, 1.55, 2, 16);
+  const rPos = ribbonGeo.attributes.position;
+  for (let i = 0; i < rPos.count; i++) {
+    const v = (rPos.getY(i) + 0.775) / 1.55; // 0..1
+    const pt = ribbonCurve.getPoint(v);
+    const xOff = rPos.getX(i);
+    // Swallowtail notch at the very tip
+    const tipNotch = v > 0.88 && Math.abs(xOff) < 0.04 ? -0.14 : 0;
+    rPos.setXYZ(i, pt.x + xOff, pt.y + 0.01, pt.z + tipNotch);
+  }
+  ribbonGeo.computeVertexNormals();
+  const ribbonMesh = new T.Mesh(ribbonGeo, matRibbon);
+  ribbonMesh.castShadow = true;
+  bookRoot.add(ribbonMesh);
+
+  // Dynamic Per-Chapter Curatorial Printed Left & Right Spreads (curved to match page arch!)
+  const spreadCanvases = [-1, 1].map(() => {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 480;
+    const tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    return { canvas: c, ctx: c.getContext('2d'), tex };
+  });
+
+  [-1, 1].forEach((side, idx) => {
+    const pGeo = new T.PlaneGeometry(5.96, 5.72, 24, 1);
+    pGeo.rotateX(-Math.PI / 2);
+    const pos = pGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const lx = pos.getX(i);
+      const u = side > 0 ? (lx + 2.98) / 5.96 : (2.98 - lx) / 5.96;
+      const arch = Math.sin(u * Math.PI) * 0.085 - (1 - u) * 0.045;
+      pos.setY(i, arch);
+    }
+    pGeo.computeVertexNormals();
+    const sheet = new T.Mesh(pGeo, new T.MeshStandardMaterial({ map: spreadCanvases[idx].tex, roughness: 0.94 }));
+    sheet.position.set(side * 3.19, 0.122, 0);
+    sheet.receiveShadow = true;
+    bookRoot.add(sheet);
+  });
+
+  function refreshBookSpreads(chIdx) {
+    const ch = MECHANICS_CHAPTERS[chIdx] || MECHANICS_CHAPTERS[0];
+    [-1, 1].forEach((side, idx) => {
+      const { canvas: c, ctx: p, tex } = spreadCanvases[idx];
+      // Warm cotton archival page tone with gentle center-gutter vignette
+      const grad = p.createLinearGradient(side < 0 ? 512 : 0, 0, side < 0 ? 0 : 512, 0);
+      grad.addColorStop(0, '#cfc3a9');
+      grad.addColorStop(0.14, '#efe7d6');
+      grad.addColorStop(1, '#f7f1e3');
+      p.fillStyle = grad;
+      p.fillRect(0, 0, c.width, c.height);
+
+      // Double hairline curatorial frame
+      p.strokeStyle = 'rgba(64, 52, 36, 0.34)';
+      p.lineWidth = 2.5;
+      p.strokeRect(18, 18, c.width - 36, c.height - 36);
+      p.strokeStyle = 'rgba(64, 52, 36, 0.14)';
+      p.lineWidth = 1.2;
+      p.strokeRect(25, 25, c.width - 50, c.height - 50);
+
+      // Subtle drafting grid watermark
+      p.strokeStyle = 'rgba(110, 96, 72, 0.06)';
+      p.lineWidth = 1;
+      for (let gx = 48; gx < c.width - 36; gx += 32) {
+        p.beginPath(); p.moveTo(gx, 30); p.lineTo(gx, c.height - 30); p.stroke();
       }
+      for (let gy = 48; gy < c.height - 36; gy += 32) {
+        p.beginPath(); p.moveTo(30, gy); p.lineTo(c.width - 30, gy); p.stroke();
+      }
+
+      if (side < 0) {
+        // Left page header: Chapter index, title & formula
+        p.fillStyle = '#9e2a22';
+        p.fillRect(36, 36, 6, 38);
+        p.fillStyle = '#2b241b';
+        p.font = 'bold 21px "Songti SC", Georgia, serif';
+        p.fillText(chIdx === 5 ? '体重秤示数' : ch.title, 52, 56);
+        p.fillStyle = '#6f5c43';
+        p.font = 'italic bold 16px Georgia, serif';
+        p.fillText(ch.formula, 52, 78);
+        // Bottom-left folio number
+        p.fillStyle = '#786954';
+        p.font = 'bold 14px Georgia, serif';
+        p.fillText(`— ${String(chIdx * 2 + 1).padStart(2, '0')} —`, 36, c.height - 34);
+      } else {
+        // Right page running head & folio number
+        p.fillStyle = '#786954';
+        p.font = 'bold 13px Georgia, serif';
+        p.textAlign = 'right';
+        p.fillText(`PLATE 0${chIdx + 1} · MECHANICS`, c.width - 36, 48);
+        p.fillText(`— ${String(chIdx * 2 + 2).padStart(2, '0')} —`, c.width - 36, c.height - 34);
+        p.textAlign = 'left';
+      }
+      tex.needsUpdate = true;
     });
-    inset.scale.set(5.98, 5.73, 1);
-    inset.rotation.x = -Math.PI / 2;
-    inset.position.set(side * 3.21, 0.123, 0);
-    inset.castShadow = false;
-    bookRoot.add(inset);
   }
 
   // ---------- 7 POP-UP CHAPTER INSERTS ----------
@@ -207,55 +403,210 @@ function createMechanicsBookPanel({
   const brass = 0x996a3a;
   const ink = 0x26483e;
 
-  // Chapter 0: Falling Apple
-  const apple = mesh(new T.IcosahedronGeometry(0.39, 2), 0xb64d31, 0, 3, 0, inserts[0]);
-  box(brass, -1.24, 2, 0, 0.22, 3.8, 0.24, inserts[0]);
-  box(brass, -0.68, 3.78, 0, 1.35, 0.15, 0.19, inserts[0]);
+  // Helper: Calibrated vertical ruler plaque texture
+  function makeRulerPlaque(w, h, ticks, unit) {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#f5ebd6';
+    ctx.fillRect(0, 0, 128, 512);
+    ctx.strokeStyle = '#6e583b';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(3, 3, 122, 506);
+    ctx.fillStyle = '#2d2419';
+    ctx.font = 'bold 22px Georgia, serif';
+    for (let i = 0; i <= ticks; i++) {
+      const y = 480 - (i / ticks) * 440;
+      const major = i % 2 === 0;
+      ctx.fillRect(6, y - 2, major ? 42 : 24, major ? 4 : 2.5);
+      if (major) ctx.fillText(`${(i * 0.5).toFixed(1)}${unit}`, 54, y + 7);
+    }
+    const tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    const m = new T.Mesh(new T.BoxGeometry(w, h, 0.05), new T.MeshStandardMaterial({ map: tex, roughness: 0.72 }));
+    m.castShadow = m.receiveShadow = true;
+    return m;
+  }
 
-  // Chapter 1: Force & Cart
+  // ===== CHAPTER 01: 苹果的落下 (Newton's Orchard Pop-up + Calibrated Drop Tower) =====
+  const ch0 = inserts[0];
+  // Sculpted smooth glazed apple with stem & emerald leaf
+  const apple = new T.Group();
+  apple.position.set(0, 3, 0);
+  ch0.add(apple);
+  const appleBody = mesh(new T.SphereGeometry(0.40, 28, 20), matEnamelRed, 0, 0, 0, apple);
+  appleBody.scale.set(1.04, 0.92, 1.04);
+  const appleStem = mesh(new T.CylinderGeometry(0.028, 0.036, 0.24, 10), matWalnut, 0.02, 0.42, 0, apple);
+  appleStem.rotation.z = -0.18;
+  const appleLeaf = mesh(new T.SphereGeometry(0.16, 12, 8), matEnamelTeal, 0.14, 0.44, 0.02, apple);
+  appleLeaf.scale.set(1.3, 0.32, 0.65);
+  appleLeaf.rotation.z = 0.42;
+
+  // Walnut base + turned brass drop-tower column + crossarm + release ring + vertical ruler
+  box(matWalnut, -0.55, 0.22, 0, 2.35, 0.16, 1.45, ch0);
+  mesh(new T.CylinderGeometry(0.09, 0.12, 3.72, 20), matBrass, -1.24, 2.12, 0, ch0);
+  mesh(new T.CylinderGeometry(0.22, 0.26, 0.18, 20), matBrass, -1.24, 0.36, 0, ch0);
+  mesh(new T.CylinderGeometry(0.065, 0.065, 1.42, 16), matBrass, -0.60, 3.86, 0, ch0).rotation.z = Math.PI / 2;
+  mesh(new T.TorusGeometry(0.12, 0.03, 10, 24), matBrass, 0, 3.80, 0, ch0).rotation.x = Math.PI / 2;
+  const ch0Ruler = makeRulerPlaque(0.46, 3.45, 6, 'm');
+  ch0Ruler.position.set(-0.78, 2.02, -0.18);
+  ch0.add(ch0Ruler);
+  // Cushioned brass landing target pad directly beneath apple
+  mesh(new T.CylinderGeometry(0.62, 0.72, 0.10, 28), matEnamelTeal, 0, 0.20, 0, ch0);
+  mesh(new T.TorusGeometry(0.56, 0.035, 10, 32), matBrass, 0, 0.25, 0, ch0).rotation.x = Math.PI / 2;
+  // Papercraft orchard silhouette tree backdrop
+  const orchardBack = paperPrint(512, 320, p => {
+    p.fillStyle = '#5c422c';
+    p.fillRect(210, 140, 92, 175);
+    const blobs = [[165, 130, 84, '#4e7348'], [256, 98, 102, '#5c8452'], [345, 136, 82, '#476a42'], [220, 146, 74, '#6a945b']];
+    blobs.forEach(([x, y, r, col]) => {
+      p.beginPath(); p.arc(x, y, r, 0, Math.PI * 2);
+      p.fillStyle = '#f6efdf'; p.fill();
+      p.beginPath(); p.arc(x, y, r - 6, 0, Math.PI * 2);
+      p.fillStyle = col; p.fill();
+    });
+  });
+  orchardBack.scale.set(4.8, 3.2, 1);
+  orchardBack.position.set(1.85, 1.72, -1.75);
+  ch0.add(orchardBack);
+
+  // ===== CHAPTER 02: 推一辆小车 (Precision Dynamics Cart + Dual-Rail Calibrated Track) =====
+  const ch1 = inserts[1];
   const cart = new T.Group();
-  inserts[1].add(cart);
-  box(0x438176, 0, 0.68, 0, 1.4, 0.64, 0.84, cart);
-  for (const x of [-0.45, 0.45]) {
-    for (const z of [-0.47, 0.47]) {
-      const wheel = mesh(new T.CylinderGeometry(0.26, 0.26, 0.12, 20), ink, x, 0.38, z, cart);
+  ch1.add(cart);
+  // Multi-part walnut & enameled dynamics cart with brass bumper, brass mass blocks & spoked wheels
+  box(matWalnut, 0, 0.56, 0, 1.56, 0.16, 0.92, cart);
+  box(matEnamelTeal, 0, 0.80, 0, 1.38, 0.34, 0.80, cart);
+  box(matBrass, 0.82, 0.60, 0, 0.10, 0.22, 0.86, cart);
+  box(matBrass, -0.82, 0.60, 0, 0.10, 0.22, 0.86, cart);
+  for (const bx of [-0.28, 0.28]) {
+    mesh(new T.CylinderGeometry(0.18, 0.20, 0.28, 20), matBrass, bx, 1.10, 0, cart);
+  }
+  for (const x of [-0.48, 0.48]) {
+    for (const z of [-0.50, 0.50]) {
+      const wheel = mesh(new T.CylinderGeometry(0.28, 0.28, 0.11, 24), matDarkBronze, x, 0.42, z, cart);
       wheel.rotation.x = Math.PI / 2;
+      const hub = mesh(new T.CylinderGeometry(0.12, 0.12, 0.13, 16), matBrass, x, 0.42, z, cart);
+      hub.rotation.x = Math.PI / 2;
     }
   }
-  box(brass, 0, 0.15, 0, 9, 0.08, 1.22, inserts[1]);
-
-  // Chapter 2: Hooke's Law Spring
-  const spring = new T.Group();
-  inserts[2].add(spring);
-  const springPoints = [];
-  for (let i = 0; i <= 144; i++) {
-    const a = i * Math.PI / 9;
-    springPoints.push(new T.Vector3(0.23 * Math.cos(a), -i / 144, 0.23 * Math.sin(a)));
+  // Dual polished steel rails + walnut sleepers + calibrated distance bed + end bumpers
+  box(matMaple, 0, 0.18, 0, 9.6, 0.10, 1.48, ch1);
+  for (const rz of [-0.48, 0.48]) {
+    mesh(new T.CylinderGeometry(0.045, 0.045, 9.4, 14), matSteel, 0, 0.26, rz, ch1).rotation.z = Math.PI / 2;
   }
-  mesh(new T.TubeGeometry(new T.CatmullRomCurve3(springPoints), 144, 0.035, 6, false), brass, 0, 0, 0, spring);
+  for (let sx = -4.4; sx <= 4.4; sx += 0.8) {
+    box(matWalnut, sx, 0.23, 0, 0.14, 0.04, 1.34, ch1);
+  }
+  for (const ex of [-4.72, 4.72]) {
+    box(matDarkBronze, ex, 0.48, 0, 0.18, 0.54, 1.42, ch1);
+    box(matEnamelRed, ex - Math.sign(ex) * 0.12, 0.52, 0, 0.08, 0.28, 0.92, ch1);
+  }
+
+  // ===== CHAPTER 03: 弹簧的伸长 (Hooke's Law Precision Stand + Chrome Coil + Brass Cylinder Mass) =====
+  const ch2 = inserts[2];
+  const spring = new T.Group();
+  ch2.add(spring);
+  const springPoints = [];
+  for (let i = 0; i <= 180; i++) {
+    const a = i * Math.PI / 9;
+    springPoints.push(new T.Vector3(0.24 * Math.cos(a), -i / 180, 0.24 * Math.sin(a)));
+  }
+  mesh(new T.TubeGeometry(new T.CatmullRomCurve3(springPoints), 180, 0.036, 12, false), matSteel, 0, 0, 0, spring);
   spring.position.y = 3.8;
-  box(ink, -1, 2, 0, 0.16, 3.8, 0.2, inserts[2]);
-  box(ink, -0.5, 3.86, 0, 1.2, 0.15, 0.25, inserts[2]);
-  const weight = box(0x397868, 0, 2, 0, 0.68, 0.66, 0.68, inserts[2]);
 
-  // Chapter 3: Lever Balance
+  // Heavy bronze pedestal + turned brass upright + calibrated ruler plaque
+  box(matWalnut, -0.5, 0.22, 0, 2.5, 0.18, 1.55, ch2);
+  mesh(new T.CylinderGeometry(0.085, 0.11, 3.82, 20), matDarkBronze, -1.06, 2.15, 0, ch2);
+  mesh(new T.CylinderGeometry(0.20, 0.24, 0.20, 20), matBrass, -1.06, 0.36, 0, ch2);
+  box(matDarkBronze, -0.52, 3.92, 0, 1.35, 0.14, 0.22, ch2);
+  mesh(new T.TorusGeometry(0.09, 0.025, 10, 20), matBrass, 0, 3.84, 0, ch2);
+  const ch2Ruler = makeRulerPlaque(0.46, 3.35, 6, 'N');
+  ch2Ruler.position.set(0.66, 2.02, -0.14);
+  ch2.add(ch2Ruler);
+
+  // Turned brass hanging weight with eyelet ring
+  const weight = new T.Group();
+  weight.position.set(0, 2, 0);
+  ch2.add(weight);
+  mesh(new T.CylinderGeometry(0.32, 0.36, 0.68, 28), matBrass, 0, 0, 0, weight);
+  mesh(new T.TorusGeometry(0.34, 0.035, 10, 28), matDarkBronze, 0, -0.26, 0, weight).rotation.x = Math.PI / 2;
+  mesh(new T.TorusGeometry(0.11, 0.028, 10, 20), matBrass, 0, 0.40, 0, weight);
+
+  // ===== CHAPTER 04: 杠杆的平衡 (Museum Brass Balance Scale + Graduated Beam + Turned Masses) =====
+  const ch3 = inserts[3];
+  // Carved walnut plinth + brass knife-edge fulcrum pedestal
+  box(matWalnut, 0, 0.22, 0, 3.4, 0.18, 1.65, ch3);
+  mesh(new T.CylinderGeometry(0.36, 0.56, 0.22, 24), matDarkBronze, 0, 0.40, 0, ch3);
+  const fulcrumPrism = mesh(new T.ConeGeometry(0.56, 0.92, 4), matBrass, 0, 0.92, 0, ch3);
+  fulcrumPrism.rotation.y = Math.PI / 4;
+
   const beam = new T.Group();
-  beam.position.y = 1.35;
-  inserts[3].add(beam);
-  mesh(new T.ConeGeometry(0.8, 1.2, 4), brass, 0, 0.73, 0, inserts[3]);
-  box(ink, 0, 0, 0, 5.8, 0.14, 0.5, beam);
-  box(0xb87944, -1.6, 0.42, 0, 0.65, 0.65, 0.65, beam);
-  const load = box(0xb87944, 1.6, 0.42, 0, 0.65, 0.65, 0.65, beam);
+  beam.position.y = 1.38;
+  ch3.add(beam);
+  // Graduated satin maple & dark-bronze balance beam with center brass pivot & red pointer needle
+  box(matMaple, 0, 0, 0, 6.0, 0.14, 0.46, beam);
+  box(matDarkBronze, 0, -0.05, 0, 6.04, 0.05, 0.50, beam);
+  for (let tx = -2.4; tx <= 2.4; tx += 0.8) {
+    box(matBrass, tx, 0.08, 0, 0.04, 0.03, 0.48, beam);
+  }
+  mesh(new T.ConeGeometry(0.06, 0.58, 12), matEnamelRed, 0, 0.36, 0, beam);
+  mesh(new T.CylinderGeometry(0.12, 0.12, 0.54, 16), matBrass, 0, 0, 0, beam).rotation.x = Math.PI / 2;
 
-  // Chapter 4: Pendulum
+  // Fixed left brass mass + sliding right brass mass (`load`)
+  function makeBalanceMass(xPos) {
+    const g = new T.Group();
+    g.position.set(xPos, 0.42, 0);
+    beam.add(g);
+    mesh(new T.CylinderGeometry(0.40, 0.44, 0.08, 24), matDarkBronze, 0, -0.32, 0, g);
+    mesh(new T.CylinderGeometry(0.29, 0.33, 0.56, 24), matBrass, 0, 0, 0, g);
+    mesh(new T.SphereGeometry(0.11, 16, 12), matBrass, 0, 0.34, 0, g);
+    return g;
+  }
+  makeBalanceMass(-1.6);
+  const load = makeBalanceMass(1.6);
+
+  // ===== CHAPTER 05: 摆锤的节拍 (Classical Pendulum Arch Portal + Protractor Arc + Brass Bob) =====
   const pendulum = inserts[4];
-  for (const x of [-1.5, 1.5]) box(brass, x, 2.05, 0, 0.17, 3.85, 0.22, pendulum);
-  box(brass, 0, 4, 0, 3.24, 0.2, 0.24, pendulum);
+  // Walnut base + twin turned brass pillars + arched crown + rear degree protractor
+  box(matWalnut, 0, 0.22, 0, 4.2, 0.18, 1.65, pendulum);
+  for (const x of [-1.62, 1.62]) {
+    mesh(new T.CylinderGeometry(0.18, 0.24, 0.22, 20), matDarkBronze, x, 0.40, 0, pendulum);
+    mesh(new T.CylinderGeometry(0.095, 0.11, 3.62, 20), matBrass, x, 2.22, 0, pendulum);
+    mesh(new T.SphereGeometry(0.15, 16, 12), matBrass, x, 4.14, 0, pendulum);
+  }
+  box(matWalnut, 0, 4.02, 0, 3.65, 0.20, 0.30, pendulum);
+  mesh(new T.CylinderGeometry(0.14, 0.14, 0.36, 16), matBrass, 0, 3.96, 0, pendulum).rotation.x = Math.PI / 2;
+
+  // Rear brass protractor arc showing swing angle
+  const protractor = paperPrint(400, 220, p => {
+    p.strokeStyle = '#6c563a';
+    p.lineWidth = 4;
+    p.beginPath(); p.arc(200, 16, 172, 0.15 * Math.PI, 0.85 * Math.PI); p.stroke();
+    p.fillStyle = '#3c3022';
+    p.font = 'bold 18px Georgia, serif';
+    p.textAlign = 'center';
+    for (let deg = -30; deg <= 30; deg += 15) {
+      const a = (deg * Math.PI) / 180;
+      const x1 = 200 + Math.sin(a) * 155, y1 = 16 + Math.cos(a) * 155;
+      const x2 = 200 + Math.sin(a) * 174, y2 = 16 + Math.cos(a) * 174;
+      p.beginPath(); p.moveTo(x1, y1); p.lineTo(x2, y2); p.stroke();
+      p.fillText(`${deg}°`, 200 + Math.sin(a) * 192, 22 + Math.cos(a) * 192);
+    }
+  });
+  protractor.scale.set(3.2, 1.75, 1);
+  protractor.position.set(0, 2.95, -0.22);
+  pendulum.add(protractor);
+
   const pivot = new T.Group();
   pivot.position.y = 3.96;
   pendulum.add(pivot);
-  const thread = box(ink, 0, -1, 0, 0.036, 1, 0.036, pivot);
-  const bob = mesh(new T.IcosahedronGeometry(0.34, 1), 0xc17a36, 0, -2, 0, pivot);
+  const thread = mesh(new T.CylinderGeometry(0.022, 0.022, 1, 10), matSteel, 0, -1, 0, pivot);
+  const bob = new T.Group();
+  bob.position.set(0, -2, 0);
+  pivot.add(bob);
+  mesh(new T.SphereGeometry(0.36, 32, 24), matBrass, 0, 0, 0, bob);
+  mesh(new T.TorusGeometry(0.36, 0.024, 10, 28), matDarkBronze, 0, 0, 0, bob).rotation.x = Math.PI / 2;
 
   // Chapter 5: Elevator Scale (Default Featured Chapter)
   const elev = inserts[5];
@@ -361,28 +712,103 @@ function createMechanicsBookPanel({
     }
   }
 
-  // Chapter 6: Satellite Orbit
+  // ===== CHAPTER 07: 环绕地球 (Antique Celestial Globe + Atmosphere Halo + Gold-Foil Satellite) =====
   const space = inserts[6];
-  const earth = mesh(new T.IcosahedronGeometry(1.24, 2), 0x437f7a, 0, 1.95, 0, space);
-  const earthPos = earth.geometry.attributes.position;
-  earth.geometry.setAttribute('color', new T.Float32BufferAttribute(
-    Array.from(earthPos.array, (_, i) => {
-      const v = Math.floor(i / 3);
-      const land = Math.sin(earthPos.getX(v) * 4) + Math.cos(earthPos.getY(v) * 5) + Math.sin(earthPos.getZ(v) * 3) > 0.5;
-      return land ? [1, 0.98, 0.54][i % 3] : [0.67, 0.88, 1][i % 3];
-    }), 3
-  ));
-  earth.material.vertexColors = true;
+  // Vintage painted globe CanvasTexture (continents + ocean + lat/lon graticule)
+  const globeCanvas = document.createElement('canvas');
+  globeCanvas.width = 512; globeCanvas.height = 256;
+  const gctx = globeCanvas.getContext('2d');
+  const oceanGrad = gctx.createLinearGradient(0, 0, 0, 256);
+  oceanGrad.addColorStop(0, '#2a5a68');
+  oceanGrad.addColorStop(0.5, '#357482');
+  oceanGrad.addColorStop(1, '#264d59');
+  gctx.fillStyle = oceanGrad;
+  gctx.fillRect(0, 0, 512, 256);
+  // Stylized antique cartographic continents (organic coastal polygons + subtle cloud wisps)
+  const continents = [
+    // Americas
+    [[74,48],[108,42],[134,58],[124,84],[106,96],[112,114],[136,126],[154,148],[144,186],[128,214],[114,208],[118,170],[102,136],[92,112],[78,94],[64,72]],
+    // Eurasia
+    [[232,46],[274,38],[336,42],[394,48],[436,64],[426,96],[404,116],[376,122],[348,132],[326,118],[296,114],[268,98],[242,96],[226,74]],
+    // Africa
+    [[236,104],[272,102],[298,118],[308,144],[294,178],[274,202],[258,196],[250,164],[234,136]],
+    // Australia
+    [[384,158],[422,154],[438,176],[424,196],[390,192],[376,174]],
+    // Greenland & Polar ice
+    [[148,26],[184,22],[192,44],[164,52],[144,40]]
+  ];
+  gctx.fillStyle = '#c8b47c';
+  gctx.strokeStyle = '#655333';
+  gctx.lineWidth = 2;
+  gctx.lineJoin = 'round';
+  continents.forEach(poly => {
+    gctx.beginPath();
+    poly.forEach(([x, y], i) => (i ? gctx.lineTo(x, y) : gctx.moveTo(x, y)));
+    gctx.closePath();
+    gctx.fill();
+    gctx.stroke();
+  });
+  // Soft atmospheric cloud wisps
+  gctx.fillStyle = 'rgba(255, 250, 238, 0.22)';
+  [[95,70,38,7],[290,82,44,8],[380,130,36,6],[180,155,48,7]].forEach(([cx,cy,rx,ry]) => {
+    gctx.beginPath(); gctx.ellipse(cx, cy, rx, ry, -0.1, 0, Math.PI * 2); gctx.fill();
+  });
+  // Graticule grid
+  gctx.strokeStyle = 'rgba(246, 236, 208, 0.24)';
+  gctx.lineWidth = 1;
+  for (let gx = 0; gx < 512; gx += 32) { gctx.beginPath(); gctx.moveTo(gx, 0); gctx.lineTo(gx, 256); gctx.stroke(); }
+  for (let gy = 32; gy < 256; gy += 32) { gctx.beginPath(); gctx.moveTo(0, gy); gctx.lineTo(512, gy); gctx.stroke(); }
+  const globeTex = new T.CanvasTexture(globeCanvas);
+  globeTex.colorSpace = T.SRGBColorSpace;
+
+  // Brass astrolabe stand + smooth Earth globe + subtle translucent atmosphere shell
+  mesh(new T.CylinderGeometry(0.75, 0.92, 0.16, 28), matWalnut, 0, 0.22, 0, space);
+  mesh(new T.CylinderGeometry(0.10, 0.16, 0.65, 16), matBrass, 0, 0.56, 0, space);
+  const meridianArc = mesh(new T.TorusGeometry(1.42, 0.045, 10, 48, Math.PI), matBrass, 0, 1.98, 0, space);
+  meridianArc.rotation.z = -Math.PI * 0.5 + 0.18;
+
+  const earth = mesh(
+    new T.SphereGeometry(1.24, 44, 32),
+    new T.MeshStandardMaterial({ map: globeTex, roughness: 0.56, metalness: 0.06 }),
+    0, 1.98, 0, space
+  );
+  const atmo = new T.Mesh(
+    new T.SphereGeometry(1.31, 36, 24),
+    new T.MeshBasicMaterial({ color: 0x8cd0e6, transparent: true, opacity: 0.14, depthWrite: false })
+  );
+  atmo.position.copy(earth.position);
+  space.add(atmo);
+
   const orbit = new T.Group();
-  orbit.position.y = 1.95;
-  orbit.rotation.z = 0.19;
+  orbit.position.y = 1.98;
+  orbit.rotation.z = 0.22;
   space.add(orbit);
-  const ring = mesh(new T.TorusGeometry(2.6, 0.022, 6, 96), 0xaa8847, 0, 0, 0, orbit);
+  const ring = mesh(new T.TorusGeometry(2.6, 0.028, 10, 96), matBrass, 0, 0, 0, orbit);
   ring.rotation.x = Math.PI / 2;
+
+  // Detailed gold-foil octagonal satellite + parabolic dish + gridded blue solar panels
+  const solarCanvas = document.createElement('canvas');
+  solarCanvas.width = 128; solarCanvas.height = 64;
+  const sctx = solarCanvas.getContext('2d');
+  sctx.fillStyle = '#1b3e6b';
+  sctx.fillRect(0, 0, 128, 64);
+  sctx.strokeStyle = '#7bb4e8';
+  sctx.lineWidth = 2;
+  for (let x = 0; x <= 128; x += 16) { sctx.beginPath(); sctx.moveTo(x, 0); sctx.lineTo(x, 64); sctx.stroke(); }
+  for (let y = 0; y <= 64; y += 16) { sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(128, y); sctx.stroke(); }
+  const solarTex = new T.CanvasTexture(solarCanvas);
+  solarTex.colorSpace = T.SRGBColorSpace;
+  const matSolar = new T.MeshStandardMaterial({ map: solarTex, roughness: 0.22, metalness: 0.45 });
+
   const satellite = new T.Group();
   orbit.add(satellite);
-  box(0xd6ac58, 0, 0, 0, 0.35, 0.38, 0.35, satellite);
-  for (const side of [-1, 1]) box(0x416581, side * 0.44, 0, 0, 0.5, 0.07, 0.38, satellite);
+  mesh(new T.CylinderGeometry(0.24, 0.24, 0.42, 8), matBrass, 0, 0, 0, satellite);
+  const dish = mesh(new T.ConeGeometry(0.20, 0.12, 16, 1, true), matSteel, 0, 0.28, 0, satellite);
+  dish.rotation.x = Math.PI;
+  for (const side of [-1, 1]) {
+    mesh(new T.CylinderGeometry(0.02, 0.02, 0.26, 8), matSteel, side * 0.28, 0, 0, satellite).rotation.z = Math.PI / 2;
+    box(matSolar, side * 0.68, 0, 0, 0.66, 0.04, 0.36, satellite);
+  }
 
   // Bending Page-Turn Leaf
   const leafGeometry = new T.PlaneGeometry(6.33, 6.1, 40, 1);
@@ -697,6 +1123,7 @@ function createMechanicsBookPanel({
 
   function syncChapterUI() {
     const ch = MECHANICS_CHAPTERS[page];
+    refreshBookSpreads(page);
     elCount.textContent = String(page + 1).padStart(2, '0') + ' / 07';
     elFormula.textContent = ch.formula;
     elTitle.textContent = ch.title;

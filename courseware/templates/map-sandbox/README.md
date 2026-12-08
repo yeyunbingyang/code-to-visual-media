@@ -5,7 +5,7 @@
 ## 目录结构
 
 - `engine/map-sandbox-engine.js` & `engine/map-sandbox.css`：3D 地形浮雕地图沙盘核心引擎（支持 `assetBase` 参数，既可独立运行，也被 `spatial-canvas-engine` 零拷贝引用）。
-- `engine/map-sandbox-2d.js` & `engine/map-sandbox-2d.css`：2D 示意地图沙盘引擎（SVG + WebP 矢量/位图混合地图 + Three.js 沙盘台面投影与纯平面降级，支持斜视/俯视切换、滚轮缩放、拖拽平移、行旅步态精灵与纪年时间轴）。
+- `engine/map-sandbox-2d.js` & `engine/map-sandbox-2d.css`：2D 示意地图沙盘引擎（SVG + WebP 2D 地图底面 + Three.js 沙盘台面投影与立牌层，接入统一的 **鸟瞰（3 · 88° 纯 2D 平面图）/ 地面（2 · 45° 沙盘与竖直立牌）/ 平视（1 · 11.5° 正面地标、使者与竖直史料展牌卡）** 三视角，支持滚轮缩放、拖拽平移、右键/Alt 环视、行旅步态精灵与纪年时间轴）。
 - `vendor/three.min.js` & `vendor/three.LICENSE`：本地离线 Three.js r160，避免联网 CDN 依赖。
 - `instances/registry.js`：多实例注册表，通过左上角下拉框或 `?instance=<id>` 切换。
 - `instances/liberation-war/`：**3D 地图沙盘旗舰实例**「解放战争 · 1945—1948」（16 节点数据、53 份高清 GIS/SRTM DEM/手绘立牌/将领头像纹理、`offline-bundle.js` 离线包及烘焙脚本）。

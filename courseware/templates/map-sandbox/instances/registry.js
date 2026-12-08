@@ -18,8 +18,9 @@
       mode: '2d-map',
       seal: '使',
       title: '张骞出使西域 · 2D 地图',
-      subtitle: '张骞第一次出使（前138—前126）· 2D 示意地图沙盘与四幕行旅推演',
+      subtitle: '张骞第一次出使（前138—前126）· 2D 示意地图沙盘 · 鸟瞰/地面/平视三视角立牌',
       assetBase: './instances/zhang-qian-westward/assets',
+      offlineBundle: './instances/zhang-qian-westward/assets/traveler-offline-bundle.js',
       getData: () => global.ZHANG_QIAN_MAP_DATA
     }
   ];

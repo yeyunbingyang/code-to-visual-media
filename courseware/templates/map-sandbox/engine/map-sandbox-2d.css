@@ -7,19 +7,34 @@ html.map2d-mode body {
 }
 
 html.map2d-mode #courseToolbar {
-  justify-content: flex-start;
+  left: 14px;
+  right: auto;
+  width: calc(73% - 28px);
+  justify-content: space-between;
   gap: 8px;
 }
 
-html.map2d-mode #courseViewTools,
-html.map2d-mode #courseThemePlaque {
+html.map2d-mode #courseThemePlaque,
+html.map2d-mode #instanceTitle,
+html.map2d-mode #topLeftPlaque .cur-divider {
   display: none;
 }
 
-html.map2d-mode #topLeftPlaque {
-  background: rgba(250, 244, 229, 0.92);
-  border-color: rgba(154, 136, 102, 0.55);
+html.map2d-mode #topLeftPlaque,
+html.map2d-mode #courseViewTools {
+  background: rgba(250, 244, 229, 0.93);
+  border-color: rgba(154, 136, 102, 0.58);
   box-shadow: 0 4px 16px rgba(64, 49, 24, 0.10);
+}
+
+html.map2d-mode #courseViewTools .cur-btn {
+  color: #4a3a26;
+}
+
+html.map2d-mode #courseViewTools .cur-btn[aria-pressed="true"] {
+  background: #39584b;
+  border-color: #39584b;
+  color: #ffffff;
 }
 
 .map2d-root {
@@ -57,6 +72,7 @@ html.map2d-mode #topLeftPlaque {
 .map2d-floor-canvas {
   position: absolute;
   inset: 0;
+  z-index: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
@@ -66,10 +82,21 @@ html.map2d-mode #topLeftPlaque {
   position: absolute;
   left: 0;
   top: 0;
+  z-index: 1;
   width: 920px;
   height: 730px;
   transform-origin: 0 0;
   will-change: transform;
+}
+
+.map2d-standee-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
 }
 
 .map2d-map.flat .map2d-surface {
@@ -94,7 +121,7 @@ html.map2d-mode #topLeftPlaque {
 
 .map2d-header,
 .map2d-bottom-dock {
-  z-index: 2;
+  z-index: 3;
 }
 
 .map2d-header {
@@ -186,6 +213,18 @@ html.map2d-mode #topLeftPlaque {
   border-radius: 8px;
   padding: 3px;
   box-shadow: 0 4px 14px rgba(56, 48, 30, 0.10);
+}
+
+.map2d-view-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  margin-right: 3px;
+  border-right: 1px solid #cbc6b0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #39584b;
+  white-space: nowrap;
 }
 
 .map2d-tools button {
@@ -347,6 +386,12 @@ html.map2d-mode #topLeftPlaque {
 }
 
 @media (max-width: 1120px) {
+  html.map2d-mode #courseToolbar {
+    width: calc(68% - 22px);
+  }
+  html.map2d-mode #btnOverview span {
+    display: none;
+  }
   .map2d-root {
     grid-template-columns: minmax(0, 68fr) minmax(272px, 32fr);
   }
@@ -363,6 +408,10 @@ html.map2d-mode #topLeftPlaque {
 }
 
 @media (max-width: 760px) {
+  html.map2d-mode #courseToolbar {
+    width: calc(100% - 24px);
+    flex-wrap: wrap;
+  }
   html.map2d-mode,
   html.map2d-mode body {
     overflow: auto;

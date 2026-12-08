@@ -95,13 +95,39 @@
     stage.setAttribute('aria-label', activeInst.title + ' 2D 地图沙盘画布');
     const data2d = activeInst.getData();
     if (data2d && data2d.pageTitle) document.title = data2d.pageTitle;
-    if (window.createMapSandbox2D && data2d) {
-      window.MapSandbox2DStandalone = window.createMapSandbox2D({
+
+    function syncTopViewButtons(mode) {
+      document.querySelectorAll('#courseViewTools [data-view]').forEach(b => {
+        b.setAttribute('aria-pressed', String(b.dataset.view === mode));
+      });
+    }
+
+    function boot2D() {
+      if (!window.createMapSandbox2D || !data2d) return;
+      const sandbox2d = window.createMapSandbox2D({
         container: stage,
         THREE: T,
         data: data2d,
-        assetBase: activeInst.assetBase
+        assetBase: activeInst.assetBase,
+        onViewChange: syncTopViewButtons
       });
+      document.querySelectorAll('#courseViewTools [data-view]').forEach(b => {
+        b.addEventListener('click', () => sandbox2d.setView(b.dataset.view));
+      });
+      document.getElementById('btnOverview').addEventListener('click', () => {
+        sandbox2d.resetOverview();
+      });
+      window.MapSandbox2DStandalone = sandbox2d;
+    }
+
+    if (location.protocol === 'file:' && activeInst.offlineBundle && !window.ZHANG_QIAN_OFFLINE_SPRITES) {
+      const s = document.createElement('script');
+      s.src = activeInst.offlineBundle;
+      s.onload = boot2D;
+      s.onerror = boot2D;
+      document.head.appendChild(s);
+    } else {
+      boot2D();
     }
     return;
   }

@@ -244,8 +244,11 @@ def backdrop(name, grade):
 
 def wide(view, t, finale=False):
     roles = ("nuo-nuo", "guga", "doro", "fibi")
-    xs = (.14, .31, .48, .66)
-    ys = (.69, .75, .80, .82) if not finale else (.76, .80, .84, .81)
+    if finale:
+        # 尾镜从站台侧面俯拍，四人的落脚点随站台前缘的透视向内排列。
+        xs, ys = (.21, .38, .55, .72), (.67, .73, .78, .81)
+    else:
+        xs, ys = (.14, .31, .48, .66), (.69, .75, .80, .82)
     cast = []
     for i, (role, x, y) in enumerate(zip(roles, xs, ys)):
         size = (.37, .37, .36, .40)[i]

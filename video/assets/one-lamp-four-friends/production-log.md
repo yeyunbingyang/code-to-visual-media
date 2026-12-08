@@ -39,3 +39,7 @@ python -B -X utf8 "$lemoScripts/sound.py" build sound.json
 python -B -X utf8 tools/film.py --output work/rebuild.mp4
 python -B -X utf8 "$lemoScripts/sound.py" check work/rebuild.mp4
 ```
+
+## 尾镜站位修订
+
+第 7 镜（33.000–40.000 秒）按该镜头的站台透视重新摆放四位角色。旧版 Nuo Nuo 的脚底落在站台侧板一带。尾镜 84 个画格复核后，脚底和主要接触阴影均在站台面内。角色画格沿用原版，数值逐帧核对确认前六镜的 792 帧与原片一致，完整音轨也一致。修订版维持 40.000 秒、1080p 和 24 帧每秒。

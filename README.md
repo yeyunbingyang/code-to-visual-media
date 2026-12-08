@@ -37,6 +37,8 @@
 | [papercraft](.agents/skills/papercraft/SKILL.md) | 课件（主） / 视频（特定场景） | 立体纸艺（pop-up papercraft）三维交互课件建模、折痕铰链动效与特定场景下的多画幅纸艺视频渲染（源自 `xikhar/papercraft` v0.7.0） |
 | [lemo-animi](.agents/skills/lemo-animi/SKILL.md) | 视频（主） / 课件材质（辅） | 8 种手工材质（黏土/纸艺/铁皮/羊毛毡/纸箱/木偶/钩织/拼布）定格动画短片生产，材质风格包与底纹可复用于课件材质（源自 `lemomo-ai/lemo-animi`，CC BY-NC 4.0） |
 | [pixelcore](.agents/skills/pixelcore/SKILL.md) | 图片（主） / 视频循环与 2D 像素交互（辅） | 零依赖 WebGL2 延迟 2D 光照程序化像素艺术引擎，支持像素静帧、海报、角色设定表、像素 UI、无缝循环 GIF/MP4 与 2D 像素游戏场景（源自 `xikhar/pixelcore` v0.2.0，MIT） |
+| [hd2d-pixel-courseware](.agents/skills/hd2d-pixel-courseware/SKILL.md) | 课件 / 动画 · HD-2D 像素真 3D | HD-2D 像素风真 3D 动画课件开发与按需选配/裁剪单方案指引（暖灯剧场 / 博物实验室 / 战术沙盘，含定格节奏与 24×32 像素角色） |
+| [pixel2d-lit-courseware](.agents/skills/pixel2d-lit-courseware/SKILL.md) | 课件 / 动画 · 2D 光照像素 | 明确指定二维像素形式时的 2D 光照互动课件开发与按需裁剪单方案指引（横版视差 / 竖井光影 / 室内实验舱，含 4 通道教学视图） |
 
 ## 仓库目录总览
 

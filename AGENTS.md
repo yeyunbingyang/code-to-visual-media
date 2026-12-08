@@ -14,6 +14,8 @@
 - 立体纸艺（pop-up papercraft）风格的交互式课件制作使用 [papercraft](.agents/skills/papercraft/SKILL.md)（起步模板位于 `courseware/templates/papercraft-diorama/`，端口 `8775`）；特定情况下也可使用其固定时钟运镜与 `scripts/capture.py` 参与视频形成。默认走 Three.js 真实三维纸艺路线（`popup-3d`），验收可结合 `capture.py` / `measure.py` 与 Chrome 实测，生成的截帧与视频产物须输出到仓库之外。
 - 八大手工材质定格动画短片制作使用 [lemo-animi](.agents/skills/lemo-animi/SKILL.md)（主攻视频，起步工作台位于 `video/templates/lemo-animi-studio/`）；其 `styles/<id>/` 下的 8 套材质规范、底纹纹理与提示词模板也可复用于交互式课件材质制作（见 `courseware/assets/README.md`）。遵循上游 CC BY-NC 4.0 许可（见 `.agents/skills/lemo-animi/LICENSE`），影片工程、渲染成片与下载的乐器采样须存放在仓库之外。
 - 像素风格静帧、海报、角色设定表、像素 UI、无缝循环动画与 2D 光照像素场景制作使用 [pixelcore](.agents/skills/pixelcore/SKILL.md)（主攻图片与像素动效，起步模板位于 `images/templates/pixelcore-studio/`，端口 `8779`，MIT 许可）；基于内置零依赖 WebGL2 + Web Audio 引擎运行，验收可结合 `scripts/selftest.mjs`、`scripts/shot.mjs`、`scripts/record.mjs` 与 `scripts/round.mjs` 执行，派生的独立像素工程、截帧、GIF 与 MP4 产物须输出到仓库之外。
+- HD-2D 像素风真 3D 动画课件制作与按需裁剪单/多方案（暖灯微缩剧场 / 像素博物实验室 / 夜幕战术沙盘）使用 [hd2d-pixel-courseware](.agents/skills/hd2d-pixel-courseware/SKILL.md)（对应模板 `courseware/templates/hd2d-pixel-courseware/`，端口 `8781`，含 8–12fps 定格动画节奏与 24×32 精细像素人物）。
+- 明确指定采用二维像素形式的 2D 光照像素互动动画课件制作与按需裁剪方案（横版视差 / 竖井光影剖面 / 室内多灯实验舱）使用 [pixel2d-lit-courseware](.agents/skills/pixel2d-lit-courseware/SKILL.md)（对应模板 `courseware/templates/pixel2d-lit-courseware/`，端口 `8783`，含 4 通道光照教学视图与 24×32 定格角色）。
 - Git 状态检查、变更审查、提交、推送与发布使用 [check](.agents/skills/check/SKILL.md)。提交前检查工作区、暂存区和差异。推送前重新核对目标远端与分支，推送后读取远端引用确认提交。外部写入以本轮用户授权为准。
 - 首次编辑、覆盖、移动或删除项目文件前，使用用户级 `git-edit-checkpoint` 核对本次目标路径。目标干净时记录当前 `HEAD`；目标已有可入库的改动时，本项目授权仅对这些目标改动创建本地检查点。任务范围扩大时重新检查新增目标。
 - 本次任务通过验收后，自动创建本地提交。提交范围包含本次任务的新增、修改和删除，包括同一功能所需的代码、素材和文档。按路径核对和暂存，保留无关改动及原有暂存状态。验收未通过或提交范围无法区分时，报告具体阻塞。交付时写明提交号。

@@ -69,25 +69,18 @@ body.mode-openworld #hud-openworld { display: block; }
 
 /* ================= 骨架 1：村庄 RPG HUD ================= */
 .rpg-status {
-  position: absolute; top: 12px; left: 12px; width: 316px;
-  display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  position: absolute; top: 12px; left: 12px; width: 282px;
+  display: flex; align-items: center; gap: 10px; padding: 8px 11px;
 }
 .rpg-avatar {
   width: 56px; height: 56px; flex-shrink: 0; border: 2px solid var(--px-gold);
   background: #2b211a; overflow: hidden; display: grid; place-items: center;
 }
 .rpg-avatar canvas { width: 100%; height: 100%; image-rendering: pixelated; }
-.rpg-bars { flex: 1; display: flex; flex-direction: column; gap: 5px; }
-.rpg-name { font-size: 13.5px; font-weight: 700; color: var(--px-gold-bright); display: flex; justify-content: space-between; }
-.bar-row { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
-.bar-row .lbl { width: 24px; color: var(--px-gold-bright); }
-.bar-track {
-  flex: 1; height: 13px; background: #1c181d; border: 1.5px solid #59462d; position: relative;
-}
-.bar-fill { height: 100%; transition: width 0.2s; }
-.bar-fill.hp { background: linear-gradient(to bottom, #f05a5a, var(--px-hp)); }
-.bar-fill.mp { background: linear-gradient(to bottom, #59a8f5, var(--px-mp)); }
-.bar-val { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; color: #fff; text-shadow: 0 1px 2px #000; }
+.rpg-bars { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.rpg-name { font-size: 14px; font-weight: 700; color: var(--px-gold-bright); }
+.story-sub { font-size: 12.5px; color: var(--px-text); }
+.story-badge { font-size: 12px; color: #7ef2a6; font-weight: 700; }
 
 .rpg-minimap-wrap {
   position: absolute; top: 12px; right: 12px; width: 224px; padding: 8px;

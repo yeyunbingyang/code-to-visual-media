@@ -17,64 +17,247 @@
     px(ctx, x + 1, y + 1, w - 2, h - 2, fill);
   }
 
-  // ====== 1. Arlen（棕刺头、红披风金边、深蓝外衣、斜背长剑，Q版 48x48 比例） ======
-  function drawArlen(ctx, anim, f) {
+  /**
+   * 像素级 4 邻域 1px 连续深色外轮廓后处理（还原手绘 Aseprite 紧致黑棕描边）
+   */
+  function applyPixelOutline(ctx, w, h, outlineRgba = [28, 17, 13, 255]) {
+    const img = ctx.getImageData(0, 0, w, h);
+    const d = img.data;
+    const out = new Uint8ClampedArray(d);
+    const isSolid = (x, y) => {
+      if (x < 0 || x >= w || y < 0 || y >= h) return false;
+      return d[(y * w + x) * 4 + 3] > 180;
+    };
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        if (d[i + 3] > 180) continue;
+        if (isSolid(x - 1, y) || isSolid(x + 1, y) || isSolid(x, y - 1) || isSolid(x, y + 1)) {
+          out[i] = outlineRgba[0];
+          out[i + 1] = outlineRgba[1];
+          out[i + 2] = outlineRgba[2];
+          out[i + 3] = outlineRgba[3];
+        }
+      }
+    }
+    img.data.set(out);
+    ctx.putImageData(img, 0, 0);
+  }
+
+  // ====== 1A. Arlen 背面（精准还原特写：棕刺头、红披风金家徽金边、斜背蓝柄金球剑+银鞘、护肩蓝袖棕护腕） ======
+  function drawArlenBack(ctx, anim, f) {
     const isWalk = anim === 'walk';
     const bob = isWalk ? [0, -1, 0, 0, -1, 0][f % 6] : [0, 0, 1, 0][f % 4];
-    const legL = isWalk ? [0, -2, -3, 0, 2, 3][f % 6] : 0;
-    const legR = isWalk ? [0, 2, 3, 0, -2, -3][f % 6] : 0;
-    const sway = isWalk ? [0, -1, -2, -1, 0, -1][f % 6] : [0, 0, -1, 0][f % 4];
+    const stepL = isWalk ? [0, -2, -2, 0, 1, 1][f % 6] : 0;
+    const stepR = isWalk ? [0, 1, 1, 0, -2, -2][f % 6] : 0;
+    const capeSway = isWalk ? [0, -1, -1, 0, 1, 1][f % 6] : [0, 0, -1, 0][f % 4];
+    const armL = isWalk ? [0, 1, 1, 0, -1, -1][f % 6] : 0;
+    const armR = isWalk ? [0, -1, -1, 0, 1, 1][f % 6] : 0;
 
-    // 接触阴影
-    px(ctx, 14, 42, 20, 4, 'rgba(20,16,12,0.38)');
-    px(ctx, 16, 41, 16, 2, 'rgba(20,16,12,0.22)');
+    // 1. 斜背长剑（右上蓝柄金球剑首 + 左下银白剑鞘）
+    // 右上剑柄（从右肩上方 45° 斜伸）
+    for (let k = 0; k < 5; k++) {
+      px(ctx, 29 + k, 18 - k + bob, 2, 2, k === 4 ? '#f5cf58' : '#2a4d8f');
+    }
+    px(ctx, 33, 13 + bob, 3, 2, '#f5cf58'); // 金球剑首
+    px(ctx, 34, 13 + bob, 1, 1, '#fff5b8');
+    px(ctx, 28, 18 + bob, 3, 2, '#d9a841'); // 金护手
+    // 左下斜穿而出的银白剑鞘
+    for (let k = 0; k < 8; k++) {
+      px(ctx, 21 - k, 28 + k + bob, 2, 2, k % 2 === 0 ? '#dce3eb' : '#9aa6b5');
+    }
+    px(ctx, 13, 35 + bob, 2, 2, '#ffffff'); // 鞘尖高光
 
-    // 斜背长剑（右上剑柄 + 左下剑鞘）
-    px(ctx, 30, 15 + bob, 4, 2, '#5e3b24');
-    px(ctx, 29, 17 + bob, 6, 2, '#e6bd5c');
-    px(ctx, 28, 19 + bob, 3, 3, '#b8c4d4');
-    px(ctx, 12, 33 + bob, 6, 3, '#4d3020');
-    px(ctx, 11, 35 + bob, 3, 2, '#e6bd5c');
+    // 2. 深蓝裤腿与圆润棕靴（左右交替迈步）
+    px(ctx, 18, 35 + stepL, 5, 4, '#243a63');
+    px(ctx, 17, 38 + stepL, 6, 4, '#4f301e');
+    px(ctx, 18, 39 + stepL, 4, 2, '#73482f');
+    px(ctx, 17, 41 + stepL, 6, 1, '#2b1910');
 
-    // 鲜红短披风（圆润厚实 + 金色下摆）
-    box(ctx, 13 + sway, 24 + bob, 20, 14, '#b8252c', '#3d1014');
-    px(ctx, 15 + sway, 25 + bob, 10, 10, '#de3c3e');
-    px(ctx, 15 + sway, 25 + bob, 5, 5, '#f25c57');
-    px(ctx, 14 + sway, 35 + bob, 18, 2, '#ebb952');
+    px(ctx, 25, 35 + stepR, 5, 4, '#243a63');
+    px(ctx, 25, 38 + stepR, 6, 4, '#4f301e');
+    px(ctx, 26, 39 + stepR, 4, 2, '#73482f');
+    px(ctx, 25, 41 + stepR, 6, 1, '#2b1910');
 
-    // 双腿与棕靴
-    box(ctx, 17 + Math.round(legL * 0.6), 36, 6, 7, '#593624', '#241610');
-    px(ctx, 18 + Math.round(legL * 0.6), 37, 3, 3, '#825238');
-    box(ctx, 25 + Math.round(legR * 0.6), 36, 6, 7, '#593624', '#241610');
-    px(ctx, 26 + Math.round(legR * 0.6), 37, 3, 3, '#825238');
+    // 3. 左右手臂（银灰护肩 → 深蓝袖 → 棕皮护腕 → 肉色握拳）
+    // 左臂
+    px(ctx, 14, 21 + bob + armL, 4, 4, '#b8c2cf');
+    px(ctx, 15, 22 + bob + armL, 2, 2, '#e6edf5');
+    px(ctx, 13, 24 + bob + armL, 4, 4, '#2a4a82');
+    px(ctx, 12, 28 + bob + armL, 4, 3, '#7d4d2c');
+    px(ctx, 12, 31 + bob + armL, 4, 3, '#e8b994');
+    px(ctx, 13, 33 + bob + armL, 2, 1, '#c48d68');
+    // 右臂
+    px(ctx, 30, 21 + bob + armR, 4, 4, '#b8c2cf');
+    px(ctx, 31, 22 + bob + armR, 2, 2, '#e6edf5');
+    px(ctx, 31, 24 + bob + armR, 4, 4, '#2a4a82');
+    px(ctx, 32, 28 + bob + armR, 4, 3, '#7d4d2c');
+    px(ctx, 32, 31 + bob + armR, 4, 3, '#e8b994');
+    px(ctx, 33, 33 + bob + armR, 2, 1, '#c48d68');
 
-    // 深蓝骑士上衣 + 金扣腰带 + 红色披风领
-    box(ctx, 16, 24 + bob, 16, 13, '#294875', '#181c29');
-    px(ctx, 18, 25 + bob, 7, 10, '#3e69a3');
-    px(ctx, 17, 32 + bob, 14, 2, '#4a2e1e');
-    px(ctx, 23, 32 + bob, 3, 2, '#f5c85b');
-    px(ctx, 16, 24 + bob, 16, 3, '#c92e34');
-    px(ctx, 18, 24 + bob, 8, 1, '#f2615c');
+    // 4. 鲜红披风（梯形下摆微张 + 领口暗红褶皱 + 金色下摆边 + 中央金色展翅家徽！）
+    for (let row = 0; row < 17; row++) {
+      const halfW = 7 + Math.floor(row * 0.28);
+      const cx = 24 + (row > 8 ? capeSway : 0);
+      const y = 20 + row + bob;
+      let col = '#a6262a';
+      if (row < 3) col = '#7d1b20'; // 领口褶皱阴影
+      else if (row > 14) col = '#e8b954'; // 金色下摆镶边
+      else if (row === 14) col = '#8c1d22'; // 金边上方暗线
+      px(ctx, cx - halfW, y, halfW * 2, 1, col);
+      // 披风右侧暖红高光面
+      if (row >= 3 && row <= 13) {
+        px(ctx, cx - halfW + 2, y, Math.max(2, halfW - 3), 1, '#c93838');
+      }
+    }
+    // 披风领口暗红围领弧线
+    px(ctx, 17, 19 + bob, 14, 2, '#8c1e24');
+    px(ctx, 19, 21 + bob, 10, 1, '#5e1318');
 
-    // 圆润头部与可爱大眼
-    box(ctx, 15, 11 + bob, 18, 14, '#f7cfa8', '#2e1b14');
-    px(ctx, 17, 22 + bob, 14, 2, '#dba079');
-    px(ctx, 19, 17 + bob, 3, 4, '#241820');
-    px(ctx, 27, 17 + bob, 3, 4, '#241820');
-    px(ctx, 19, 17 + bob, 1, 2, '#ffffff');
-    px(ctx, 27, 17 + bob, 1, 2, '#ffffff');
-    px(ctx, 18, 21 + bob, 2, 1, '#eb998f');
-    px(ctx, 29, 21 + bob, 2, 1, '#eb998f');
+    // 披风正中央金色展翅十字家徽（精准还原截图标志性图案！）
+    const ex = 24 + capeSway, ey = 25 + bob;
+    px(ctx, ex - 1, ey, 2, 7, '#f7d974');     // 中轴剑身
+    px(ctx, ex - 1, ey, 2, 2, '#fff5bd');     // 顶部高光
+    px(ctx, ex - 4, ey + 1, 3, 2, '#e8b648'); // 左翼展开
+    px(ctx, ex + 1, ey + 1, 3, 2, '#e8b648'); // 右翼展开
+    px(ctx, ex - 3, ey + 3, 2, 2, '#f7d974'); // 左下翼羽
+    px(ctx, ex + 1, ey + 3, 2, 2, '#f7d974'); // 右下翼羽
+    px(ctx, ex, ey + 7, 1, 2, '#d9a136');     // 底部尖尾
 
-    // 蓬松棕色刺猬短发（多簇锯齿 + 暖棕高光）
-    box(ctx, 13, 6 + bob, 22, 9, '#6e3d24', '#2e1810');
-    px(ctx, 16, 4 + bob, 5, 4, '#8f5434');
-    px(ctx, 22, 3 + bob, 6, 5, '#8f5434');
-    px(ctx, 29, 5 + bob, 5, 4, '#6e3d24');
-    px(ctx, 11, 10 + bob, 4, 6, '#572f1c');
-    px(ctx, 33, 10 + bob, 4, 6, '#572f1c');
-    px(ctx, 16, 12 + bob, 16, 3, '#6e3d24');
-    px(ctx, 18, 7 + bob, 10, 2, '#b57348');
+    // 5. 后脑勺多簇锯齿棕刺头（露出左右小耳朵 + 3 阶暖棕层次）
+    // 左右小耳朵
+    px(ctx, 15, 15 + bob, 2, 3, '#e6b794');
+    px(ctx, 31, 15 + bob, 2, 3, '#e6b794');
+    // 后颈蓝衣领
+    px(ctx, 19, 18 + bob, 10, 2, '#2a4a82');
+    // 头发主体（深棕底 + 中棕主体 + 顶部暖棕高光簇）
+    px(ctx, 15, 9 + bob, 18, 9, '#4f2918');
+    px(ctx, 16, 7 + bob, 16, 10, '#6e3b22');
+    px(ctx, 17, 6 + bob, 14, 7, '#874c2c');
+    // 锯齿刺猬发尖（顶部与两侧放射状发簇）
+    px(ctx, 18, 4 + bob, 3, 3, '#874c2c');
+    px(ctx, 22, 3 + bob, 4, 4, '#a66238');
+    px(ctx, 27, 4 + bob, 3, 3, '#874c2c');
+    px(ctx, 14, 8 + bob, 3, 3, '#5e311c');
+    px(ctx, 31, 8 + bob, 3, 3, '#5e311c');
+    px(ctx, 13, 12 + bob, 3, 3, '#4f2918');
+    px(ctx, 32, 12 + bob, 3, 3, '#4f2918');
+    // 发丝内部暖光层次
+    px(ctx, 19, 7 + bob, 4, 2, '#b87246');
+    px(ctx, 25, 8 + bob, 4, 2, '#b87246');
+    px(ctx, 21, 11 + bob, 5, 2, '#592e1a');
+
+    // 自动 4 邻域 1px 连续黑棕外轮廓描边
+    applyPixelOutline(ctx, 48, 48, [26, 16, 12, 255]);
+
+    // 脚底左偏柔和椭圆投影（不参与描边，保持自然地面接触感）
+    ctx.globalCompositeOperation = 'destination-over';
+    px(ctx, 12, 41, 20, 4, 'rgba(22, 18, 28, 0.42)');
+    px(ctx, 14, 40, 16, 2, 'rgba(22, 18, 28, 0.28)');
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  // ====== 1B. Arlen 正面（朝向镜头，同样采用自动 1px 连续描边） ======
+  function drawArlenFront(ctx, anim, f) {
+    const isWalk = anim === 'walk';
+    const bob = isWalk ? [0, -1, 0, 0, -1, 0][f % 6] : [0, 0, 1, 0][f % 4];
+    const stepL = isWalk ? [0, -2, -2, 0, 1, 1][f % 6] : 0;
+    const stepR = isWalk ? [0, 1, 1, 0, -2, -2][f % 6] : 0;
+
+    // 剑柄露出右肩
+    for (let k = 0; k < 4; k++) px(ctx, 30 + k, 17 - k + bob, 2, 2, k === 3 ? '#f5cf58' : '#2a4d8f');
+    // 红色披风两侧露边
+    px(ctx, 14, 22 + bob, 20, 13, '#a6262a');
+    px(ctx, 14, 34 + bob, 20, 2, '#e8b954');
+
+    // 裤腿与棕靴
+    px(ctx, 18, 35 + stepL, 5, 4, '#243a63');
+    px(ctx, 17, 38 + stepL, 6, 4, '#4f301e');
+    px(ctx, 18, 39 + stepL, 4, 2, '#73482f');
+    px(ctx, 25, 35 + stepR, 5, 4, '#243a63');
+    px(ctx, 25, 38 + stepR, 6, 4, '#4f301e');
+    px(ctx, 26, 39 + stepR, 4, 2, '#73482f');
+
+    // 深蓝骑士衣 + 金扣腰带 + 红披风领
+    px(ctx, 17, 21 + bob, 14, 14, '#2a4a82');
+    px(ctx, 18, 22 + bob, 7, 11, '#3d69b0');
+    px(ctx, 17, 31 + bob, 14, 2, '#4f301e');
+    px(ctx, 23, 31 + bob, 2, 2, '#f5cf58');
+    px(ctx, 16, 20 + bob, 16, 3, '#c93438');
+    px(ctx, 18, 20 + bob, 8, 1, '#f0605b');
+    // 手臂
+    px(ctx, 13, 22 + bob, 4, 9, '#2a4a82'); px(ctx, 13, 30 + bob, 4, 3, '#e8b994');
+    px(ctx, 31, 22 + bob, 4, 9, '#2a4a82'); px(ctx, 31, 30 + bob, 4, 3, '#e8b994');
+
+    // 面部与坚定双眸
+    px(ctx, 16, 10 + bob, 16, 11, '#f7cfa8');
+    px(ctx, 16, 19 + bob, 16, 2, '#dba079');
+    px(ctx, 19, 14 + bob, 3, 4, '#211820'); px(ctx, 26, 14 + bob, 3, 4, '#211820');
+    px(ctx, 19, 14 + bob, 1, 2, '#ffffff'); px(ctx, 26, 14 + bob, 1, 2, '#ffffff');
+    // 蓬松刺猬刘海
+    px(ctx, 15, 7 + bob, 18, 6, '#6e3b22');
+    px(ctx, 18, 4 + bob, 3, 3, '#874c2c');
+    px(ctx, 22, 3 + bob, 4, 4, '#a66238');
+    px(ctx, 27, 4 + bob, 3, 3, '#874c2c');
+    px(ctx, 14, 9 + bob, 3, 5, '#5e311c');
+    px(ctx, 31, 9 + bob, 3, 5, '#5e311c');
+    px(ctx, 19, 7 + bob, 8, 2, '#b87246');
+
+    applyPixelOutline(ctx, 48, 48, [26, 16, 12, 255]);
+    ctx.globalCompositeOperation = 'destination-over';
+    px(ctx, 14, 41, 20, 4, 'rgba(22, 18, 28, 0.42)');
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  // ====== 1C. Arlen 侧面（默认朝右，朝左自动水平镜像） ======
+  function drawArlenSide(ctx, anim, f) {
+    const isWalk = anim === 'walk';
+    const bob = isWalk ? [0, -1, 0, 0, -1, 0][f % 6] : [0, 0, 1, 0][f % 4];
+    const l1 = isWalk ? [0, -3, -4, 0, 3, 4][f % 6] : 0;
+    const l2 = isWalk ? [0, 3, 4, 0, -3, -4][f % 6] : 0;
+    const sway = isWalk ? [-2, -4, -3, -2, -4, -3][f % 6] : [0, -1, -2, -1][f % 4];
+
+    // 背后斜剑柄与飘扬红披风
+    px(ctx, 14, 15 + bob, 3, 3, '#2a4d8f'); px(ctx, 12, 13 + bob, 3, 2, '#f5cf58');
+    for (let row = 0; row < 15; row++) {
+      const y = 21 + row + bob;
+      const xShift = Math.round((row / 14) * sway);
+      px(ctx, 12 + xShift, y, 10, 1, row > 12 ? '#e8b954' : '#b8282e');
+    }
+
+    // 迈步双腿
+    px(ctx, 21 + Math.round(l1 * 0.6), 34, 5, 5, '#243a63');
+    px(ctx, 20 + Math.round(l1 * 0.6), 38, 6, 4, '#4f301e');
+    px(ctx, 22 + Math.round(l2 * 0.6), 34, 5, 5, '#243a63');
+    px(ctx, 22 + Math.round(l2 * 0.6), 38, 6, 4, '#5e3924');
+
+    // 躯干与护肩摆臂
+    px(ctx, 18, 21 + bob, 11, 14, '#2a4a82');
+    px(ctx, 18, 31 + bob, 11, 2, '#4f301e');
+    px(ctx, 26, 31 + bob, 2, 2, '#f5cf58');
+    px(ctx, 17, 20 + bob, 12, 3, '#c93438');
+    px(ctx, 20 + Math.round(l2 * 0.4), 22 + bob, 5, 4, '#b8c2cf');
+    px(ctx, 21 + Math.round(l2 * 0.4), 25 + bob, 4, 5, '#2a4a82');
+    px(ctx, 21 + Math.round(l2 * 0.4), 30 + bob, 4, 3, '#e8b994');
+
+    // 侧脸与棕刺头
+    px(ctx, 18, 10 + bob, 13, 11, '#f7cfa8');
+    px(ctx, 27, 14 + bob, 2, 4, '#211820'); px(ctx, 27, 14 + bob, 1, 2, '#ffffff');
+    px(ctx, 15, 7 + bob, 16, 6, '#6e3b22');
+    px(ctx, 14, 9 + bob, 6, 8, '#5e311c');
+    px(ctx, 19, 4 + bob, 4, 4, '#a66238');
+    px(ctx, 25, 5 + bob, 4, 3, '#874c2c');
+
+    applyPixelOutline(ctx, 48, 48, [26, 16, 12, 255]);
+    ctx.globalCompositeOperation = 'destination-over';
+    px(ctx, 14, 41, 20, 4, 'rgba(22, 18, 28, 0.42)');
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function drawArlen(ctx, anim, f, dirKey) {
+    if (dirKey === 'up') drawArlenBack(ctx, anim, f);
+    else if (dirKey === 'left' || dirKey === 'right') drawArlenSide(ctx, anim, f);
+    else drawArlenFront(ctx, anim, f);
   }
 
   // ====== 2. Elda（白头巾、暖棕发、白衬衫+棕紧身马甲+白围裙长裙） ======
@@ -284,8 +467,10 @@
     ctx.clearRect(0, 0, w, h);
     ctx.save();
     if (w !== 48 || h !== 48) ctx.scale(w / 48, h / 48);
-    if (facing < 0) { ctx.translate(48, 0); ctx.scale(-1, 1); }
+    const isLeft = (facing === -1 || facing === 'left');
+    if (isLeft) { ctx.translate(48, 0); ctx.scale(-1, 1); }
 
+    const dirKey = typeof facing === 'string' ? facing : (facing < 0 ? 'left' : 'right');
     if (['cat', 'chicken', 'chick', 'boar', 'shroom', 'bee', 'fox'].includes(roleKey)) {
       drawCritter(ctx, roleKey, frameIdx);
     } else if (roleKey === 'elda' || roleKey === 'guide') {
@@ -301,7 +486,7 @@
     } else if (roleKey === 'travelerBack') {
       drawTravelerBack(ctx, anim, frameIdx);
     } else {
-      drawArlen(ctx, anim, frameIdx);
+      drawArlen(ctx, anim, frameIdx, dirKey);
     }
     ctx.restore();
   }
@@ -368,10 +553,12 @@
   }
 
   function buildCharacterAtlas(roleKey) {
-    const atlas = { idle: { 1: [], '-1': [] }, walk: { 1: [], '-1': [] }, jump: { 1: [], '-1': [] } };
+    const dirs = ['down', 'up', 'left', 'right'];
+    const atlas = { idle: {}, walk: {}, jump: {} };
     for (const anim of ['idle', 'walk', 'jump']) {
       const count = anim === 'walk' ? 6 : (anim === 'jump' ? 2 : 4);
-      for (const dir of [1, -1]) {
+      for (const dir of dirs) {
+        atlas[anim][dir] = [];
         for (let i = 0; i < count; i++) {
           const c = document.createElement('canvas');
           c.width = 48; c.height = 48;
@@ -379,6 +566,9 @@
           atlas[anim][dir].push(c);
         }
       }
+      // 兼容旧数字朝向 (1 / -1)
+      atlas[anim][1] = atlas[anim].right;
+      atlas[anim][-1] = atlas[anim].left;
     }
     return atlas;
   }
@@ -388,7 +578,7 @@
     const displayCanvas = document.createElement('canvas');
     displayCanvas.width = 48; displayCanvas.height = 48;
     const dctx = displayCanvas.getContext('2d');
-    dctx.drawImage(atlas.idle[1][0], 0, 0);
+    dctx.drawImage(atlas.idle.down[0], 0, 0);
 
     const tex = new THREE.CanvasTexture(displayCanvas);
     tex.magFilter = THREE.NearestFilter;
@@ -404,9 +594,9 @@
       sprite,
       roleKey,
       setFrame(anim, frameIdx, facing) {
-        const dir = facing < 0 ? -1 : 1;
+        const dir = typeof facing === 'string' ? facing : (facing < 0 ? 'left' : 'right');
         const set = atlas[anim] || atlas.idle;
-        const frames = set[dir];
+        const frames = set[dir] || set.down;
         const idx = Math.abs(Math.floor(frameIdx)) % frames.length;
         const key = `${anim}_${dir}_${idx}`;
         if (key === lastKey) return;
@@ -418,10 +608,35 @@
     };
   }
 
+  /**
+   * 通用标准 PNG 精灵表加载器（支持 Aseprite / PixelLab / Blender 导出的 4 行方向 × N 列帧图）
+   * 行序约定：0=下(down), 1=左(left), 2=右(right), 3=上(up)
+   */
+  function createSpriteSheetActor(THREE, imageUrl, cols = 6, rows = 4, scale = 1.95) {
+    const tex = new THREE.TextureLoader().load(imageUrl);
+    tex.magFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.NearestFilter;
+    tex.generateMipmaps = false;
+    tex.repeat.set(1 / cols, 1 / rows);
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, alphaTest: 0.05 }));
+    sprite.scale.set(scale, scale, 1);
+    const rowMap = { down: 0, left: 1, right: 2, up: 3 };
+    return {
+      sprite,
+      setFrame(anim, frameIdx, facing) {
+        const dir = typeof facing === 'string' ? facing : (facing < 0 ? 'left' : 'right');
+        const row = rowMap[dir] ?? 0;
+        const col = anim === 'idle' ? (Math.floor(frameIdx) % 2) : (Math.floor(frameIdx) % cols);
+        tex.offset.set(col / cols, 1 - (row + 1) / rows);
+      }
+    };
+  }
+
   global.PixelCharacters = {
     drawCharacterFrame,
     drawPortrait,
     buildCharacterAtlas,
-    createThreePixelActor
+    createThreePixelActor,
+    createSpriteSheetActor
   };
 })(window);

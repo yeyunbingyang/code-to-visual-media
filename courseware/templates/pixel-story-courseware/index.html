@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>分层像素故事课件混合模板（RPG / 横版闯关 / 开放世界）</title>
+<title>像素风真 3D 故事课件（炉草镇 / 森林峡谷 / 水晶尖塔）</title>
 <link rel="stylesheet" href="app/style.css">
 </head>
 <body class="mode-rpg">
 <div id="app">
-  <!-- Three.js 100% 真 3D 像素风立体故事舞台（全部 3 套骨架共用真 3D 渲染管线） -->
+  <!-- Three.js 100% 真 3D 像素风立体故事舞台（960x540 高精像素渲染） -->
   <canvas id="stage-3d" class="stage-canvas" aria-label="像素风三维立体故事课件画布"></canvas>
 
-  <!-- 顶栏故事骨架与三维视角/定格切换条 -->
-  <nav class="mode-switcher" aria-label="故事课件骨架与视角切换">
-    <button class="sw-tab active" data-mode="rpg">1. 村庄 RPG</button>
-    <button class="sw-tab" data-mode="platform">2. 峡谷闯关</button>
-    <button class="sw-tab" data-mode="openworld">3. 史诗导览</button>
+  <!-- 顶栏故事篇章与三维视角/定格切换条 -->
+  <nav class="mode-switcher" aria-label="故事课件篇章与视角切换">
+    <button class="sw-tab active" data-mode="rpg">1. 炉草镇故事</button>
+    <button class="sw-tab" data-mode="platform">2. 森林峡谷</button>
+    <button class="sw-tab" data-mode="openworld">3. 水晶尖塔</button>
     <span class="sw-sep" aria-hidden="true"></span>
     <button class="sw-tab active" data-view="bird" title="快捷键 3">鸟瞰·3</button>
     <button class="sw-tab" data-view="ground" title="快捷键 2">地面·2</button>
@@ -25,19 +25,19 @@
     <button class="sw-tab" id="btn-reduced" title="开启或关闭减少动态效果">减少动效</button>
   </nav>
 
-  <!-- ================= HUD 1：俯视村庄 RPG ================= -->
+  <!-- ================= HUD 1：第一幕 · 炉草镇故事 ================= -->
   <div id="hud-rpg" class="hud-layer">
     <div class="rpg-status px-box">
       <div class="rpg-avatar"><canvas id="rpg-hero-avatar" width="48" height="48"></canvas></div>
       <div class="rpg-bars">
-        <div class="rpg-name"><span>Lv 12 Arlen</span><span style="color:#9ad7ff;font-size:12px;">见习学者</span></div>
-        <div class="bar-row"><span class="lbl">HP</span><div class="bar-track"><div class="bar-fill hp" id="rpg-hp-fill" style="width:100%"></div><span class="bar-val" id="rpg-hp-val">248 / 248</span></div></div>
-        <div class="bar-row"><span class="lbl">MP</span><div class="bar-track"><div class="bar-fill mp" id="rpg-mp-fill" style="width:90%"></div><span class="bar-val" id="rpg-mp-val">102 / 112</span></div></div>
+        <div class="rpg-name"><span>Arlen · 见习学者</span></div>
+        <div class="story-sub">第一幕 · 炉草镇遗物之谜</div>
+        <div class="story-badge" id="rpg-clue-badge">故事线索：0 / 3</div>
       </div>
     </div>
 
     <div class="rpg-minimap-wrap px-box">
-      <div class="rpg-loc-head">炉草镇 · Hearthmeadow</div>
+      <div class="rpg-loc-head">炉草镇 · 空间导览图</div>
       <svg class="rpg-minimap-svg" viewBox="0 0 100 70" id="rpg-minimap">
         <path d="M0,55 Q42,46 64,28 T100,12" stroke="#c8b07a" stroke-width="7" fill="none"/>
         <path d="M56,70 Q64,52 96,42" stroke="#3aa4d8" stroke-width="8" fill="none"/>
@@ -48,13 +48,13 @@
         <circle cx="58" cy="32" r="2.8" fill="#5ce8ff"/>
         <polygon id="rpg-map-player" points="50,42 54,50 46,50" fill="#5cf5ff" stroke="#0d1a24" stroke-width="1"/>
       </svg>
-      <div class="rpg-time">☀ Day 3 · 10:24 · WASD 漫游</div>
+      <div class="rpg-time">☀ 晨光 · WASD 四向漫游</div>
     </div>
 
     <div class="rpg-quest px-box">
-      <div class="quest-title">✦ 森林遗物调查</div>
-      <div class="quest-desc" id="rpg-quest-desc">与酒馆掌柜 Elda、铁匠和路标交互，集齐 3 条线索后前往幽语林遗迹。</div>
-      <div class="quest-progress" id="rpg-quest-prog">已收集线索：0 / 3（点选角色或按 E 对话）</div>
+      <div class="quest-title">✦ 当前故事章节</div>
+      <div class="quest-desc" id="rpg-quest-desc">与酒馆掌柜 Elda、水车铁匠和古道路标交流，梳理炉草镇水力与锻造线索。</div>
+      <div class="quest-progress" id="rpg-quest-prog">已探索线索：0 / 3（点击人物或按 E 切换）</div>
     </div>
 
     <div class="rpg-dialog px-box">
@@ -66,28 +66,27 @@
       </div>
     </div>
 
-    <div class="rpg-hotbar px-box" aria-label="快捷教学与道具栏">
-      <button class="slot-btn" data-rpg-npc="elda" title="前往酒馆 Elda">🏡<span class="slot-key">1</span></button>
-      <button class="slot-btn" data-rpg-npc="smith" title="前往水车铁匠">⚒<span class="slot-key">2</span></button>
-      <button class="slot-btn" data-rpg-npc="signpost" title="前往幽语林路标">🧭<span class="slot-key">3</span></button>
-      <button class="slot-btn" id="btn-rpg-bird" title="切换鸟瞰/常规 3D 视角">👁<span class="slot-key">4</span></button>
-      <button class="slot-btn" id="btn-rpg-heal" title="使用学习笔记恢复 MP">🧪<span class="slot-key">5</span></button>
+    <div class="rpg-hotbar px-box" aria-label="故事人物与镜头快捷跳转">
+      <button class="px-btn" data-rpg-npc="elda">1. 酒馆 Elda</button>
+      <button class="px-btn" data-rpg-npc="smith">2. 铁匠 Garrick</button>
+      <button class="px-btn" data-rpg-npc="signpost">3. 古道路标</button>
+      <button class="px-btn" id="btn-rpg-bird">切换视角</button>
     </div>
   </div>
 
-  <!-- ================= HUD 2：横版森林峡谷闯关 ================= -->
+  <!-- ================= HUD 2：第二幕 · 森林峡谷故事 ================= -->
   <div id="hud-platform" class="hud-layer">
     <div class="plat-topbar">
       <div class="plat-group">
-        <span class="plat-hearts" id="plat-hearts">♥ ♥ ♥</span>
-        <span class="plat-coin">● × <span id="plat-coins">048</span></span>
-        <span class="plat-gem">◆ × <span id="plat-gems">02</span></span>
+        <span class="plat-stage-lbl">第二幕 · 森林峡谷的机关</span>
       </div>
       <div class="plat-progress-wrap">
-        <div class="plat-stage-lbl">Lv 1-3 · 森林峡谷 Forest Canyon</div>
-        <div class="plat-track"><div class="plat-track-fill" id="plat-prog-fill" style="width:28%"></div></div>
+        <div class="plat-track"><div class="plat-track-fill" id="plat-prog-fill" style="width:20%"></div></div>
       </div>
-      <div class="plat-score">SCORE <span id="plat-score">0007250</span></div>
+      <div class="plat-group">
+        <span class="plat-coin">✦ 收集记忆碎片：<span id="plat-coins">0</span> / 6</span>
+        <span class="plat-gem" id="plat-crystal-state">◆ 峡谷水晶：未点亮</span>
+      </div>
     </div>
 
     <div class="plat-toast px-box">
@@ -96,17 +95,15 @@
     </div>
 
     <div class="plat-controls-tip px-box">
-      <strong>A / D</strong> 奔跑 · <strong>W / Space</strong> 跳跃（支持二段跳）· <strong>R</strong> 重置关卡
+      <strong>A / D</strong> 移动 · <strong>W / Space</strong> 跳跃 · <strong>R</strong> 回到起点
     </div>
   </div>
 
-  <!-- ================= HUD 3：第三人称史诗开放世界 ================= -->
+  <!-- ================= HUD 3：第三幕 · 水晶尖塔史诗导览 ================= -->
   <div id="hud-openworld" class="hud-layer">
     <div class="ow-status px-box">
-      <div class="ow-hearts">♥ ♥ ♥ ♥ ♥ ♡</div>
-      <div class="ow-stamina"><div class="ow-stamina-fill"></div></div>
-      <div class="quest-title">✦ 水晶尖塔 The Crystal Spire</div>
-      <div class="quest-desc">左右拖拽环视大世界，按顶部罗盘与地标按钮探索三大历史地理章节。</div>
+      <div class="quest-title">✦ 第三幕 · 水晶尖塔之路</div>
+      <div class="quest-desc">拖动环视大世界，按顶部罗盘与地标按钮探索北方雪峰尖塔、河谷拱门与海岸城邦三大章节。</div>
     </div>
 
     <div class="ow-compass" aria-label="实时方位罗盘">
@@ -115,7 +112,7 @@
       <span id="ow-c-right">E</span>
     </div>
 
-    <div class="ow-radar-wrap" aria-label="开放世界圆形小地图">
+    <div class="ow-radar-wrap" aria-label="大世界地理缩略图">
       <svg viewBox="0 0 100 100">
         <path d="M52,0 Q44,36 58,64 T42,100" stroke="#3aa4d8" stroke-width="10" fill="none" opacity="0.8"/>
         <circle cx="44" cy="28" r="4.5" fill="#5cf2ff" stroke="#fff" stroke-width="1"/>
@@ -132,9 +129,9 @@
     </div>
 
     <div class="ow-keys px-box">
-      <div class="ow-key-row"><span class="kbd">E</span><span>聚焦下一地标</span></div>
+      <div class="ow-key-row"><span class="kbd">E</span><span>聚焦下一章节地标</span></div>
       <div class="ow-key-row"><span class="kbd">3/2/1</span><span>鸟瞰 / 地面 / 平视</span></div>
-      <div class="ow-key-row"><span class="kbd">拖拽</span><span>3D 环视与视差</span></div>
+      <div class="ow-key-row"><span class="kbd">拖拽</span><span>360° 自由环视</span></div>
     </div>
   </div>
 </div>

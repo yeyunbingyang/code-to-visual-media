@@ -24,7 +24,7 @@ window.PIXEL_STORY_CONFIG = {
             question: '【线索核查】村里水车依靠什么将溪流转化为机械能？',
             options: ['水流重力势能与动能驱动叶轮', '纯粹靠炉火热空气推动'],
             answer: 0,
-            feedback: '回答正确！已记录线索「水力传动原理」，MP 恢复 +10。'
+            feedback: '回答正确！已记录线索「水力传动原理」。'
           }
         },
         {

@@ -5,8 +5,8 @@
   const PC = window.PixelCharacters;
 
   const canvas3d = document.getElementById('stage-3d');
-  const INTERNAL_W = 720;
-  const INTERNAL_H = 405;
+  const INTERNAL_W = 960;
+  const INTERNAL_H = 540;
 
   // 统一真 3D 像素化渲染器（640x360 整数倍像素缩放 + 真实三维阴影）
   const renderer = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: false, alpha: false, preserveDrawingBuffer: true });
@@ -160,10 +160,10 @@
     reducedMotion: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     simTime: 0,
     keys: { left: false, right: false, up: false, down: false },
-    rpg: { heroX: -0.6, heroZ: 0.6, facing: 1, activeNpcId: 'elda', solved: new Set(), mp: 102 },
+    rpg: { heroX: 0.25, heroZ: 0.75, facing: 'up', activeNpcId: 'elda', solved: new Set(), mp: 102 },
     plat: {
       px: -5.8, py: 0.0, vx: 0, vy: 0, facing: 1, jumpsLeft: 2, onGround: true,
-      coins: 48, gems: 2, score: 7250, cartX: 0, crystalGot: false, activeNode: 0
+      coins: 0, crystalGot: false, cartX: 0, activeNode: 0
     },
     ow: { landmarkIdx: 0 }
   };
@@ -213,7 +213,7 @@
     s.add(new THREE.HemisphereLight(0xfff4d6, 0x2f472d, 0.88));
     const sun = new THREE.DirectionalLight(0xffebc2, 1.25);
     sun.position.set(-9, 18, 12); sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.camera.left = -18; sun.shadow.camera.right = 18;
     sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -18;
     s.add(sun);
@@ -530,13 +530,13 @@
         });
         bubbles.forEach((b, i) => { b.position.y = b.userData.baseY + Math.sin(steppedT * 4.0 + i) * 0.12; });
 
-        // WASD 真 3D 村道与弧形石桥漫游（走上石桥自动随弧拱抬升！）
+        // WASD 真 3D 村道与弧形石桥四方向漫游（自动切换 背/正/左/右 4 方向！）
         let moving = false;
         const spd = 3.6 * dt;
-        if (state.keys.left)  { state.rpg.heroX = Math.max(-7.5, state.rpg.heroX - spd); state.rpg.facing = -1; moving = true; }
-        if (state.keys.right) { state.rpg.heroX = Math.min(7.8,  state.rpg.heroX + spd); state.rpg.facing = 1;  moving = true; }
-        if (state.keys.up)    { state.rpg.heroZ = Math.max(-5.2, state.rpg.heroZ - spd); moving = true; }
-        if (state.keys.down)  { state.rpg.heroZ = Math.min(5.2,  state.rpg.heroZ + spd); moving = true; }
+        if (state.keys.left)  { state.rpg.heroX = Math.max(-7.5, state.rpg.heroX - spd); state.rpg.facing = 'left';  moving = true; }
+        if (state.keys.right) { state.rpg.heroX = Math.min(7.8,  state.rpg.heroX + spd); state.rpg.facing = 'right'; moving = true; }
+        if (state.keys.up)    { state.rpg.heroZ = Math.max(-5.2, state.rpg.heroZ - spd); state.rpg.facing = 'up';    moving = true; }
+        if (state.keys.down)  { state.rpg.heroZ = Math.min(5.2,  state.rpg.heroZ + spd); state.rpg.facing = 'down';  moving = true; }
 
         let hy = 0.08;
         if (state.rpg.heroX > 0.1 && state.rpg.heroX < 4.5 && Math.abs(state.rpg.heroZ - 3.3) < 1.5) {
@@ -744,17 +744,16 @@
           cm.position.y = cm.userData.baseY + Math.sin(steppedT * 4 + i) * 0.12;
           if (Math.hypot(p.px - cm.position.x, (p.py + 0.9) - cm.position.y) < 0.95) {
             cm.userData.got = true; cm.visible = false;
-            p.coins += 1; p.score += 150;
-            document.getElementById('plat-coins').textContent = String(p.coins).padStart(3, '0');
-            document.getElementById('plat-score').textContent = String(p.score).padStart(7, '0');
+            p.coins += 1;
+            const cEl = document.getElementById('plat-coins');
+            if (cEl) cEl.textContent = String(p.coins);
             beep(840, 0.06);
           }
         });
         if (!p.crystalGot && Math.hypot(p.px - 7.4, p.py - 0.6) < 1.3) {
           p.crystalGot = true; crystal.scale.setScalar(1.35);
-          p.gems += 1; p.score += 1000;
-          document.getElementById('plat-gems').textContent = String(p.gems).padStart(2, '0');
-          document.getElementById('plat-score').textContent = String(p.score).padStart(7, '0');
+          const gEl = document.getElementById('plat-crystal-state');
+          if (gEl) gEl.textContent = '◆ 峡谷水晶：已点亮 ✓';
           beep(980, 0.14);
         }
 
@@ -968,7 +967,7 @@
       const [nx, , nz] = activeRig.npcCoords[hs.id];
       state.rpg.heroX = nx + (nx < 0 ? 1.8 : -1.8);
       state.rpg.heroZ = nz + 0.6;
-      state.rpg.facing = nx < state.rpg.heroX ? -1 : 1;
+      state.rpg.facing = nx < state.rpg.heroX ? 'left' : 'right';
     }
 
     const roleMap = { elda: 'elda', smith: 'garrick', signpost: 'arlen' };
@@ -986,10 +985,11 @@
         btn.addEventListener('click', () => {
           if (Number(btn.dataset.ans) === hs.quiz.answer) {
             state.rpg.solved.add(hs.id);
-            state.rpg.mp = Math.min(112, state.rpg.mp + 10);
-            document.getElementById('rpg-mp-val').textContent = `${state.rpg.mp} / 112`;
-            document.getElementById('rpg-mp-fill').style.width = `${Math.round((state.rpg.mp / 112) * 100)}%`;
-            document.getElementById('rpg-quest-prog').textContent = `已收集线索：${state.rpg.solved.size} / 3${state.rpg.solved.size === 3 ? ' · 任务达成！' : ''}`;
+            const progTxt = `已探索线索：${state.rpg.solved.size} / 3${state.rpg.solved.size === 3 ? ' · 本幕线索已齐备！' : ''}`;
+            const pEl = document.getElementById('rpg-quest-prog');
+            if (pEl) pEl.textContent = progTxt;
+            const bEl = document.getElementById('rpg-clue-badge');
+            if (bEl) bEl.textContent = `故事线索：${state.rpg.solved.size} / 3`;
             qRow.innerHTML = `<span style="color:#7ef2a6;font-size:12.5px;font-weight:700;">✓ ${hs.quiz.feedback}</span>`;
             beep(780, 0.09);
           } else {
@@ -1029,7 +1029,7 @@
 
     setViewPreset(modeId === 'platform' ? 'ground' : state.viewKey, true);
     if (modeId === 'rpg') {
-      state.rpg.heroX = 0.25; state.rpg.heroZ = 0.75; state.rpg.facing = 1;
+      state.rpg.heroX = 0.25; state.rpg.heroZ = 0.75; state.rpg.facing = 'up';
       selectRpgNpc(state.rpg.activeNpcId, false);
     }
     if (modeId === 'openworld') {
@@ -1049,12 +1049,6 @@
 
   document.getElementById('btn-rpg-bird').addEventListener('click', () => {
     setViewPreset(state.viewKey === 'bird' ? 'ground' : 'bird');
-  });
-  document.getElementById('btn-rpg-heal').addEventListener('click', () => {
-    state.rpg.mp = 112;
-    document.getElementById('rpg-mp-val').textContent = '112 / 112';
-    document.getElementById('rpg-mp-fill').style.width = '100%';
-    beep(880, 0.08);
   });
 
   const btnStop = document.getElementById('btn-stopmotion');

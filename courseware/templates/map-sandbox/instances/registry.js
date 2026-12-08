@@ -7,8 +7,8 @@
       id: 'liberation-war',
       mode: '3d-terrain',
       seal: '战',
-      title: '解放战争 · 1945—1948',
-      subtitle: '完整中国 3D 拼图沙盘 · 16 节点推演 · SRTM DEM + 手绘立牌',
+      title: '解放战争 · 1945—1951',
+      subtitle: '完整中国 3D 拼图沙盘 · 8 阶段 36 节点全史推演 · 战斗动画与 10 套微缩战场',
       assetBase: './instances/liberation-war/assets',
       offlineBundle: './instances/liberation-war/assets/offline-bundle.js',
       getData: () => global.LIBERATION_WAR_DATA

@@ -376,6 +376,38 @@ def bake_territory_stages(china_mask_small, out_dir):
         # 7: 1948.02-04 NE Winter Offensive complete — Only Changchun, Shenyang, Jinzhou left as tiny blue islands!
         ("stage_7", [NE_MOST, NORTH_VAST, DABIE_RED, YUXI_RED, ("ellipse", (119.5, 33.4, 22, 16, -12))],
          [], [(125.32, 43.82, 6), (123.43, 41.80, 7), (121.13, 41.11, 6), (116.4, 39.9, 10), (117.0, 36.6, 8), (112.5, 37.9, 7)]),
+
+        # 8: 1948.09 Jinan Liberated — Shandong unified red, NE still 3 isolated blue pockets
+        ("stage_8", [NE_MOST, NORTH_VAST, DABIE_RED, YUXI_RED, ("ellipse", (119.5, 33.4, 24, 18, -12)), ("ellipse", (117.0, 36.6, 20, 16, 0))],
+         [], [(125.32, 43.82, 6), (123.43, 41.80, 7), (121.13, 41.11, 6), (116.4, 39.9, 10), (117.2, 39.1, 8), (112.5, 37.9, 7), (117.18, 34.26, 9)]),
+
+        # 9: 1948.11 Liaoshen Campaign Complete — Entire Northeast solid red!
+        ("stage_9", [NE_ALL, NORTH_VAST, DABIE_RED, YUXI_RED, ("ellipse", (119.5, 33.4, 26, 18, -12))],
+         [], [(116.4, 39.9, 10), (117.2, 39.1, 8), (114.88, 40.82, 8), (112.5, 37.9, 7), (117.18, 34.26, 10)]),
+
+        # 10: 1949.01 Huaihai Campaign Complete — All of North & Central Plains down to the Yangtze River red!
+        ("stage_10", [NE_ALL, NORTH_VAST, ("poly", [(107.0, 34.5), (121.8, 34.5), (122.2, 31.8), (118.6, 32.1), (115.2, 30.2), (112.5, 31.2), (109.5, 33.2)])],
+         [], [(116.4, 39.9, 9), (117.2, 39.1, 7), (112.5, 37.9, 6), (118.8, 32.06, 7), (114.3, 30.6, 7)]),
+
+        # 11: 1949.02 Pingjin Campaign Complete — Peiping & Tianjin peacefully/decisively liberated, North China solid red
+        ("stage_11", [NE_ALL, ("poly", [(106.5, 42.5), (122.5, 42.5), (122.2, 31.9), (118.7, 32.1), (115.0, 30.3), (111.5, 31.5), (108.5, 34.0), (106.5, 38.0)])],
+         [], [(112.5, 37.9, 5), (113.3, 40.1, 5), (118.8, 32.06, 6)]),
+
+        # 12: 1949.05 Yangtze Crossing Complete — Nanjing, Hangzhou, Shanghai, Wuhan liberated!
+        ("stage_12", [NE_ALL, ("poly", [(106.5, 43.0), (123.0, 43.0), (123.0, 28.0), (118.5, 27.6), (115.5, 28.2), (112.8, 29.8), (109.2, 32.5), (106.5, 37.5)])],
+         [], []),
+
+        # 13: 1949.08 Central South (Changsha/Fuzhou) & Lanzhou Liberated — Thrust deep into Northwest & South
+        ("stage_13", [NE_ALL, ("poly", [(101.5, 43.0), (123.0, 43.0), (123.0, 24.5), (118.2, 24.2), (114.5, 25.5), (111.5, 27.2), (108.2, 31.8), (102.2, 34.8), (100.2, 37.8)])],
+         [], []),
+
+        # 14: 1949.09 Suiyuan, Ningxia, Qinghai & Xinjiang Peacefully Liberated — Vast Northwest unified!
+        ("stage_14", [NE_ALL, ("poly", [(73.0, 50.0), (123.0, 50.0), (123.0, 23.8), (117.5, 23.5), (113.8, 24.8), (110.5, 26.8), (106.5, 32.5), (96.0, 34.5), (73.0, 35.5)])],
+         [], []),
+
+        # 15: 1949.10 - 1951.05 Southwest, Hainan & Tibet Peacefully Liberated — Mainland & Hainan solid red, Taiwan/Penghu blue!
+        ("stage_15", [("poly", [(72.5, 54.0), (136.0, 54.0), (136.0, 27.0), (119.5, 26.2), (119.2, 22.0), (112.0, 17.5), (105.0, 17.5), (72.5, 25.0)])],
+         [], [(121.0, 23.7, 26), (119.5, 23.4, 8)]),
     ]
 
     for idx, (name, red_blobs, neutral_blobs, blue_dots) in enumerate(stages_spec):
@@ -395,7 +427,7 @@ def bake_territory_stages(china_mask_small, out_dir):
         b_ch = (blue / total * mask_f * 255.0).astype(np.uint8)
         rgb = np.stack([r_ch, g_ch, b_ch], axis=-1)
         Image.fromarray(rgb, "RGB").save(os.path.join(out_dir, f"territory_{idx}.webp"), quality=90)
-    print("Baked 8 historical territory masks (territory_0..7.webp)")
+    print(f"Baked {len(stages_spec)} historical territory masks (territory_0..{len(stages_spec) - 1}.webp)")
 
 
 def bake_micro_dems(cache_dir, dem_out_dir):

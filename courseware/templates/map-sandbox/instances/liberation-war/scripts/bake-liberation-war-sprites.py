@@ -359,7 +359,147 @@ def main():
     make_yanan_pagoda("landmark_yanan_pagoda.webp")
     make_shijiazhuang_buildings()
 
+    # Additional 1948-1949 battle & founding sprites
+    make_red_tank("unit_red_tank.webp")
+    make_kmt_ship("unit_kmt_ship.webp")
+    make_parade_plane("unit_plane_parade.webp")
+    make_tiananmen("landmark_tiananmen.webp")
+    make_prc_flag("flag_prc.webp")
+
     print(f"Baked {len(os.listdir(SPRITE_DIR))} 2.5D vintage sticker sprites -> {SPRITE_DIR}")
+
+
+def make_red_tank(filename):
+    """Hero Tank No. 102 ('Gongchen' / 功臣号) vintage sticker sprite."""
+    img = Image.new("RGBA", (640, 480), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    olive = (108, 122, 74, 255)
+    olive_dark = (74, 86, 52, 255)
+    track = (58, 52, 46, 255)
+    wheel = (138, 130, 108, 255)
+    # Treads
+    d.rounded_rectangle((110, 290, 520, 390), radius=42, fill=track, outline=INK, width=8)
+    for wx in range(155, 485, 62):
+        d.ellipse((wx - 24, 316, wx + 24, 364), fill=wheel, outline=INK, width=5)
+        d.ellipse((wx - 8, 332, wx + 8, 348), fill=track)
+    # Armored hull
+    d.polygon([(125, 296), (170, 232), (465, 232), (515, 296)], fill=olive, outline=INK, width=8)
+    d.line((150, 266, 485, 266), fill=olive_dark, width=6)
+    # Turret
+    d.rounded_rectangle((225, 162, 395, 236), radius=24, fill=olive, outline=INK, width=8)
+    d.rounded_rectangle((265, 142, 330, 166), radius=8, fill=olive_dark, outline=INK, width=6)
+    # Main gun barrel pointing right
+    d.polygon([(390, 186), (558, 178), (558, 198), (390, 206)], fill=olive_dark, outline=INK, width=6)
+    # Red star & 102 emblem
+    d.ellipse((288, 180, 326, 218), fill=(192, 42, 34, 255), outline=INK, width=4)
+    # Red battle pennant
+    d.line((252, 146, 252, 96), fill=INK, width=5)
+    d.polygon([(252, 98), (320, 114), (252, 130)], fill=(196, 38, 30, 255), outline=INK, width=4)
+    final = add_sticker_border(img, RED_RIM, white_px=12, rim_px=6).resize((384, 288), Image.Resampling.LANCZOS)
+    final.save(os.path.join(SPRITE_DIR, filename), quality=92)
+
+
+def make_kmt_ship(filename):
+    """Cruiser Chongqing / Nationalist naval vessel sticker sprite."""
+    img = Image.new("RGBA", (640, 460), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    hull = (120, 134, 148, 255)
+    hull_dark = (82, 94, 108, 255)
+    deck = (156, 166, 176, 255)
+    # Water ripple
+    d.ellipse((78, 330, 562, 386), fill=(74, 118, 146, 160))
+    # Warship hull
+    d.polygon([(95, 286), (545, 286), (512, 354), (126, 354)], fill=hull, outline=INK, width=8)
+    d.line((112, 322, 528, 322), fill=hull_dark, width=7)
+    # Superstructure & bridge
+    d.rectangle((210, 218, 420, 286), fill=deck, outline=INK, width=7)
+    d.rectangle((260, 162, 350, 218), fill=hull, outline=INK, width=7)
+    # Twin funnels & mast
+    d.rectangle((365, 172, 396, 220), fill=hull_dark, outline=INK, width=6)
+    d.line((296, 162, 296, 102), fill=INK, width=6)
+    d.line((268, 128, 324, 128), fill=INK, width=5)
+    # Forward turret
+    d.rounded_rectangle((146, 254, 198, 286), radius=10, fill=hull_dark, outline=INK, width=6)
+    d.line((150, 266, 104, 254), fill=INK, width=7)
+    final = add_sticker_border(img, BLUE_RIM, white_px=12, rim_px=6).resize((384, 276), Image.Resampling.LANCZOS)
+    final.save(os.path.join(SPRITE_DIR, filename), quality=92)
+
+
+def make_parade_plane(filename):
+    """1949 Founding Ceremony parade aircraft sticker sprite."""
+    img = Image.new("RGBA", (560, 420), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    body = (118, 134, 112, 255)
+    wing = (94, 110, 90, 255)
+    # Fuselage
+    d.polygon([(92, 216), (456, 188), (476, 206), (452, 226), (92, 232)], fill=body, outline=INK, width=7)
+    # Main wings
+    d.polygon([(220, 198), (336, 98), (376, 112), (298, 206)], fill=wing, outline=INK, width=7)
+    d.polygon([(224, 224), (324, 318), (366, 304), (298, 218)], fill=wing, outline=INK, width=7)
+    # Tail & cockpit
+    d.polygon([(92, 214), (132, 148), (162, 154), (134, 218)], fill=wing, outline=INK, width=6)
+    d.ellipse((288, 188, 344, 210), fill=(210, 230, 238, 255), outline=INK, width=5)
+    # Red star roundels
+    d.ellipse((308, 132, 336, 160), fill=(196, 38, 30, 255), outline=INK, width=3)
+    d.ellipse((302, 260, 330, 288), fill=(196, 38, 30, 255), outline=INK, width=3)
+    final = add_sticker_border(img, GOLD_RIM, white_px=10, rim_px=5).resize((336, 252), Image.Resampling.LANCZOS)
+    final.save(os.path.join(SPRITE_DIR, filename), quality=92)
+
+
+def make_tiananmen(filename):
+    """Tiananmen Rostrum (天安门城楼) landmark paper-cutout sprite."""
+    img = Image.new("RGBA", (760, 520), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    wall_red = (176, 44, 36, 255)
+    wall_dark = (138, 30, 26, 255)
+    roof_gold = (224, 174, 62, 255)
+    roof_shade = (182, 134, 42, 255)
+    marble = (242, 236, 222, 255)
+    # Crimson base wall
+    d.rectangle((70, 288, 690, 444), fill=wall_red, outline=INK, width=8)
+    # Five arched gateways
+    for gx in (156, 258, 380, 502, 604):
+        w_arch = 36 if gx == 380 else 26
+        h_arch = 84 if gx == 380 else 66
+        d.pieslice((gx - w_arch, 444 - h_arch - w_arch, gx + w_arch, 444 - h_arch + w_arch), 180, 360, fill=(44, 32, 28, 255))
+        d.rectangle((gx - w_arch, 444 - h_arch, gx + w_arch, 444), fill=(44, 32, 28, 255))
+    # Marble balustrade
+    d.rectangle((66, 274, 694, 294), fill=marble, outline=INK, width=6)
+    # Upper hall columns
+    d.rectangle((146, 198, 614, 276), fill=wall_dark, outline=INK, width=7)
+    for cx in range(178, 590, 46):
+        d.rectangle((cx - 6, 202, cx + 6, 274), fill=wall_red, outline=INK, width=3)
+    # Double-eave imperial golden roofs
+    d.polygon([(112, 204), (156, 162), (604, 162), (648, 204)], fill=roof_gold, outline=INK, width=7)
+    d.polygon([(156, 162), (218, 102), (542, 102), (604, 162)], fill=roof_gold, outline=INK, width=8)
+    d.line((216, 104, 544, 104), fill=roof_shade, width=10)
+    # Red lanterns & central portrait plaque
+    d.rectangle((352, 304, 408, 358), fill=(246, 232, 204, 255), outline=GOLD_RIM, width=5)
+    for lx in (130, 210, 290, 470, 550, 630):
+        d.ellipse((lx - 11, 206, lx + 11, 228), fill=(224, 44, 32, 255), outline=GOLD_RIM, width=3)
+    final = add_sticker_border(img, GOLD_RIM, white_px=12, rim_px=6).resize((456, 312), Image.Resampling.LANCZOS)
+    final.save(os.path.join(SPRITE_DIR, filename), quality=92)
+
+
+def make_prc_flag(filename):
+    """Five-star Red Flag (五星红旗) crisp texture."""
+    img = Image.new("RGBA", (360, 240), (206, 34, 28, 255))
+    d = ImageDraw.Draw(img)
+    gold = (250, 216, 58, 255)
+
+    def draw_star(cx, cy, r_out, angle_deg=0):
+        pts = []
+        r_in = r_out * 0.382
+        for i in range(10):
+            a = math.radians(-90 + angle_deg + i * 36)
+            r = r_out if i % 2 == 0 else r_in
+            pts.append((cx + math.cos(a) * r, cy + math.sin(a) * r))
+        d.polygon(pts, fill=gold)
+
+    draw_star(68, 66, 32, 0)
+    for sx, sy, ang in [(122, 34, 22), (142, 60, 45), (140, 94, 0), (118, 118, 22)]:
+        draw_star(sx, sy, 11, ang)
+    img.save(os.path.join(SPRITE_DIR, filename), quality=95)
 
 
 if __name__ == "__main__":

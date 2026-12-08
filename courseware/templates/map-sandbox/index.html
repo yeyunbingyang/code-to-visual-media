@@ -162,6 +162,29 @@
     scene.add(sun);
 
     const data = activeInst.getData();
+    let camScriptTimers = [];
+    function clearCamScript() {
+      camScriptTimers.forEach(id => clearTimeout(id));
+      camScriptTimers = [];
+    }
+
+    function applyCameraShot(lonLat, distance, phi, theta, isMicro) {
+      const w = data.lonLatToWorld(lonLat[0], lonLat[1], 0);
+      goalTarget.set(w[0], 0.12, w[2]);
+      goalSph.radius = distance || 24;
+      goalSph.theta = typeof theta === 'number' ? theta : 0;
+      if (typeof phi === 'number') {
+        goalSph.phi = phi;
+        setViewButtons(phi >= 1.12 ? 'front' : (phi >= 0.76 ? 'ground' : 'bird'));
+      } else if (isMicro) {
+        goalSph.phi = 0.92;
+        setViewButtons('ground');
+      } else {
+        goalSph.phi = 0.56;
+        setViewButtons('bird');
+      }
+    }
+
     const sandbox = window.createMapSandboxEngine({
       THREE: T,
       scene,
@@ -170,17 +193,44 @@
       reducedMotion,
       data,
       assetBase: activeInst.assetBase,
-      onFocusNodeCamera(node, opts) {
-        if (!node || !node.focusLonLat) return;
-        const w = data.lonLatToWorld(node.focusLonLat[0], node.focusLonLat[1], 0);
-        goalTarget.set(w[0], 0, w[2]);
-        goalSph.radius = node.distance || 24;
-        if (node.microFocus) {
-          goalSph.phi = 0.92;
-          setViewButtons('ground');
-        } else {
-          goalSph.phi = 0.56;
-          setViewButtons('bird');
+      onFocusNodeCamera(directive) {
+        clearCamScript();
+        if (!directive) return;
+        const node = directive.node || directive;
+        const phases = directive.cameraPhases || node.cameraPhases;
+        if (Array.isArray(phases) && phases.length > 0) {
+          if (reducedMotion.matches) {
+            const last = phases[phases.length - 1];
+            applyCameraShot(last.lonLat, last.distance, last.phi, last.theta, Boolean(directive.microFocus));
+            return;
+          }
+          let delayAcc = 0;
+          phases.forEach((ph, i) => {
+            if (i === 0) {
+              applyCameraShot(ph.lonLat, ph.distance, ph.phi, ph.theta, false);
+            } else {
+              const tId = setTimeout(() => {
+                applyCameraShot(ph.lonLat, ph.distance, ph.phi, ph.theta, Boolean(directive.microFocus));
+              }, delayAcc);
+              camScriptTimers.push(tId);
+            }
+            delayAcc += ph.holdMs || 950;
+          });
+          return;
+        }
+        if (directive.target && Array.isArray(directive.target)) {
+          goalTarget.set(directive.target[0], 0.12, directive.target[2]);
+          goalSph.radius = directive.distance || 24;
+          goalSph.theta = 0;
+          if (directive.microFocus) {
+            goalSph.phi = 0.92;
+            setViewButtons('ground');
+          } else {
+            goalSph.phi = 0.56;
+            setViewButtons('bird');
+          }
+        } else if (node && node.focusLonLat) {
+          applyCameraShot(node.focusLonLat, node.distance || 24, null, 0, Boolean(node.microFocus));
         }
       }
     });
@@ -190,6 +240,7 @@
     }
 
     function setView(mode) {
+      clearCamScript();
       setViewButtons(mode);
       if (mode === 'bird') { goalSph.phi = 0.46; }
       else if (mode === 'ground') { goalSph.phi = 0.96; }
@@ -198,13 +249,15 @@
 
     document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
     document.getElementById('btnOverview').addEventListener('click', () => {
+      clearCamScript();
       goalTarget.set(2.8, 0, -0.8);
-      goalSph = { theta: 0, phi: 0.46, radius: 42 };
+      goalSph = { theta: 0, phi: 0.46, radius: 44 };
       setViewButtons('bird');
     });
     document.getElementById('btnTheme').addEventListener('click', e => {
       const dark = document.documentElement.dataset.theme === 'dark';
       document.documentElement.dataset.theme = dark ? '' : 'dark';
+      document.documentElement.dataset.courseStyle = dark ? '' : 'dark';
       e.currentTarget.textContent = dark ? '暗色' : '浅色';
       sandbox.applyTheme(dark ? 'atelier' : 'dark');
     });
@@ -212,6 +265,7 @@
     let drag = false, pan = false, lx = 0, ly = 0;
     renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
     renderer.domElement.addEventListener('pointerdown', e => {
+      clearCamScript();
       if (e.button === 2 || e.altKey) drag = true; else pan = true;
       lx = e.clientX; ly = e.clientY;
     });
@@ -230,13 +284,17 @@
     });
     renderer.domElement.addEventListener('wheel', e => {
       e.preventDefault();
-      goalSph.radius = T.MathUtils.clamp(goalSph.radius + e.deltaY * 0.02, 7.5, 68);
+      clearCamScript();
+      goalSph.radius = T.MathUtils.clamp(goalSph.radius + e.deltaY * 0.02, 6.8, 68);
     }, { passive: false });
 
     window.addEventListener('keydown', e => {
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
       if (e.key === '3' || e.key === '0') setView('bird');
       else if (e.key === '2') setView('ground');
       else if (e.key === '1') setView('front');
+      else if (e.key === 'ArrowRight') { sandbox.stopAutoplay(); sandbox.goToNode(sandbox.getCurrentIndex() + 1, true); }
+      else if (e.key === 'ArrowLeft') { sandbox.stopAutoplay(); sandbox.goToNode(sandbox.getCurrentIndex() - 1, true); }
     });
 
     function sync() { sandbox.syncLayout(0, 0, 'browse'); }

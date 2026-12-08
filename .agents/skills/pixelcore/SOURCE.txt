@@ -1,0 +1,15 @@
+# 技能本体溯源
+
+- 技能：pixelcore（带实时 2D 光照、深度分层与调色板约束的程序化像素艺术、像素动画/循环视频与 2D 像素游戏引擎）
+- 技能版本：0.2.0（见 SKILL.md frontmatter）
+- 开源协议：MIT（见同目录 LICENSE）
+- 上游仓库：https://github.com/xikhar/pixelcore
+- 上游 Commit：d6ed15e496217985402e6ef0f6c37bb6d35d7b42
+- 同步日期：2026-12-08
+- 本仓库定位：主攻像素风格图片与图形（`images/`：静帧、海报、角色设定表、像素 UI），并支持像素无缝循环动画与短片录制（`video/`）及明确指定采用二维像素形式的交互小游戏/场景（`courseware/`）
+
+## 维护规则
+
+- 本目录保留上游 `skills/pixelcore/` 的完整结构与相对路径（含 `assets/engine/`、`assets/pages/`、`assets/starter/`、`assets/gallery/`、`references/`、`scripts/`），升级时直接对照上游替换，避免改动上游核心引擎与脚本结构。
+- 本仓库对应的独立起步模板位于 `images/templates/pixelcore-studio/`（端口 `8779`）。
+- 使用 `scripts/new-project.mjs` 创建的临时项目、以及 `scripts/shot.mjs` / `scripts/record.mjs` / `scripts/round.mjs` / `scripts/refkit.mjs` 生成的截帧、MP4、GIF 与中间输出均应存放在仓库之外，不随技能入库。

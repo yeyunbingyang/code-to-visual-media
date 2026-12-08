@@ -2,6 +2,13 @@
 
 本项目围绕 **图片、课件、视频、模型** 四大视觉媒体方向，系统沉淀用代码与 Agent 驱动视觉内容生产所需的 **方法论、可复用模板、素材规范与 Agent 技能**。
 
+## 项目地图（快速上手）
+
+想在 30 秒内搞清楚 **「做什么效果 → 看哪个模板 → 用了什么技术与能力 → 怎么打开预览 → 怎么用技能创作」**，直接从这里进入：
+
+- **文档版全景地图**：[docs/PROJECT_MAP.md](docs/PROJECT_MAP.md)（含目标反查导图、7 大模板技术与能力说明、启动命令及可直接复制的 Agent 示例提示词）。
+- **交互式本地导航页**：[docs/map/index.html](docs/map/index.html) · Windows 一键启动 [docs/map/scripts/start.bat](docs/map/scripts/start.bat)（端口 `8770`，支持按效果/技术关键词筛选、实时探测各模板端口在线状态与一键复制）。
+
 ## 四大研究方向
 
 每个方向统一采用 `docs/`（文档与方法论）、`templates/`（可运行模板）、`assets/`（方向级共享素材）三分骨架：
@@ -38,7 +45,7 @@ code-to-visual-media/
 ├── AGENTS.md           # 全局协作规范与项目结构约定
 ├── README.md           # 仓库总导航
 ├── .agents/skills/     # 项目维护的 Agent 技能
-├── docs/               # 跨方向方法论与通用规范
+├── docs/               # 跨方向方法论、项目地图（PROJECT_MAP.md）与交互导航页（map/）
 ├── images/             # 方向 1：图片与图形（docs / templates / assets）
 ├── courseware/         # 方向 2：可视化交互课件（docs / templates / assets）
 ├── video/              # 方向 3：代码视频场景（docs / templates / assets）

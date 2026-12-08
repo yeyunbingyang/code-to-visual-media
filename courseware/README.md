@@ -4,16 +4,19 @@
 
 ## 目录结构
 
-- `docs/`：[课件方法论](docs/README.md) · [空间内容展示通用语言](docs/CONTEXT.md)
-- `templates/`：可运行的交互课件模板
+- `docs/`：[课件方法论](docs/README.md) · [空间内容展示通用语言](docs/CONTEXT.md) · [模板正交分层与组合架构规范](docs/ARCHITECTURE.md)
+- `shared/`：零构建公共底座（东方策展 UI 外壳 `curatorial-shell.css`、跨模板材质预设 `material-presets.js`、双模式联动桥 `portal-bridge.js` 与直嵌模块契约 `module-contract.js`）
+- `templates/`：四大空间交互形态可运行模板
 - `assets/`：[课件共享素材与手工材质索引](assets/README.md)（跨课件复用的纹理、手工材质规范、音频、字体等公共素材）
 
-## 现有模板
+## 现有模板（按空间交互形态组织）
 
-| 模板 | 说明 | 入口与预览 |
+| 模板 | 空间形态与说明 | 入口与预览 |
 | --- | --- | --- |
-| [spatial-canvas-engine](templates/spatial-canvas-engine/README.md) | 三维空间画布课件引擎，支持鸟瞰/地面/平视切换、主线讲解、面板内分支及内置力学立体书三维实验 | 端口 `8769` · [index.html](templates/spatial-canvas-engine/index.html) · [start.bat](templates/spatial-canvas-engine/scripts/start.bat) |
-| [papercraft-diorama](templates/papercraft-diorama/README.md) | 基于 `papercraft` 技能的三维立体纸艺交互课件起步模板，支持折叠展开铰链、移轴微距镜头、漫游与结构类型对照 | 端口 `8775` · [index.html](templates/papercraft-diorama/index.html) · [start.bat](templates/papercraft-diorama/scripts/start.bat) |
+| [spatial-canvas-engine](templates/spatial-canvas-engine/README.md) | **连线面板画布引擎**（总导演台）：支持鸟瞰/地面/平视切换、主线/分支连线讲解、3D/2D 平面切换、轻量内嵌模块与跨空间钻入联动（内置综合展厅与《解放战争·1945—1948》高阶案例） | 端口 `8769` · [index.html](templates/spatial-canvas-engine/index.html) · [start.bat](templates/spatial-canvas-engine/scripts/start.bat) |
+| [papercraft-diorama](templates/papercraft-diorama/README.md) | **立体纸艺微缩箱**：基于 `papercraft` 技能的三维纸艺交互起步模板，支持折叠展开铰链、移轴微距镜头与结构类型对照 | 端口 `8775` · [index.html](templates/papercraft-diorama/index.html) · [start.bat](templates/papercraft-diorama/scripts/start.bat) |
+| [map-sandbox](templates/map-sandbox/README.md) | **三维地图沙盘引擎**：地理坐标投影、3D 地形浮雕网格、时序战区/专题推演、2.5D 立牌与 3D 弧形锋矢的独立起步模板 | 端口 `8776` · [index.html](templates/map-sandbox/index.html) · [start.bat](templates/map-sandbox/scripts/start.bat) |
+| [popup-book](templates/popup-book/README.md) | **三维翻页立体书**：真实书脊折页动画、页内弹出式 3D 立体机关、图文双栏与跨材质皮肤实时切换的独立起步模板 | 端口 `8777` · [index.html](templates/popup-book/index.html) · [start.bat](templates/popup-book/scripts/start.bat) |
 
 ## 关联技能
 

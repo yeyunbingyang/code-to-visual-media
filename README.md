@@ -16,7 +16,7 @@
 | 方向 | 入口 | 核心模板 / 内容 | 本地预览端口 |
 | --- | --- | --- | --- |
 | **图片与图形** | [images/README.md](images/README.md) | [代码绘画实验室](images/templates/code-art-lab/README.md)（Canvas/SVG 双渲染像素画、手绘流程图、AI 图表研究） · [像素光照工作台模板](images/templates/pixelcore-studio/README.md)（WebGL2 程序化分层光照像素画与动效起步模板） | `8771` / `8779` |
-| **可视化交互课件** | [courseware/README.md](courseware/README.md) | [Spatial Canvas Engine](courseware/templates/spatial-canvas-engine/README.md) · [立体纸艺](courseware/templates/papercraft-diorama/README.md) · [HD-2D 像素 3D](courseware/templates/hd2d-pixel-courseware/README.md) · [2D 光照像素](courseware/templates/pixel2d-lit-courseware/README.md) · [分层像素故事课件](courseware/templates/pixel-story-courseware/README.md) | `8769` / `8775` / `8781` / `8783` / `8785` |
+| **可视化交互课件** | [courseware/README.md](courseware/README.md) | [Spatial Canvas Engine](courseware/templates/spatial-canvas-engine/README.md) · [立体纸艺](courseware/templates/papercraft-diorama/README.md) · [HD-2D 像素 3D](courseware/templates/hd2d-pixel-courseware/README.md) · [2D 光照像素](courseware/templates/pixel2d-lit-courseware/README.md) · [像素风真 3D 故事课件](courseware/templates/pixel-story-courseware/README.md) | `8769` / `8775` / `8781` / `8783` / `8785` |
 | **代码视频场景** | [video/README.md](video/README.md) | [定格动画视频工作台](video/templates/lemo-animi-studio/README.md)（8 种手工材质可视化预览与工程引导） · [代码视频场景研究](video/docs/video-scenes.md)（HyperFrames、Remotion、Motion Canvas、FFmpeg、OpenDesign、OpenMontage、MCP for Blender） | `8777` |
 | **3D 模型与展厅** | [models/README.md](models/README.md) | [MMD 模型预览器](models/templates/mmd-model-viewer/README.md)（PMX/VMD 三维展厅） · [3D 分镜站位工作台](models/templates/scene-blocking-studio/README.md)（多镜头站位、机位与角色姿势预演） | `8765` / `8773` |
 

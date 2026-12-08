@@ -20,7 +20,7 @@
 | [isometric-scroll](templates/isometric-scroll/README.md) | **等轴测工笔古建长卷**：正交等轴测真 3D 宋风古建、工笔瓦砖贴图、GLSL 河道水波、2.5D 活态小人与三时辰点灯光影 | 端口 `8778` · [index.html](templates/isometric-scroll/index.html) · [start.bat](templates/isometric-scroll/scripts/start.bat) |
 | [hd2d-pixel-courseware](templates/hd2d-pixel-courseware/README.md) | **HD-2D 像素风真 3D 课件**：内置暖灯微缩剧场 / 像素博物实验室 / 夜幕战术沙盘三套真实 3D 场景、定格节奏引擎与 24×32 精细像素角色 | 端口 `8781` · [index.html](templates/hd2d-pixel-courseware/index.html) · [start.bat](templates/hd2d-pixel-courseware/scripts/start.bat) |
 | [pixel2d-lit-courseware](templates/pixel2d-lit-courseware/README.md) | **2D 光照像素互动课件**（明确指定二维像素形式时使用）：内置横版视差 / 竖井光影 / 室内实验舱三套场景、4 通道教学视图与定格像素角色 | 端口 `8783` · [index.html](templates/pixel2d-lit-courseware/index.html) · [start.bat](templates/pixel2d-lit-courseware/scripts/start.bat) |
-| [pixel-story-courseware](templates/pixel-story-courseware/README.md) | **分层像素故事课件（混合管线）**：高精分层像素美术 + 代码互动引擎，内置村庄 RPG / 横版森林峡谷闯关 / 史诗开放世界导览三大骨架 | 端口 `8785` · [index.html](templates/pixel-story-courseware/index.html) · [start.bat](templates/pixel-story-courseware/scripts/start.bat) |
+| [pixel-story-courseware](templates/pixel-story-courseware/README.md) | **像素风真 3D 故事课件**（纯 Three.js 3D 建模，零整图背景板）：内置炉草镇村庄 RPG / 森林峡谷 3D 闯关 / 水晶尖塔 3D 开放世界三大立体骨架 | 端口 `8785` · [index.html](templates/pixel-story-courseware/index.html) · [start.bat](templates/pixel-story-courseware/scripts/start.bat) |
 
 ## 关联技能
 

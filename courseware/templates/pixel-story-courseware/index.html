@@ -8,16 +8,18 @@
 </head>
 <body class="mode-rpg">
 <div id="app">
-  <!-- Three.js 真实 3D 分层舞台（用于骨架 1 村庄 RPG 与骨架 3 史诗开放世界） -->
-  <canvas id="stage-3d" class="stage-canvas" aria-label="三维分层像素故事舞台"></canvas>
-  <!-- 2D 视差物理闯关画布（用于骨架 2 横版森林峡谷） -->
-  <canvas id="stage-2d" class="stage-canvas" width="640" height="360" aria-label="横版森林峡谷物理闯关画布"></canvas>
+  <!-- Three.js 100% 真 3D 像素风立体故事舞台（全部 3 套骨架共用真 3D 渲染管线） -->
+  <canvas id="stage-3d" class="stage-canvas" aria-label="像素风三维立体故事课件画布"></canvas>
 
-  <!-- 顶栏故事骨架与视角/定格切换条 -->
-  <nav class="mode-switcher" aria-label="故事课件骨架切换">
+  <!-- 顶栏故事骨架与三维视角/定格切换条 -->
+  <nav class="mode-switcher" aria-label="故事课件骨架与视角切换">
     <button class="sw-tab active" data-mode="rpg">1. 村庄 RPG</button>
-    <button class="sw-tab" data-mode="platform">2. 横版闯关</button>
+    <button class="sw-tab" data-mode="platform">2. 峡谷闯关</button>
     <button class="sw-tab" data-mode="openworld">3. 史诗导览</button>
+    <span class="sw-sep" aria-hidden="true"></span>
+    <button class="sw-tab active" data-view="bird" title="快捷键 3">鸟瞰·3</button>
+    <button class="sw-tab" data-view="ground" title="快捷键 2">地面·2</button>
+    <button class="sw-tab" data-view="eye" title="快捷键 1">平视·1</button>
     <span class="sw-sep" aria-hidden="true"></span>
     <button class="sw-tab active" id="btn-stopmotion" title="切换 8fps 定格 / 顺滑">定格 8fps</button>
     <button class="sw-tab" id="btn-reduced" title="开启或关闭减少动态效果">减少动效</button>

@@ -584,7 +584,7 @@
     // -------------------------------------------------------------------------
     const loader = new GLTFLoader();
     loader.load(
-      './assets/garden_mvp.glb?v=r3',
+      './assets/garden_mvp.glb?v=r4b',
       (gltf) => {
         const root = gltf.scene;
         let meshCount = 0;
@@ -633,6 +633,10 @@
               obj.name.startsWith('BroadShrub_') ||
               obj.name.startsWith('BushLeaves_') ||
               obj.name.startsWith('Umb_Rib_') ||
+              obj.name.startsWith('MelonSeed_') ||
+              obj.name.startsWith('FlowerStem_') ||
+              obj.name.startsWith('WaterFoam_') ||
+              obj.name === 'BackTree_Foliage' ||
               obj.name.startsWith('Basin_Water');
             if (!skipOutline && obj.geometry.attributes.normal) {
               outlineTargets.push(obj);

@@ -718,12 +718,12 @@
           }
           void main() {
             vec2 px = 1.0 / uResolution;
-            vec2 nCoord = vUv * (uResolution / 36.0);
-            vec2 wob = (vec2(fbm(nCoord), fbm(nCoord + vec2(17.3, 9.2))) - 0.5) * 2.0 * px * (1.45 * uWobble);
+            vec2 nCoord = vUv * (uResolution / 42.0);
+            vec2 wob = (vec2(fbm(nCoord), fbm(nCoord + vec2(17.3, 9.2))) - 0.5) * 2.0 * px * (0.85 * uWobble);
             vec2 wUv = clamp(vUv + wob, px * 2.0, 1.0 - px * 2.0);
             vec3 origCol = texture2D(tColor, wUv).rgb;
-            vec3 col = mix(origCol, kuwahara(wUv, px * 1.1), uWatercolor);
-            vec2 es = px * 1.1;
+            vec3 col = mix(origCol, kuwahara(wUv, px * 0.85), uWatercolor);
+            vec2 es = px * 0.78;
             vec3 gxN = -texture2D(tNormal,wUv+vec2(-es.x,es.y)).rgb - 2.0*texture2D(tNormal,wUv+vec2(-es.x,0.0)).rgb - texture2D(tNormal,wUv+vec2(-es.x,-es.y)).rgb
                        +texture2D(tNormal,wUv+vec2(es.x,es.y)).rgb + 2.0*texture2D(tNormal,wUv+vec2(es.x,0.0)).rgb + texture2D(tNormal,wUv+vec2(es.x,-es.y)).rgb;
             vec3 gyN = -texture2D(tNormal,wUv+vec2(-es.x,es.y)).rgb - 2.0*texture2D(tNormal,wUv+vec2(0.0,es.y)).rgb - texture2D(tNormal,wUv+vec2(es.x,es.y)).rgb
@@ -734,15 +734,15 @@
             float gyC = -luma(texture2D(tColor,wUv+vec2(-es.x,es.y)).rgb) - 2.0*luma(texture2D(tColor,wUv+vec2(0.0,es.y)).rgb) - luma(texture2D(tColor,wUv+vec2(es.x,es.y)).rgb)
                         +luma(texture2D(tColor,wUv+vec2(-es.x,-es.y)).rgb) + 2.0*luma(texture2D(tColor,wUv+vec2(0.0,-es.y)).rgb) + luma(texture2D(tColor,wUv+vec2(es.x,-es.y)).rgb);
             float edgeC = sqrt(gxC * gxC + gyC * gyC);
-            float press = 0.74 + 0.44 * vnoise(vUv * (uResolution / 15.0));
-            float lineN = smoothstep(0.40, 1.08, edgeN);
-            float lineC = smoothstep(0.24, 0.72, edgeC) * 0.70;
-            float ink = clamp(max(lineN, lineC) * press * uInkStrength, 0.0, 0.86);
-            float halo = smoothstep(0.10, 0.34, edgeC) * (1.0 - lineC) * 0.11 * uPaper;
+            float press = 0.76 + 0.36 * vnoise(vUv * (uResolution / 18.0));
+            float lineN = smoothstep(0.62, 1.38, edgeN);
+            float lineC = smoothstep(0.32, 0.85, edgeC) * 0.56;
+            float ink = clamp(max(lineN, lineC) * press * uInkStrength, 0.0, 0.64);
+            float halo = smoothstep(0.12, 0.38, edgeC) * (1.0 - lineC) * 0.08 * uPaper;
             col *= (1.0 - halo);
-            float paperTex = (fbm(vUv * (uResolution / 6.8)) - 0.5) * 0.068 * uPaper;
+            float paperTex = (fbm(vUv * (uResolution / 7.2)) - 0.5) * 0.055 * uPaper;
             col += vec3(paperTex * 1.04, paperTex * 0.98, paperTex * 0.86);
-            vec3 inkCol = uDusk > 0.5 ? vec3(0.09, 0.13, 0.16) : vec3(0.27, 0.25, 0.21);
+            vec3 inkCol = uDusk > 0.5 ? vec3(0.11, 0.15, 0.19) : vec3(0.33, 0.31, 0.26);
             col = mix(col, inkCol, ink);
             gl_FragColor = vec4(col, 1.0);
           }

@@ -245,46 +245,47 @@
       drawCrag([[324, 434], [368, 286], [448, 248], [478, 344], [462, 434]], '#84c0ae', '#548e86');
     });
 
-    // 11. Hand-Painted Ancient Wishing Tree Canopy Card (手绘工笔祈福古树层叠树冠!)
+    // 11. Delicate Hand-Painted Ancient Wishing Tree Canopy (无粗黑圆圈：层叠水彩小叶云团!)
     const treeCanopyCard = createCanvasTex(T, 512, 512, (ctx, w, h) => {
       ctx.clearRect(0, 0, w, h);
-      const puffs = [
-        [256, 210, 128, '#5aa26b'], [154, 242, 98, '#6eb477'], [358, 236, 102, '#4e9462'],
-        [210, 148, 92, '#82c482'], [310, 152, 88, '#6eb477'], [256, 290, 108, '#46885b']
+      const clouds = [
+        [256, 224, 134, '#64ad74'], [152, 248, 98, '#78be80'], [360, 242, 102, '#569d6a'],
+        [208, 154, 94, '#8ecf8a'], [312, 158, 90, '#78be80'], [256, 294, 106, '#4d9263']
       ];
-      puffs.forEach(([px, py, pr, col]) => {
-        ctx.fillStyle = col;
-        ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = 'rgba(42, 68, 48, 0.52)'; ctx.lineWidth = 3.2; ctx.stroke();
+      clouds.forEach(([px, py, pr, col]) => {
+        const g = ctx.createRadialGradient(px, py, 10, px, py, pr);
+        g.addColorStop(0, col); g.addColorStop(0.78, col); g.addColorStop(1, 'rgba(100,173,116,0)');
+        ctx.fillStyle = g; ctx.globalAlpha = 0.82; ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
       });
-      // Delicate hand-drawn leaf scallops inside canopy
-      for (let i = 0; i < 65; i++) {
-        const a = (i / 65) * Math.PI * 2 * 4, r = 18 + Math.sqrt(i / 65) * 145;
-        const x = 256 + Math.cos(a) * r * 1.15, y = 220 + Math.sin(a) * r * 0.78;
-        ctx.fillStyle = i % 2 ? '#8bc988' : '#5ca26b';
-        ctx.beginPath(); ctx.ellipse(x, y, 16, 10, a, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = 'rgba(40, 66, 46, 0.42)'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.globalAlpha = 1;
+      const lCols = ['#529864', '#6ab075', '#82c584', '#9ad492', '#478b5b'];
+      for (let i = 0; i < 110; i++) {
+        const a = (i / 110) * Math.PI * 2 * 5.0, r = 18 + Math.sqrt(i / 110) * 160;
+        const x = 256 + Math.cos(a) * r * 1.12, y = 224 + Math.sin(a) * r * 0.78;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(a * 0.7);
+        ctx.fillStyle = lCols[i % lCols.length];
+        ctx.beginPath(); ctx.ellipse(0, 0, 18, 10, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(44, 72, 50, 0.34)'; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.restore();
       }
     });
 
-    // 12. Hand-Painted Golden Weeping Willow Card (手绘金黄垂柳卡)
+    // 12. Delicate Hand-Painted Golden Weeping Willow (无粗黑圈：柔和水彩嫩绿柳冠 + 细长垂枝)
     const willowCard = createCanvasTex(T, 512, 512, (ctx, w, h) => {
       ctx.clearRect(0, 0, w, h);
-      const puffs = [[256, 162, 118, '#b5d474'], [172, 185, 88, '#c5de86'], [340, 185, 88, '#a4c668']];
-      puffs.forEach(([px, py, pr, col]) => {
-        ctx.fillStyle = col;
-        ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = 'rgba(72, 88, 44, 0.45)'; ctx.lineWidth = 2.8; ctx.stroke();
+      [[256, 165, 118, '#b8d678'], [172, 188, 92, '#c8e08a'], [340, 188, 92, '#a6c76a']].forEach(([px, py, pr, col]) => {
+        const g = ctx.createRadialGradient(px, py, 8, px, py, pr);
+        g.addColorStop(0, col); g.addColorStop(0.75, col); g.addColorStop(1, 'rgba(184,214,120,0)');
+        ctx.fillStyle = g; ctx.globalAlpha = 0.86; ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
       });
-      for (let i = 0; i < 18; i++) {
-        const sx = 112 + i * 17;
-        const sy = 185 + Math.abs(i - 9) * 4;
-        const len = 180 + (i % 4) * 32;
-        ctx.strokeStyle = i % 2 ? '#98ba5c' : '#b8d676';
-        ctx.lineWidth = 5;
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < 24; i++) {
+        const sx = 104 + i * 13.5, sy = 175 + Math.abs(i - 12) * 3.5, len = 175 + (i % 4) * 34;
+        ctx.strokeStyle = i % 2 ? '#98ba5c' : '#bad87a';
+        ctx.lineWidth = 3.2;
         ctx.beginPath();
         ctx.moveTo(sx, sy);
-        ctx.quadraticCurveTo(sx + (i % 2 ? 12 : -12), sy + len * 0.5, sx + 4, sy + len);
+        ctx.quadraticCurveTo(sx + (i % 2 ? 10 : -10), sy + len * 0.5, sx + 3, sy + len);
         ctx.stroke();
       }
     });
@@ -905,10 +906,10 @@
     const back = box(matWarmBamboo, -0.78, 0.34, 0, 0.52, 0.09, 0.76, lounger); back.rotation.z = -0.58;
     scene.add(lounger);
 
-    // 3D. Lush Hand-Painted Bamboo Clouds, Weeping Willow & Flower Bushes
+    // 3D. Lush Hand-Painted Bamboo Clouds (紧密包裹阳伞背后与门楼转角，还原 R6 茂密感!)
     [
-      [-6.2, 2.0, -4.1, 3.2, 3.0], [-5.2, 2.0, -4.8, 3.4, 3.2],
-      [-7.8, 1.0, -0.6, 3.1, 2.9], [-2.4, 0.45, 5.2, 3.4, 3.2]
+      [-5.6, 2.0, -4.6, 3.4, 3.2], [-4.5, 2.0, -5.0, 3.6, 3.4], [-3.4, 2.0, -5.2, 3.2, 3.0],
+      [-7.8, 1.0, -0.6, 3.2, 3.0], [-2.4, 0.45, 5.2, 3.4, 3.2]
     ].forEach(([bx, by, bz, bw, bh]) => addCard(matBambooCard, bx, by, bz, bw, bh, true));
 
     // Golden Weeping Willow beside Duck Pond
@@ -990,24 +991,26 @@
       if (tod === 'dusk') {
         sharedU.uDusk.value = 1.0;
         scene.background.setHex(0x213038);
-        scene.fog.color.setHex(0x213038);
+        if (scene.fog) scene.fog.color.setHex(0x213038);
         lanternLights.forEach(l => { l.intensity = 2.6; });
         lanternMats.forEach(m => { m.emissiveIntensity = 1.65; });
       } else if (tod === 'morning') {
         sharedU.uDusk.value = 0.0;
         sharedU.uLightColor.value.setHex(0xf4fffc);
         scene.background.setHex(0xd6eae3);
-        scene.fog.color.setHex(0xd6eae3);
+        if (scene.fog) scene.fog.color.setHex(0xd6eae3);
       } else {
         sharedU.uDusk.value = 0.0;
         sharedU.uLightColor.value.setHex(0xfffdf6);
         scene.background.setHex(0xe4ede0);
-        scene.fog.color.setHex(0xe4ede0);
+        if (scene.fog) scene.fog.color.setHex(0xe4ede0);
       }
     }
 
+    scene.fog = null; // Keep crisp airy Gongbi watercolor clarity matching R6!
+
     return {
-      postFX: { inkStrength: 0.86, watercolor: 0.78, wobble: 0.96, paper: 0.48 },
+      postFX: { inkStrength: 0.72, watercolor: 0.48, wobble: 0.62, paper: 0.42 },
       normalPassExclude,
       onTimeOfDay,
       onUpdate(t, dt, reduce) { animatedCallbacks.forEach(fn => fn(t, dt, reduce)); }

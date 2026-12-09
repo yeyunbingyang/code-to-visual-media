@@ -82,20 +82,6 @@
       relFromHub: './templates/hd2d-pixel-courseware/index.html',
       relFromTemplates: '../hd2d-pixel-courseware/index.html'
     },
-    'pixel-story-courseware': {
-      id: 'pixel-story-courseware',
-      seal: '剧',
-      title: '像素风 · 2D 故事画卷',
-      subtitle: '纯二维 1:1 像素网格与多层视差 · 炉草镇 / 森林峡谷 / 水晶尖塔',
-      category: 'pixel',
-      categoryLabel: '像素风',
-      badge: '像素风 · 2D',
-      tags: ['2D 像素', '多层视差', '三故事场景'],
-      port: 8785,
-      thumb: 'shared/thumbnails/pixel-story-courseware.jpg',
-      relFromHub: './templates/pixel-story-courseware/index.html',
-      relFromTemplates: '../pixel-story-courseware/index.html'
-    },
     'pixel2d-lit-courseware': {
       id: 'pixel2d-lit-courseware',
       seal: '光',

@@ -18,7 +18,6 @@
 | **三维地图推演沙盘** (`map-sandbox`) | 互动网页 | 单端口即开（可一键返回） | Three.js · DEM 地形 · 36 节点时序编年 | `impeccable` | [README](../courseware/templates/map-sandbox/README.md) |
 | **宋画等轴测古建长卷** (`isometric-scroll`) | 互动网页 | 单端口即开（可一键返回） | Three.js 正交相机 · GLSL 描边 · 2.5D 投影活画 | `impeccable` | [README](../courseware/templates/isometric-scroll/README.md) |
 | **HD-2D 像素微缩剧场** (`hd2d-pixel-courseware`) | 互动网页 | 单端口即开（可一键返回） | Three.js 真 3D · 8–12fps 定格 · 24×32 像素角色 | `hd2d-pixel-courseware` | [README](../courseware/templates/hd2d-pixel-courseware/README.md) |
-| **像素互动故事世界** (`pixel-story-courseware`) | 互动网页 | 单端口即开（可一键返回） | 零依赖 Canvas 2D · 960×540 · 36×38 点阵角色 | `impeccable` | [README](../courseware/templates/pixel-story-courseware/README.md) |
 | **2D 光照像素实验舱** (`pixel2d-lit-courseware`) | 互动网页 | 单端口即开（可一键返回） | 2D 实时光照 · 4 通道教学视图 · 定格角色 | `pixel2d-lit-courseware` | [README](../courseware/templates/pixel2d-lit-courseware/README.md) |
 | **手工材质定格动画台** (`lemo-animi-studio`) | 代码视频场景 | 独立服务 `:8777` | Python 3.11–3.13 + FFmpeg + 8 套材质包 | `lemo-animi` | [README](../video/templates/lemo-animi-studio/README.md) |
 | **代码电影风格工作台** (`lemo-opuscar-studio`) | 代码视频场景 | 单端口即开 / `:8787` | Canvas / WebGL / Three.js + Python 音频 + FFmpeg | `lemo-opuscar` | [README](../video/templates/lemo-opuscar-studio/README.md) |
@@ -43,7 +42,7 @@
 
 ---
 
-### 2.2 互动网页（8 套 · 另设 [专题入口](../courseware/index.html)）
+### 2.2 互动网页（7 套 · 另设 [专题入口](../courseware/index.html)）
 
 > 互动网页方向的最终交付物即打开浏览器可实时交互、漫游与演示的网页作品；在根目录 `8770` 单端口下全部支持即点即入并一键返回项目总入口。
 
@@ -70,10 +69,6 @@
 #### HD-2D 像素微缩剧场（`hd2d-pixel-courseware`）
 ![HD-2D 像素微缩剧场实拍示例](../courseware/shared/thumbnails/hd2d-pixel-courseware.jpg)
 - **技术与能力**：Three.js 真三维体积光影 + 8–12fps 定格动画节奏 + 24×32 精细像素人物，内置暖灯微缩剧场 / 像素博物实验室 / 夜幕战术沙盘三套可按需裁剪方案。主用技能：[hd2d-pixel-courseware](../.agents/skills/hd2d-pixel-courseware/SKILL.md)。
-
-#### 像素互动故事世界（`pixel-story-courseware`）
-![像素互动故事世界实拍示例](../courseware/shared/thumbnails/pixel-story-courseware.jpg)
-- **技术与能力**：零依赖纯 2D 1:1 整数像素画布（960×540）、36×38 四方向精雕点阵角色与纯故事叙事 UI，内置炉草镇、森林峡谷、水晶尖塔多场景漫游。
 
 #### 2D 光照像素实验舱（`pixel2d-lit-courseware`）
 ![2D 光照像素实验舱实拍示例](../courseware/shared/thumbnails/pixel2d-lit-courseware.jpg)

@@ -266,7 +266,7 @@ function mountSpaceRail() {
       const hubBtn = document.createElement('button');
       hubBtn.type = 'button';
       hubBtn.className = 'space-portal-hub-btn';
-      hubBtn.textContent = '查看全部 8 大课件模板 · 打开统一总入口 →';
+      hubBtn.textContent = '查看全部 7 大课件模板 · 打开统一总入口 →';
       hubBtn.addEventListener('click', () => {
         closeMenu();
         global.COURSEWARE_PORTAL.openHub();

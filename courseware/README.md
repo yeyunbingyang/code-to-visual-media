@@ -4,14 +4,14 @@
 
 ## 统一总入口（推荐）
 
-Windows 双击 [start.bat](start.bat) 启动单端口本地服务，打开 **`http://127.0.0.1:8769/`**（即 [index.html](index.html)），即可在一页内预览全部 8 大课件模板与 2 大三维画布空间的实景缩略图、按分类筛选并一键直达。
+Windows 双击 [start.bat](start.bat) 启动单端口本地服务，打开 **`http://127.0.0.1:8769/`**（即 [index.html](index.html)），即可在一页内预览全部 7 大课件模板与 2 大三维画布空间的实景缩略图、按分类筛选并一键直达。
 
 ## 目录结构
 
 - `index.html` / `start.bat`：**三维可视化课件 · 统一总入口**与单端口一键启动脚本（端口 `8769`）
 - `docs/`：[课件方法论](docs/README.md) · [空间内容展示通用语言](docs/CONTEXT.md) · [模板正交分层与组合架构规范](docs/ARCHITECTURE.md)
 - `shared/`：零构建公共底座（东方策展 UI 外壳 `curatorial-shell.css`、跨模板材质预设 `material-presets.js`、全量模板注册与返回桥 `portal-bridge.js`、实景缩略图库 `thumbnails/` 与直嵌模块契约 `module-contract.js`）
-- `templates/`：八大空间交互形态可运行模板
+- `templates/`：七大空间交互形态可运行模板
 - `assets/`：[课件共享素材与手工材质索引](assets/README.md)（跨课件复用的纹理、手工材质规范、音频、字体等公共素材）
 
 ## 现有模板（规范中文名与空间形态）
@@ -25,7 +25,6 @@ Windows 双击 [start.bat](start.bat) 启动单端口本地服务，打开 **`ht
 | **等轴测古建长卷** | [isometric-scroll](templates/isometric-scroll/README.md)：正交等轴测真 3D 宋风古建、GLSL 水波与三时辰点灯光影 | 端口 `8778` · [index.html](templates/isometric-scroll/index.html) |
 | **像素风 · 3D 微缩剧场** | [hd2d-pixel-courseware](templates/hd2d-pixel-courseware/README.md)：真三维空间与像素贴图（暖灯微缩剧场 / 像素博物实验室 / 夜幕战术沙盘） | 端口 `8781` · [index.html](templates/hd2d-pixel-courseware/index.html) |
 | **像素风 · 2D 光照互动** | [pixel2d-lit-courseware](templates/pixel2d-lit-courseware/README.md)：二维四通道实时光照教学（横版视差 / 竖井光影 / 室内实验舱） | 端口 `8783` · [index.html](templates/pixel2d-lit-courseware/index.html) |
-| **像素风 · 2D 故事画卷** | [pixel-story-courseware](templates/pixel-story-courseware/README.md)：纯二维 1:1 像素网格与多层视差（炉草镇 / 森林峡谷 / 水晶尖塔） | 端口 `8785` · [index.html](templates/pixel-story-courseware/index.html) |
 
 ## 待建设风格规划（4 项）
 

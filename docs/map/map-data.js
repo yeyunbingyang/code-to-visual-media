@@ -17,7 +17,6 @@ window.PROJECT_MAP_DATA = {
     { label: "三维地图推演沙盘", templateId: "map-sandbox" },
     { label: "宋画等轴测古建长卷", templateId: "isometric-scroll" },
     { label: "HD-2D 像素真三维剧场", templateId: "hd2d-pixel-courseware" },
-    { label: "像素互动故事世界", templateId: "pixel-story-courseware" },
     { label: "2D 光照像素实验舱", templateId: "pixel2d-lit-courseware" },
     { label: "8 种手工材质定格动画", templateId: "lemo-animi-studio" },
     { label: "99 种纯代码短片风格库", templateId: "lemo-opuscar-studio" },
@@ -307,41 +306,6 @@ window.PROJECT_MAP_DATA = {
       prerequisites: "支持 WebGL 的现代浏览器，单端口直达即开。"
     },
     {
-      id: "pixel-story-courseware",
-      seal: "剧",
-      name: "像素互动故事世界",
-      shortName: "像素故事",
-      slug: "pixel-story-courseware",
-      direction: "courseware",
-      directionLabel: "互动网页",
-      launchMode: "direct",
-      supportsPortalReturn: true,
-      port: 8785,
-      previewImage: "courseware/shared/thumbnails/pixel-story-courseware.jpg",
-      previewCaption: "像素互动故事实拍：36×38 精雕像素角色、960×540 纯故事叙事画面与多场景切换",
-      summary: "零依赖纯 2D 1:1 精雕像素叙事互动网页，聚焦沉浸式故事漫游、对话演绎与 36×38 逐像素角色表现（炉草镇 / 森林峡谷 / 水晶尖塔）。",
-      techStack: ["零依赖 Canvas 2D", "960×540 整数像素", "36×38 逐像素角色点阵", "纯故事叙事 UI"],
-      techSummary: "摒弃冗余游戏血条控件，以 960×540 清晰整数倍像素画布与 36×38 四方向精雕点阵角色驱动沉浸式故事探索与剧情对话。",
-      capabilities: [
-        "零外部依赖纯前端运行，画面锐利无糊边，完整保留 1:1 像素美学",
-        "36×38 逐像素点阵角色（四方向 1px 描边与细节服饰还原）",
-        "支持炉草镇、森林峡谷、水晶尖塔多场景切换与纯故事对话演绎",
-        "单端口直达即开，支持键盘方向键/WASD 漫游与一键返回总入口"
-      ],
-      previewLinks: [
-        { label: "立即进入", url: "courseware/templates/pixel-story-courseware/index.html" }
-      ],
-      startCommand: "py -m http.server 8770 --bind 127.0.0.1",
-      readmePath: "courseware/templates/pixel-story-courseware/README.md",
-      primarySkill: "impeccable",
-      companionSkills: ["check"],
-      prompts: [
-        "基于 courseware/templates/pixel-story-courseware 新增一段“海边灯塔守夜人”像素互动故事章节，保留 960×540 纯故事 UI 并设计 3 段分支对话。",
-        "为像素互动故事世界新增一个 36×38 四方向精雕 NPC 角色点阵，检查行走循环与场景碰撞边界。"
-      ],
-      prerequisites: "零外部依赖，任意现代浏览器单端口直达即开。"
-    },
-    {
       id: "pixel2d-lit-courseware",
       seal: "光",
       name: "2D 光照像素实验舱",
@@ -575,7 +539,7 @@ window.PROJECT_MAP_DATA = {
       name: "impeccable",
       role: "通用前端与视觉验收技能",
       whenToUse: "设计或重构前端界面、空间面板、互动网页与动效，执行多方案对比与 Chrome 双尺寸实测验收。",
-      linkedTemplates: ["code-art-lab", "spatial-canvas-engine", "map-sandbox", "isometric-scroll", "pixel-story-courseware", "mmd-model-viewer"],
+      linkedTemplates: ["code-art-lab", "spatial-canvas-engine", "map-sandbox", "isometric-scroll", "mmd-model-viewer"],
       path: ".agents/skills/impeccable/SKILL.md"
     },
     {

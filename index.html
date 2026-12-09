@@ -3,151 +3,204 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>代码到视觉媒体 · 项目统一总入口</title>
+  <title>代码到视觉媒体 · 神经星图工作台</title>
   <script>
     try {
       const saved = localStorage.getItem("spatial-course-style");
-      document.documentElement.dataset.theme = saved === "dark" ? "dark" : "paper";
+      document.documentElement.dataset.theme = saved === "atelier" || saved === "paper" ? "paper" : "dark";
     } catch {
-      document.documentElement.dataset.theme = "paper";
+      document.documentElement.dataset.theme = "dark";
     }
   </script>
   <link rel="stylesheet" href="docs/map/styles.css">
 </head>
-<body>
+<body class="is-neural-portal">
   <a class="skip-link" href="#main-workspace">跳到项目总入口主区</a>
 
-  <header class="masthead">
-    <div class="container masthead-inner">
-      <div class="masthead-brand">
-        <span class="brand-seal" aria-hidden="true">媒</span>
-        <div class="masthead-copy">
-          <h1>代码到视觉媒体 · 项目统一总入口</h1>
-          <p class="lead">单端口总览图片、互动网页、代码视频与 3D 模型 4 大方向 14 套模板与 9 项 Agent 技能；每套制作均内置可视化技术地图、文件清单、流程与验收规范，并支持导出独立 HTML。</p>
+  <header class="masthead neural-topbar">
+    <div class="topbar-shell">
+      <div class="neural-brand">
+        <span class="neural-brand-orb" aria-hidden="true"></span>
+        <div class="neural-brand-text">
+          <span class="neural-brand-code">CODE <em>/ VISUAL</em></span>
+          <span class="neural-brand-sub">代码到视觉媒体 · 神经图谱工作台</span>
         </div>
       </div>
-      <div class="masthead-actions">
+
+      <nav class="neural-center-nav" aria-label="项目统一导航">
+        <div class="neural-pill-tabs" id="view-tabs" role="tablist" aria-label="主导航视图">
+          <button type="button" role="tab" class="neural-tab" data-view="workspace" aria-selected="true">
+            <span class="nt-cn">工作台</span>
+            <span class="nt-en">WORKSPACE</span>
+          </button>
+          <button type="button" role="tab" class="neural-tab" data-view="graph" aria-selected="false">
+            <span class="nt-cn">星图</span>
+            <span class="nt-en">GRAPH</span>
+          </button>
+          <button type="button" role="tab" class="neural-tab" data-view="gallery" aria-selected="false">
+            <span class="nt-cn">经典总览</span>
+            <span class="nt-en">CLASSIC</span>
+          </button>
+          <button type="button" role="tab" class="neural-tab" data-view="detail" aria-selected="false">
+            <span class="nt-cn">制作说明</span>
+            <span class="nt-en">1×14</span>
+          </button>
+          <button type="button" role="tab" class="neural-tab" data-view="docs" aria-selected="false">
+            <span class="nt-cn">文档</span>
+            <span class="nt-en">DOCS</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="neural-topbar-right">
         <div class="port-summary" id="port-summary" aria-live="polite">
           <span class="status-dot is-checking" aria-hidden="true"></span>
-          <span id="port-summary-text">正在探测 3 个独立服务端口…</span>
+          <span id="port-summary-text">探测服务…</span>
         </div>
-        <div class="masthead-buttons">
-          <button type="button" class="btn btn-secondary btn-sm" id="theme-toggle-btn">切换暗色</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="recheck-ports-btn">
-            <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M16.5 10a6.5 6.5 0 1 1-1.6-4.27M16.5 3.5v3.2h-3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span>检测服务</span>
-          </button>
-          <a class="btn btn-ghost btn-sm" href="courseware/index.html">互动网页专题页</a>
-          <a class="btn btn-ghost btn-sm" href="docs/PROJECT_MAP.md">文档版地图</a>
-        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="theme-toggle-btn">暖纸</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="recheck-ports-btn" title="重新探测独立服务端口">检测</button>
+        <button type="button" class="btn btn-neural-primary btn-sm" id="top-export-guide-btn">导出当前 HTML</button>
       </div>
     </div>
-
-    <nav class="primary-nav" aria-label="项目统一导航">
-      <div class="container primary-nav-inner">
-        <div class="view-tabs" id="view-tabs" role="tablist" aria-label="主导航标签">
-          <button type="button" role="tab" class="view-tab" data-view="gallery" aria-selected="true">
-            <span>全站模板总览</span>
-            <span class="tab-badge">14</span>
-          </button>
-          <button type="button" role="tab" class="view-tab" data-view="detail" aria-selected="false">
-            <span>制作说明与技术地图</span>
-            <span class="tab-badge">1×14</span>
-          </button>
-          <button type="button" role="tab" class="view-tab" data-view="skills" aria-selected="false">
-            <span>技能协作矩阵</span>
-            <span class="tab-badge">9</span>
-          </button>
-          <button type="button" role="tab" class="view-tab" data-view="docs" aria-selected="false">
-            <span>文档阅读</span>
-            <span class="tab-badge">MD</span>
-          </button>
-        </div>
-        <div class="nav-hint">快捷键：<code>/</code> 搜索 · <code>← / →</code> 切模板 · <code>Esc</code> 重置</div>
-      </div>
-    </nav>
   </header>
 
-  <main id="main-workspace" class="container main-content">
-    <section id="view-gallery" class="view-panel" role="tabpanel" aria-label="全站模板总览">
-      <section class="toolbar" aria-label="方向筛选与检索">
-        <div class="filter-tabs" id="direction-tabs" role="tablist" aria-label="按研究方向筛选"></div>
-        <div class="search-wrap">
-          <svg class="icon search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/>
-            <path d="m13.2 13.2 3.3 3.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-          </svg>
-          <input
-            type="search"
-            id="search-input"
-            class="search-input"
-            placeholder="搜索模板、效果、技能或技术（Three.js / WebGL2 / FFmpeg）"
-            autocomplete="off"
-            aria-label="搜索模板、效果、技能或技术关键词"
-          >
-          <kbd class="kbd-hint" aria-hidden="true">/</kbd>
-        </div>
-      </section>
+  <main id="main-workspace">
+    <!-- 神经星图与三栏工作台视图 -->
+    <section id="neural-shell" class="neural-shell" aria-label="神经星图与三栏工作台">
+      <canvas id="neural-3d-canvas" class="neural-3d-canvas" aria-hidden="true"></canvas>
+      <svg id="neural-wires-svg" class="neural-wires-svg" aria-hidden="true"></svg>
 
-      <div class="results-meta-row">
-        <div class="results-meta" id="results-meta" aria-live="polite"></div>
-        <div class="legend-inline">
-          <span class="legend-item"><span class="status-dot is-online" aria-hidden="true"></span>11 个模板单端口即点即开</span>
-          <span class="legend-item"><span class="status-dot is-checking" aria-hidden="true"></span>3 个独立服务自动探测端口</span>
-        </div>
-      </div>
+      <div id="neural-breadcrumb" class="neural-breadcrumb"></div>
 
-      <section id="template-grid" class="template-grid" aria-label="全站模板画廊"></section>
+      <!-- 态一：星图总览 -->
+      <div id="neural-graph-stage" class="neural-graph-stage" hidden>
+        <aside class="graph-legend" aria-label="图例说明">
+          <div class="gl-title">图例 Legend</div>
+          <div class="gl-row"><span class="gl-dot" style="background:#5fd3c2"></span><span>互动网页</span></div>
+          <div class="gl-row"><span class="gl-dot" style="background:#e0845c"></span><span>图片与图形</span></div>
+          <div class="gl-row"><span class="gl-dot" style="background:#e8b45a"></span><span>代码视频场景</span></div>
+          <div class="gl-row"><span class="gl-dot" style="background:#7eaef5"></span><span>3D 模型与展厅</span></div>
+          <div class="gl-row"><span class="gl-dot" style="background:#b392f0"></span><span>技能与待建设</span></div>
+        </aside>
 
-      <section id="planned-styles-section" class="planned-section" aria-labelledby="planned-styles-title">
-        <div class="planned-head">
-          <div class="planned-title-row">
-            <h2 id="planned-styles-title">待建设风格</h2>
-            <span class="planned-count-badge" id="planned-styles-count">4</span>
+        <div id="neural-graph-nodes" class="neural-graph-nodes"></div>
+
+        <div class="graph-bottom-dock">
+          <div id="neural-graph-analysis" class="graph-analysis-card" hidden></div>
+          <div class="graph-command-card">
+            <div id="neural-graph-stats" class="graph-stats-row"></div>
+            <div class="graph-query-row">
+              <input
+                type="search"
+                id="neural-graph-query"
+                placeholder="问问你的项目图谱…（如：定格动画 / film.py / Three.js / 纸艺）"
+                autocomplete="off"
+                aria-label="在项目星图中检索模板、文件或技能"
+              >
+              <button type="button" class="graph-query-btn" data-graph-preset="" aria-label="展开图谱分析">→</button>
+            </div>
+            <div class="graph-preset-row">
+              <button type="button" class="graph-preset-chip" data-graph-preset="">最核心的能力</button>
+              <button type="button" class="graph-preset-chip" data-graph-preset="定格动画">定格动画管线</button>
+              <button type="button" class="graph-preset-chip" data-graph-preset="Three.js">Three.js 三维</button>
+              <button type="button" class="graph-preset-chip" data-graph-preset="像素">像素艺术体系</button>
+              <button type="button" class="graph-preset-chip" data-graph-preset="FFmpeg">视频合成工具</button>
+            </div>
           </div>
-          <p class="planned-desc">规划中的视觉风格方向，后续将按需沉淀为独立模板与 Agent 技能（不影响上方 14 套已建成模板计数）</p>
         </div>
-        <div id="planned-styles-grid" class="planned-grid" aria-label="待建设风格规划列表"></div>
+      </div>
+
+      <!-- 态二：展开式三栏神经工作台 -->
+      <div id="neural-workspace-stage" class="neural-workspace-stage">
+        <div class="nw-core-col" aria-hidden="true">
+          <div class="nw-core-caption">CODE / VISUAL</div>
+        </div>
+        <div id="neural-cluster-list" class="nw-cluster-col" aria-label="五大内容星团"></div>
+        <div id="neural-item-list" class="nw-item-col" aria-label="当前星团下的制作列表"></div>
+        <aside id="neural-inspector" class="nw-inspector-col" aria-label="选中项目详情与技术地图"></aside>
+      </div>
+    </section>
+
+    <!-- 经典卡片、1×14 精读、技能与文档视图（完整保留） -->
+    <div id="classic-shell" class="container main-content" hidden>
+      <section id="view-gallery" class="view-panel" role="tabpanel" aria-label="全站模板总览" hidden>
+        <section class="toolbar" aria-label="方向筛选与检索">
+          <div class="filter-tabs" id="direction-tabs" role="tablist" aria-label="按研究方向筛选"></div>
+          <div class="search-wrap">
+            <svg class="icon search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/>
+              <path d="m13.2 13.2 3.3 3.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              placeholder="搜索模板、效果、文件或技术（Three.js / film.py / FFmpeg）"
+              autocomplete="off"
+              aria-label="搜索模板、效果、文件或技术关键词"
+            >
+            <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+          </div>
+        </section>
+
+        <div class="results-meta-row">
+          <div class="results-meta" id="results-meta" aria-live="polite"></div>
+          <div class="legend-inline">
+            <span class="legend-item"><span class="status-dot is-online" aria-hidden="true"></span>静态模板单端口即点即开</span>
+            <span class="legend-item"><span class="status-dot is-checking" aria-hidden="true"></span>3 个独立服务自动探测端口</span>
+          </div>
+        </div>
+
+        <section id="template-grid" class="template-grid" aria-label="全站模板画廊"></section>
+
+        <section id="planned-styles-section" class="planned-section" aria-labelledby="planned-styles-title">
+          <div class="planned-head">
+            <div class="planned-title-row">
+              <h2 id="planned-styles-title">待建设风格</h2>
+              <span class="planned-count-badge" id="planned-styles-count">4</span>
+            </div>
+            <p class="planned-desc">规划中的视觉风格方向，后续将按需沉淀为独立模板与 Agent 技能</p>
+          </div>
+          <div id="planned-styles-grid" class="planned-grid" aria-label="待建设风格规划列表"></div>
+        </section>
       </section>
-    </section>
 
-    <section id="view-detail" class="view-panel" role="tabpanel" aria-label="制作说明与技术地图" hidden>
-      <div class="template-tabstrip" id="template-tabstrip" role="tablist" aria-label="切换具体模板"></div>
-      <div id="template-detail-stage" class="detail-stage"></div>
-    </section>
+      <section id="view-detail" class="view-panel" role="tabpanel" aria-label="制作说明与技术地图" hidden>
+        <div class="template-tabstrip" id="template-tabstrip" role="tablist" aria-label="切换具体模板"></div>
+        <div id="template-detail-stage" class="detail-stage"></div>
+      </section>
 
-    <section id="view-skills" class="view-panel" role="tabpanel" aria-label="技能协作矩阵" hidden>
-      <div class="section-head">
-        <h2>项目技能协作矩阵（9 项）</h2>
-        <span class="section-note">位于 <code>.agents/skills/</code>，点击关联模板直达精读，点击 <code>SKILL.md</code> 页内阅读</span>
-      </div>
-      <div class="skills-grid" id="skills-grid"></div>
-    </section>
-
-    <section id="view-docs" class="view-panel" role="tabpanel" aria-label="Markdown 文档阅读" hidden>
-      <div class="doc-toolbar">
-        <div class="doc-quick-tabs" id="doc-quick-tabs" role="tablist" aria-label="常用文档快速切换"></div>
-        <div class="doc-toolbar-actions">
-          <button type="button" class="btn btn-sm btn-ghost" id="doc-back-btn" hidden>← 返回上一篇</button>
-          <span class="doc-path-pill" id="doc-current-path">docs/PROJECT_MAP.md</span>
-          <a class="btn btn-sm btn-ghost" id="doc-raw-link" href="docs/PROJECT_MAP.md" target="_blank" rel="noopener noreferrer">查看原文</a>
+      <section id="view-skills" class="view-panel" role="tabpanel" aria-label="技能协作矩阵" hidden>
+        <div class="section-head">
+          <h2>项目技能协作矩阵（9 项）</h2>
+          <span class="section-note">位于 <code>.agents/skills/</code>，点击关联模板直达精读，点击 <code>SKILL.md</code> 页内阅读</span>
         </div>
-      </div>
-      <div class="doc-layout">
-        <aside class="doc-toc" id="doc-toc" aria-label="文档目录"></aside>
-        <article class="doc-article" id="doc-article"></article>
-      </div>
-    </section>
-  </main>
+        <div class="skills-grid" id="skills-grid"></div>
+      </section>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>全项目统一总入口：<code>index.html</code> · <a href="courseware/index.html">互动网页专题入口</a> · <a href="docs/PROJECT_MAP.md">文档版地图</a> · <a href="README.md">仓库总览</a></p>
-      <p class="footer-keys">运行根目录 <code>start.bat</code>（端口 <code>8770</code>）即可在单端口下直接体验 11 套静态模板并渲染全部 Markdown 文档</p>
+      <section id="view-docs" class="view-panel" role="tabpanel" aria-label="Markdown 文档阅读" hidden>
+        <div class="doc-toolbar">
+          <div class="doc-quick-tabs" id="doc-quick-tabs" role="tablist" aria-label="常用文档快速切换"></div>
+          <div class="doc-toolbar-actions">
+            <button type="button" class="btn btn-sm btn-ghost" id="doc-back-btn" hidden>← 返回上一篇</button>
+            <span class="doc-path-pill" id="doc-current-path">docs/PROJECT_MAP.md</span>
+            <a class="btn btn-sm btn-ghost" id="doc-raw-link" href="docs/PROJECT_MAP.md" target="_blank" rel="noopener noreferrer">查看原文</a>
+          </div>
+        </div>
+        <div class="doc-layout">
+          <aside class="doc-toc" id="doc-toc" aria-label="文档目录"></aside>
+          <article class="doc-article" id="doc-article"></article>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <p>全项目统一总入口：<code>index.html</code> · <a href="courseware/index.html">互动网页专题入口</a> · <a href="docs/PROJECT_MAP.md">文档版地图</a> · <a href="README.md">仓库总览</a></p>
+          <p class="footer-keys">运行根目录 <code>start.bat</code>（端口 <code>8770</code>）即可单端口体验静态模板并渲染全部 Markdown 文档</p>
+        </div>
+      </footer>
     </div>
-  </footer>
+  </main>
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="示例图放大预览" hidden>
     <div class="lightbox-backdrop" data-close-lightbox></div>
@@ -160,9 +213,11 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+  <script src="courseware/templates/hd2d-pixel-courseware/vendor/three.min.js"></script>
   <script src="docs/map/map-data.js"></script>
   <script src="docs/map/production-guides.js"></script>
   <script src="docs/map/md-viewer.js"></script>
+  <script src="docs/map/neural-portal.js"></script>
   <script src="docs/map/app.js"></script>
 </body>
 </html>

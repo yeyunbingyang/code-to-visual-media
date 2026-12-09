@@ -3,7 +3,7 @@
   if (!data) return;
 
   const state = {
-    view: "gallery",
+    view: "workspace",
     direction: "all",
     query: "",
     activeTemplateId: data.templates[0].id,
@@ -11,6 +11,8 @@
     docHistory: [],
     portStatus: new Map()
   };
+
+  let neuralPortal = null;
 
   const QUICK_DOCS = [
     { label: "项目地图", path: "docs/PROJECT_MAP.md" },
@@ -21,6 +23,9 @@
 
   const els = {
     viewTabs: document.getElementById("view-tabs"),
+    neuralShell: document.getElementById("neural-shell"),
+    classicShell: document.getElementById("classic-shell"),
+    topExportGuideBtn: document.getElementById("top-export-guide-btn"),
     viewGallery: document.getElementById("view-gallery"),
     viewDetail: document.getElementById("view-detail"),
     viewSkills: document.getElementById("view-skills"),
@@ -162,7 +167,7 @@
   function syncThemeButton() {
     if (!els.themeToggleBtn) return;
     const isDark = document.documentElement.dataset.theme === "dark";
-    els.themeToggleBtn.textContent = isDark ? "切换暖纸" : "切换暗色";
+    els.themeToggleBtn.textContent = isDark ? "暖纸" : "深色";
   }
 
   function switchView(viewName, param) {
@@ -174,7 +179,11 @@
       openMarkdownDoc(param, { pushHistory: false, updateView: false });
     }
 
-    els.viewTabs.querySelectorAll(".view-tab").forEach((tab) => {
+    const isNeural = state.view === "workspace" || state.view === "graph";
+    if (els.neuralShell) els.neuralShell.hidden = !isNeural;
+    if (els.classicShell) els.classicShell.hidden = isNeural;
+
+    els.viewTabs.querySelectorAll("[data-view]").forEach((tab) => {
       tab.setAttribute("aria-selected", tab.dataset.view === state.view ? "true" : "false");
     });
 
@@ -183,7 +192,9 @@
     els.viewSkills.hidden = state.view !== "skills";
     els.viewDocs.hidden = state.view !== "docs";
 
-    if (state.view === "detail") {
+    if (isNeural && neuralPortal) {
+      neuralPortal.setMode(state.view);
+    } else if (state.view === "detail") {
       renderDetailView();
     } else if (state.view === "gallery") {
       renderGallery();
@@ -193,13 +204,17 @@
     }
 
     const nextHash =
-      state.view === "detail"
-        ? `#detail/${state.activeTemplateId}`
-        : state.view === "skills"
-          ? "#skills"
-          : state.view === "docs"
-            ? `#doc/${state.activeDocPath}`
-            : "#gallery";
+      state.view === "workspace"
+        ? "#workspace"
+        : state.view === "graph"
+          ? "#graph"
+          : state.view === "detail"
+            ? `#detail/${state.activeTemplateId}`
+            : state.view === "skills"
+              ? "#skills"
+              : state.view === "docs"
+                ? `#doc/${state.activeDocPath}`
+                : "#gallery";
     if (window.location.hash !== nextHash) {
       history.replaceState(null, "", nextHash);
     }
@@ -207,7 +222,11 @@
 
   function applyHash() {
     const hash = window.location.hash.replace(/^#/, "");
-    if (hash.startsWith("detail/")) {
+    if (hash === "graph") {
+      switchView("graph");
+    } else if (hash === "gallery") {
+      switchView("gallery");
+    } else if (hash.startsWith("detail/")) {
       switchView("detail", hash.slice("detail/".length));
     } else if (hash.startsWith("doc/")) {
       switchView("docs", decodeURIComponent(hash.slice("doc/".length)));
@@ -218,7 +237,7 @@
     } else if (hash === "detail") {
       switchView("detail");
     } else {
-      switchView("gallery");
+      switchView("workspace");
     }
   }
 
@@ -1131,6 +1150,7 @@
     updatePortSummary();
     if (state.view === "gallery") renderGallery();
     if (state.view === "detail") renderDetailView();
+    if (neuralPortal) neuralPortal.refreshStatus();
   }
 
   function resetFilters() {
@@ -1168,7 +1188,20 @@
         localStorage.setItem("spatial-course-style", next === "dark" ? "dark" : "atelier");
       } catch {}
       syncThemeButton();
+      if (neuralPortal) neuralPortal.syncTheme();
     });
+
+    if (els.topExportGuideBtn) {
+      els.topExportGuideBtn.addEventListener("click", () => {
+        const targetId =
+          state.view === "detail"
+            ? state.activeTemplateId
+            : neuralPortal
+              ? neuralPortal.getActiveTemplateId()
+              : state.activeTemplateId;
+        downloadStandaloneGuide(targetId);
+      });
+    }
 
     document.addEventListener("click", (e) => {
       const copyBtn = e.target.closest("[data-copy-text]");
@@ -1287,6 +1320,12 @@
         return;
       }
 
+      if (!isTyping && state.view === "workspace" && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+        e.preventDefault();
+        if (neuralPortal) neuralPortal.stepItem(e.key === "ArrowDown" ? 1 : -1);
+        return;
+      }
+
       if (!isTyping && state.view === "detail" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
         e.preventDefault();
         const idx = data.templates.findIndex((t) => t.id === state.activeTemplateId);
@@ -1294,6 +1333,22 @@
         const next = data.templates[(idx + delta + data.templates.length) % data.templates.length];
         switchView("detail", next.id);
       }
+    });
+  }
+
+  if (typeof window.initNeuralPortal === "function") {
+    neuralPortal = window.initNeuralPortal({
+      getStatusMeta,
+      buildLaunchUrl,
+      onModeChange: (mode) => {
+        state.view = mode;
+        els.viewTabs.querySelectorAll("[data-view]").forEach((tab) => {
+          tab.setAttribute("aria-selected", tab.dataset.view === mode ? "true" : "false");
+        });
+        const nextHash = mode === "graph" ? "#graph" : "#workspace";
+        if (window.location.hash !== nextHash) history.replaceState(null, "", nextHash);
+      },
+      openClassicDetail: (tplId) => switchView("detail", tplId)
     });
   }
 

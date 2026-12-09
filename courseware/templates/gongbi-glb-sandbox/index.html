@@ -294,7 +294,9 @@
       const isLantern = meshName.includes('Lantern') || meshName.includes('YellowLantern');
       const isFoliage =
         meshName.startsWith('BackTree_Foliage') ||
+        meshName.startsWith('BambooCloud_') ||
         meshName.startsWith('BambooSpray_') ||
+        meshName.startsWith('Banana_') ||
         meshName.startsWith('BroadShrub_') ||
         meshName.startsWith('BushLeaves_') ||
         meshName.startsWith('TallLotusLeaf_') ||
@@ -302,7 +304,7 @@
       const isRock = meshName.startsWith('Rock_') || meshName.startsWith('EmbankRock_');
       const isRoof = meshName.includes('_slope_') || meshName.includes('_cap_') || meshName.includes('_ridge');
       const isFlower = meshName.startsWith('Flower_') || meshName.startsWith('Basin_Lotus') || meshName.startsWith('TallLotusFlower');
-      const isBamboo = meshName.startsWith('BambooSpray_') || meshName.startsWith('BambooStalk_');
+      const isBamboo = meshName.startsWith('BambooCloud_') || meshName.startsWith('BambooSpray_') || meshName.startsWith('BambooStalk_');
 
       const emissiveCol = isLantern
         ? new THREE.Color(meshName.includes('Yellow') ? 0xffe8a6 : 0xff7c58)
@@ -852,7 +854,7 @@
     const softInkNodes = [];
     const loader = new GLTFLoader();
     loader.load(
-      './assets/garden_mvp.glb?v=r6',
+      './assets/garden_mvp.glb?v=r8',
       (gltf) => {
         const root = gltf.scene;
         let meshCount = 0;

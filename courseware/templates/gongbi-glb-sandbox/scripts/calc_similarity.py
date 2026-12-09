@@ -98,6 +98,36 @@ def compute_color_metrics(ref_arr, ren_arr):
     }
 
 
+def compute_detail_and_texture_metrics(ref_arr, ren_arr):
+    """用 512×512 RGB 图像评估边缘细节与局部纹理。"""
+    def measure(rgb_arr):
+        gray = rgb_arr.mean(axis=2, dtype=np.float64)
+
+        # 在内部像素上求中心差分，两轴使用同一像素范围。
+        dx = (gray[1:-1, 2:] - gray[1:-1, :-2]) * 0.5
+        dy = (gray[2:, 1:-1] - gray[:-2, 1:-1]) * 0.5
+        edge_density = float(np.hypot(dx, dy).mean())
+
+        blocks = gray.reshape(16, 32, 16, 32)
+        local_std = float(blocks.std(axis=(1, 3)).mean())
+        return edge_density, local_std
+
+    ref_edge_density, ref_local_std = measure(ref_arr)
+    ren_edge_density, ren_local_std = measure(ren_arr)
+    edge_detail_ratio = ren_edge_density / max(ref_edge_density, 1e-5)
+    local_texture_ratio = ren_local_std / max(ref_local_std, 1e-5)
+    anti_boxy_passed = (edge_detail_ratio >= 0.45) and (local_texture_ratio >= 0.50)
+    return {
+        "ref_edge_density": ref_edge_density,
+        "ren_edge_density": ren_edge_density,
+        "edge_detail_ratio": edge_detail_ratio,
+        "ref_local_std": ref_local_std,
+        "ren_local_std": ren_local_std,
+        "local_texture_ratio": local_texture_ratio,
+        "anti_boxy_passed": anti_boxy_passed,
+    }
+
+
 def score_from_inventory(inv_path):
     with open(inv_path, "r", encoding="utf-8") as f:
         data = json.load(f)
@@ -161,11 +191,27 @@ def main():
     style_vlm = float(args.style_vlm_score) if args.style_vlm_score is not None else color_info["color_distribution_score"]
     style_score = round(0.5 * color_info["color_distribution_score"] + 0.5 * style_vlm, 2)
 
+    detail_info = compute_detail_and_texture_metrics(ref_arr, ren_arr)
+    edge_detail_ratio = detail_info["edge_detail_ratio"]
+    local_texture_ratio = detail_info["local_texture_ratio"]
+    anti_boxy_passed = detail_info["anti_boxy_passed"]
+    if not anti_boxy_passed:
+        shape_score = min(shape_score, round(edge_detail_ratio * 145.0, 2))
+        style_score = min(style_score, round(local_texture_ratio * 140.0, 2))
+
     total_score = round(0.40 * layout_score + 0.30 * shape_score + 0.30 * style_score, 2)
-    passed_gate = total_score >= 90.0
+    passed_gate = anti_boxy_passed and total_score >= 90.0
 
     prev_list = [float(x.strip()) for x in args.prev_scores.split(",") if x.strip()]
-    bottleneck, bottleneck_reason = check_bottleneck(prev_list, total_score)
+    if anti_boxy_passed:
+        bottleneck, bottleneck_reason = check_bottleneck(prev_list, total_score)
+    else:
+        bottleneck = True
+        bottleneck_reason = (
+            f"触发 Anti-Boxy 低模/缺贴图拦截（edge_detail_ratio={edge_detail_ratio:.6f}，"
+            f"local_texture_ratio={local_texture_ratio:.6f}）。"
+            "建议切换「1+3 混合冷启动管线：AI 图生 3D 单体 + 多视角 UV 投影烘焙」。"
+        )
 
     report = {
         "ref_image": os.path.abspath(args.ref),
@@ -182,6 +228,8 @@ def main():
         "ssim_trend_reference_only": ssim_trend,
         "color_metrics": color_info,
         "inventory_summary": inv_info,
+        "detail_and_texture_metrics": detail_info,
+        "anti_boxy_passed": anti_boxy_passed,
     }
 
     text = json.dumps(report, ensure_ascii=False, indent=2)

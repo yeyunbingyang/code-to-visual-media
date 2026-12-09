@@ -1,0 +1,61 @@
+#templateGalleryHud:not([hidden]) {
+  position: fixed;
+  z-index: 15;
+  left: 50%;
+  bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 20px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 11px 14px;
+  transform: translateX(-50%);
+  color: var(--course-ink);
+  background: var(--course-surface);
+  border: 1px solid var(--course-border-strong);
+  border-radius: 8px;
+  box-shadow: 0 8px 26px rgb(15 24 27 / 18%);
+}
+
+.template-gallery-caption { display: grid; gap: 3px; }
+.template-gallery-caption strong { font-size: 16px; }
+.template-gallery-caption span { font-size: 13px; color: var(--course-muted); }
+.template-gallery-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+#templateGalleryHud .tool-btn:not([hidden]) {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 5px 9px;
+  color: var(--course-ink);
+  background: var(--course-surface);
+  border: 1px solid var(--course-border-strong);
+  font-size: 13px;
+}
+#templateGalleryHud #templateGalleryOpen {
+  color: var(--course-surface);
+  background: var(--course-ink);
+}
+#templateGalleryHud .tool-btn:hover { opacity: .82; }
+#templateGalleryHud :focus-visible,
+[data-active-space="template-gallery"] #stage canvas:focus-visible {
+  outline: 2px solid var(--course-vermilion);
+  outline-offset: -2px;
+}
+body[data-template-gallery-focus="true"] .hint { display: none; }
+
+.template-gallery-board-label {
+  position: absolute;
+  padding: 2px 6px;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  color: #f0fbff;
+  background: #0b2232;
+  border-radius: 3px;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}

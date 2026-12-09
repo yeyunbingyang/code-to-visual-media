@@ -1,5 +1,77 @@
+function createHolographicArc({ width, height, radius, screenY, screenZ }, group, texture) {
+  const frameMaterial = new THREE.MeshStandardMaterial({color:0x17384d, metalness:0.48, roughness:0.42});
+  const railMaterial = new THREE.MeshBasicMaterial({color:0x237f9f, toneMapped:false});
+  const screenMaterial = new THREE.MeshBasicMaterial({map:texture, toneMapped:false});
+  const arc = new THREE.Group();
+  arc.name = '全息弧形屏';
+  arc.position.set(0, screenY, screenZ);
+  group.add(arc);
+  const halfAngle = width / (2 * radius);
+  const segments = 48;
+  const point = (fraction, y, inset = 0) => {
+    const angle = (2 * fraction - 1) * halfAngle;
+    return new THREE.Vector3(radius * Math.sin(angle), y, radius * (1 - Math.cos(angle)) + inset);
+  };
+  // 屏幕顶点在同一圆弧上，全宽纹理按弧长连续映射。
+  const surfaceGeometry = new THREE.PlaneGeometry(width, height, segments, 1);
+  const positions = surfaceGeometry.attributes.position;
+  for (let i = 0; i < positions.count; i++) {
+    const p = point(i % (segments + 1) / segments, positions.getY(i));
+    positions.setXYZ(i, p.x, p.y, p.z);
+  }
+  surfaceGeometry.computeVertexNormals();
+  const curvedScreen = new THREE.Mesh(surfaceGeometry, screenMaterial);
+  curvedScreen.name = '连续曲面';
+  arc.add(curvedScreen);
+  const shell = new THREE.Mesh(surfaceGeometry, new THREE.MeshBasicMaterial({color:0x203f56, side:THREE.DoubleSide}));
+  shell.position.z = -0.14;
+  arc.add(shell);
+
+  function box(parent, w, h, d, x, y, z, material = frameMaterial) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    mesh.position.set(x, y, z);
+    parent.add(mesh);
+    return mesh;
+  }
+  const seams = [];
+  for (let i = 1; i < 31; i++) {
+    seams.push(point(i / 31, -height / 2, .012), point(i / 31, height / 2, .012));
+  }
+  arc.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seams),
+    new THREE.LineBasicMaterial({color:0x83dfff, opacity:.12, transparent:true, depthWrite:false, toneMapped:false})));
+  for (const y of [-height / 2, height / 2]) {
+    const rail = Array.from({length:segments + 1}, (_, i) => point(i / segments, y, -0.045));
+    const path = new THREE.CatmullRomCurve3(rail);
+    arc.add(new THREE.Mesh(new THREE.TubeGeometry(path, segments, 0.018, 6, false), railMaterial));
+  }
+  for (const fraction of [0, 1]) {
+    const edge = point(fraction, 0, -0.06);
+    box(arc, 0.04, height, 0.16, edge.x, edge.y, edge.z, railMaterial);
+  }
+  for (const fraction of [0.19, 0.81]) {
+    const foot = point(fraction, 0, -0.22);
+    const top = screenY - height / 2;
+    box(arc, 0.21, top - 0.18, 0.32, foot.x, (top + 0.18) / 2 - screenY, foot.z);
+    box(arc, 1.05, 0.08, 1.25, foot.x, 0.23 - screenY, foot.z);
+  }
+
+  return { arc, curvedScreen, box };
+}
+
+function createHolographicBelt(texture, count, visibleItems) {
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.repeat.x = visibleItems / count;
+  return {
+    index: position => THREE.MathUtils.euclideanModulo(Math.round(position), count),
+    itemAt: (position, u) => position + (u - .5) * visibleItems,
+    seek(position) {
+      texture.offset.x = THREE.MathUtils.euclideanModulo((position + .5 - visibleItems / 2) / count, 1);
+    }
+  };
+}
+
 function createHolographicPanel(layout, group, canvas, reducedMotion, resetCamera, orbitCamera, onSegment) {
-  const {width, height, radius, screenY, screenZ} = layout;
+  const {width, screenY, screenZ} = layout;
   const items = [
    ['01','SPATIAL INTERFACE','空间展示系统','将数字内容置于沉浸式三维空间，以空间化界面呈现信息。','SPATIAL DISPLAY'],
    ['02','LIVE WEB CONTENT','实时网页内容','使用原生 HTML 页面承载内容，保留文字、图片、链接与交互。','LIVE CONTENT'],
@@ -74,66 +146,11 @@ function createHolographicPanel(layout, group, canvas, reducedMotion, resetCamer
   });
   const texture = new THREE.CanvasTexture(belt);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.wrapS = THREE.RepeatWrapping;
   const visibleItems = 2.5;
-  texture.repeat.x = visibleItems / items.length;
+  const beltScroll = createHolographicBelt(texture, items.length, visibleItems);
 
-  const frameMaterial = new THREE.MeshStandardMaterial({color:0x17384d, metalness:0.48, roughness:0.42});
+  const { arc, curvedScreen, box } = createHolographicArc(layout, group, texture);
   const edgeMaterial = new THREE.MeshBasicMaterial({color:0x8ae8ff, toneMapped:false});
-  const railMaterial = new THREE.MeshBasicMaterial({color:0x237f9f, toneMapped:false});
-  const screenMaterial = new THREE.MeshBasicMaterial({map:texture, toneMapped:false});
-  const arc = new THREE.Group();
-  arc.name = '全息弧形屏';
-  arc.position.set(0, screenY, screenZ);
-  group.add(arc);
-  const halfAngle = width / (2 * radius);
-  const segments = 48;
-  const point = (fraction, y, inset = 0) => {
-    const angle = (2 * fraction - 1) * halfAngle;
-    return new THREE.Vector3(radius * Math.sin(angle), y, radius * (1 - Math.cos(angle)) + inset);
-  };
-  // 屏幕顶点在同一圆弧上，全宽纹理按弧长连续映射。
-  const surfaceGeometry = new THREE.PlaneGeometry(width, height, segments, 1);
-  const positions = surfaceGeometry.attributes.position;
-  for (let i = 0; i < positions.count; i++) {
-    const p = point(i % (segments + 1) / segments, positions.getY(i));
-    positions.setXYZ(i, p.x, p.y, p.z);
-  }
-  surfaceGeometry.computeVertexNormals();
-  const curvedScreen = new THREE.Mesh(surfaceGeometry, screenMaterial);
-  curvedScreen.name = '连续曲面';
-  arc.add(curvedScreen);
-  const shell = new THREE.Mesh(surfaceGeometry, new THREE.MeshBasicMaterial({color:0x203f56, side:THREE.DoubleSide}));
-  shell.position.z = -0.14;
-  arc.add(shell);
-
-  function box(parent, w, h, d, x, y, z, material = frameMaterial) {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
-    mesh.position.set(x, y, z);
-    parent.add(mesh);
-    return mesh;
-  }
-  const seams = [];
-  for (let i = 1; i < 31; i++) {
-    seams.push(point(i / 31, -height / 2, .012), point(i / 31, height / 2, .012));
-  }
-  arc.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seams),
-    new THREE.LineBasicMaterial({color:0x83dfff, opacity:.12, transparent:true, depthWrite:false, toneMapped:false})));
-  for (const y of [-height / 2, height / 2]) {
-    const rail = Array.from({length:segments + 1}, (_, i) => point(i / segments, y, -0.045));
-    const path = new THREE.CatmullRomCurve3(rail);
-    arc.add(new THREE.Mesh(new THREE.TubeGeometry(path, segments, 0.018, 6, false), railMaterial));
-  }
-  for (const fraction of [0, 1]) {
-    const edge = point(fraction, 0, -0.06);
-    box(arc, 0.04, height, 0.16, edge.x, edge.y, edge.z, railMaterial);
-  }
-  for (const fraction of [0.19, 0.81]) {
-    const foot = point(fraction, 0, -0.22);
-    const top = screenY - height / 2;
-    box(arc, 0.21, top - 0.18, 0.32, foot.x, (top + 0.18) / 2 - screenY, foot.z);
-    box(arc, 1.05, 0.08, 1.25, foot.x, 0.23 - screenY, foot.z);
-  }
 
   const flat = new THREE.Group();
   flat.name = '全息平面屏';
@@ -292,11 +309,11 @@ function createHolographicPanel(layout, group, canvas, reducedMotion, resetCamer
   });
 
   function currentIndex() {
-    return THREE.MathUtils.euclideanModulo(Math.round(destination), items.length);
+    return beltScroll.index(destination);
   }
 
   function showPosition() {
-    texture.offset.x = THREE.MathUtils.euclideanModulo((offset + 0.5 - visibleItems / 2) / items.length, 1);
+    beltScroll.seek(offset);
   }
   function announce() {
     const index = currentIndex();
@@ -439,7 +456,7 @@ function createHolographicPanel(layout, group, canvas, reducedMotion, resetCamer
     toggleFlow(false);
     if (space) toggleOrbit(false);
     drag = {id:event.pointerId, x:event.clientX, y:event.clientY, start:offset, lastX:event.clientX,
-      space, item:hit ? offset + (hit.uv.x - .5) * visibleItems : null};
+      space, item:hit ? beltScroll.itemAt(offset, hit.uv.x) : null};
     canvas.setPointerCapture(event.pointerId);
     canvas.style.cursor = 'grabbing';
   }, true);

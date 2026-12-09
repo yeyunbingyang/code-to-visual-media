@@ -477,7 +477,7 @@
         <div class="catalog-toolbar">
           <nav class="space-overview-switch" aria-label="模板总览视图">
             <a href="#secAll" aria-current="page">2D 总览</a>
-            <a id="catalog3dView" href="./templates/spatial-canvas-engine/index.html?space=template-gallery">3D 总览</a>
+            <a id="catalog3dView" href="./templates/spatial-canvas-engine/index.html?space=template-gallery&amp;arrival=2d">3D 总览</a>
           </nav>
           <div id="filterBar" class="filter-bar" role="tablist" aria-label="模板分类"></div>
         </div>
@@ -527,7 +527,7 @@
       const portal = window.COURSEWARE_PORTAL;
       const previewTemplate = createTemplatePreview();
       const catalogUrl = portal.resolveCatalogUrl();
-      const catalog3dParams = { space: 'template-gallery' };
+      const catalog3dParams = { space: 'template-gallery', arrival: '2d' };
       if (new URL(catalogUrl).searchParams.has('exp')) catalog3dParams.exp = '1';
       document.getElementById('catalog3dView').href = portal.resolveTemplateUrl('spatial-canvas-engine', catalog3dParams);
       const allTemplates = Object.values(portal.templates);

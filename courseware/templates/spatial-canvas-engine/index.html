@@ -171,6 +171,7 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
 </style>
 <link rel="stylesheet" href="./app/panel-motions.css">
 <link rel="stylesheet" href="./app/holographic-panel.css?v=1.0.2">
+<link rel="stylesheet" href="./app/template-gallery-showcase.css?v=1.0.0">
 <link rel="stylesheet" href="./app/component-details.css">
 <link rel="stylesheet" href="./app/panel-composition.css">
 <link rel="stylesheet" href="./app/course-navigation.css">
@@ -331,6 +332,18 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
 </div>
 
 <div class="hint"><b>左键</b> 平移画布　·　<b>右键 / Alt</b> 环视旋转　·　<b>滚轮</b> 缩放远近　·　<b>双击</b> 聚焦对象</div>
+<section id="templateGalleryHud" aria-label="模板浏览控制" hidden>
+  <div class="template-gallery-caption">
+    <strong id="templateGallerySelection" aria-live="polite"></strong>
+    <span id="templateGalleryHint"></span>
+  </div>
+  <div class="template-gallery-actions">
+    <button class="tool-btn" type="button" id="templateGalleryPrevious" aria-label="上一个模板">上一张</button>
+    <button class="tool-btn" type="button" id="templateGalleryNext" aria-label="下一个模板">下一张</button>
+    <button class="tool-btn" type="button" id="templateGalleryOpen">快速预览</button>
+    <button class="tool-btn" type="button" id="templateGalleryExit">退出聚焦</button>
+  </div>
+</section>
 
 <button class="course-dock-trigger" id="showCourseDock" type="button" aria-controls="bottomNavigation" aria-expanded="false" hidden>网页导航 ↑</button>
 <nav class="course-dock" id="bottomNavigation" aria-label="网页导航" hidden>
@@ -390,14 +403,15 @@ if(!window.THREE){
 <script src="./data/component-details-data.js?v=1.1.0"></script>
 <script src="../../shared/portal-bridge.js?v=1.3.2" data-context-return></script>
 <script src="../../shared/module-contract.js?v=1.0.0"></script>
-<script src="./data/template-gallery-space.js?v=1.0.0"></script>
+<script src="./data/template-gallery-space.js?v=1.1.0"></script>
 <script src="./app/space-registry.js?v=1.4.0"></script>
 <script src="../../shared/template-preview.js?v=1.0.0"></script>
 <script src="./app/component-details.js?v=1.1.0"></script>
 <script src="./app/panel-motions.js"></script>
 <script src="./app/color-navigation.js"></script>
 <script src="./app/holographic-choreography.js?v=1.0.2"></script>
-<script src="./app/holographic-panel.js?v=1.0.2"></script>
+<script src="./app/holographic-panel.js?v=1.1.0"></script>
+<script src="./app/template-gallery-showcase.js?v=1.0.0"></script>
 <script src="../popup-book/engine/popup-book-engine.js?v=1.3.0"></script>
 <script src="../map-sandbox/engine/map-sandbox-engine.js?v=1.1.0"></script>
 <script src="./app/panel-composition.js"></script>
@@ -779,35 +793,25 @@ function init(){
     const group=createGroundPanel(layout.id,layout.x,layout.z,layout.width,layout.depth,layout.title||parent.label,false);
     return [parent.focus,{parent,layout,group,center:new THREE.Vector3(...layout.center),type:'ground'}];
   }));
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   const galleryBoards=isTemplateGallery?Object.fromEntries(Object.values(SCENE_LAYOUT.panels).map(board=>{
     const group=createGroundPanel(board.id,board.x,board.z,board.width,board.depth,board.title,false);
     group.name=board.title;
-    const thumbnail=new Image();
-    const screenTexture=image=>makeCanvasTexture((ctx,width,height)=>{
-      ctx.fillStyle='#f6f0e3';ctx.fillRect(0,0,width,height);
-      ctx.fillStyle='#203533';ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.font='bold 96px "Microsoft YaHei", sans-serif';
-      ctx.fillText(board.title,width/2,65,width-60);
-      if(image){
-        const ratio=Math.min((width-40)/image.naturalWidth,(height-145)/image.naturalHeight);
-        const w=image.naturalWidth*ratio,h=image.naturalHeight*ratio;
-        ctx.drawImage(image,(width-w)/2,130+(height-145-h)/2,w,h);
-      }
-    },1024,576);
     const screen=new THREE.Mesh(new THREE.PlaneGeometry(9,5.06),new THREE.MeshBasicMaterial({
-      map:screenTexture(),side:THREE.DoubleSide,toneMapped:false
+      side:THREE.DoubleSide,toneMapped:false
     }));
-    screen.rotation.x=-Math.PI/3;
-    screen.position.set(0,1.5,.2);
     group.add(screen);
-    thumbnail.addEventListener('load',()=>{
-      const texture=screenTexture(thumbnail);
-      screen.material.map.dispose();
-      screen.material.map=texture;
-    });
-    thumbnail.src=board.thumb;
-    return [board.id,{group,center:new THREE.Vector3(...board.center),type:'template-gallery'}];
+    return [board.id,{...board,group,screen,center:new THREE.Vector3(...board.center),type:'template-gallery'}];
   })):{};
+  const templateShowcaseLayout=SCENE_LAYOUT.templateShowcase;
+  const templateShowcase=isTemplateGallery?createTemplateGalleryShowcase(
+    scene,stage,galleryBoards,templateShowcaseLayout,reducedMotion,id=>{
+      if(selectedId!==id)selectObject(id);
+      syncTemplateGalleryHud();
+    }
+  ):null;
+  let templateFocus=null, templateShowcaseReturn=null;
+  let templateWheelTime=-Infinity, templateWheelExit=false, templateWheelStep=-Infinity;
   const colorNavConfig=SCENE_LAYOUT.colorNavigation;
   const colorNavigation=createColorNavigation({THREE,scene,board:colorNavBoard,config:colorNavConfig,addBox,addPick,makeGroundLabel,makeSprite});
   const mainline=CONTENT_OBJECTS.filter(parent=>parent.kind==='composition'||(parent.kind!=='relations'&&
@@ -1131,7 +1135,6 @@ function init(){
 
 
   // ---------- CONTENT OBJECT RELATION VISUALS ----------
-  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   const motion={revealRate:8.5, drawMs:760, travelMs:1550, chapterMs:1150};
   const relationVisuals={};
   const relationEdgeVisuals={};
@@ -1447,6 +1450,7 @@ function init(){
 
   function cameraPreset(mode,push=true){
     if(!['front','ground','bird'].includes(mode))return;
+    if(templateShowcase){setTemplateView(mode);return;}
     if(mode!=='front')galleryLesson?.pause();
     if(transition)transition=null;
     if(selectedId===holographicLayout?.id){
@@ -1503,6 +1507,7 @@ function init(){
 
   function focusObject(id,push=true,syncContent=true){
     if(!sceneObjects[id])return;
+    if(galleryBoards[id]){focusTemplateBoard(id);return;}
     selectObject(id,false,syncContent);
     const obj=sceneObjects[id];
     const item=obj.group.userData.cardItem;
@@ -1524,10 +1529,12 @@ function init(){
     galleryLesson?.pause();
     cameraStack.length=0;
     updateHistoryReadout();
-    moveCamera(initialPose,900,initialPose.mode,false);
+    if(templateShowcase)setTemplateView('ground',false);
+    else moveCamera(initialPose,900,initialPose.mode,false);
     showToast('已回到默认视角');
   }
   function returnPrevious(){
+    if(templateShowcase&&exitTemplateFocus())return;
     if(cameraStack.length){
       const p=cameraStack.pop();
       if(p.selectedId && sceneObjects[p.selectedId])selectObject(p.selectedId);
@@ -2346,9 +2353,10 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     document.body.dataset.directoryOpen=String(browse&&directoryOpen);
     document.getElementById('courseToolbar').hidden=immersive;
     objectSystemPlaceholder.hidden=showTemplates;
-    chapterPanel.hidden=!(browse&&directoryOpen);
+    const templateFront=isTemplateGallery&&cameraState.mode==='front';
+    chapterPanel.hidden=templateFront||!(browse&&directoryOpen);
     componentDetails.sync(showTemplates,immersive);
-    directoryToggle.hidden=!browse;
+    directoryToggle.hidden=templateFront||!browse;
     const dirLabel=directoryToggle.querySelector('.btn-label');
     if(dirLabel)dirLabel.textContent=(directoryOpen?'收起':'展开')+'目录';
     else directoryToggle.textContent=(directoryOpen?'收起':'展开')+'目录';
@@ -2367,7 +2375,8 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       galleryLesson?.hide();
     }
     document.querySelectorAll('[data-story-mode]').forEach(button=>{
-      button.setAttribute('aria-pressed',String(button.dataset.storyMode===(courseMode==='course'?'page':courseMode)));
+      const storyMode=templateFront?'page':courseMode==='course'?'page':courseMode;
+      button.setAttribute('aria-pressed',String(button.dataset.storyMode===storyMode));
     });
   }
 
@@ -2389,6 +2398,8 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
 
   function setStoryMode(mode){
     if(!['browse','page'].includes(mode))return;
+    if(templateShowcase&&mode==='page'){setTemplateView('front');return;}
+    if(templateShowcase&&cameraState.mode==='front'){exitTemplateFocus();return;}
     courseMode=mode==='page'?'course':'browse';
     immersiveDockOpen=false;
     syncCourseChrome();
@@ -2437,6 +2448,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     if(next===activeChapter && source!=='initial')return;
     activeChapter=next;
     const chapter=STORY_CHAPTERS[next];
+    if(galleryBoards[chapter.focus]){focusTemplateBoard(chapter.focus);return;}
     if(isPanelNetworkSpace&&panelNetworkShowcase&&chapter.panelId){
       panelNetworkShowcase.focusPanel(chapter.panelId,{animateCamera:true,animateDraw:true});
       return;
@@ -2531,16 +2543,102 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   const canvas=renderer.domElement;
   canvas.style.cursor='grab';
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
-  function previewGalleryBoard(id){
+
+  const templateHud=document.getElementById('templateGalleryHud');
+  const templateTitle=document.getElementById('templateGallerySelection');
+  const templateHint=document.getElementById('templateGalleryHint');
+  const templatePrevious=document.getElementById('templateGalleryPrevious');
+  const templateNext=document.getElementById('templateGalleryNext');
+  const templateOpen=document.getElementById('templateGalleryOpen');
+  const templateExit=document.getElementById('templateGalleryExit');
+  function syncTemplateGalleryHud(){
+    const front=cameraState.mode==='front';
+    const visible=courseSection==='templates'&&(front||Boolean(templateFocus));
+    templateHud.hidden=!visible;
+    document.body.dataset.templateGalleryFocus=String(visible);
+    templatePrevious.hidden=templateNext.hidden=!front;
+    if(!visible)return;
+    const id=front?selectedId:templateFocus.id;
+    const position=STORY_CHAPTERS.findIndex(chapter=>chapter.focus===id)+1;
+    const label=front?`${position} / ${STORY_CHAPTERS.length} · ${galleryBoards[id].title}`:galleryBoards[id].title;
+    if(templateTitle.textContent!==label)templateTitle.textContent=label;
+    templateHint.textContent=front?'屏内滚动或拖动切换模板 · 屏外滚轮或 Esc 退出':'滚动滚轮或按 Esc 退出聚焦';
+    templateExit.textContent=front?'退出展示':'退出聚焦';
+  }
+  function templateOverviewPose(mode){
+    if(mode==='ground')return initialPose;
+    if(mode==='bird')return poseForView(defaultTarget,Math.max(68,78/camera.aspect),'bird');
+    const {width,screenY,screenZ}=templateShowcaseLayout;
+    const distance=Math.max(25,width*.62/(Math.tan(THREE.MathUtils.degToRad(17))*camera.aspect));
+    const pose=poseFromOrbit(new THREE.Vector3(0,screenY-.4,screenZ),0,3,distance,34);
+    pose.mode='front';
+    return pose;
+  }
+  function moveTemplateCamera(pose,duration,immediate){
+    if(immediate||reducedMotion.matches){
+      transition=null;
+      applyPose(pose);
+      setModeButtons(pose.mode);
+    }else moveCamera(pose,duration,pose.mode,false);
+  }
+  function setTemplateView(mode,immediate=false){
+    if(mode==='front'&&cameraState.mode==='front')return;
+    if(mode==='front'){
+      templateShowcaseReturn={pose:transition?.to||capturePose(),focus:templateFocus};
+    }else templateShowcaseReturn=null;
+    templateFocus=null;
+    moveTemplateCamera(templateOverviewPose(mode),mode==='front'?620:800,immediate);
+    templateShowcase.setActive(mode==='front',selectedId,immediate);
+    syncCourseChrome();
+    syncTemplateGalleryHud();
+  }
+  function focusTemplateBoard(id,immediate=false){
+    if(cameraState.mode==='front'){templateShowcase.select(id);return;}
+    const pose=templateFocus?.pose||transition?.to||capturePose();
+    templateFocus={id,pose};
     selectObject(id);
-    previewTemplate(id,{boardId:id,trigger:canvas});
+    const center=galleryBoards[id].center.clone();
+    center.y=.24;
+    moveTemplateCamera(poseForView(center,Math.max(15,18/camera.aspect),cameraState.mode),680,immediate);
+    syncTemplateGalleryHud();
+  }
+  function exitTemplateFocus(){
+    const restore=templateShowcaseReturn||templateFocus;
+    if(!restore)return false;
+    const triggerInside=templateHud.contains(document.activeElement);
+    templateFocus=templateShowcaseReturn?.focus||null;
+    templateShowcaseReturn=null;
+    if(templateFocus)selectObject(templateFocus.id);
+    templateShowcase.setActive(false);
+    moveTemplateCamera(restore.pose,680,false);
+    syncCourseChrome();
+    syncTemplateGalleryHud();
+    if(triggerInside&&!templateFocus)canvas.focus({preventScroll:true});
+    return true;
   }
   if(isTemplateGallery){
-    canvas.setAttribute('aria-label','三维模板展板，按 Enter 预览所选模板');
+    document.querySelector('.hint').textContent='单击聚焦模板 · 拖动画布 · 滚轮缩放';
+    canvas.setAttribute('aria-label','三维模板展板，按 Enter 聚焦所选模板');
+    templatePrevious.addEventListener('click',()=>templateShowcase.step(-1));
+    templateNext.addEventListener('click',()=>templateShowcase.step(1));
+    templateExit.addEventListener('click',exitTemplateFocus);
+    templateOpen.addEventListener('click',()=>{
+      const id=cameraState.mode==='front'?selectedId:templateFocus?.id;
+      if(!id)return;
+      const returnTo=new URL(window.location.href);
+      returnTo.searchParams.set('galleryView',cameraState.mode);
+      if(templateShowcaseReturn?.pose.mode==='bird')returnTo.searchParams.set('galleryOrigin','bird');
+      else returnTo.searchParams.delete('galleryOrigin');
+      previewTemplate(id,{boardId:id,trigger:templateOpen,returnTo});
+    });
     canvas.addEventListener('keydown',event=>{
       if(event.key!=='Enter'||event.repeat||courseSection!=='templates')return;
       event.preventDefault();
-      previewGalleryBoard(selectedId);
+      if(cameraState.mode==='front'||templateFocus?.id===selectedId)templateOpen.click();
+      else{
+        focusTemplateBoard(selectedId);
+        templateOpen.focus({preventScroll:true});
+      }
     });
   }
 
@@ -2581,19 +2679,28 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       raycaster.setFromCamera(ndc,camera);
       bookEdge=mechanicsBookShowcase.detectPageEdge(raycaster);
     }
-    pointerState={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false,orbit:isOrbit,bookEdge};
+    const screenHit=!isOrbit&&templateShowcase?.hit(e,camera,canvas);
+    pointerState={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false,orbit:isOrbit,bookEdge,screenHit,screenX:e.clientX};
     canvas.setPointerCapture(e.pointerId);
     canvas.style.cursor=isOrbit?'move':'grabbing';
-    if(transition)transition=null;
+    if(transition&&!screenHit)transition=null;
   });
   canvas.addEventListener('pointermove',e=>{
     if(!pointerState){
-      const hovered=pickAt(e.clientX,e.clientY);
+      const hovered=templateShowcase?.hit(e,camera,canvas)||pickAt(e.clientX,e.clientY);
       canvas.style.cursor=hovered?'pointer':'grab';
       return;
     }
     const dx=e.clientX-pointerState.lastX,dy=e.clientY-pointerState.lastY;
     if(Math.abs(e.clientX-pointerState.x)+Math.abs(e.clientY-pointerState.y)>4)pointerState.moved=true;
+    if(pointerState.screenHit){
+      const steps=Math.trunc((pointerState.screenX-e.clientX)/64);
+      if(steps){
+        templateShowcase.step(steps);
+        pointerState.screenX-=steps*64;
+      }
+      return;
+    }
     if(pointerState.bookEdge)return;
     if(pointerState.moved){
       if(pointerState.orbit)orbitCameraByAngles(dx*.0065,dy*.0055);
@@ -2604,6 +2711,10 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   canvas.addEventListener('pointerup',e=>{
     if(!pointerState)return;
     const state=pointerState;pointerState=null;canvas.style.cursor='grab';
+    if(state.screenHit){
+      if(!state.moved)templateShowcase.pick(state.screenHit);
+      return;
+    }
     if(state.bookEdge&&(state.x-e.clientX)*state.bookEdge>28){
       mechanicsBookShowcase?.flipBy(state.bookEdge);
       return;
@@ -2613,7 +2724,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       const picked=pickAt(e.clientX,e.clientY);
       if(picked){
         if(galleryBoards[picked.id]){
-          previewGalleryBoard(picked.id);
+          if(cameraState.mode!=='front')focusTemplateBoard(picked.id);
           return;
         }
         if(picked.type==='mainline'){selectContentParent(picked.id);return;}
@@ -2660,6 +2771,22 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   canvas.addEventListener('pointercancel',()=>{pointerState=null;canvas.style.cursor='grab';});
   canvas.addEventListener('wheel',e=>{
     e.preventDefault();
+    if(templateShowcase){
+      const now=performance.now(), delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+      if(!delta)return;
+      const sameGesture=now-templateWheelTime<180;
+      templateWheelTime=now;
+      if(templateWheelExit&&sameGesture)return;
+      templateWheelExit=false;
+      if(templateShowcase.hit(e,camera,canvas)){
+        if(now-templateWheelStep>=130){
+          templateWheelStep=now;
+          templateShowcase.step(Math.sign(delta));
+        }
+        return;
+      }
+      if(exitTemplateFocus()){templateWheelExit=true;return;}
+    }
     if(transition)transition=null;
     const factor=e.deltaY>0?1.08:.925;
     const offset=camera.position.clone().sub(cameraState.target);
@@ -2733,6 +2860,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     if(courseSection!=='templates')return;
     if(groundControls.matches(':popover-open')||relationControls.matches(':popover-open'))return;
     if(event.key==='Escape'){
+      if(templateShowcase&&exitTemplateFocus()){event.preventDefault();return;}
       if(componentDetails.closeFromKeyboard(event.target)){event.preventDefault();return;}
       if(colorZoom.close(true)||compositionPanels.get(activeContentParent)?.closeBranch()){
         event.preventDefault();
@@ -2746,6 +2874,11 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       if(courseMode==='immersive'){setImmersive(false);event.preventDefault();return;}
     }
     if(document.activeElement?.closest('#componentDetails,.mechanics-book-dock,input,textarea,select,video,[contenteditable]'))return;
+    if(templateShowcase&&cameraState.mode==='front'&&['ArrowLeft','ArrowRight'].includes(event.key)){
+      templateShowcase.step(event.key==='ArrowRight'?1:-1);
+      event.preventDefault();
+      return;
+    }
     const view={1:'front',2:'ground',3:'bird'}[event.key];
     if(view){cameraPreset(view);event.preventDefault();return;}
     if(event.key==='0'&&courseMode!=='immersive')resetToDefaultView();
@@ -2882,12 +3015,14 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const now=performance.now();
     animateCamera(now);
     if(courseSection!=='templates')return;
+    templateShowcase?.advance(dt);
     colorNavigation?.animate(now,cameraState.mode,reducedMotion.matches);
     const flowPhase=colorNavigation?.advanceSignal(now,cameraState.mode,reducedMotion.matches);
     if(flowPhase&&colorSignalStatus.textContent!==signalLabels[flowPhase])colorSignalStatus.textContent=signalLabels[flowPhase];
     animateCards(dt);
     animateConnections(performance.now());
     updateObjectBox(selectionHelper,sceneObjects[selectedId]);
+    if(templateShowcase&&cameraState.mode==='front')selectionHelper.visible=false;
     if(activeRelationEndpoints){
       const source=sceneObjects[activeRelationEndpoints.source],target=sceneObjects[activeRelationEndpoints.target];
       updateObjectBox(relationSourceHelper,source);
@@ -2912,6 +3047,11 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     }
     renderer.render(scene,camera);
+    if(templateShowcase){
+      const top=courseMode==='immersive'?0:document.getElementById('courseToolbar').offsetHeight;
+      const bottom=innerHeight-(templateHud.hidden?51:templateHud.offsetHeight+26);
+      templateShowcase.projectLabels(camera,left+5,right-5,top+15,bottom);
+    }
     projectGalleryMarker(left,right);
     colorZoom.render(camera,renderer.domElement);
     motionShowcase.project(camera,renderer.domElement);
@@ -2937,6 +3077,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       transition=null;
       applyPose(holographicPose(cameraState.mode));
     }
+    if(templateShowcase&&cameraState.mode==='front')moveTemplateCamera(templateOverviewPose('front'),0,true);
   }
   window.addEventListener('resize',onResize);
 
@@ -2976,7 +3117,16 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   applyCourseStyle();
   setStoryMode(INITIAL_STATE.storyMode||'browse');
   loading.style.display='none';
-  showToast('V8.4.0 数据驱动可视化交互网页已就绪');
+  if(!templateShowcase)showToast('V8.4.0 数据驱动可视化交互网页已就绪');
+  else if(INITIAL_STATE.returnBoard){
+    if(INITIAL_STATE.returnView==='front')setTemplateView(INITIAL_STATE.returnOrigin,true);
+    setTemplateView(INITIAL_STATE.returnView,true);
+    if(INITIAL_STATE.returnView!=='front')focusTemplateBoard(INITIAL_STATE.returnBoard,true);
+  }else if(INITIAL_STATE.arrivalFromCatalog){
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(cameraState.mode==='ground'&&!transition&&!templateFocus)setTemplateView('bird');
+    }));
+  }
 }
 })();
 </script>

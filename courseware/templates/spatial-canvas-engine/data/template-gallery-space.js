@@ -20,10 +20,18 @@
   const anchor = global.location.hash.slice(1);
   const anchorIndex = boards.findIndex(board => board.id === anchor);
   const initialBoard = boards[Math.max(0, anchorIndex)];
+  const url = new URL(global.location.href);
+  const returnView = url.searchParams.get('galleryView');
+  const arrivalFromCatalog = anchorIndex < 0 && url.searchParams.get('space') === 'template-gallery'
+    && url.searchParams.get('arrival') === '2d';
+  if (arrivalFromCatalog) {
+    url.searchParams.delete('arrival');
+    try { global.history.replaceState(global.history.state, '', url); } catch {}
+  }
 
   global.TEMPLATE_GALLERY_COURSEWARE_CONFIG = {
     schemaVersion: 1,
-    configVersion: '1.0.0',
+    configVersion: '1.1.0',
     spaceType: 'template-gallery',
     meta: {
       id: 'template-gallery',
@@ -34,15 +42,20 @@
     initialState: {
       activeChapter: Math.max(0, anchorIndex),
       activeContentParent: initialBoard.id,
-      storyMode: 'browse'
+      storyMode: 'browse',
+      arrivalFromCatalog,
+      returnBoard: anchorIndex >= 0 ? initialBoard.id : null,
+      returnView: ['bird', 'front'].includes(returnView) ? returnView : 'ground',
+      returnOrigin: url.searchParams.get('galleryOrigin') === 'bird' ? 'bird' : 'ground'
     },
     camera: {
       initial: {
-        target: anchorIndex >= 0 ? initialBoard.center : [-4.4, 0, 0],
-        azimuth: 0, elevation: 77, distance: anchorIndex >= 0 ? 22 : 79, fov: 43, mode: 'bird'
+        target: [-4.4, 0, 0],
+        azimuth: 0, elevation: 38, distance: 68, fov: 43, mode: 'ground'
       }
     },
     layout: {
+      templateShowcase: { width: 26, height: 7.4, radius: 19, screenY: 5.4, screenZ: -7 },
       panels: Object.fromEntries(boards.map(board => [board.id, board])),
       chapterAxis: {
         id: 'chapterAxis', hidden: true, startX: -21, endX: 21, z: -15,

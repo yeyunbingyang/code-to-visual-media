@@ -481,6 +481,27 @@
     const matBushCard = new T.MeshBasicMaterial({ map: tex.bushCard, transparent: true, alphaTest: 0.16, side: T.DoubleSide });
     const matSpringTreeCard = new T.MeshBasicMaterial({ map: tex.springTreeCard, transparent: true, alphaTest: 0.16, side: T.DoubleSide });
     const matTaihuCard = new T.MeshBasicMaterial({ map: tex.taihuCard, transparent: true, alphaTest: 0.16, side: T.DoubleSide });
+
+    // Load High-Fidelity Hand-Painted Transparent Assets from Offline Bundle (方向 A 核心素材库!)
+    const hdMats = [];
+    function loadBundleMat(key, fallbackMat, flipX = false) {
+      const b = global.JIANGNAN_GARDEN_ASSETS;
+      if (!b || !b[key]) return fallbackMat;
+      const img = new Image();
+      const tx = new T.Texture(img);
+      tx.colorSpace = T.SRGBColorSpace;
+      tx.anisotropy = 8;
+      if (flipX) { tx.wrapS = T.RepeatWrapping; tx.repeat.x = -1; }
+      img.onload = () => { tx.needsUpdate = true; };
+      img.src = b[key];
+      const mat = new T.MeshBasicMaterial({ map: tx, transparent: true, alphaTest: 0.12, side: T.DoubleSide });
+      hdMats.push(mat);
+      return mat;
+    }
+    const matHDWaterfall = loadBundleMat('rockWaterfall', matRockCard, false);
+    const matHDRockFlowers = loadBundleMat('rockFlowers', matRockCard, false);
+    const matHDRockFlowersFlip = loadBundleMat('rockFlowers', matRockCard, true);
+    const matHDWishingTree = loadBundleMat('wishingTree', matTreeCard, false);
     const matJarBrown = createGongbiMat(0x8d4a3a);
     const matClothBlue = createGongbiMat(0x88a8b8);
     const matYellowDuck = createGongbiMat(0xf4da72);
@@ -904,26 +925,13 @@
     teaG.add(sTop, sBase, pot, c1, c2);
     scene.add(teaG);
 
-    // 3B. Ancient Wishing Tree with Hand-Painted Canopy & Swaying Red Ribbons
+    // 3B. High-Fidelity Hand-Painted Ancient Wishing Tree (高精手绘盘曲红绸祈福古树!)
     const treeG = new T.Group();
     treeG.position.set(-4.2, 1.0, 1.3);
-    addSoftShadow(-4.2, 1.0, 1.3, 4.4, 4.0, 0.72);
-    box(matStone, 0, 0.24, 0, 2.3, 0.48, 2.3, treeG);
-    box(matLawn, 0, 0.46, 0, 1.9, 0.10, 1.9, treeG);
-    const t1 = new T.Mesh(new T.CylinderGeometry(0.22, 0.34, 1.85, 8), matTreeTrunk);
-    t1.position.set(0, 1.25, 0); t1.rotation.z = 0.16;
-    const bL = new T.Mesh(new T.CylinderGeometry(0.11, 0.19, 1.45, 7), matTreeTrunk);
-    bL.position.set(-0.58, 2.10, 0.12); bL.rotation.z = 0.68;
-    const bR = new T.Mesh(new T.CylinderGeometry(0.12, 0.20, 1.55, 7), matTreeTrunk);
-    bR.position.set(0.55, 2.20, -0.18); bR.rotation.z = -0.58;
-    treeG.add(t1, bL, bR);
-    addCard(matTreeCard, -4.2, 2.35, 1.3, 4.6, 4.2, true);
-    addCard(matTreeCard, -3.8, 2.55, 0.9, 3.6, 3.2, true);
-    [[-1.35, 2.45, 0.55], [-0.82, 2.50, 1.05], [0.95, 2.42, 0.75], [1.45, 2.48, -0.05], [0.22, 2.55, 1.18], [-0.32, 2.38, -0.82]].forEach(([rx, ry, rz], idx) => {
-      const piv = new T.Group(); piv.position.set(rx, ry, rz);
-      const rib = new T.Mesh(new T.PlaneGeometry(0.11, 0.72), matRibbon); rib.position.y = -0.36;
-      piv.add(rib); swayers.push({ obj: piv, amp: 0.14, phase: idx * 0.9 }); treeG.add(piv);
-    });
+    addSoftShadow(-4.2, 1.0, 1.3, 4.6, 4.2, 0.72);
+    box(matStone, 0, 0.24, 0, 2.5, 0.48, 2.5, treeG);
+    box(matLawn, 0, 0.46, 0, 2.1, 0.10, 2.1, treeG);
+    addCard(matHDWishingTree, -4.2, 1.35, 1.3, 5.4, 4.85, true);
     scene.add(treeG);
 
     // Mid-courtyard tea tables & bamboo water jars
@@ -937,38 +945,35 @@
       jar.position.set(-9.4, 1.32, jz); scene.add(jar);
     }
 
-    // 3C. Hand-Painted Qinglv Shanshui Rockeries & Animated GLSL Waterfall
+    // 3C. High-Fidelity Rounded Rockery & Three-Jar Waterfall + Soft Edge Coverage (高精圆润叠石花丛全面包覆高台硬边!)
+    addCard(matHDWaterfall, 5.4, -0.05, -4.8, 5.4, 4.55, false);
+    // Soft rounded rockery + blue hydrangea + white flower clusters hugging terrace corners & pond banks!
     [
-      [4.5, 0.0, -5.6, 3.2, 3.0], [6.6, 0.0, -4.6, 2.8, 2.6],
-      [2.2, 0.0, -0.4, 2.8, 2.6], [8.6, 0.0, 5.2, 3.1, 2.8],
-      [-8.8, 0.45, 6.8, 2.5, 2.3], [8.2, 0.45, 8.8, 2.7, 2.5]
-    ].forEach(([rx, ry, rz, rw, rh]) => addCard(matRockCard, rx, ry, rz, rw, rh, false));
+      [matHDRockFlowers,     2.35, -0.05, -0.85, 3.6, 2.75], // Softens upper-terrace southeast corner!
+      [matHDRockFlowersFlip, 3.45, -0.05, -2.85, 3.2, 2.45], // Softens upper-terrace east wall!
+      [matHDRockFlowers,     8.45,  0.00,  4.85, 3.6, 2.75], // East shore lush rockery
+      [matHDRockFlowersFlip,-8.65,  0.40,  6.85, 2.9, 2.25], // Mid-left corner
+      [matHDRockFlowers,     8.15,  0.40,  8.65, 3.2, 2.45], // Waterside studio east rockery
+      [matHDRockFlowersFlip, 0.95,  0.00, -1.65, 2.4, 1.85]  // Next to mid stairs
+    ].forEach(([mat, rx, ry, rz, rw, rh]) => addCard(mat, rx, ry, rz, rw, rh, false));
 
-    const wfMat = new T.ShaderMaterial({
-      uniforms: waterUniforms,
-      transparent: true,
-      side: T.DoubleSide,
-      vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: `
-        uniform float uTime; varying vec2 vUv;
-        void main() {
-          float s = sin(vUv.x * 22.0) * 0.5 + 0.5;
-          float flow = fract(vUv.y * 3.0 + uTime * 1.45 + s * 0.25);
-          float foam = smoothstep(0.55, 0.95, flow) + smoothstep(0.18, 0.0, vUv.y);
-          vec3 col = mix(vec3(0.68, 0.89, 0.86), vec3(0.96, 0.99, 0.98), clamp(foam * 0.72, 0.0, 1.0));
-          float alpha = smoothstep(0.0, 0.14, vUv.x) * smoothstep(1.0, 0.86, vUv.x) * 0.88;
-          gl_FragColor = vec4(col, alpha);
-        }
-      `
-    });
-    const wfMesh = new T.Mesh(new T.PlaneGeometry(1.35, 2.35), wfMat);
-    wfMesh.position.set(5.4, 1.12, -4.45); wfMesh.rotation.set(-0.18, Math.PI * 0.18, 0);
-    scene.add(wfMesh); normalPassExclude.push(wfMesh);
-
+    // Refined Slatted Bamboo Reclining Lounger (精细竹条编织躺椅，告别实心方块砖!)
     const lounger = new T.Group();
-    lounger.position.set(5.2, 0.32, -2.0); lounger.rotation.y = -0.45;
-    box(matWarmBamboo, 0, 0.12, 0, 1.65, 0.10, 0.78, lounger);
-    const back = box(matWarmBamboo, -0.78, 0.34, 0, 0.52, 0.09, 0.76, lounger); back.rotation.z = -0.58;
+    lounger.position.set(5.4, 0.28, -1.65); lounger.rotation.y = -0.42;
+    // Frame rails & slender bamboo legs
+    for (const lz of [-0.36, 0.36]) {
+      box(matWarmBamboo, 0, 0.22, lz, 1.72, 0.06, 0.06, lounger);
+      const bRail = box(matWarmBamboo, -0.82, 0.44, lz, 0.62, 0.055, 0.055, lounger); bRail.rotation.z = -0.62;
+      for (const lx of [-0.68, 0.68]) {
+        const leg = new T.Mesh(new T.CylinderGeometry(0.028, 0.032, 0.26, 6), matWarmBamboo);
+        leg.position.set(lx, 0.11, lz); lounger.add(leg);
+      }
+    }
+    // 7 delicate woven bamboo slats across seat & backrest
+    for (let i = 0; i < 6; i++) {
+      box(matWarmBamboo, -0.45 + i * 0.22, 0.24, 0, 0.14, 0.03, 0.68, lounger, false);
+    }
+    const bPanel = box(matWarmBamboo, -0.82, 0.45, 0, 0.56, 0.03, 0.66, lounger, false); bPanel.rotation.z = -0.62;
     scene.add(lounger);
 
     // 3D. Lush Hand-Painted Bamboo Clouds (紧密包裹阳伞背后与门楼转角，还原 R6 茂密感!)
@@ -1076,23 +1081,22 @@
     }
     box(matDarkWood, -5.0, 2.68, -10.2, 2.8, 0.07, 0.07);
 
-    // 5C. 3 Tilted Terracotta Water-Pouring Jars crowning the Waterfall! (瀑布顶三只倾水棕红陶罐!)
-    [[4.7, 2.52, -5.1, 0.45], [5.4, 2.82, -4.8, 0.55], [6.0, 2.38, -4.5, 0.42]].forEach(([jx, jy, jz, tilt]) => {
-      const jar = new T.Mesh(new T.SphereGeometry(0.32, 12, 10), matJarBrown);
-      jar.scale.set(0.95, 1.15, 0.95);
-      jar.position.set(jx, jy, jz); jar.rotation.z = -tilt; jar.rotation.x = 0.35;
-      addR5Outline(jar, false); scene.add(jar);
-    });
-
-    // 5D. Stone Lotus Basin + Wooden Bucket + Folded Linen Bench between Tea Table & Pond (石莲槽/木水桶/叠衣矮凳)
-    box(matStone, 1.85, 2.24, -1.85, 1.35, 0.48, 0.78);
-    const basinW = new T.Mesh(new T.PlaneGeometry(1.12, 0.56), pondMat);
-    basinW.rotation.x = -Math.PI / 2; basinW.position.set(1.85, 2.50, -1.85); scene.add(basinW); normalPassExclude.push(basinW);
-    const bucket = new T.Mesh(new T.CylinderGeometry(0.24, 0.20, 0.38, 10), matDarkWood);
-    bucket.position.set(0.85, 2.20, -1.55); addR5Outline(bucket, false); scene.add(bucket);
-    box(matWarmBamboo, 3.05, 1.85, -2.65, 1.15, 0.32, 0.62); // Wooden bench with folded blue-white cloth
-    box(matClothBlue, 3.05, 2.10, -2.65, 0.58, 0.16, 0.44);
-    box(matPlaster, 3.05, 2.24, -2.65, 0.52, 0.12, 0.40);
+    // 5C. Stone Lotus Basin + Wooden Bucket with Dipper + Folded Linen Bench (内收至高台内侧，100% 避开石栏杆零穿模!)
+    box(matStone, 1.55, 2.24, -2.75, 1.32, 0.46, 0.74);
+    const basinW = new T.Mesh(new T.PlaneGeometry(1.10, 0.52), pondMat);
+    basinW.rotation.x = -Math.PI / 2; basinW.position.set(1.55, 2.49, -2.75); scene.add(basinW); normalPassExclude.push(basinW);
+    // Tiny floating lotus leaf & pink blossom inside stone basin
+    const bLeaf = new T.Mesh(new T.CircleGeometry(0.16, 10), matLotusLeaf); bLeaf.rotation.x = -Math.PI / 2; bLeaf.position.set(1.38, 2.51, -2.72); scene.add(bLeaf);
+    const bBud = new T.Mesh(new T.ConeGeometry(0.07, 0.14, 6), matLotusPink); bBud.position.set(1.72, 2.56, -2.76); scene.add(bBud);
+    // Wooden bucket + long-handled dipper safely clear of balustrade
+    const bucket = new T.Mesh(new T.CylinderGeometry(0.23, 0.19, 0.38, 10), matDarkWood);
+    bucket.position.set(0.55, 2.20, -2.65); addR5Outline(bucket, false); scene.add(bucket);
+    const dipper = new T.Mesh(new T.CylinderGeometry(0.02, 0.025, 0.52, 6), matWarmBamboo);
+    dipper.position.set(0.58, 2.48, -2.65); dipper.rotation.z = -0.35; scene.add(dipper);
+    // Wooden bench with folded blue & ivory cloth tucked cleanly inside east terrace
+    box(matWarmBamboo, 2.25, 2.18, -3.75, 1.08, 0.30, 0.58);
+    box(matClothBlue, 2.25, 2.40, -3.75, 0.56, 0.14, 0.42);
+    box(matPlaster, 2.25, 2.52, -3.75, 0.50, 0.11, 0.38);
 
     // 5E. Twin Stone Bunnies at Wishing Tree Planter + Bamboo Water Spout + Log Stools (古树石兔/竹筒活水/木桩凳)
     [[-5.25, 1.32, 1.85], [-3.25, 1.32, 2.15]].forEach(([rx, ry, rz]) => {
@@ -1176,6 +1180,7 @@
         sharedU.uDusk.value = 1.0;
         scene.background.setHex(0x213038);
         if (scene.fog) scene.fog.color.setHex(0x213038);
+        hdMats.forEach(m => m.color.setHex(0x7d98a6));
         lanternLights.forEach(l => { l.intensity = 2.6; });
         lanternMats.forEach(m => { m.emissiveIntensity = 1.65; });
       } else if (tod === 'morning') {
@@ -1183,11 +1188,13 @@
         sharedU.uLightColor.value.setHex(0xf4fffc);
         scene.background.setHex(0xd6eae3);
         if (scene.fog) scene.fog.color.setHex(0xd6eae3);
+        hdMats.forEach(m => m.color.setHex(0xf4fffc));
       } else {
         sharedU.uDusk.value = 0.0;
         sharedU.uLightColor.value.setHex(0xfffdf6);
         scene.background.setHex(0xe4ede0);
         if (scene.fog) scene.fog.color.setHex(0xe4ede0);
+        hdMats.forEach(m => m.color.setHex(0xffffff));
       }
     }
 

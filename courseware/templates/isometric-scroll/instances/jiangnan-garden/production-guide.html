@@ -269,33 +269,32 @@
     <section id="s1">
       <h2><span class="badge">STAGE 01</span> 技术路线与 6 轮局部视觉闭环复盘</h2>
       <p class="lead">
-        本沙盘以<strong>纯代码 3D 程序化（零外部图片依赖）</strong>为约束，通过 6 轮「原图局部裁切 → Chrome 2× DPR 渲染 → 同框视觉 Diff → 迭代修复」闭环，最终验证并定型了<strong>「参数化曲面建筑 + 手绘笔刷透明卡 + 清亮工笔 GLSL + 全屏 Kuwahara 水彩 &amp; 抖动 Sobel 统一墨线后处理」</strong>混合管线。
+        本沙盘以<strong>100% 纯代码真 3D 体积化（零外部图片依赖、零平板贴图露馅）</strong>为最终定型方案：前期经 6 轮局部闭环校准清亮工笔水彩着色器与 7 项视觉差异，再按 <strong>B 方案</strong> 彻底撤下平板公告牌贴图，将叠石、三罐飞瀑、祈福古树、翠竹林、垂柳与花丛全部重构为可 360° 自由旋转的真实 3D 体积几何体。
       </p>
       <div class="grid-3">
         <div class="card">
-          <h3>Pass 1 · 曲面与工笔着色</h3>
-          <p>用自定义 <code>BufferGeometry</code> 生成反宇举折凹曲屋顶与四角起翘翼角，配合 3 阶高明度青绿水彩 GLSL 消除 PBR 塑料感与黑脏暗部。</p>
+          <h3>曲面建筑 · 参数化反宇</h3>
+          <p>用自定义 <code>BufferGeometry</code> 生成举折凹曲屋顶与四角起翘翼角，配合 <code>ExtrudeGeometry</code> 镂空双拱门与纤细暖墨外轮廓。</p>
         </div>
         <div class="card">
-          <h3>Pass 2 · 实体法线通道</h3>
-          <p>离屏渲染建筑、石栏、家具的屏幕空间法线图，并自动排除透明植被卡与地面投影，杜绝透明平面矩形方框。</p>
+          <h3>自然景物 · 真 3D 体积化</h3>
+          <p>用平滑位移球体 <code>blobGeo</code> + 顶点色渐变生成圆润青绿叠石与绣球花丛，<code>LatheGeometry</code> 倾水陶罐 + <code>CatmullRomCurve3</code> 三股弧形水带。</p>
         </div>
         <div class="card">
-          <h3>Pass 3 · 全屏手绘水彩合成</h3>
-          <p>4 象限 Kuwahara 笔触滤波 + FBM 手绘 UV 微抖动 + Normal/Luma Sobel 压感墨线，将所有 3D 与 2D 卡压成同一支笔的画风。</p>
+          <h3>着色与可选后处理</h3>
+          <p>默认采用 Round 5 高明度清亮工笔 GLSL（锐利通透、零模糊），并在引擎内保留 3-Pass 全屏水彩后处理为顶部可选开关。</p>
         </div>
       </div>
 
       <table>
         <thead>
-          <tr><th>闭环轮次</th><th>核心问题诊断</th><th>关键突破</th><th>量化对照（REF vs 3D）</th></tr>
+          <tr><th>演进阶段</th><th>核心问题诊断</th><th>关键突破</th><th>状态</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong>Round 0</strong></td><td>基础几何体拼装 + 标准 PBR，积木感重</td><td>确立“先做左上重檐门楼局部切片”验证策略</td><td>—</td></tr>
-          <tr><td><strong>Round 1–2</strong></td><td>白墙发脏、地坪像棋盘、门楼朝向偏 90°</td><td>旋转门楼对齐左下花窗+右下门洞；重写水彩地坪与手绘投影</td><td>Sat 59.0 / Val 189.6</td></tr>
-          <tr><td><strong>Round 3–4</strong></td><td>多面体石头圆滑、斜视贴图偏糊</td><td>1024 纹理 + 最大各向异性过滤；手绘青绿斧劈皴法叠石卡</td><td>Sat 65.2 / Edge 15.86</td></tr>
-          <tr><td><strong>Round 5</strong></td><td>按 7 项 Visual Diff 清零：屋顶尖、暖色过饱、石板排成网格</td><td>压低攒尖顶、暖色降为珊瑚粉/奶米黄、种子散落 5–7 边形石板</td><td>构图与比例高度对齐</td></tr>
-          <tr><td><strong>Round 6（定型）</strong></td><td>3D 直线与 2D 纸片画风割裂</td><td>接入全屏 Kuwahara 水彩滤波 + 抖动 Sobel 统一墨线后处理</td><td><strong>Val 171.8 vs 167.2 · Edge 17.58 vs 17.30</strong></td></tr>
+          <tr><td><strong>Round 0–2</strong></td><td>基础几何体积木感重、白墙发脏、门楼朝向偏 90°</td><td>建立左上局部实验台，对齐门楼花窗/门洞朝向，重写水彩地坪与投影</td><td>已沉淀</td></tr>
+          <tr><td><strong>Round 3–5</strong></td><td>屋顶尖、暖色过饱、石板呈网格规律</td><td>按 7 项 Visual Diff 清零：压低攒尖顶、低饱和粉彩色板、非网格散落多边形石板</td><td><strong>当前默认着色管线</strong></td></tr>
+          <tr><td><strong>Round 6</strong></td><td>探索全屏 Kuwahara 水彩 + 抖动 Sobel 统一墨线</td><td>引擎接入 3-Pass 后处理与独立清晰 UI 热点层（保留为可选开关）</td><td>顶部按钮可一键切换</td></tr>
+          <tr><td><strong>B 方案（最终定型）</strong></td><td>透明贴图立牌在平视/旋转视角下呈“平板纸板”</td><td>撤下全部平板贴图，全园自然景物重构为 100% 纯代码真 3D 体积模型（360° 无露馅）</td><td><strong>已全园上线</strong></td></tr>
         </tbody>
       </table>
     </section>
@@ -419,6 +418,29 @@ gl_FragColor = vec4(mix(col, inkCol, ink), 1.0);</pre>
     verts.push(xNorm * halfW, yCurve + cornerLift, zPos);
     uvs.push(u, v);
   }
+}</pre>
+      </div>
+      <div class="code-block">
+        <div class="code-head">
+          <span>4. B 方案真 3D 圆润叠石（blobGeo）与三罐弧形飞瀑水带（ribbonGeo）</span>
+          <button type="button" class="copy-btn" data-copy="code-volumetric">复制代码</button>
+        </div>
+        <pre id="code-volumetric">// 圆润位移 3D 山石/树冠（径向光滑法线 + 底部微平，告别尖角与纸板）
+function blobGeo(radius, detail, amp, freq, flatBottom = false) {
+  const g = new T.IcosahedronGeometry(radius, detail);
+  const pa = g.attributes.position, nrm = new Float32Array(pa.count * 3);
+  for (let i = 0; i &lt; pa.count; i++) {
+    v.fromBufferAttribute(pa, i).normalize();
+    const nz = Math.sin(v.x * freq + s1) * Math.cos(v.y * freq * 0.9 + s2)
+             + Math.sin(v.z * freq * 1.3 + s3) * 0.6;
+    const rr = radius * (1 + amp * nz);
+    let y = v.y * rr;
+    if (flatBottom &amp;&amp; y &lt; -0.28 * radius) y = -0.28 * radius + (y + 0.28 * radius) * 0.18;
+    pa.setXYZ(i, v.x * rr, y, v.z * rr);
+    nrm[i * 3] = v.x; nrm[i * 3 + 1] = v.y; nrm[i * 3 + 2] = v.z;
+  }
+  g.setAttribute('normal', new T.BufferAttribute(nrm, 3));
+  return g;
 }</pre>
       </div>
     </section>

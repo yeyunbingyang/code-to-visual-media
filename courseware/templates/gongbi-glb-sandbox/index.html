@@ -164,16 +164,18 @@
     <div class="cur-plaque" id="topLeftPlaque">
       <div class="cur-brand">
         <span class="cur-seal">苑</span>
-        <span class="cur-title">工笔青绿沙盘 · 核心院落</span>
-        <span class="cur-badge">Blender GLB · 工笔水彩</span>
+        <span class="cur-title">工笔青绿沙盘 · 江南全园</span>
+        <span class="cur-badge">Blender GLB · 全园五景</span>
       </div>
     </div>
 
     <div class="cur-toolbar" role="toolbar" aria-label="三维视角与工笔画风控制">
-      <button class="cur-btn" id="btnReset" title="复位等轴视角 (R)">全景复位</button>
-      <button class="cur-btn" id="btnViewIso" title="等轴标准视角 (1)">等轴</button>
-      <button class="cur-btn" id="btnViewBird" title="高空鸟瞰 (2)">鸟瞰</button>
-      <button class="cur-btn" id="btnViewLow" title="庭院平视 (3)">平视</button>
+      <button class="cur-btn is-active" id="btnZoneAll" data-zone="all" title="全园全景 (0)">全园</button>
+      <button class="cur-btn" id="btnZone1" data-zone="z1" title="重檐门楼与西瓜庭院 (1)">①门楼</button>
+      <button class="cur-btn" id="btnZone2" data-zone="z2" title="祈福古树与竹林茶席 (2)">②古树</button>
+      <button class="cur-btn" id="btnZone3" data-zone="z3" title="九曲桥与锦鲤莲池 (3)">③莲池</button>
+      <button class="cur-btn" id="btnZone4" data-zone="z4" title="临水书画双联敞轩 (4)">④书画轩</button>
+      <button class="cur-btn" id="btnZone5" data-zone="z5" title="左下垂柳鸭塘 (5)">⑤垂柳塘</button>
       <button class="cur-btn" id="btnRotL" title="逆时针旋转 45° (Q)">↺</button>
       <button class="cur-btn" id="btnRotR" title="顺时针旋转 45° (E)">↻</button>
       <button class="cur-btn" id="btnOrbit" title="开启或暂停自动环绕">环绕</button>
@@ -181,7 +183,7 @@
       <button class="cur-btn is-active" id="btnTimeDay" data-time="day">午后暖阳</button>
       <button class="cur-btn" id="btnTimeMist" data-time="mist">清晨薄雾</button>
       <button class="cur-btn" id="btnTimeDusk" data-time="dusk">暮色点灯</button>
-      <button class="cur-btn" id="btnRoofXray" title="隐藏重檐屋顶检视门楼内部结构">屋顶透视</button>
+      <button class="cur-btn" id="btnRoofXray" title="隐藏屋顶检视门楼与书画轩内部">屋顶透视</button>
       <button class="cur-btn is-active" id="btnInk" title="切换屏幕空间游丝工笔勾线">工笔勾线</button>
       <button class="cur-btn is-active" id="btnPaper" title="切换宣纸肌理与水彩晕染后处理">宣纸水彩</button>
     </div>
@@ -226,20 +228,20 @@
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xdce6d4);
 
-    let frustumSize = 14.8;
+    let frustumSize = 23.5;
     const aspect = window.innerWidth / window.innerHeight;
     const camera = new THREE.OrthographicCamera(
       (-frustumSize * aspect) / 2,
       (frustumSize * aspect) / 2,
       frustumSize / 2,
       -frustumSize / 2,
-      -35,
-      95
+      -55,
+      125
     );
 
     const camState = {
-      target: new THREE.Vector3(-0.35, 2.05, -0.35),
-      yaw: 0.72,
+      target: new THREE.Vector3(-0.35, 1.35, 5.15),
+      yaw: 0.68,
       pitch: 0.56,
       zoom: 1.0,
       freeOrbit: false,
@@ -284,7 +286,7 @@
       uAmbientLift:   { value: 0.14 },
       uDuskFactor:    { value: 0.0 },
       uLanternPos1:   { value: new THREE.Vector3(0.45, 6.1, -2.35) },
-      uLanternPos2:   { value: new THREE.Vector3(-1.0, 3.6, -0.05) },
+      uLanternPos2:   { value: new THREE.Vector3(2.2, 2.8, 12.6) },
       uWashStrength:  { value: 1.0 },
     };
 
@@ -294,16 +296,22 @@
       const isLantern = meshName.includes('Lantern') || meshName.includes('YellowLantern');
       const isFoliage =
         meshName.startsWith('BackTree_Foliage') ||
+        meshName.startsWith('WishingTree_Foliage') ||
+        meshName.startsWith('Willow_Foliage') ||
+        meshName.startsWith('WillowStrand_') ||
         meshName.startsWith('BambooCloud_') ||
         meshName.startsWith('BambooSpray_') ||
+        meshName.startsWith('MidBamboo_') ||
         meshName.startsWith('Banana_') ||
         meshName.startsWith('BroadShrub_') ||
         meshName.startsWith('BushLeaves_') ||
         meshName.startsWith('TallLotusLeaf_') ||
+        meshName.startsWith('PondLotusPad_') ||
+        meshName.startsWith('Round_Spring_Pad') ||
         meshName.startsWith('Basin_Pad');
       const isRock = meshName.startsWith('Rock_') || meshName.startsWith('EmbankRock_');
       const isRoof = meshName.includes('_slope_') || meshName.includes('_cap_') || meshName.includes('_ridge');
-      const isFlower = meshName.startsWith('Flower_') || meshName.startsWith('Basin_Lotus') || meshName.startsWith('TallLotusFlower');
+      const isFlower = meshName.startsWith('Flower_') || meshName.startsWith('Basin_Lotus') || meshName.startsWith('TallLotusFlower') || meshName.startsWith('PondLotusFl_');
       const isBamboo = meshName.startsWith('BambooCloud_') || meshName.startsWith('BambooSpray_') || meshName.startsWith('BambooStalk_');
 
       const emissiveCol = isLantern
@@ -687,17 +695,17 @@
           float arcMask = smoothstep(0.2, 0.8, sin(p.y * 1.5 - p.x * 0.7));
           col = mix(col, vec3(0.92, 0.97, 0.94), arcLine * arcMask * 0.28);
 
-          // Soft painterly feather into Xuan-paper scroll background (no hard swimming-pool edges!)
-          float edgeFade = 1.0 - smoothstep(7.8, 14.2, length(p));
+          // Soft painterly feather into Xuan-paper scroll background (wide enough for full 5-zone garden!)
+          float edgeFade = 1.0 - smoothstep(14.5, 25.0, length(p - vec2(0.0, 5.0)));
           col = mix(uPaperBg, col, edgeFade);
           gl_FragColor = vec4(col, edgeFade * 0.96);
         }
       `,
     });
 
-    const waterPlane = new THREE.Mesh(new THREE.PlaneGeometry(34, 34, 1, 1), waterMat);
+    const waterPlane = new THREE.Mesh(new THREE.PlaneGeometry(66, 66, 1, 1), waterMat);
     waterPlane.rotation.x = -Math.PI / 2;
-    waterPlane.position.y = 0.02;
+    waterPlane.position.set(0, 0.02, 5.0);
     scene.add(waterPlane);
 
     // Subtle floating 3D lotus pads in the emerald pond (using Gongbi watercolor shader!)
@@ -854,14 +862,14 @@
     const softInkNodes = [];
     const loader = new GLTFLoader();
     loader.load(
-      './assets/garden_mvp.glb?v=r8',
+      './assets/garden_full.glb?v=full1',
       (gltf) => {
         const root = gltf.scene;
         let meshCount = 0;
         let triCount = 0;
 
         root.traverse((obj) => {
-          if (obj.name === 'Pav_Roof_Lower' || obj.name === 'Pav_Roof_Upper') {
+          if (obj.name === 'Pav_Roof_Lower' || obj.name === 'Pav_Roof_Upper' || obj.name === 'Gal_Roof_L' || obj.name === 'Gal_Roof_R') {
             roofNodes.push(obj);
           }
           if (obj.isMesh) {
@@ -972,20 +980,29 @@
       camState.zoom = THREE.MathUtils.clamp(camState.zoom * (e.deltaY > 0 ? 0.92 : 1.08), 0.55, 2.8);
     }, { passive: false });
 
-    function setViewPreset(name) {
-      if (name === 'iso') {
-        camState.target.set(-0.35, 2.05, -0.35); camState.yaw = 0.72; camState.pitch = 0.56; camState.zoom = 1.0;
-      } else if (name === 'bird') {
-        camState.target.set(-0.35, 1.85, -0.35); camState.pitch = 1.12; camState.zoom = 0.92;
-      } else if (name === 'low') {
-        camState.target.set(-0.35, 2.45, -0.35); camState.pitch = 0.30; camState.zoom = 1.18;
-      }
+    const ZONE_PRESETS = {
+      all: { target: [-0.35, 1.35, 5.15], yaw: 0.68, pitch: 0.56, zoom: 1.0 },
+      z1:  { target: [-0.35, 2.15, -0.45], yaw: 0.70, pitch: 0.56, zoom: 1.62 },
+      z2:  { target: [-2.45, 1.55, 6.25],  yaw: 0.68, pitch: 0.54, zoom: 1.85 },
+      z3:  { target: [3.85,  0.45, 7.25],  yaw: 0.62, pitch: 0.58, zoom: 1.85 },
+      z4:  { target: [2.45,  1.45, 12.45], yaw: 0.64, pitch: 0.52, zoom: 1.95 },
+      z5:  { target: [-4.45, 1.05, 12.65], yaw: 0.72, pitch: 0.54, zoom: 1.95 },
+    };
+
+    function setZonePreset(key) {
+      const z = ZONE_PRESETS[key] || ZONE_PRESETS.all;
+      camState.target.set(...z.target);
+      camState.yaw = z.yaw;
+      camState.pitch = z.pitch;
+      camState.zoom = z.zoom;
+      document.querySelectorAll('[data-zone]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.zone === key);
+      });
     }
 
-    document.getElementById('btnReset').addEventListener('click', () => setViewPreset('iso'));
-    document.getElementById('btnViewIso').addEventListener('click', () => setViewPreset('iso'));
-    document.getElementById('btnViewBird').addEventListener('click', () => setViewPreset('bird'));
-    document.getElementById('btnViewLow').addEventListener('click', () => setViewPreset('low'));
+    document.querySelectorAll('[data-zone]').forEach((btn) => {
+      btn.addEventListener('click', () => setZonePreset(btn.dataset.zone));
+    });
     document.getElementById('btnRotL').addEventListener('click', () => { camState.yaw -= Math.PI / 4; });
     document.getElementById('btnRotR').addEventListener('click', () => { camState.yaw += Math.PI / 4; });
 
@@ -1030,9 +1047,12 @@
     });
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'r' || e.key === 'R' || e.key === '1') setViewPreset('iso');
-      else if (e.key === '2') setViewPreset('bird');
-      else if (e.key === '3') setViewPreset('low');
+      if (e.key === 'r' || e.key === 'R' || e.key === '0') setZonePreset('all');
+      else if (e.key === '1') setZonePreset('z1');
+      else if (e.key === '2') setZonePreset('z2');
+      else if (e.key === '3') setZonePreset('z3');
+      else if (e.key === '4') setZonePreset('z4');
+      else if (e.key === '5') setZonePreset('z5');
       else if (e.key === 'q' || e.key === 'Q') camState.yaw -= Math.PI / 4;
       else if (e.key === 'e' || e.key === 'E') camState.yaw += Math.PI / 4;
     });
@@ -1052,7 +1072,7 @@
       postUniforms.uResolution.value.set(rw, rh);
     });
 
-    window.__GONGBI_GLB__ = { camState, setViewPreset, applyTimePreset, postUniforms, gongbiGlobals };
+    window.__GONGBI_GLB__ = { camState, setZonePreset, applyTimePreset, postUniforms, gongbiGlobals };
 
     // -------------------------------------------------------------------------
     // 8. Two-Pass Gongbi Watercolor + Fine-Brush Sobel Ink Render Loop

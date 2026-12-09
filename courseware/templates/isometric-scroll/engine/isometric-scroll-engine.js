@@ -198,6 +198,35 @@
       return m;
     }
 
+    const waterUniforms = {
+      uTime: { value: 0 },
+      uShallow: { value: new T.Color(0xa6b8b5) },
+      uDeep: { value: new T.Color(0x7c9392) }
+    };
+    const billboards = [];
+    const actors = [];
+    let customHooks = null;
+
+    if (typeof data.buildScene === 'function') {
+      customHooks = data.buildScene({
+        THREE: T,
+        scene,
+        assets: A,
+        addInkEdges,
+        addBox,
+        addPitchedRoof,
+        addLantern,
+        addBillboard,
+        roofMeshes,
+        lanternLights,
+        lanternMats,
+        billboards,
+        actors,
+        waterUniforms,
+        hemiLight,
+        sunLight
+      }) || null;
+    } else {
     // =========================================================================
     // 1. CONTINUOUS GROUND & ANIMATED CANAL RIVER
     // =========================================================================
@@ -208,11 +237,6 @@
 
     // Canal bed & GLSL animated celadon-mist Song canal water (图 2 清浅灰青河道)
     addBox(new T.MeshStandardMaterial({ color: 0x5c6d6a, roughness: 0.95 }), 1.2, -0.72, 1.0, 5.2, 0.2, 25.0, scene, false, false);
-    const waterUniforms = {
-      uTime: { value: 0 },
-      uShallow: { value: new T.Color(0xa6b8b5) },
-      uDeep: { value: new T.Color(0x7c9392) }
-    };
     const waterMat = new T.ShaderMaterial({
       uniforms: waterUniforms,
       transparent: true,
@@ -483,7 +507,6 @@
     // =========================================================================
     // 4. 2.5D GONGBI SCULPTURES, AUTUMN TREES & LIVING CHARACTERS (8-12fps)
     // =========================================================================
-    const billboards = [];
 
     // Pair of HD Gongbi Carved Stone Guardian Lions flanking the Government Hall stairs (图 1 雕花石狮)
     const lionL = addBillboard(A.createStoneLionSprite(T, false), 2.35, 2.45, hallX - 4.45, 0.02, hallZ + 6.35);
@@ -528,7 +551,6 @@
     // HD-2D Normal-Mapped Hero Characters (原画高清抠图 + 3D 法线动态受光 + 精准人形阴影 + 网格呼吸微动)
     // + 3D Walking Citizens for ambient city life
     const charFactory = global.createSongCharacterFactory ? global.createSongCharacterFactory(T) : null;
-    const actors = [];
     function spawnCharacter(kind, x, y, z, path = null, speed = 0.06, yaw = 0) {
       const hd2d = (!path && A.createHD2DCharacterTextures) ? A.createHD2DCharacterTextures(T, kind) : null;
       if (hd2d) {
@@ -591,6 +613,7 @@
     spawnCharacter('citizen-indigo', -6.8, 0.0, 2.4, [[-7.2, 0, 1.2], [-4.6, 0, 4.2], [-2.0, 0, 6.2]], 0.040);
     spawnCharacter('citizen-cream', teaX - 0.5, 0.0, teaZ + 0.7, null, 0, 0.6);
     spawnCharacter('citizen-indigo', teaX + 0.8, 0.0, teaZ + 0.6, null, 0, -0.7);
+    }
 
     // =========================================================================
     // 5. COMPACT CURATORIAL ARCHITECTURAL HOTSPOTS (不遮挡古建主体)
@@ -642,6 +665,10 @@
     }
 
     function setTimeOfDay(tod) {
+      if (customHooks && typeof customHooks.onTimeOfDay === 'function') {
+        customHooks.onTimeOfDay(tod);
+        return;
+      }
       if (tod === 'dusk') {
         scene.background.setHex(0x283242);
         scene.fog.color.setHex(0x283242);
@@ -746,6 +773,9 @@
       const reduce = reducedMotion.matches;
 
       waterUniforms.uTime.value = reduce ? 0 : now * 0.001;
+      if (customHooks && typeof customHooks.onUpdate === 'function') {
+        customHooks.onUpdate(now * 0.001, dt, reduce);
+      }
       const k = reduce ? 1.0 : 0.10;
       camTarget.lerp(goalTarget, k);
       camYaw += (goalYaw - camYaw) * k;

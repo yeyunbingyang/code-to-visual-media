@@ -6,6 +6,7 @@
 <title>等轴测古建长卷</title>
 <link rel="stylesheet" href="../../shared/curatorial-shell.css">
 <style>
+  [hidden] { display: none !important; }
   .hotspot-card {
     position: fixed;
     z-index: 20;
@@ -49,6 +50,8 @@
       <span class="cur-seal" id="instanceSeal">卷</span>
       <span class="cur-title" id="instanceTitle">大宋长卷 · 宣平门与官署</span>
     </div>
+    <span class="cur-divider" id="instanceDivider" aria-hidden="true" hidden></span>
+    <select id="instanceSelect" class="cur-select" aria-label="切换等轴测沙盘实例" hidden></select>
   </div>
 
   <div class="cur-plaque" role="group" aria-label="视角与镜头">
@@ -70,9 +73,9 @@
     </select>
     <span class="cur-divider" aria-hidden="true"></span>
     <button type="button" class="cur-btn outline" id="btnRoof" aria-pressed="false">屋顶透视</button>
-    <span class="cur-divider" aria-hidden="true"></span>
-    <a class="cur-btn outline" href="./character-lab.html" style="text-decoration:none">人物对照</a>
-    <a class="cur-btn outline" href="./projection-lab.html" style="text-decoration:none">原画投影</a>
+    <span class="cur-divider" id="songLabDivider" aria-hidden="true"></span>
+    <a class="cur-btn outline" id="btnCharLab" href="./character-lab.html" style="text-decoration:none">人物对照</a>
+    <a class="cur-btn outline" id="btnProjLab" href="./projection-lab.html" style="text-decoration:none">原画投影</a>
   </div>
 </header>
 
@@ -107,12 +110,14 @@
   </div>
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="../map-sandbox/vendor/three.min.js"></script>
 <script src="../../shared/portal-bridge.js"></script>
 <script src="./instances/song-city/assets-bundle.js"></script>
 <script src="./engine/gongbi-textures.js"></script>
 <script src="./engine/song-characters-3d.js"></script>
 <script src="./instances/song-city/data.js"></script>
+<script src="./instances/jiangnan-garden/scene.js"></script>
+<script src="./instances/jiangnan-garden/data.js"></script>
 <script src="./instances/registry.js"></script>
 <script src="./engine/isometric-scroll-engine.js"></script>
 <script>
@@ -127,6 +132,30 @@
   document.getElementById('instanceSeal').textContent = activeInst.seal;
   document.getElementById('instanceTitle').textContent = activeInst.title;
   document.title = activeInst.title + ' · Isometric Scroll';
+
+  if (reg.list.length > 1) {
+    const sel = document.getElementById('instanceSelect');
+    const div = document.getElementById('instanceDivider');
+    reg.list.forEach(item => {
+      const opt = document.createElement('option');
+      opt.value = item.id;
+      opt.textContent = item.title;
+      if (item.id === activeInst.id) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.hidden = false;
+    div.hidden = false;
+    sel.addEventListener('change', e => {
+      const url = new URL(window.location.href);
+      url.searchParams.set('instance', e.target.value);
+      window.location.href = url.toString();
+    });
+  }
+  if (activeInst.id !== 'song-city') {
+    document.getElementById('songLabDivider').hidden = true;
+    document.getElementById('btnCharLab').hidden = true;
+    document.getElementById('btnProjLab').hidden = true;
+  }
 
   window.COURSEWARE_PORTAL?.mountReturnButton(document.getElementById('topLeftPlaque'));
 
@@ -161,11 +190,12 @@
 
   document.getElementById('hsClose').addEventListener('click', () => { hsCard.hidden = true; });
   document.getElementById('btnOverview').addEventListener('click', () => { stopTour(); engine.goToAct(0); });
+  function activateView(mode) {
+    document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === mode)));
+    engine.setViewMode(mode);
+  }
   document.querySelectorAll('[data-view]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-      engine.setViewMode(btn.dataset.view);
-    });
+    btn.addEventListener('click', () => activateView(btn.dataset.view));
   });
   document.getElementById('todSelect').addEventListener('change', e => {
     engine.setTimeOfDay(e.target.value);
@@ -193,9 +223,9 @@
 
   window.addEventListener('keydown', e => {
     if (e.key === '0') engine.goToAct(0);
-    else if (e.key === '3') engine.setViewMode('bird');
-    else if (e.key === '2') engine.setViewMode('ground');
-    else if (e.key === '1') engine.setViewMode('front');
+    else if (e.key === '3') activateView('bird');
+    else if (e.key === '2') activateView('ground');
+    else if (e.key === '1') activateView('front');
     else if (e.key === 'ArrowRight') { stopTour(); engine.goToAct(engine.getCurrentAct() + 1); }
     else if (e.key === 'ArrowLeft') { stopTour(); engine.goToAct(engine.getCurrentAct() - 1); }
     else if (e.key === 'Escape') hsCard.hidden = true;

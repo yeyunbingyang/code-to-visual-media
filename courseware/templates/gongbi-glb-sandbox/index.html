@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工笔青绿沙盘 · Blender GLB 独立管线</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23355f57'/><text x='16' y='22' text-anchor='middle' font-size='18' fill='%23f8f5ec'>苑</text></svg>">
+<link rel="stylesheet" href="../../shared/curatorial-shell.css">
+<style>
+  [hidden] { display: none !important; }
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #eef2e6;
+  }
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+  }
+  #stage.dragging { cursor: grabbing; }
+
+  /* Subtle Xuan rice-paper texture unifying the 3D render */
+  .rice-paper-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0.08;
+    mix-blend-mode: multiply;
+    background-image:
+      radial-gradient(circle at 20% 24%, rgba(164, 146, 108, 0.24), transparent 56%),
+      radial-gradient(circle at 80% 76%, rgba(128, 146, 118, 0.22), transparent 60%),
+      repeating-linear-gradient(12deg, rgba(112, 94, 68, 0.07) 0 1px, transparent 1px 7px);
+  }
+
+  /* Compact single-row top-left plaque (never wraps vertically) */
+  .cur-topbar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    pointer-events: none;
+  }
+  .cur-topbar > * { pointer-events: auto; }
+  .cur-plaque {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .cur-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .cur-badge {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 2px;
+    background: rgba(58, 116, 104, 0.12);
+    color: #2f5e56;
+    border: 1px solid rgba(58, 116, 104, 0.26);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  /* Compact toolbar */
+  .cur-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+    max-width: min(760px, calc(100vw - 320px));
+  }
+  .cur-toolbar .cur-btn {
+    background: rgba(249, 246, 238, 0.90);
+    color: #2c2924;
+    border: 1px solid rgba(72, 66, 56, 0.24);
+    box-shadow: 0 2px 8px rgba(38, 46, 42, 0.08);
+    backdrop-filter: blur(8px);
+  }
+  .cur-toolbar .cur-btn:hover {
+    background: rgba(255, 253, 248, 0.98);
+    border-color: rgba(53, 95, 87, 0.45);
+  }
+  .cur-toolbar .cur-btn.is-active {
+    background: #2f5a52;
+    color: #fbf9f2;
+    border-color: #21423c;
+  }
+
+  /* Bottom HUD */
+  .hud-bottom {
+    position: fixed;
+    left: 14px;
+    right: 14px;
+    bottom: 12px;
+    z-index: 12;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    pointer-events: none;
+  }
+  .hud-pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+    border-radius: 2px;
+    background: rgba(249, 246, 238, 0.88);
+    border: 1px solid rgba(72, 66, 56, 0.22);
+    box-shadow: 0 4px 16px rgba(42, 48, 42, 0.08);
+    backdrop-filter: blur(8px);
+    font-size: 13px;
+    color: #2f2c26;
+    line-height: 1.4;
+  }
+  .hud-pill strong { color: #2b554e; font-weight: 600; }
+  .hud-sep { opacity: 0.35; }
+
+  /* Loading overlay */
+  .loading-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(238, 242, 230, 0.92);
+    color: #2f4e48;
+    font-size: 14px;
+    letter-spacing: 0.05em;
+    transition: opacity 0.28s ease;
+  }
+  .loading-mask.is-done {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (max-width: 1120px) {
+    .cur-topbar {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .cur-plaque {
+      align-self: flex-start;
+    }
+    .cur-toolbar {
+      max-width: 100%;
+      justify-content: flex-start;
+    }
+    .hud-bottom {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+  <div id="stage" aria-label="工笔青绿沙盘 Blender GLB 三维画布"></div>
+  <div class="rice-paper-overlay" aria-hidden="true"></div>
+  <div class="loading-mask" id="loadingMask">正在加载 Blender 5.2 精雕 GLB 场景…</div>
+
+  <header class="cur-topbar">
+    <div class="cur-plaque" id="topLeftPlaque">
+      <div class="cur-brand">
+        <span class="cur-seal">苑</span>
+        <span class="cur-title">工笔青绿沙盘 · 核心院落</span>
+        <span class="cur-badge">Blender 5.2 GLB</span>
+      </div>
+    </div>
+
+    <div class="cur-toolbar" role="toolbar" aria-label="三维视角与光影控制">
+      <button class="cur-btn" id="btnReset" title="复位等轴视角 (R)">全景复位</button>
+      <button class="cur-btn" id="btnViewIso" title="等轴标准视角 (1)">等轴</button>
+      <button class="cur-btn" id="btnViewBird" title="高空鸟瞰 (2)">鸟瞰</button>
+      <button class="cur-btn" id="btnViewLow" title="庭院平视 (3)">平视</button>
+      <button class="cur-btn" id="btnRotL" title="逆时针旋转 45° (Q)">↺</button>
+      <button class="cur-btn" id="btnRotR" title="顺时针旋转 45° (E)">↻</button>
+      <button class="cur-btn" id="btnOrbit" title="开启或暂停自动环绕">环绕</button>
+      <button class="cur-btn" id="btnFreeOrbit" title="默认锁定俯仰角水平旋转，点击开启自由俯仰">自由视角</button>
+      <button class="cur-btn is-active" id="btnTimeDay" data-time="day">午后暖阳</button>
+      <button class="cur-btn" id="btnTimeMist" data-time="mist">清晨薄雾</button>
+      <button class="cur-btn" id="btnTimeDusk" data-time="dusk">暮色点灯</button>
+      <button class="cur-btn" id="btnRoofXray" title="隐藏重檐屋顶检视门楼内部结构">屋顶透视</button>
+      <button class="cur-btn is-active" id="btnOutline" title="切换工笔温墨轮廓线">工笔墨线</button>
+    </div>
+  </header>
+
+  <footer class="hud-bottom">
+    <div class="hud-pill" id="hudHint">
+      <span><strong>左键拖拽</strong> <span id="dragModeText">固定俯仰水平旋转</span></span>
+      <span class="hud-sep">|</span>
+      <span><strong>右键 / Shift+左键</strong> 平移</span>
+      <span class="hud-sep">|</span>
+      <span><strong>滚轮</strong> 缩放</span>
+      <span class="hud-sep">|</span>
+      <span><strong>Q/E</strong> ±45°</span>
+    </div>
+    <div class="hud-pill" id="hudStats">模型加载中…</div>
+  </footer>
+
+  <script src="../../shared/portal-bridge.js"></script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from './vendor/GLTFLoader.js';
+
+    const stage = document.getElementById('stage');
+    const loadingMask = document.getElementById('loadingMask');
+    const hudStats = document.getElementById('hudStats');
+    const dragModeText = document.getElementById('dragModeText');
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // -------------------------------------------------------------------------
+    // 1. Renderer, Scene & Tight-Range Orthographic Camera (Zero Z-Fighting)
+    // -------------------------------------------------------------------------
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xeef3e8);
+
+    let frustumSize = 15.2;
+    const aspect = window.innerWidth / window.innerHeight;
+    const camera = new THREE.OrthographicCamera(
+      (-frustumSize * aspect) / 2,
+      (frustumSize * aspect) / 2,
+      frustumSize / 2,
+      -frustumSize / 2,
+      -35,
+      95
+    );
+
+    // Camera orbit state (default: fixed-pitch isometric looking from SE-front)
+    const camState = {
+      target: new THREE.Vector3(-0.35, 2.05, -0.35),
+      yaw: 0.72,        // Classic isometric angle matching reference artwork
+      pitch: 0.56,      // ~32 deg isometric elevation
+      zoom: 1.0,
+      freeOrbit: false,
+      autoOrbit: false,
+    };
+    const camCurrent = {
+      target: camState.target.clone(),
+      yaw: camState.yaw,
+      pitch: camState.pitch,
+      zoom: camState.zoom,
+    };
+
+    function updateCamera(immediate = false) {
+      const k = immediate || prefersReducedMotion ? 1.0 : 0.14;
+      camCurrent.target.lerp(camState.target, k);
+      camCurrent.yaw += (camState.yaw - camCurrent.yaw) * k;
+      camCurrent.pitch += (camState.pitch - camCurrent.pitch) * k;
+      camCurrent.zoom += (camState.zoom - camCurrent.zoom) * k;
+
+      const dist = 28;
+      const cosP = Math.cos(camCurrent.pitch);
+      camera.position.set(
+        camCurrent.target.x + Math.sin(camCurrent.yaw) * cosP * dist,
+        camCurrent.target.y + Math.sin(camCurrent.pitch) * dist,
+        camCurrent.target.z + Math.cos(camCurrent.yaw) * cosP * dist
+      );
+      camera.lookAt(camCurrent.target);
+      camera.zoom = camCurrent.zoom;
+      camera.updateProjectionMatrix();
+    }
+    updateCamera(true);
+
+    // -------------------------------------------------------------------------
+    // 2. Gongbi Watercolor 3-Point Lighting + Time-of-Day Presets
+    // -------------------------------------------------------------------------
+    const hemiLight = new THREE.HemisphereLight(0xf6faee, 0x8eb8a6, 0.92);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff6e2, 1.55);
+    sunLight.position.set(14, 22, 12);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.left = -12;
+    sunLight.shadow.camera.right = 12;
+    sunLight.shadow.camera.top = 12;
+    sunLight.shadow.camera.bottom = -12;
+    sunLight.shadow.camera.near = 2;
+    sunLight.shadow.camera.far = 52;
+    sunLight.shadow.bias = -0.0005;
+    sunLight.shadow.normalBias = 0.025;
+    sunLight.shadow.radius = 2.6;
+    scene.add(sunLight);
+
+    const rimLight = new THREE.DirectionalLight(0xbce2dc, 0.45);
+    rimLight.position.set(-14, 10, -12);
+    scene.add(rimLight);
+
+    // Warm lantern point lights (activated gently in dusk mode)
+    const lanternLights = [];
+    const lanternLightPositions = [
+      new THREE.Vector3(0.45, 6.2, -2.35),
+      new THREE.Vector3(-1.0, 3.6, -0.05),
+    ];
+    for (const pos of lanternLightPositions) {
+      const pl = new THREE.PointLight(0xff9b54, 0.0, 8.5, 1.8);
+      pl.position.copy(pos);
+      scene.add(pl);
+      lanternLights.push(pl);
+    }
+
+    const TIME_PRESETS = {
+      day: {
+        bg: 0xeef3e8,
+        hemiSky: 0xf7faef,
+        hemiGnd: 0x8eb8a6,
+        hemiInt: 0.96,
+        sunColor: 0xfff6e2,
+        sunInt: 1.52,
+        sunPos: [14, 22, 12],
+        rimColor: 0xbce2dc,
+        rimInt: 0.45,
+        exposure: 1.06,
+        lanternLight: 0.0,
+        lanternEmissive: 0.25,
+        waterDeep: [0.34, 0.72, 0.67],
+        waterShallow: [0.64, 0.90, 0.85],
+      },
+      mist: {
+        bg: 0xe6f0ec,
+        hemiSky: 0xeef7f5,
+        hemiGnd: 0x99c4bc,
+        hemiInt: 1.12,
+        sunColor: 0xedf6ff,
+        sunInt: 1.08,
+        sunPos: [16, 17, 15],
+        rimColor: 0xd0ede9,
+        rimInt: 0.62,
+        exposure: 1.08,
+        lanternLight: 0.15,
+        lanternEmissive: 0.32,
+        waterDeep: [0.42, 0.78, 0.76],
+        waterShallow: [0.74, 0.94, 0.92],
+      },
+      dusk: {
+        bg: 0x26353a,
+        hemiSky: 0x5c7c8c,
+        hemiGnd: 0x283e42,
+        hemiInt: 0.68,
+        sunColor: 0xffb884,
+        sunInt: 0.92,
+        sunPos: [-12, 14, 14],
+        rimColor: 0x76a8c0,
+        rimInt: 0.48,
+        exposure: 0.98,
+        lanternLight: 3.4,
+        lanternEmissive: 2.2,
+        waterDeep: [0.14, 0.36, 0.40],
+        waterShallow: [0.26, 0.56, 0.58],
+      },
+    };
+
+    // -------------------------------------------------------------------------
+    // 3. Animated Emerald Pond Water + Lily Pads (depthWrite: false, 0 flicker)
+    // -------------------------------------------------------------------------
+    const waterUniforms = {
+      uTime: { value: 0 },
+      uDeep: { value: new THREE.Color(0.34, 0.72, 0.67) },
+      uShallow: { value: new THREE.Color(0.64, 0.90, 0.85) },
+    };
+
+    const waterMat = new THREE.ShaderMaterial({
+      uniforms: waterUniforms,
+      transparent: true,
+      depthWrite: false,
+      vertexShader: `
+        varying vec2 vUv;
+        varying vec3 vWorldPos;
+        void main() {
+          vUv = uv;
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec3 uDeep;
+        uniform vec3 uShallow;
+        varying vec2 vUv;
+        varying vec3 vWorldPos;
+        void main() {
+          vec2 p = vWorldPos.xz;
+          float d = length(p - vec2(4.5, -1.6));
+          float radial = smoothstep(1.2, 13.5, d);
+          float w1 = sin(p.x * 1.45 + uTime * 1.15) * cos(p.y * 1.35 - uTime * 0.95);
+          float w2 = sin((p.x + p.y) * 2.1 - uTime * 1.45) * 0.5;
+          float ripple = (w1 + w2) * 0.045;
+
+          // Concentric splash rings around the three-jar waterfall landing zone
+          float splashDist = length(p - vec2(4.75, -0.55));
+          float ring = smoothstep(0.06, 0.0, abs(fract(splashDist * 0.85 - uTime * 0.55) - 0.5) - 0.36);
+          float splashMask = smoothstep(2.6, 0.3, splashDist);
+
+          vec3 col = mix(uShallow, uDeep, clamp(radial + ripple, 0.0, 1.0));
+          col = mix(col, vec3(0.95, 0.99, 0.98), ring * splashMask * 0.58);
+
+          // Soft circular feathering at far canvas horizon
+          float edgeAlpha = 1.0 - smoothstep(10.5, 16.5, length(p));
+          gl_FragColor = vec4(col, edgeAlpha * 0.92);
+        }
+      `,
+    });
+
+    const waterPlane = new THREE.Mesh(new THREE.PlaneGeometry(34, 34, 1, 1), waterMat);
+    waterPlane.rotation.x = -Math.PI / 2;
+    waterPlane.position.y = 0.02;
+    waterPlane.receiveShadow = true;
+    scene.add(waterPlane);
+
+    // Subtle floating 3D lotus pads in the emerald pond
+    const lotusGroup = new THREE.Group();
+    const padMat = new THREE.MeshStandardMaterial({ color: 0x5ea878, roughness: 0.82, metalness: 0.0 });
+    const petalMat = new THREE.MeshStandardMaterial({ color: 0xf4a8b4, roughness: 0.72, metalness: 0.0 });
+    const padSpecs = [
+      [3.1, 2.2, 0.48, 0.4, true],
+      [4.2, 1.7, 0.42, 1.8, false],
+      [2.6, 3.3, 0.54, 2.6, true],
+      [5.5, 2.4, 0.45, 0.9, false],
+      [6.2, 0.8, 0.38, 3.1, false],
+      [1.8, 4.1, 0.40, 1.2, false],
+    ];
+    for (const [px, pz, rad, rot, hasFlower] of padSpecs) {
+      const padGeo = new THREE.CylinderGeometry(rad, rad * 0.94, 0.03, 18, 1, false, 0.25, Math.PI * 2 - 0.5);
+      const pad = new THREE.Mesh(padGeo, padMat);
+      pad.position.set(px, 0.06, pz);
+      pad.rotation.y = rot;
+      pad.receiveShadow = true;
+      lotusGroup.add(pad);
+      if (hasFlower) {
+        const fl = new THREE.Mesh(new THREE.ConeGeometry(rad * 0.32, 0.20, 7), petalMat);
+        fl.position.set(px, 0.17, pz);
+        fl.rotation.x = Math.PI;
+        lotusGroup.add(fl);
+      }
+    }
+    scene.add(lotusGroup);
+
+    // -------------------------------------------------------------------------
+    // 4. Dynamic 3-Jar Waterfall Streams (Auto-Aligned to Blender GLB Jars!)
+    // -------------------------------------------------------------------------
+    const waterfallUniforms = { uTime: { value: 0 } };
+    const waterfallMat = new THREE.ShaderMaterial({
+      uniforms: waterfallUniforms,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        varying vec2 vUv;
+        void main() {
+          float flow = fract(vUv.y * 2.8 - uTime * 1.45);
+          float streak1 = sin(vUv.x * 18.0 + sin(vUv.y * 8.0 - uTime * 3.0)) * 0.5 + 0.5;
+          float foam = smoothstep(0.55, 0.95, flow) * 0.55 + streak1 * 0.35;
+          float edgeFade = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
+          float tipFade = smoothstep(0.0, 0.08, vUv.y) * smoothstep(1.0, 0.88, vUv.y);
+          vec3 baseCol = mix(vec3(0.68, 0.94, 0.92), vec3(0.96, 0.99, 1.0), foam);
+          gl_FragColor = vec4(baseCol, edgeFade * tipFade * 0.82);
+        }
+      `,
+    });
+
+    function buildWaterfallStream(startPos, endPos, widthTop, widthBot) {
+      const segsY = 20;
+      const segsX = 6;
+      const geo = new THREE.BufferGeometry();
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+
+      const dir = new THREE.Vector3().subVectors(endPos, startPos);
+      const horiz = new THREE.Vector3(dir.x, 0, dir.z).normalize();
+      const side = new THREE.Vector3(-horiz.z, 0, horiz.x);
+
+      for (let iy = 0; iy <= segsY; iy++) {
+        const t = iy / segsY;
+        const x = THREE.MathUtils.lerp(startPos.x, endPos.x, Math.pow(t, 0.78));
+        const z = THREE.MathUtils.lerp(startPos.z, endPos.z, Math.pow(t, 0.78));
+        const y = THREE.MathUtils.lerp(startPos.y, endPos.y, t * t) + Math.sin(t * Math.PI) * 0.16;
+        const w = THREE.MathUtils.lerp(widthTop, widthBot, t);
+        for (let ix = 0; ix <= segsX; ix++) {
+          const u = ix / segsX;
+          const off = (u - 0.5) * w;
+          const arch = Math.sin(u * Math.PI) * 0.06;
+          positions.push(
+            x + side.x * off + horiz.x * arch,
+            y,
+            z + side.z * off + horiz.z * arch
+          );
+          uvs.push(u, 1.0 - t);
+        }
+      }
+      const row = segsX + 1;
+      for (let iy = 0; iy < segsY; iy++) {
+        for (let ix = 0; ix < segsX; ix++) {
+          const a = iy * row + ix;
+          const b = a + 1;
+          const c = a + row;
+          const d = c + 1;
+          indices.push(a, c, b, b, c, d);
+        }
+      }
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return new THREE.Mesh(geo, waterfallMat);
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. Gongbi Ink Outline Helper (Normal-Extruded BackSide Hull, Zero Flicker)
+    // -------------------------------------------------------------------------
+    const outlineMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      polygonOffset: true,
+      polygonOffsetFactor: 1.5,
+      polygonOffsetUnits: 1.5,
+      uniforms: {
+        uColor: { value: new THREE.Color(0x3a423b) },
+        uThickness: { value: 0.022 },
+      },
+      vertexShader: `
+        uniform float uThickness;
+        void main() {
+          vec3 displaced = position + normalize(normal) * uThickness;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(displaced, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor;
+        void main() {
+          gl_FragColor = vec4(uColor, 1.0);
+        }
+      `,
+    });
+
+    const outlineMeshes = [];
+    const roofNodes = [];
+    const lanternMats = [];
+
+    // -------------------------------------------------------------------------
+    // 6. Load Blender 5.2 GLB Model
+    // -------------------------------------------------------------------------
+    const loader = new GLTFLoader();
+    loader.load(
+      './assets/garden_mvp.glb',
+      (gltf) => {
+        const root = gltf.scene;
+        let meshCount = 0;
+        let triCount = 0;
+        const outlineTargets = [];
+
+        root.traverse((obj) => {
+          if (obj.name === 'Pav_Roof_Lower' || obj.name === 'Pav_Roof_Upper') {
+            roofNodes.push(obj);
+          }
+          if (obj.isMesh) {
+            meshCount++;
+            const posAttr = obj.geometry.attributes.position;
+            if (obj.geometry.index) {
+              triCount += obj.geometry.index.count / 3;
+            } else if (posAttr) {
+              triCount += posAttr.count / 3;
+            }
+
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+
+            // Ensure matte Gongbi mineral-pigment finish
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            for (const m of mats) {
+              if (!m) continue;
+              if (m.roughness !== undefined) m.roughness = Math.max(m.roughness, 0.78);
+              if (m.metalness !== undefined) m.metalness = 0.0;
+              if (obj.name.includes('Lantern') || obj.name.includes('YellowLantern')) {
+                m.emissive = new THREE.Color(obj.name.includes('Yellow') ? 0xffe49c : 0xff6e48);
+                m.emissiveIntensity = 0.25;
+                lanternMats.push(m);
+              }
+            }
+
+            // Collect meshes for subtle Gongbi warm-ink silhouette hull (attached AFTER traverse!)
+            const skipOutline =
+              obj.name.startsWith('Flagstone_') ||
+              obj.name.startsWith('Terrace_') ||
+              obj.name.includes('_Tile_') ||
+              obj.name.includes('_Drip_') ||
+              obj.name.startsWith('Pav_WinBar_') ||
+              obj.name.startsWith('BambooStalk_');
+            if (!skipOutline && obj.geometry.attributes.normal) {
+              outlineTargets.push(obj);
+            }
+          }
+        });
+
+        for (const targetObj of outlineTargets) {
+          const hull = new THREE.Mesh(targetObj.geometry, outlineMat);
+          hull.name = `${targetObj.name}__inkOutline`;
+          hull.renderOrder = -1;
+          targetObj.add(hull);
+          outlineMeshes.push(hull);
+        }
+
+        scene.add(root);
+        root.updateMatrixWorld(true);
+
+        // Auto-attach 3 animated waterfall streams pouring out of Blender's 3 terracotta jars
+        const jarLandingOffsets = [
+          new THREE.Vector3(-0.35, 0.0, 1.35),
+          new THREE.Vector3(0.05, 0.0, 1.75),
+          new THREE.Vector3(0.28, 0.0, 1.45),
+        ];
+        for (let i = 0; i < 3; i++) {
+          const jar = root.getObjectByName(`Waterfall_Jar_${i}`);
+          if (jar) {
+            const p = new THREE.Vector3();
+            jar.getWorldPosition(p);
+            const start = p.clone().add(new THREE.Vector3(0.0, -0.05, 0.24));
+            const end = new THREE.Vector3(
+              p.x + jarLandingOffsets[i].x,
+              0.03,
+              p.z + jarLandingOffsets[i].z
+            );
+            const stream = buildWaterfallStream(start, end, 0.22, 0.56);
+            scene.add(stream);
+          }
+        }
+
+        hudStats.innerHTML = `<strong>Blender 5.2 GLB</strong> · ${meshCount} 个实体网格 · ${(triCount / 1000).toFixed(1)}k 三角面`;
+        loadingMask.classList.add('is-done');
+        applyTimePreset('day');
+      },
+      undefined,
+      (err) => {
+        console.error('GLB load failed:', err);
+        loadingMask.textContent = 'GLB 加载失败，请检查控制台日志。';
+      }
+    );
+
+    // -------------------------------------------------------------------------
+    // 7. Interactive Controls & UI Wiring
+    // -------------------------------------------------------------------------
+    let isDragging = false;
+    let dragMode = 'rotate';
+    let lastX = 0;
+    let lastY = 0;
+
+    stage.addEventListener('contextmenu', (e) => e.preventDefault());
+    stage.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'rotate';
+      lastX = e.clientX;
+      lastY = e.clientY;
+      stage.classList.add('dragging');
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+
+      if (dragMode === 'rotate') {
+        camState.yaw -= dx * 0.0068;
+        if (camState.freeOrbit) {
+          camState.pitch = THREE.MathUtils.clamp(camState.pitch + dy * 0.0055, 0.24, 1.32);
+        }
+      } else {
+        const panScale = (frustumSize / window.innerHeight) / camCurrent.zoom;
+        const right = new THREE.Vector3(Math.cos(camCurrent.yaw), 0, -Math.sin(camCurrent.yaw));
+        const forward = new THREE.Vector3(-Math.sin(camCurrent.yaw), 0, -Math.cos(camCurrent.yaw));
+        camState.target.addScaledVector(right, -dx * panScale);
+        camState.target.addScaledVector(forward, dy * panScale * 1.15);
+      }
+    });
+    const endDrag = (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      stage.classList.remove('dragging');
+      try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
+    };
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+
+    stage.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY > 0 ? 0.92 : 1.08;
+      camState.zoom = THREE.MathUtils.clamp(camState.zoom * factor, 0.55, 2.8);
+    }, { passive: false });
+
+    function applyTimePreset(key) {
+      const p = TIME_PRESETS[key] || TIME_PRESETS.day;
+      scene.background.setHex(p.bg);
+      hemiLight.color.setHex(p.hemiSky);
+      hemiLight.groundColor.setHex(p.hemiGnd);
+      hemiLight.intensity = p.hemiInt;
+      sunLight.color.setHex(p.sunColor);
+      sunLight.intensity = p.sunInt;
+      sunLight.position.set(...p.sunPos);
+      rimLight.color.setHex(p.rimColor);
+      rimLight.intensity = p.rimInt;
+      renderer.toneMappingExposure = p.exposure;
+      for (const pl of lanternLights) pl.intensity = p.lanternLight;
+      for (const lm of lanternMats) lm.emissiveIntensity = p.lanternEmissive;
+      waterUniforms.uDeep.value.setRGB(...p.waterDeep);
+      waterUniforms.uShallow.value.setRGB(...p.waterShallow);
+      outlineMat.uniforms.uColor.value.setHex(key === 'dusk' ? 0x1b2429 : 0x3a423b);
+
+      document.querySelectorAll('[data-time]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.time === key);
+      });
+    }
+
+    function setViewPreset(name) {
+      if (name === 'iso') {
+        camState.target.set(-0.35, 2.05, -0.35);
+        camState.yaw = 0.72;
+        camState.pitch = 0.56;
+        camState.zoom = 1.0;
+      } else if (name === 'bird') {
+        camState.target.set(-0.35, 1.85, -0.35);
+        camState.pitch = 1.12;
+        camState.zoom = 0.92;
+      } else if (name === 'low') {
+        camState.target.set(-0.35, 2.45, -0.35);
+        camState.pitch = 0.30;
+        camState.zoom = 1.18;
+      }
+    }
+
+    document.getElementById('btnReset').addEventListener('click', () => setViewPreset('iso'));
+    document.getElementById('btnViewIso').addEventListener('click', () => setViewPreset('iso'));
+    document.getElementById('btnViewBird').addEventListener('click', () => setViewPreset('bird'));
+    document.getElementById('btnViewLow').addEventListener('click', () => setViewPreset('low'));
+    document.getElementById('btnRotL').addEventListener('click', () => { camState.yaw -= Math.PI / 4; });
+    document.getElementById('btnRotR').addEventListener('click', () => { camState.yaw += Math.PI / 4; });
+
+    const btnOrbit = document.getElementById('btnOrbit');
+    btnOrbit.addEventListener('click', () => {
+      camState.autoOrbit = !camState.autoOrbit;
+      btnOrbit.classList.toggle('is-active', camState.autoOrbit);
+    });
+
+    const btnFreeOrbit = document.getElementById('btnFreeOrbit');
+    btnFreeOrbit.addEventListener('click', () => {
+      camState.freeOrbit = !camState.freeOrbit;
+      btnFreeOrbit.classList.toggle('is-active', camState.freeOrbit);
+      dragModeText.textContent = camState.freeOrbit ? '自由俯仰 360° 旋转' : '固定俯仰水平旋转';
+    });
+
+    document.querySelectorAll('[data-time]').forEach((btn) => {
+      btn.addEventListener('click', () => applyTimePreset(btn.dataset.time));
+    });
+
+    let roofHidden = false;
+    const btnRoofXray = document.getElementById('btnRoofXray');
+    btnRoofXray.addEventListener('click', () => {
+      roofHidden = !roofHidden;
+      btnRoofXray.classList.toggle('is-active', roofHidden);
+      for (const rn of roofNodes) rn.visible = !roofHidden;
+    });
+
+    let outlineOn = true;
+    const btnOutline = document.getElementById('btnOutline');
+    btnOutline.addEventListener('click', () => {
+      outlineOn = !outlineOn;
+      btnOutline.classList.toggle('is-active', outlineOn);
+      for (const om of outlineMeshes) om.visible = outlineOn;
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'r' || e.key === 'R') setViewPreset('iso');
+      else if (e.key === '1') setViewPreset('iso');
+      else if (e.key === '2') setViewPreset('bird');
+      else if (e.key === '3') setViewPreset('low');
+      else if (e.key === 'q' || e.key === 'Q') camState.yaw -= Math.PI / 4;
+      else if (e.key === 'e' || e.key === 'E') camState.yaw += Math.PI / 4;
+    });
+
+    window.addEventListener('resize', () => {
+      const a = window.innerWidth / window.innerHeight;
+      camera.left = (-frustumSize * a) / 2;
+      camera.right = (frustumSize * a) / 2;
+      camera.top = frustumSize / 2;
+      camera.bottom = -frustumSize / 2;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Expose debug hook for automated verification
+    window.__GONGBI_GLB__ = { camState, setViewPreset, applyTimePreset };
+
+    // -------------------------------------------------------------------------
+    // 8. Main Animation Loop
+    // -------------------------------------------------------------------------
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = prefersReducedMotion ? 0 : clock.elapsedTime;
+      waterUniforms.uTime.value = t;
+      waterfallUniforms.uTime.value = t;
+      if (camState.autoOrbit && !prefersReducedMotion && !isDragging) {
+        camState.yaw += dt * 0.22;
+      }
+      updateCamera(false);
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

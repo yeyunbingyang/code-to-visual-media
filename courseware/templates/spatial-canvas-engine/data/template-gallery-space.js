@@ -28,7 +28,7 @@
     meta: {
       id: 'template-gallery',
       title: '全模板三维画布总览',
-      description: '按空间形态浏览全部课件展板。',
+      description: '按空间形态浏览全部可视化交互网页展板。',
       language: 'zh-CN'
     },
     initialState: {

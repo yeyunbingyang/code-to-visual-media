@@ -274,7 +274,7 @@ function mountSpaceRail() {
       const hubBtn = document.createElement('button');
       hubBtn.type = 'button';
       hubBtn.className = 'space-portal-hub-btn';
-      hubBtn.textContent = `查看全部 ${Object.keys(global.COURSEWARE_PORTAL.templates).length} 大课件模板 · 打开统一总入口 →`;
+      hubBtn.textContent = `查看全部 ${Object.keys(global.COURSEWARE_PORTAL.templates).length} 大可视化交互网页模板 · 打开统一总入口 →`;
       hubBtn.addEventListener('click', () => {
         closeMenu();
         global.COURSEWARE_PORTAL.openHub();

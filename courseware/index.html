@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>三维可视化课件 · 统一总入口</title>
+  <title>可视化交互网页 · 统一总入口</title>
   <script>
     try {
       const saved = localStorage.getItem('spatial-course-style');
@@ -438,12 +438,12 @@
       <div class="hub-brand">
         <span class="hub-seal">课</span>
         <div>
-          <h1>三维可视化课件 · 统一总入口</h1>
-          <p>单端口总览全部三维画布空间与 <span data-template-count></span> 大独立课件模板，点击即达并支持一键返回</p>
+          <h1>可视化交互网页 · 统一总入口</h1>
+          <p>单端口总览全部三维画布空间与 <span data-template-count></span> 大独立可视化交互网页模板，点击即达并支持一键返回</p>
         </div>
       </div>
       <div class="hub-controls">
-        <input id="hubSearch" class="hub-search" type="search" placeholder="搜索模板名称或特性…" aria-label="搜索课件模板" />
+        <input id="hubSearch" class="hub-search" type="search" placeholder="搜索模板名称或特性…" aria-label="搜索可视化交互网页模板" />
         <button id="themeToggle" class="hub-btn" type="button">切换暗色</button>
       </div>
     </div>
@@ -462,11 +462,11 @@
       <div id="featuredGrid" class="featured-grid"></div>
     </section>
 
-    <!-- 已建成课件模板 -->
+    <!-- 已建成可视化交互网页模板 -->
     <section aria-labelledby="secAll">
       <div class="section-head">
         <div>
-          <h2 id="secAll">全部 <span data-template-count></span> 大课件模板</h2>
+          <h2 id="secAll">全部 <span data-template-count></span> 大可视化交互网页模板</h2>
           <p>按空间交互形态分类，全部配备实景渲染预览图与规范中文命名</p>
         </div>
         <div id="filterBar" class="filter-bar" role="tablist" aria-label="模板分类"></div>
@@ -479,7 +479,7 @@
       <div class="section-head">
         <div>
           <h2 id="secPlanned">待建设风格（<span id="plannedCount">4</span>）</h2>
-          <p>规划中的三维与互动课件风格方向，不影响上方 <span data-template-count></span> 大已建成模板计数</p>
+          <p>规划中的三维与可视化交互网页风格方向，不影响上方 <span data-template-count></span> 大已建成模板计数</p>
         </div>
       </div>
       <div id="plannedGrid" class="planned-grid"></div>
@@ -645,7 +645,7 @@
       function openCard(id, params, newWindow) {
         portal.openTemplatePortal(id, {
           params: params || {},
-          returnLabel: '返回课件总入口',
+          returnLabel: '返回总入口',
           newWindow: !!newWindow
         });
       }
@@ -734,7 +734,7 @@
           return (t.title + ' ' + t.subtitle + ' ' + (t.tags || []).join(' ')).toLowerCase().includes(q);
         });
         if (!filtered.length) {
-          grid.innerHTML = '<p style="color:var(--muted);grid-column:1/-1;margin:8px 0;">没有匹配的课件模板，请更换关键词。</p>';
+          grid.innerHTML = '<p style="color:var(--muted);grid-column:1/-1;margin:8px 0;">没有匹配的可视化交互网页模板，请更换关键词。</p>';
           return;
         }
         filtered.forEach(t => grid.appendChild(createCard(t, false)));

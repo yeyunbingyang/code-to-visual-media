@@ -191,18 +191,18 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
     <div class="brand">
       <div class="brand-mark">空</div>
       <div>
-        <div class="brand-name">空间课件</div>
+        <div class="brand-name">可视化交互网页</div>
       </div>
     </div>
   </div>
-  <div class="course-section-switch" role="group" aria-label="课件分区" hidden>
+  <div class="course-section-switch" role="group" aria-label="交互网页分区" hidden>
     <button type="button" data-course-section-choice="objects" aria-controls="objectSystemPlaceholder" aria-pressed="false">面板对象系统</button>
     <button type="button" data-course-section-choice="templates" aria-controls="stage" aria-pressed="true">3D 面板模板</button>
   </div>
   <div class="course-island">
-    <div class="course-modes" role="group" aria-label="课件模式">
+    <div class="course-modes" role="group" aria-label="浏览模式">
       <button type="button" data-story-mode="browse" aria-pressed="true"><span class="ui-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square"><circle cx="8" cy="8" r="5.6"/><path d="m10.4 5.6-1.5 3.8-3.3 1 1.5-3.8Z"/></svg></span>浏览</button>
-      <button type="button" data-story-mode="page" aria-pressed="false"><span class="ui-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square"><path d="M2.5 3.4h4.5c.7 0 1 .4 1 1.1v8.2c0-.6-.4-1-1-1H2.5Z"/><path d="M13.5 3.4H9c-.7 0-1 .4-1 1.1v8.2c0-.6.4-1 1-1h4.5Z"/></svg></span>课件</button>
+      <button type="button" data-story-mode="page" aria-pressed="false"><span class="ui-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square"><path d="M2.5 3.4h4.5c.7 0 1 .4 1 1.1v8.2c0-.6-.4-1-1-1H2.5Z"/><path d="M13.5 3.4H9c-.7 0-1 .4-1 1.1v8.2c0-.6.4-1 1-1h4.5Z"/></svg></span>展示</button>
       <button type="button" id="enterImmersive"><span class="ui-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square"><path d="M2.5 5.8V2.5h3.3M10.2 2.5h3.3v3.3M13.5 10.2v3.3h-3.3M5.8 13.5H2.5v-3.3"/></svg></span>沉浸</button>
     </div>
     <div class="top-actions">
@@ -230,11 +230,11 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
   <p>待建设</p>
 </main>
 
-<aside class="chapter-panel course-directory" id="chapterPanel" aria-label="课件侧栏">
+<aside class="chapter-panel course-directory" id="chapterPanel" aria-label="交互网页目录侧栏">
   <div class="nav-panel-head">
-    <h2 id="courseSideTitle">课件目录</h2>
+    <h2 id="courseSideTitle">交互网页目录</h2>
   </div>
-  <nav class="nav-content" id="leftNavContent" aria-label="课件目录"></nav>
+  <nav class="nav-content" id="leftNavContent" aria-label="交互网页目录"></nav>
 </aside>
 
 <button class="component-details-trigger" id="openComponentDetails" type="button" aria-controls="componentDetails" aria-expanded="false" hidden><span class="ui-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square"><rect x="2.2" y="2.8" width="11.6" height="10.4"/><path d="M9.8 2.8v10.4M4.8 6.2h2.8M4.8 9.2h2.8"/></svg></span>组件详情</button>
@@ -341,8 +341,8 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
 
 <div class="hint"><b>左键</b> 平移画布　·　<b>右键 / Alt</b> 环视旋转　·　<b>滚轮</b> 缩放远近　·　<b>双击</b> 聚焦对象</div>
 
-<button class="course-dock-trigger" id="showCourseDock" type="button" aria-controls="bottomNavigation" aria-expanded="false" hidden>课件导航 ↑</button>
-<nav class="course-dock" id="bottomNavigation" aria-label="课件导航" hidden>
+<button class="course-dock-trigger" id="showCourseDock" type="button" aria-controls="bottomNavigation" aria-expanded="false" hidden>网页导航 ↑</button>
+<nav class="course-dock" id="bottomNavigation" aria-label="网页导航" hidden>
   <div class="course-dock-main" id="courseDockMain">
     <ol class="course-mainline" id="courseMainline" aria-label="主面板"></ol>
     <button id="hideCourseDock" type="button" hidden>收起 ↓</button>
@@ -435,7 +435,7 @@ if(ACTIVE_SPACE&&ACTIVE_SPACE.id!=='default'){
 }
 function validateCoursewareConfig(config){
  const errors=[];
- if(!config||config.schemaVersion!==1)return ['课件配置缺失或 schemaVersion 不受支持'];
+ if(!config||config.schemaVersion!==1)return ['交互网页配置缺失或 schemaVersion 不受支持'];
  if(!Array.isArray(config.chapters)||!config.chapters.length)errors.push('chapters 必须是非空数组');
  if(!Array.isArray(config.contentObjects)||!config.contentObjects.length)errors.push('contentObjects 必须是非空数组');
  if(!config.relationExamples||!config.relationGraph||!config.relationLayouts)errors.push('关系配置缺失');
@@ -491,7 +491,7 @@ function validateCoursewareConfig(config){
 }
 const COURSEWARE_CONFIG_ERRORS=validateCoursewareConfig(COURSEWARE_CONFIG);
 if(COURSEWARE_CONFIG_ERRORS.length){
- loading.innerHTML='<div class="loading-card"><h2>课件配置校验失败</h2><p id="coursewareConfigError"></p></div>';
+ loading.innerHTML='<div class="loading-card"><h2>交互网页配置校验失败</h2><p id="coursewareConfigError"></p></div>';
  document.getElementById('coursewareConfigError').textContent=COURSEWARE_CONFIG_ERRORS.join('；');
  return;
 }
@@ -2969,7 +2969,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   applyCourseStyle();
   setStoryMode(INITIAL_STATE.storyMode||'browse');
   loading.style.display='none';
-  showToast('V8.4.0 数据驱动空间课件已就绪');
+  showToast('V8.4.0 数据驱动可视化交互网页已就绪');
 }
 })();
 </script>

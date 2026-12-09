@@ -467,7 +467,7 @@
       if (!returnTo) return null;
       return {
         returnTo,
-        returnLabel: p.get('returnLabel') || '返回课件总入口',
+        returnLabel: p.get('returnLabel') || '返回总入口',
         returnNode: p.get('returnNode') || ''
       };
     } catch {
@@ -485,7 +485,7 @@
     const query = {
       ...(opts.params || {}),
       returnTo: opts.includeReturn !== false ? (opts.returnTo || global.location.href) : undefined,
-      returnLabel: opts.returnLabel || (isInsideTemplates() ? '返回空间画布' : '返回课件总入口'),
+      returnLabel: opts.returnLabel || (isInsideTemplates() ? '返回空间画布' : '返回总入口'),
       returnNode: opts.returnNode || ''
     };
     const url = resolveTemplateUrl(targetId, query);

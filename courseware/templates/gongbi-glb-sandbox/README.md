@@ -10,6 +10,8 @@
 - `vendor/`：离线本地化的 Three.js ESM 核心模块与 `GLTFLoader`。
 - `index.html`：交互式工笔青绿沙盘预览页（默认锁定俯仰角水平 360° 旋转、自由视角开关、时辰光照切换、屋顶透视、工笔墨线与三罐动态瀑布水流）。
 - `scripts/start.bat`：Windows 本地预览启动脚本（端口 `18778`）。
+- `scripts/audit_inventory_coverage.py` / `verify_reprojection.py` / `calc_similarity.py`：P1→P2 防漏防错门禁与 P3 90% + Anti-Boxy 双门禁脚本。
+- `docs/SKILL_REFERENCE.md`：随模板自包含的离线技能规范完整副本（与 `.agents/skills/gongbi-glb-sandbox/SKILL.md` 及 `jiangnan-garden-glb/SKILL.md` 保持同步）。
 
 ## 重建资产与预览
 

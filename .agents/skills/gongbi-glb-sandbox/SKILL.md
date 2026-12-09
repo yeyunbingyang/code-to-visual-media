@@ -78,3 +78,4 @@ description: 将单张 2D 国风/插画/等轴沙盘图复原为 Blender 5.2 精
 - 起步模板：[courseware/templates/gongbi-glb-sandbox/index.html](../../../courseware/templates/gongbi-glb-sandbox/index.html)
 - 全园建模参考：[courseware/templates/gongbi-glb-sandbox/blender/build_garden_full.py](../../../courseware/templates/gongbi-glb-sandbox/blender/build_garden_full.py)
 - 离线制作说明：[courseware/templates/gongbi-glb-sandbox/gongbi-glb-sandbox-制作说明与技术地图.html](../../../courseware/templates/gongbi-glb-sandbox/gongbi-glb-sandbox-制作说明与技术地图.html)
+- 模板内离线技能副本（更新本技能须同步）：[courseware/templates/gongbi-glb-sandbox/docs/SKILL_REFERENCE.md](../../../courseware/templates/gongbi-glb-sandbox/docs/SKILL_REFERENCE.md)

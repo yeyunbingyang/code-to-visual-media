@@ -818,9 +818,10 @@
       else if (mode === 'front') { goalPitch = 0.30; }
     }
 
-    // Pointer orbit (left-drag) / pan (right-drag or Shift+drag) / zoom + hotspot click
+    // Pointer orbit (default: horizontal-only yaw at fixed pitch; free pitch requires setFreeOrbit(true))
     let dragMode = null, lx = 0, ly = 0, downX = 0, downY = 0;
     let autoRotate = false;
+    let freeOrbit = false;
     renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
     renderer.domElement.addEventListener('pointerdown', e => {
       dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
@@ -843,7 +844,9 @@
       lx = e.clientX; ly = e.clientY;
       if (dragMode === 'orbit') {
         goalYaw -= dx * 0.006;
-        goalPitch = T.MathUtils.clamp(goalPitch - dy * 0.005, 0.24, 1.18);
+        if (freeOrbit) {
+          goalPitch = T.MathUtils.clamp(goalPitch - dy * 0.005, 0.24, 1.18);
+        }
       } else {
         const s = 0.022 / Math.max(0.5, goalZoom);
         const rightX = Math.cos(camYaw), rightZ = -Math.sin(camYaw);
@@ -1018,7 +1021,11 @@
       autoRotate = Boolean(enabled);
     }
 
-    return { goToAct, setTimeOfDay, setRoofVisible, setViewMode, setPostFXEnabled, rotateBy, setAutoRotate, isAutoRotate: () => autoRotate, hasPostFX: () => Boolean(postScene), isPostFXEnabled: () => postFXEnabled, focusCustom, getCurrentAct: () => currentAct };
+    function setFreeOrbit(enabled) {
+      freeOrbit = Boolean(enabled);
+    }
+
+    return { goToAct, setTimeOfDay, setRoofVisible, setViewMode, setPostFXEnabled, rotateBy, setAutoRotate, isAutoRotate: () => autoRotate, setFreeOrbit, isFreeOrbit: () => freeOrbit, hasPostFX: () => Boolean(postScene), isPostFXEnabled: () => postFXEnabled, focusCustom, getCurrentAct: () => currentAct };
   }
 
   global.createIsometricScrollEngine = createIsometricScrollEngine;

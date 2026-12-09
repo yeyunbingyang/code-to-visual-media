@@ -66,6 +66,7 @@
     <button type="button" class="cur-btn outline" id="btnRotL" title="向左旋转 45° (Q)" aria-keyshortcuts="q">↺</button>
     <button type="button" class="cur-btn outline" id="btnRotR" title="向右旋转 45° (E)" aria-keyshortcuts="e">↻</button>
     <button type="button" class="cur-btn outline" id="btnAutoRot" aria-pressed="false" title="自动 360° 环绕旋转">环绕</button>
+    <button type="button" class="cur-btn outline" id="btnFreeOrbit" aria-pressed="false" title="默认锁定俯角水平旋转，开启后可自由上下俯仰">自由视角</button>
   </div>
 
   <div class="cur-plaque" role="group" aria-label="时辰光影与透视">
@@ -126,7 +127,7 @@
 <script src="./instances/jiangnan-garden/scene.js?v=3"></script>
 <script src="./instances/jiangnan-garden/data.js?v=2"></script>
 <script src="./instances/registry.js?v=2"></script>
-<script src="./engine/isometric-scroll-engine.js?v=2"></script>
+<script src="./engine/isometric-scroll-engine.js?v=4"></script>
 <script>
 (() => {
   'use strict';
@@ -205,6 +206,12 @@
     const next = !(engine.isAutoRotate && engine.isAutoRotate());
     engine.setAutoRotate?.(next);
     btnAutoRot.setAttribute('aria-pressed', String(next));
+  });
+  const btnFreeOrbit = document.getElementById('btnFreeOrbit');
+  btnFreeOrbit.addEventListener('click', () => {
+    const next = !(engine.isFreeOrbit && engine.isFreeOrbit());
+    engine.setFreeOrbit?.(next);
+    btnFreeOrbit.setAttribute('aria-pressed', String(next));
   });
   function activateView(mode) {
     document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === mode)));

@@ -408,8 +408,8 @@
         side: options.doubleSide ? T.DoubleSide : T.FrontSide,
         vertexColors: Boolean(options.vertexColors),
         polygonOffset: true,
-        polygonOffsetFactor: 1,
-        polygonOffsetUnits: 1,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
         vertexShader: `
           varying vec2 vUv; varying vec3 vNormalW; varying vec3 vWorldPos; varying vec3 vVC;
           void main() {
@@ -443,8 +443,6 @@
             baseCol *= vVC;
             vec3 shadowCol = baseCol * mix(vec3(0.84, 0.86, 0.85), uShadowTint * 1.15, uShadowStrength);
             vec3 col = mix(shadowCol, baseCol * uLightColor * 1.04, clamp(lit * hemi, 0.0, 1.0));
-            float paper = (hash21(floor(vWorldPos.xz * 26.0 + vWorldPos.y * 18.0)) - 0.5) * 0.042;
-            col += paper * uPaperStrength;
             if (uDusk > 0.5) {
               col *= vec3(0.56, 0.66, 0.78);
               col += uEmissive * (0.85 + uEmissiveAmt * 1.45);
@@ -500,30 +498,26 @@
     const matBirdBlue = createGongbiMat(0x5272a8);
     const matBirdRed = createGongbiMat(0xd96858);
 
-    // Round 5 Crisp Fine Warm-Ink Outlines (polygonOffset prevents depth fighting during camera orbit!)
+    // Crisp BackSide Warm-Ink Outlines only (removed coplanar EdgesGeometry lines that shimmer during orbit!)
     const outlineMat = new T.ShaderMaterial({
       uniforms: { uDusk: sharedU.uDusk },
       side: T.BackSide,
       polygonOffset: true,
       polygonOffsetFactor: 2,
       polygonOffsetUnits: 2,
-      vertexShader: `void main() { vec3 pos = position + normal * 0.016; gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0); }`,
-      fragmentShader: `uniform float uDusk; void main() { gl_FragColor = vec4(uDusk > 0.5 ? vec3(0.10, 0.14, 0.17) : vec3(0.29, 0.26, 0.22), 1.0); }`
+      vertexShader: `void main() { vec3 pos = position + normal * 0.018; gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0); }`,
+      fragmentShader: `uniform float uDusk; void main() { gl_FragColor = vec4(uDusk > 0.5 ? vec3(0.10, 0.14, 0.17) : vec3(0.30, 0.27, 0.23), 1.0); }`
     });
-    const creaseInkMat = new T.LineBasicMaterial({ color: 0x4b4338, transparent: true, opacity: 0.26 });
 
-    function addR5Outline(mesh, withCrease = true) {
+    function addR5Outline(mesh) {
       mesh.add(new T.Mesh(mesh.geometry, outlineMat));
-      if (withCrease) {
-        mesh.add(new T.LineSegments(new T.EdgesGeometry(mesh.geometry, 32), creaseInkMat));
-      }
       return mesh;
     }
 
     function box(mat, x, y, z, w, h, d, parent = scene, withOutline = true) {
       const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
       m.position.set(x, y, z);
-      if (withOutline && w < 20 && d < 20) addR5Outline(m, true);
+      if (withOutline && w < 18 && d < 18) addR5Outline(m);
       parent.add(m);
       return m;
     }
@@ -1018,6 +1012,7 @@
     const pondMat = new T.ShaderMaterial({
       uniforms: waterUniforms,
       transparent: true,
+      depthWrite: false,
       vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
       fragmentShader: `
         uniform float uTime; uniform vec3 uShallow; uniform vec3 uDeep; varying vec2 vUv;
@@ -1039,11 +1034,11 @@
     scene.add(pondMesh);
     normalPassExclude.push(pondMesh);
 
-    // Tier 3: Upper Courtyard Terrace (y = 2.0, zero coplanar overlap!)
+    // Tier 3: Upper Courtyard Terrace (y = 2.0, zero coplanar overlap at corners!)
     box(matCourtyard, -3.8, 0.95, -6.4, 13.4, 2.1, 8.6, scene, false);
-    box(matLawn, -7.8, 2.012, -7.75, 5.2, 0.024, 5.1, scene, false);
-    box(matStoneTrim, -3.8, 2.02, -2.06, 13.5, 0.12, 0.24, scene, true);
-    box(matStoneTrim, 2.94, 2.02, -6.4, 0.24, 0.12, 8.7, scene, true);
+    box(matLawn, -7.8, 2.016, -7.75, 5.2, 0.024, 5.1, scene, false);
+    box(matStoneTrim, -3.8, 2.02, -2.06, 13.48, 0.12, 0.24, scene, true);
+    box(matStoneTrim, 2.94, 2.02, -6.52, 0.24, 0.12, 8.46, scene, true);
 
     // Tier 2: Mid Ancient-Tree Courtyard (y = 1.0, strictly non-overlapping with Tier 1 & 3)
     box(matLawn, -5.6, 0.45, 1.7, 10.6, 1.1, 7.8, scene, false);
@@ -1110,10 +1105,10 @@
     addLantern(+1.54, 4.62, -1.26, matRedLantern, 0.88, pav);
     scene.add(pav);
 
-    // 2B. Twin-Arch White-Wall Courtyard Walls (真镂空双拱门)
+    // 2B. Twin-Arch White-Wall Courtyard Walls (trimmed at corner joints to eliminate coplanar flicker!)
     addArchedWall(-9.6, -4.6, -5.0, -4.6, 2.0, 2.04, 2);
-    addArchedWall(-5.0, -4.6, -2.8, -6.2, 2.0, 2.34, 0);
-    addArchedWall(-9.6, -4.6, -9.6, -1.8, 2.0, 1.98, 0);
+    addArchedWall(-4.84, -4.72, -2.8, -6.2, 2.0, 2.34, 0);
+    addArchedWall(-9.6, -4.42, -9.6, -1.8, 2.0, 1.98, 0);
     addArchedWall(-9.6, 5.2, -5.2, 5.2, 1.0, 1.88, 1);
     addArchedWall(7.0, -7.8, 10.6, -5.2, 0.45, 2.0, 1);
 
@@ -1149,18 +1144,18 @@
     const gal = new T.Group();
     gal.position.set(2.6, 0.45, 7.8);
     addSoftShadow(2.6, 0.45, 8.0, 8.2, 4.6, 0.72);
-    // West wing veranda
+    // West wing veranda (clean butt-joints, zero corner overlap)
     box(matPlaster, -3.4, 1.15, 0, 0.28, 2.3, 3.2, gal);
-    box(matPlaster, -1.6, 1.15, -1.5, 3.4, 2.3, 0.28, gal);
-    box(matWood, -1.6, 0.52, 1.45, 3.4, 0.62, 0.10, gal);
-    box(matWarmBamboo, -1.6, 0.18, 0, 3.4, 0.16, 3.0, gal);
+    box(matPlaster, -1.55, 1.15, -1.46, 3.38, 2.3, 0.28, gal);
+    box(matWood, -1.55, 0.52, 1.45, 3.38, 0.62, 0.10, gal);
+    box(matWarmBamboo, -1.55, 0.18, 0.04, 3.38, 0.16, 2.86, gal);
     addCurvedRoof(-1.6, 2.32, 0, 3.85, 3.65, 1.05, gal, 10);
     addLantern(-3.0, 1.85, 1.52, matRedLantern, 0.80, gal);
     addLantern(-0.2, 1.85, 1.52, matRedLantern, 0.80, gal);
-    // East wing calligraphy studio
+    // East wing calligraphy studio (clean butt-joints)
     box(matPlaster, 0.35, 1.25, 0.3, 0.28, 2.5, 3.4, gal);
     box(matPlaster, 4.25, 1.25, 0.3, 0.28, 2.5, 3.4, gal);
-    box(matPlaster, 2.3, 1.25, -1.3, 4.0, 2.5, 0.28, gal);
+    box(matPlaster, 2.3, 1.25, -1.26, 3.60, 2.5, 0.28, gal);
     box(matWood, 1.6, 0.42, -0.35, 1.5, 0.38, 0.95, gal);
     box(matCushion, 1.6, 0.64, -0.35, 1.35, 0.08, 0.82, gal);
     box(matDarkWood, 2.6, 0.50, 0.95, 1.45, 0.56, 0.65, gal);

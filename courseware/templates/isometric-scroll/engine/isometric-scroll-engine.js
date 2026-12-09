@@ -26,7 +26,7 @@
     const camera = new T.OrthographicCamera(
       (-frustumSize * aspect) / 2, (frustumSize * aspect) / 2,
       frustumSize / 2, -frustumSize / 2,
-      -80, 180
+      -35, 95
     );
     const camTarget = new T.Vector3(0, 0.4, 0);
     const goalTarget = camTarget.clone();

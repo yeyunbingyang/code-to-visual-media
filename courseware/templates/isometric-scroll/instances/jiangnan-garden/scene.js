@@ -406,10 +406,16 @@
           uDusk: sharedU.uDusk
         },
         side: options.doubleSide ? T.DoubleSide : T.FrontSide,
+        vertexColors: Boolean(options.vertexColors),
         vertexShader: `
-          varying vec2 vUv; varying vec3 vNormalW; varying vec3 vWorldPos;
+          varying vec2 vUv; varying vec3 vNormalW; varying vec3 vWorldPos; varying vec3 vVC;
           void main() {
             vUv = uv;
+            #ifdef USE_COLOR
+              vVC = color;
+            #else
+              vVC = vec3(1.0);
+            #endif
             vec4 wp = modelMatrix * vec4(position, 1.0);
             vWorldPos = wp.xyz;
             vNormalW = normalize(mat3(modelMatrix) * normal);
@@ -421,7 +427,7 @@
           uniform vec3 uEmissive; uniform float uEmissiveAmt;
           uniform vec3 uLightDir; uniform vec3 uLightColor; uniform vec3 uShadowTint;
           uniform float uCelStrength; uniform float uPaperStrength; uniform float uShadowStrength; uniform float uDusk;
-          varying vec2 vUv; varying vec3 vNormalW; varying vec3 vWorldPos;
+          varying vec2 vUv; varying vec3 vNormalW; varying vec3 vWorldPos; varying vec3 vVC;
           float hash21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
           void main() {
             vec3 N = normalize(vNormalW);
@@ -431,6 +437,7 @@
             float lit = mix(softRamp * 0.45 + 0.55, 0.68 + b1 * 0.21 + b2 * 0.11, uCelStrength);
             float hemi = mix(0.92, 1.05, N.y * 0.5 + 0.5);
             vec3 baseCol = uHasMap > 0.5 ? uColor * texture2D(uMap, vUv).rgb : uColor;
+            baseCol *= vVC;
             vec3 shadowCol = baseCol * mix(vec3(0.84, 0.86, 0.85), uShadowTint * 1.15, uShadowStrength);
             vec3 col = mix(shadowCol, baseCol * uLightColor * 1.04, clamp(lit * hemi, 0.0, 1.0));
             float paper = (hash21(floor(vWorldPos.xz * 26.0 + vWorldPos.y * 18.0)) - 0.5) * 0.042;
@@ -482,26 +489,8 @@
     const matSpringTreeCard = new T.MeshBasicMaterial({ map: tex.springTreeCard, transparent: true, alphaTest: 0.16, side: T.DoubleSide });
     const matTaihuCard = new T.MeshBasicMaterial({ map: tex.taihuCard, transparent: true, alphaTest: 0.16, side: T.DoubleSide });
 
-    // Load High-Fidelity Hand-Painted Transparent Assets from Offline Bundle (方向 A 核心素材库!)
+    // Procedural volumetric toolkit replaces flat texture cards (see below); keep list for time-of-day tint hooks.
     const hdMats = [];
-    function loadBundleMat(key, fallbackMat, flipX = false) {
-      const b = global.JIANGNAN_GARDEN_ASSETS;
-      if (!b || !b[key]) return fallbackMat;
-      const img = new Image();
-      const tx = new T.Texture(img);
-      tx.colorSpace = T.SRGBColorSpace;
-      tx.anisotropy = 8;
-      if (flipX) { tx.wrapS = T.RepeatWrapping; tx.repeat.x = -1; }
-      img.onload = () => { tx.needsUpdate = true; };
-      img.src = b[key];
-      const mat = new T.MeshBasicMaterial({ map: tx, transparent: true, alphaTest: 0.12, side: T.DoubleSide });
-      hdMats.push(mat);
-      return mat;
-    }
-    const matHDWaterfall = loadBundleMat('rockWaterfall', matRockCard, false);
-    const matHDRockFlowers = loadBundleMat('rockFlowers', matRockCard, false);
-    const matHDRockFlowersFlip = loadBundleMat('rockFlowers', matRockCard, true);
-    const matHDWishingTree = loadBundleMat('wishingTree', matTreeCard, false);
     const matJarBrown = createGongbiMat(0x8d4a3a);
     const matClothBlue = createGongbiMat(0x88a8b8);
     const matYellowDuck = createGongbiMat(0xf4da72);
@@ -550,6 +539,323 @@
       normalPassExclude.push(m);
       if (sway) swayers.push({ obj: m, amp: 0.025, phase: x + z });
       return m;
+    }
+
+    // =========================================================================
+    // B 方案 · VOLUMETRIC PROCEDURAL TOOLKIT（纯代码圆润 3D 叠石 / 花丛 / 竹林 / 树冠，全面取代平板贴图）
+    // =========================================================================
+    let _sd = 11;
+    const rnd = () => { _sd = (_sd * 16807) % 2147483647; return (_sd - 1) / 2147483646; };
+    const _mt = new T.Matrix4(), _qt = new T.Quaternion(), _et = new T.Euler(), _pv = new T.Vector3(), _sv = new T.Vector3();
+    const matVC = createGongbiMat(0xffffff, null, { vertexColors: true });
+    const matVCD = createGongbiMat(0xffffff, null, { vertexColors: true, doubleSide: true });
+    const matJar = createGongbiMat(0xd18b68);
+    const _upV = new T.Vector3(0, 1, 0), _fwdV = new T.Vector3(0, 0, 1);
+
+    class GeoBatch {
+      constructor() { this.pos = []; this.nor = []; this.col = []; this.idx = []; this.n = 0; }
+      add(geo, o = {}) {
+        const p = o.p || [0, 0, 0], r = o.r || [0, 0, 0];
+        const s = o.s === undefined ? [1, 1, 1] : (typeof o.s === 'number' ? [o.s, o.s, o.s] : o.s);
+        _et.set(r[0], r[1], r[2], o.order || 'XYZ'); _qt.setFromEuler(_et);
+        _mt.compose(_pv.set(p[0], p[1], p[2]), _qt, _sv.set(s[0], s[1], s[2]));
+        const nm = new T.Matrix3().getNormalMatrix(_mt);
+        const pa = geo.attributes.position, na = geo.attributes.normal;
+        geo.computeBoundingBox();
+        const y0 = geo.boundingBox.min.y, yr = Math.max(1e-6, geo.boundingBox.max.y - y0);
+        const c1 = new T.Color(o.c === undefined ? 0xffffff : o.c);
+        const c2 = new T.Color(o.c2 === undefined ? (o.c === undefined ? 0xffffff : o.c) : o.c2);
+        const tmp = new T.Color(), v = new T.Vector3(), n = new T.Vector3();
+        const base = this.n;
+        for (let i = 0; i < pa.count; i++) {
+          v.fromBufferAttribute(pa, i);
+          tmp.copy(c1).lerp(c2, (v.y - y0) / yr);
+          v.applyMatrix4(_mt);
+          n.fromBufferAttribute(na, i).applyMatrix3(nm).normalize();
+          this.pos.push(v.x, v.y, v.z); this.nor.push(n.x, n.y, n.z); this.col.push(tmp.r, tmp.g, tmp.b);
+        }
+        if (geo.index) { for (let i = 0; i < geo.index.count; i++) this.idx.push(base + geo.index.getX(i)); }
+        else { for (let i = 0; i < pa.count; i++) this.idx.push(base + i); }
+        this.n += pa.count;
+        geo.dispose();
+      }
+      build(mat = matVC, outline = false) {
+        const g = new T.BufferGeometry();
+        g.setAttribute('position', new T.Float32BufferAttribute(this.pos, 3));
+        g.setAttribute('normal', new T.Float32BufferAttribute(this.nor, 3));
+        g.setAttribute('color', new T.Float32BufferAttribute(this.col, 3));
+        g.setAttribute('uv', new T.Float32BufferAttribute(new Array(this.n * 2).fill(0), 2));
+        g.setIndex(this.idx);
+        const m = new T.Mesh(g, mat);
+        if (outline) addR5Outline(m, false);
+        return m;
+      }
+    }
+
+    // Smooth rounded displaced blob (圆润水彩山石 / 蘸软树冠，径向光滑法线，绝无尖角折纸感)
+    function blobGeo(radius, detail, amp, freq, flatBottom = false) {
+      const g = new T.IcosahedronGeometry(radius, detail);
+      const pa = g.attributes.position, nrm = new Float32Array(pa.count * 3);
+      const s1 = rnd() * 9, s2 = rnd() * 9, s3 = rnd() * 9, v = new T.Vector3();
+      for (let i = 0; i < pa.count; i++) {
+        v.fromBufferAttribute(pa, i).normalize();
+        const nz = Math.sin(v.x * freq + s1) * Math.cos(v.y * freq * 0.9 + s2) + Math.sin(v.z * freq * 1.3 + s3) * 0.6 + Math.sin((v.x + v.z) * freq * 2.1 + s1) * 0.25;
+        const rr = radius * (1 + amp * nz);
+        let y = v.y * rr;
+        if (flatBottom && y < -0.28 * radius) y = -0.28 * radius + (y + 0.28 * radius) * 0.18;
+        pa.setXYZ(i, v.x * rr, y, v.z * rr);
+        nrm[i * 3] = v.x; nrm[i * 3 + 1] = v.y; nrm[i * 3 + 2] = v.z;
+      }
+      g.setAttribute('normal', new T.BufferAttribute(nrm, 3));
+      return g;
+    }
+
+    function addSegment(batch, a, b, r0, r1, c, c2, sides = 7) {
+      const A = new T.Vector3(a[0], a[1], a[2]), B = new T.Vector3(b[0], b[1], b[2]);
+      const len = A.distanceTo(B);
+      if (len < 1e-4) return;
+      const mid = A.clone().add(B).multiplyScalar(0.5);
+      const q = new T.Quaternion().setFromUnitVectors(_upV, B.clone().sub(A).normalize());
+      const e = new T.Euler().setFromQuaternion(q);
+      batch.add(new T.CylinderGeometry(r1, r0, len, sides, 1), { p: [mid.x, mid.y, mid.z], r: [e.x, e.y, e.z], c, c2 });
+    }
+    function addLimb(batch, pts, r0, r1, c, c2, sides = 7, joints = true) {
+      for (let i = 0; i < pts.length - 1; i++) {
+        const t0 = i / (pts.length - 1), t1 = (i + 1) / (pts.length - 1);
+        addSegment(batch, pts[i], pts[i + 1], r0 + (r1 - r0) * t0, r0 + (r1 - r0) * t1, c, c2, sides);
+        if (joints && i > 0) batch.add(new T.SphereGeometry(r0 + (r1 - r0) * t0, sides, 5), { p: pts[i], c: c2 || c });
+      }
+    }
+
+    const ROCK_TONES = [['#3f7a74', '#8cc5b3'], ['#4a867c', '#98cdb8'], ['#56928a', '#a5d4c0'], ['#3a716d', '#82bcae']];
+    function addRock(batch, x, y, z, r, sy = 1, tone = 0, moss = true) {
+      const [c, c2] = ROCK_TONES[tone % ROCK_TONES.length];
+      batch.add(blobGeo(r, 3, 0.17, 2.2, true), { p: [x, y + r * 0.28 * sy, z], s: [1, sy, 1], r: [0, rnd() * 6.28, 0], c, c2 });
+      if (moss) batch.add(blobGeo(r * 0.5, 2, 0.2, 3, true), { p: [x + r * 0.1, y + r * 0.28 * sy + r * sy * 0.78, z], s: [1.15, 0.45, 1.15], c: '#7fbf86', c2: '#a8dc9c' });
+      return y + 1.28 * r * sy;
+    }
+
+    const HYD = ['#a9b6ea', '#97a6e2', '#b8c3f0', '#8f9fdc'];
+    const WHT = ['#fdf8ec', '#f6f0da', '#fffdf6'];
+    function addFlowerPatch(batch, x, y, z, r = 0.7, kind = 'white') {
+      const greens = [['#4f9a7a', '#8ccaa2'], ['#5aa584', '#96d2ac'], ['#468e74', '#80bf98']];
+      const n = 6 + Math.floor(r * 4);
+      for (let i = 0; i < n; i++) {
+        const a = rnd() * 6.283, d = Math.sqrt(rnd()) * r, [c, c2] = greens[i % 3];
+        batch.add(blobGeo(0.2 + rnd() * 0.16, 1, 0.14, 3, true), { p: [x + Math.cos(a) * d, y, z + Math.sin(a) * d], s: [1.1, 0.8, 1.1], c, c2 });
+      }
+      for (let i = 0; i < 8; i++) {
+        const a = rnd() * 6.283, d = rnd() * r * 0.8;
+        batch.add(new T.ConeGeometry(0.035, 0.75 + rnd() * 0.35, 5), { p: [x + Math.cos(a) * d, y + 0.3, z + Math.sin(a) * d], r: [(rnd() - 0.5) * 0.9, 0, (rnd() - 0.5) * 0.9], c: '#4e9a6c', c2: '#9ad49a' });
+      }
+      const heads = 3 + Math.floor(r * 4);
+      for (let i = 0; i < heads; i++) {
+        const a = rnd() * 6.283, d = Math.sqrt(rnd()) * r * 0.85;
+        const hx = x + Math.cos(a) * d, hz = z + Math.sin(a) * d, hy = y + 0.34 + rnd() * 0.18;
+        if (kind === 'hyd') {
+          batch.add(blobGeo(0.17, 2, 0.12, 4), { p: [hx, hy, hz], s: [1, 0.85, 1], c: HYD[i % 4], c2: '#dfe4fa' });
+          for (let k = 0; k < 5; k++) batch.add(new T.SphereGeometry(0.055, 6, 5), { p: [hx + (rnd() - 0.5) * 0.26, hy + (rnd() - 0.3) * 0.16, hz + (rnd() - 0.5) * 0.26], c: HYD[(i + k) % 4], c2: '#e6eafc' });
+        } else {
+          for (let k = 0; k < 5; k++) batch.add(new T.SphereGeometry(0.06 + rnd() * 0.02, 6, 5), { p: [hx + (rnd() - 0.5) * 0.28, hy + (rnd() - 0.2) * 0.1, hz + (rnd() - 0.5) * 0.28], s: [1, 0.8, 1], c: WHT[k % 3], c2: '#ffffff' });
+          batch.add(new T.SphereGeometry(0.035, 5, 4), { p: [hx, hy + 0.05, hz], c: '#efd470' });
+        }
+      }
+    }
+
+    function addRockGarden(x, y, z, rocks, flowers) {
+      const rb = new GeoBatch(), fb = new GeoBatch();
+      const tops = rocks.map(([dx, dz, r, sy, tone]) => addRock(rb, x + dx, y, z + dz, r, sy, tone || 0));
+      flowers.forEach(([ri, kind]) => {
+        const [dx, dz, r] = rocks[ri];
+        addFlowerPatch(fb, x + dx, tops[ri] - 0.28, z + dz, Math.max(0.45, r * 0.62), kind);
+      });
+      scene.add(rb.build(matVC, true));
+      scene.add(fb.build(matVCD));
+    }
+
+    function addBambooGrove(x, y, z, count, radius) {
+      const gr = new T.Group(); gr.position.set(x, y, z);
+      const sb = new GeoBatch(), lb = new GeoBatch();
+      const LEAF = [['#2f8b80', '#5cc0ad'], ['#3f9e90', '#74d0bb'], ['#52b8a4', '#8adfca'], ['#348f84', '#66c8b2']];
+      for (let i = 0; i < count; i++) {
+        const a = rnd() * 6.283, d = Math.sqrt(rnd()) * radius;
+        const bx = Math.cos(a) * d * 1.2, bz = Math.sin(a) * d * 0.8;
+        const h = 1.9 + rnd() * 1.3, lean = (rnd() - 0.5) * 0.22, lean2 = (rnd() - 0.5) * 0.22, segs = 4;
+        for (let s = 0; s < segs; s++) {
+          const y0 = (s / segs) * h, y1 = ((s + 1) / segs) * h;
+          addSegment(sb, [bx + lean * y0, y0, bz + lean2 * y0], [bx + lean * y1, y1, bz + lean2 * y1], 0.055 - s * 0.006, 0.05 - s * 0.006, '#6ec6a8', '#8ed8bc', 7);
+          sb.add(new T.CylinderGeometry(0.068 - s * 0.006, 0.068 - s * 0.006, 0.035, 7), { p: [bx + lean * y1, y1, bz + lean2 * y1], c: '#4aa088' });
+        }
+        for (let s = 1; s <= 3; s++) {
+          const ny = h * (0.5 + s * 0.16), cxl = bx + lean * ny, czl = bz + lean2 * ny;
+          for (let k = 0; k < 6; k++) {
+            const yaw = rnd() * 6.283, pitch = 0.35 + rnd() * 0.6, len = 0.36 + rnd() * 0.12, off = len * 0.85;
+            const [lc, lc2] = LEAF[(i + k + s) % 4];
+            lb.add(new T.SphereGeometry(1, 5, 3), { p: [cxl + Math.sin(yaw) * off * Math.cos(pitch), ny - off * Math.sin(pitch), czl + Math.cos(yaw) * off * Math.cos(pitch)], s: [0.075, 0.022, len], r: [pitch, yaw, 0], order: 'YXZ', c: lc, c2: lc2 });
+          }
+        }
+      }
+      for (let i = 0; i < 5 + Math.floor(count / 2); i++) {
+        const a = rnd() * 6.283, d = Math.sqrt(rnd()) * radius * 1.1, [lc, lc2] = LEAF[i % 4];
+        lb.add(blobGeo(0.5, 2, 0.22, 3.5), { p: [Math.cos(a) * d * 1.1, 2.2 + rnd() * 1.1, Math.sin(a) * d * 0.8], s: [1.2, 0.55, 1.2], c: lc, c2: lc2 });
+      }
+      gr.add(sb.build(matVC), lb.build(matVCD));
+      scene.add(gr);
+      swayers.push({ obj: gr, amp: 0.016, phase: x * 0.7 + z });
+    }
+
+    function addWillow(x, y, z) {
+      const g = new T.Group(); g.position.set(x, y, z);
+      const tb = new GeoBatch(), cb = new GeoBatch(), st = new GeoBatch();
+      addLimb(tb, [[0, 0, 0], [-0.1, 0.5, 0], [-0.28, 1.0, 0.05], [-0.2, 1.5, 0.1], [0.1, 1.85, 0.1]], 0.26, 0.12, '#7a5238');
+      [[0.15, 2.0, 0.1, 0.95, 0.55], [-0.55, 1.85, 0.2, 0.7, 0.5], [0.8, 1.85, -0.1, 0.7, 0.5]].forEach(([bx, by, bz, r, sy], i) => {
+        cb.add(blobGeo(r, 2, 0.16, 3), { p: [bx, by, bz], s: [1.15, sy, 1.15], c: i ? '#a9c85f' : '#b9d46c', c2: '#d4e892' });
+      });
+      for (let i = 0; i < 44; i++) {
+        const a = (i / 44) * 6.283 + rnd() * 0.2, rad = 0.55 + rnd() * 0.5;
+        const sx = 0.15 + Math.cos(a) * rad, sz = 0.1 + Math.sin(a) * rad * 0.9, sy = 1.85 - rnd() * 0.15, pts = [];
+        for (let s = 0; s <= 5; s++) pts.push([sx + Math.cos(a) * 0.03 * s + (rnd() - 0.5) * 0.03, sy - 0.32 * s, sz + Math.sin(a) * 0.03 * s + (rnd() - 0.5) * 0.03]);
+        addLimb(st, pts, 0.016, 0.006, i % 2 ? '#b2d26a' : '#c6e083', undefined, 5, false);
+      }
+      g.add(tb.build(matVC, true), cb.build(matVC), st.build(matVCD));
+      scene.add(g);
+      swayers.push({ obj: g, amp: 0.012, phase: x + z });
+    }
+
+    function addSpringTree(x, y, z, s) {
+      const g = new T.Group(); g.position.set(x, y, z); g.scale.setScalar(s);
+      const tb = new GeoBatch(), cb = new GeoBatch();
+      addLimb(tb, [[0, 0, 0], [0.05, 0.6, 0], [-0.05, 1.2, 0.05], [0, 1.7, 0]], 0.22, 0.1, '#7a5238');
+      [[0, 2.15, 0, 1.3, 0.8], [-1.0, 1.85, 0.2, 0.95, 0.75], [1.0, 1.95, -0.1, 1.0, 0.75], [0.1, 2.75, 0, 0.95, 0.8]].forEach(([bx, by, bz, r, sy], i) => {
+        cb.add(blobGeo(r, 2, 0.15, 3.2), { p: [bx, by, bz], s: [1.1, sy, 1.1], c: i % 2 ? '#8fd078' : '#9ad884', c2: '#c4ee9e' });
+      });
+      g.add(tb.build(matVC, true), cb.build(matVC));
+      scene.add(g);
+      swayers.push({ obj: g, amp: 0.008, phase: x });
+    }
+
+    function addTaihu(x, y, z, s) {
+      const b = new GeoBatch();
+      b.add(blobGeo(0.6, 3, 0.2, 3.4, true), { p: [x, y + 0.6 * 0.28 * 1.9 * s, z], s: [0.8 * s, 1.9 * s, 0.7 * s], r: [0, rnd() * 6, 0], c: '#aab8b0', c2: '#e4ebe4' });
+      scene.add(b.build(matVC, true));
+      [[0.55, -0.06], [1.05, 0.09]].forEach(([hh, lat]) => {
+        const px = x + 0.36 * s * 0.707 + lat * 0.707, pz = z + 0.36 * s * 0.707 - lat * 0.707, py = y + hh * s;
+        const ring = new T.Mesh(new T.TorusGeometry(0.13 * s, 0.04 * s, 8, 16), matStoneTrim);
+        ring.position.set(px, py, pz); ring.rotation.y = Math.PI / 4; scene.add(ring);
+        const disc = new T.Mesh(new T.CircleGeometry(0.13 * s, 14), new T.MeshBasicMaterial({ color: 0x4d6a66 }));
+        disc.position.set(px - 0.02, py, pz - 0.02); disc.rotation.y = Math.PI / 4; scene.add(disc);
+      });
+    }
+
+    function buildWishingTree() {
+      const root = new T.Group(); root.position.set(-4.2, 1.5, 1.3);
+      const tb = new GeoBatch(), cb = new GeoBatch();
+      const bark = '#7a4a38', bark2 = '#9a6048';
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * 6.283 + 0.3, ca = Math.cos(a), sa = Math.sin(a);
+        addLimb(tb, [[ca * 0.15, 0.3, sa * 0.15], [ca * 0.55, 0.1, sa * 0.55], [ca * 0.95, 0.0, sa * 0.95]], 0.17, 0.05, bark, bark2);
+      }
+      addLimb(tb, [[0, 0, 0], [0.04, 0.5, 0.02], [-0.1, 1.0, 0.06], [0.02, 1.5, 0], [0.12, 1.95, 0.02]], 0.45, 0.22, bark, bark2);
+      [
+        [[0.05, 1.7, 0], [-0.5, 2.05, 0.1], [-1.1, 2.45, 0.2], [-1.55, 2.7, 0.3]],
+        [[0.1, 1.8, 0], [0.7, 2.1, -0.1], [1.2, 2.5, -0.2], [1.6, 2.75, -0.1]],
+        [[0.1, 1.95, 0], [0, 2.4, -0.4], [0.1, 2.8, -0.8]],
+        [[0.12, 1.95, 0.05], [0.3, 2.3, 0.5], [0.35, 2.65, 0.9]],
+        [[0.1, 2.0, 0], [0, 2.6, 0.1], [-0.15, 3.1, 0.1]]
+      ].forEach(p => addLimb(tb, p, 0.19, 0.06, bark, bark2));
+      const tones = [['#4d9663', '#86c985'], ['#5aa56c', '#92d08e'], ['#468c5e', '#7fc07c']];
+      [[-1.55, 2.9, 0.3, 1.05], [1.6, 2.95, -0.1, 1.1], [0.1, 3.0, -0.85, 1.0], [0.35, 2.85, 0.9, 0.95], [-0.15, 3.5, 0.1, 1.2], [-0.7, 3.2, -0.4, 0.9], [0.8, 3.3, 0.3, 0.9]].forEach(([bx, by, bz, r], i) => {
+        const [c, c2] = tones[i % 3];
+        cb.add(blobGeo(r, 2, 0.16, 3.4), { p: [bx, by, bz], s: [1.1, 0.74, 1.1], c, c2 });
+        cb.add(blobGeo(r * 0.5, 2, 0.2, 4), { p: [bx + 0.1, by + r * 0.5, bz], s: [1.1, 0.6, 1.1], c: '#8fd08c', c2: '#b4e6a4' });
+      });
+      root.add(tb.build(matVC, true), cb.build(matVC));
+      [[-1.1, 2.45, 0.25, 0.95], [-0.6, 2.1, 0.15, 0.8], [1.2, 2.5, -0.15, 1.0], [0.75, 2.1, -0.1, 0.8], [0.2, 2.45, 0.55, 0.9], [0.05, 2.5, -0.45, 0.85], [-1.45, 2.65, 0.35, 0.9], [1.5, 2.7, -0.1, 0.95]].forEach(([rx, ry, rz, len], i) => {
+        const piv = new T.Group(); piv.position.set(rx, ry, rz);
+        const geo = new T.PlaneGeometry(0.09, len, 1, 6);
+        const pa = geo.attributes.position;
+        for (let k = 0; k < pa.count; k++) pa.setX(k, pa.getX(k) + Math.sin(pa.getY(k) * 4 + i) * 0.045);
+        const rib = new T.Mesh(geo, matRibbon); rib.position.y = -len / 2; piv.add(rib);
+        if (i % 2 === 0) { const knot = new T.Mesh(new T.SphereGeometry(0.055, 8, 6), matRibbon); knot.position.y = -len - 0.04; piv.add(knot); }
+        root.add(piv);
+        swayers.push({ obj: piv, amp: 0.13, phase: i * 0.9 });
+      });
+      scene.add(root);
+    }
+
+    // Three arc-shaped flowing streams poured from tilted terracotta jars over a stepped rounded rockery
+    function ribbonGeo(curve, w0, w1, segs = 28) {
+      const pts = curve.getPoints(segs), pos = [], uv = [], idx = [], view = new T.Vector3(1, 0.9, 1).normalize();
+      pts.forEach((p, i) => {
+        const t = i / segs, tan = curve.getTangent(t), side = new T.Vector3().crossVectors(tan, view).normalize();
+        const w = w0 + (w1 - w0) * Math.pow(t, 1.5);
+        pos.push(p.x + side.x * w, p.y + side.y * w, p.z + side.z * w, p.x - side.x * w, p.y - side.y * w, p.z - side.z * w);
+        uv.push(t, 0, t, 1);
+        if (i < segs) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      });
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+      g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+      g.setIndex(idx);
+      return g;
+    }
+    function buildWaterfall() {
+      const cx = 5.5, cz = -4.6;
+      const rb = new GeoBatch(), fb = new GeoBatch();
+      [
+        [0.0, -0.05, -0.55, 1.45, 1.0, 0], [-1.55, -0.05, -0.15, 1.0, 0.9, 1], [1.5, -0.05, -0.35, 1.05, 1.0, 2], [0.0, -0.05, -1.5, 1.25, 1.2, 3],
+        [-0.85, 0.95, -0.75, 0.95, 1.0, 1], [0.9, 0.85, -0.85, 0.95, 1.05, 2], [0.0, 1.25, -1.35, 1.0, 1.1, 0],
+        [-0.95, 1.95, -0.95, 0.6, 0.9, 3], [0.75, 1.75, -1.0, 0.6, 0.95, 1], [0.0, 2.25, -1.45, 0.6, 1.0, 2]
+      ].forEach(([dx, dy, dz, r, sy, tone]) => addRock(rb, cx + dx, dy, cz + dz, r, sy, tone, true));
+      addFlowerPatch(fb, cx - 1.55, 0.88, cz - 0.15, 0.5, 'hyd');
+      addFlowerPatch(fb, cx + 1.5, 1.08, cz - 0.35, 0.5, 'white');
+      scene.add(rb.build(matVC, true), fb.build(matVCD));
+
+      const streamMat = new T.ShaderMaterial({
+        uniforms: waterUniforms, transparent: true, depthWrite: false, side: T.DoubleSide,
+        vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `
+          uniform float uTime; varying vec2 vUv;
+          void main() {
+            float flow = fract(vUv.x * 7.0 - uTime * 1.8 + sin(vUv.y * 6.0) * 0.12);
+            float band = smoothstep(0.35, 0.9, flow);
+            vec3 col = mix(vec3(0.66, 0.88, 0.87), vec3(0.98, 1.0, 0.99), 0.25 + band * 0.75);
+            float edge = smoothstep(0.0, 0.28, vUv.y) * smoothstep(1.0, 0.72, vUv.y);
+            gl_FragColor = vec4(col, edge * smoothstep(0.0, 0.06, vUv.x) * 0.92);
+          }
+        `
+      });
+      const prof = [[0.001, -0.3], [0.14, -0.3], [0.24, -0.22], [0.31, -0.05], [0.3, 0.1], [0.22, 0.22], [0.17, 0.27], [0.2, 0.32], [0.17, 0.33]].map(([r, h]) => new T.Vector2(r, h));
+      const foams = [], mists = [];
+      [[-0.95, 2.78, -0.95, 0.5, 0.28, 0.8], [0.0, 3.14, -1.45, 0.15, 0.32, 0.9], [0.75, 2.6, -1.0, 0.75, 0.28, 0.6]].forEach(([dx, jy, dz, ddx, ddy, ddz], i) => {
+        const pos = new T.Vector3(cx + dx, jy, cz + dz), d = new T.Vector3(ddx, ddy, ddz).normalize();
+        const jar = new T.Mesh(new T.LatheGeometry(prof, 16), matJar);
+        jar.position.copy(pos); jar.quaternion.setFromUnitVectors(_upV, d); addR5Outline(jar, false); scene.add(jar);
+        const disc = new T.Mesh(new T.CircleGeometry(0.168, 14), new T.MeshBasicMaterial({ color: 0x4a2d26 }));
+        disc.position.copy(pos).addScaledVector(d, 0.325); disc.quaternion.setFromUnitVectors(_fwdV, d); scene.add(disc);
+        const S = pos.clone().addScaledVector(d, 0.34), h = Math.hypot(d.x, d.z), ux = d.x / h, uz = d.z / h, run = 1.15, drop = S.y - 0.06;
+        const curve = new T.CatmullRomCurve3([
+          S, new T.Vector3(S.x + ux * 0.30, S.y - 0.06, S.z + uz * 0.30), new T.Vector3(S.x + ux * 0.62, S.y - drop * 0.22, S.z + uz * 0.62),
+          new T.Vector3(S.x + ux * 0.85, S.y - drop * 0.6, S.z + uz * 0.85), new T.Vector3(S.x + ux * run * 0.95, S.y - drop * 0.92, S.z + uz * run * 0.95),
+          new T.Vector3(S.x + ux * run, 0.06, S.z + uz * run)
+        ]);
+        const stream = new T.Mesh(ribbonGeo(curve, 0.07, 0.15), streamMat);
+        scene.add(stream); normalPassExclude.push(stream);
+        const E = curve.getPoint(1);
+        const ring = new T.Mesh(new T.RingGeometry(0.14, 0.26, 24), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7, depthWrite: false }));
+        ring.rotation.x = -Math.PI / 2; ring.position.set(E.x, 0.035, E.z); scene.add(ring); normalPassExclude.push(ring);
+        foams.push({ ring, ph: i * 0.33 });
+        for (let k = 0; k < 3; k++) {
+          const m = new T.Mesh(new T.SphereGeometry(0.1, 8, 6), new T.MeshBasicMaterial({ color: 0xf4fbf8, transparent: true, opacity: 0.5, depthWrite: false }));
+          m.position.set(E.x + (k - 1) * 0.12, 0.12, E.z); scene.add(m); normalPassExclude.push(m);
+          mists.push({ m, x: E.x + (k - 1) * 0.12, ph: i * 0.3 + k * 0.31 });
+        }
+      });
+      animatedCallbacks.push((t, _dt, reduce) => {
+        if (reduce) return;
+        foams.forEach(f => { const c = (t * 0.7 + f.ph) % 1; f.ring.scale.setScalar(0.8 + c * 1.6); f.ring.material.opacity = 0.8 * (1 - c); });
+        mists.forEach(o => { const c = (t * 0.35 + o.ph) % 1; o.m.position.y = 0.12 + c * 0.75; o.m.material.opacity = 0.5 * (1 - c); o.m.scale.setScalar(0.7 + c * 0.9); });
+      });
     }
 
     // Parametric Curved Concave Jiangnan Roof (真实反宇举折曲面 + 飞檐翼角)
@@ -925,14 +1231,14 @@
     teaG.add(sTop, sBase, pot, c1, c2);
     scene.add(teaG);
 
-    // 3B. High-Fidelity Hand-Painted Ancient Wishing Tree (高精手绘盘曲红绸祈福古树!)
+    // 3B. Volumetric Ancient Wishing Tree (B 方案：纯代码立体盘曲树干 + 圆润树冠 + 飘动红绸)
     const treeG = new T.Group();
     treeG.position.set(-4.2, 1.0, 1.3);
     addSoftShadow(-4.2, 1.0, 1.3, 4.6, 4.2, 0.72);
     box(matStone, 0, 0.24, 0, 2.5, 0.48, 2.5, treeG);
     box(matLawn, 0, 0.46, 0, 2.1, 0.10, 2.1, treeG);
-    addCard(matHDWishingTree, -4.2, 1.35, 1.3, 5.4, 4.85, true);
     scene.add(treeG);
+    buildWishingTree();
 
     // Mid-courtyard tea tables & bamboo water jars
     for (const tz of [0.8, 3.2]) {
@@ -945,17 +1251,14 @@
       jar.position.set(-9.4, 1.32, jz); scene.add(jar);
     }
 
-    // 3C. High-Fidelity Rounded Rockery & Three-Jar Waterfall + Soft Edge Coverage (高精圆润叠石花丛全面包覆高台硬边!)
-    addCard(matHDWaterfall, 5.4, -0.05, -4.8, 5.4, 4.55, false);
-    // Soft rounded rockery + blue hydrangea + white flower clusters hugging terrace corners & pond banks!
-    [
-      [matHDRockFlowers,     2.35, -0.05, -0.85, 3.6, 2.75], // Softens upper-terrace southeast corner!
-      [matHDRockFlowersFlip, 3.45, -0.05, -2.85, 3.2, 2.45], // Softens upper-terrace east wall!
-      [matHDRockFlowers,     8.45,  0.00,  4.85, 3.6, 2.75], // East shore lush rockery
-      [matHDRockFlowersFlip,-8.65,  0.40,  6.85, 2.9, 2.25], // Mid-left corner
-      [matHDRockFlowers,     8.15,  0.40,  8.65, 3.2, 2.45], // Waterside studio east rockery
-      [matHDRockFlowersFlip, 0.95,  0.00, -1.65, 2.4, 1.85]  // Next to mid stairs
-    ].forEach(([mat, rx, ry, rz, rw, rh]) => addCard(mat, rx, ry, rz, rw, rh, false));
+    // 3C. Volumetric rounded rockery gardens hugging terrace walls & shores + stepped three-jar waterfall (B 方案)
+    addRockGarden(3.55, -0.1, -3.0, [[0, 0, 0.85, 1.1, 0], [0.75, 0.7, 0.6, 0.8, 1], [-0.15, -0.95, 0.7, 1.0, 2]], [[0, 'hyd'], [1, 'white'], [2, 'white']]);
+    addRockGarden(3.55, -0.1, -7.6, [[0, 0, 0.9, 1.2, 1], [0.7, -0.85, 0.65, 0.9, 0], [-0.1, 0.95, 0.6, 0.9, 2]], [[0, 'hyd'], [1, 'white'], [2, 'hyd']]);
+    addRockGarden(2.1, -0.1, -0.9, [[0, 0, 0.8, 0.95, 2], [0.85, 0.25, 0.55, 0.8, 0]], [[0, 'hyd'], [1, 'white']]);
+    addRockGarden(8.5, 0.0, 4.85, [[0, 0, 0.95, 1.0, 0], [-0.95, 0.5, 0.6, 0.8, 1], [0.75, -0.75, 0.65, 0.9, 2]], [[0, 'hyd'], [1, 'white'], [2, 'white']]);
+    addRockGarden(-8.9, 0.4, 6.85, [[0, 0, 0.8, 0.95, 1], [0.8, 0.45, 0.55, 0.8, 0]], [[0, 'white'], [1, 'hyd']]);
+    addRockGarden(8.3, 0.4, 8.7, [[0, 0, 0.85, 0.95, 0], [-0.85, 0.5, 0.6, 0.85, 2]], [[0, 'hyd'], [1, 'white']]);
+    buildWaterfall();
 
     // Refined Slatted Bamboo Reclining Lounger (精细竹条编织躺椅，告别实心方块砖!)
     const lounger = new T.Group();
@@ -976,24 +1279,24 @@
     const bPanel = box(matWarmBamboo, -0.82, 0.45, 0, 0.56, 0.03, 0.66, lounger, false); bPanel.rotation.z = -0.62;
     scene.add(lounger);
 
-    // 3D. Lush Hand-Painted Bamboo Clouds (紧密包裹阳伞背后与门楼转角，还原 R6 茂密感!)
-    [
-      [-5.6, 2.0, -4.6, 3.4, 3.2], [-4.5, 2.0, -5.0, 3.6, 3.4], [-3.4, 2.0, -5.2, 3.2, 3.0],
-      [-7.8, 1.0, -0.6, 3.2, 3.0], [-2.4, 0.45, 5.2, 3.4, 3.2]
-    ].forEach(([bx, by, bz, bw, bh]) => addCard(matBambooCard, bx, by, bz, bw, bh, true));
+    // 3D. Volumetric bamboo groves (B 方案：真 3D 竹干节环 + 垂叶 + 蛬松叶团，取代竹林贴图板)
+    addBambooGrove(-4.6, 2.0, -4.9, 12, 1.5);
+    addBambooGrove(-7.8, 1.0, -0.6, 9, 1.0);
+    addBambooGrove(-2.4, 0.45, 5.2, 10, 1.2);
 
-    // Golden Weeping Willow beside Duck Pond
-    const wTrunk = new T.Mesh(new T.CylinderGeometry(0.16, 0.24, 1.65, 8), matTreeTrunk);
-    wTrunk.position.set(-7.6, 1.25, 7.6); wTrunk.rotation.z = -0.22; scene.add(wTrunk);
-    addCard(matWillowCard, -7.3, 0.95, 7.6, 3.6, 3.6, true);
-    addLantern(-6.8, 1.78, 8.0, matYellowLantern, 0.65, scene, true);
-    addLantern(-7.8, 1.82, 8.3, matYellowLantern, 0.62, scene, true);
+    // Volumetric Golden Weeping Willow beside Duck Pond
+    addWillow(-7.6, 0.45, 7.6);
+    addLantern(-6.95, 1.55, 8.05, matYellowLantern, 0.65, scene, true);
+    addLantern(-7.9, 1.6, 8.2, matYellowLantern, 0.62, scene, true);
 
-    // Flower Bushes scattered cleanly around paths & waterside
-    [
-      [1.6, 2.0, -3.0, 1.6], [7.2, 0.45, -1.6, 1.8], [8.2, 0.45, 2.2, 1.7],
-      [-4.6, 0.45, 9.5, 1.6], [-3.2, 0.45, 9.6, 1.6], [-7.8, 0.45, 9.8, 1.5]
-    ].forEach(([fx, fy, fz, sz]) => addCard(matBushCard, fx, fy, fz, sz, sz, false));
+    // Volumetric flower patches scattered cleanly around paths & waterside
+    (function () {
+      const fb = new GeoBatch();
+      [[1.6, 2.0, -3.0, 0.7, 'hyd'], [7.2, 0.45, -1.6, 0.8, 'white'], [8.2, 0.45, 2.2, 0.75, 'hyd'],
+       [-4.6, 0.45, 9.5, 0.7, 'white'], [-3.2, 0.45, 9.6, 0.7, 'hyd'], [-7.8, 0.45, 9.8, 0.65, 'white']
+      ].forEach(([fx, fy, fz, fr, kind]) => addFlowerPatch(fb, fx, fy, fz, fr, kind));
+      scene.add(fb.build(matVCD));
+    })();
 
     // Floating Lotus Pads & Blooming Pink Water Lilies
     [[3.2, 0.2], [5.8, 0.6], [6.9, 1.4], [4.5, 4.2], [6.4, 5.2], [7.8, 4.4], [2.4, 4.6], [3.6, -1.6], [7.2, -1.2], [8.2, 0.4]].forEach(([lx, lz], i) => {
@@ -1070,11 +1373,9 @@
     const basket = new T.Mesh(new T.CylinderGeometry(0.28, 0.20, 0.28, 10), matWarmBamboo); basket.position.set(-8.6, 2.16, -6.9); scene.add(basket);
     scene.add(cageG);
 
-    // 5B. Bright Spring-Green Backdrop Trees behind Gatehouse Pavilion (门楼后方鲜亮嫩绿大树冠 + 树干落地!)
-    const sTrunk = new T.Mesh(new T.CylinderGeometry(0.16, 0.24, 2.2, 7), matTreeTrunk);
-    sTrunk.position.set(1.3, 3.1, -8.9); scene.add(sTrunk);
-    addCard(matSpringTreeCard, 1.3, 2.4, -8.9, 4.8, 4.4, true);
-    addCard(matSpringTreeCard, -3.2, 2.1, -9.2, 4.0, 3.6, true);
+    // 5B. Volumetric spring-green backdrop trees behind the gatehouse (B 方案)
+    addSpringTree(1.3, 2.0, -8.9, 1.05);
+    addSpringTree(-3.2, 2.0, -9.2, 0.9);
     // Wooden rustic garden fence behind upper lawn
     for (let i = 0; i < 4; i++) {
       box(matDarkWood, -6.2 + i * 0.82, 2.45, -10.2, 0.08, 0.85, 0.08);
@@ -1112,9 +1413,9 @@
       st.position.set(sx, sy, sz); addR5Outline(st, false); scene.add(st);
     });
 
-    // 5F. Perforated Taihu Scholar Rock + Tall Stemmed Lotus + Bamboo Fence around Spring Basin (多孔太湖石/高茎大荷叶/竹篱圆泉)
-    addCard(matTaihuCard, 7.6, 0.0, 5.8, 2.1, 2.1, false);
-    addCard(matTaihuCard, -4.6, 0.45, 10.2, 1.6, 1.6, false);
+    // 5F. Volumetric perforated Taihu scholar rocks + tall stemmed lotus + bamboo fence around spring basin
+    addTaihu(7.6, 0.0, 5.8, 1.1);
+    addTaihu(-4.6, 0.45, 10.2, 0.8);
     // Tall umbrella-like stemmed lotus leaves
     [[2.9, 0.65, -1.6, 0.62], [3.5, 0.82, -1.3, 0.55], [7.2, 0.68, 4.6, 0.58]].forEach(([lx, ly, lz, lr]) => {
       const stem = new T.Mesh(new T.CylinderGeometry(0.025, 0.03, ly, 5), matBamboo);

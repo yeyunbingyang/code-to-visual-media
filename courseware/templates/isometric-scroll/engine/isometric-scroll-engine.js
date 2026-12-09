@@ -619,6 +619,7 @@
     // 5. COMPACT CURATORIAL ARCHITECTURAL HOTSPOTS (不遮挡古建主体)
     // =========================================================================
     const hotspotSprites = [];
+    const uiScene = new T.Scene();
     const raycaster = new T.Raycaster();
     const pointer = new T.Vector2();
 
@@ -645,9 +646,110 @@
       sp.scale.set(2.15, 0.52, 1);
       sp.renderOrder = 20;
       sp.userData.hotspot = hs;
-      scene.add(sp);
+      uiScene.add(sp);
       hotspotSprites.push(sp);
     });
+
+    // Optional Full-Screen Painterly Watercolor (Kuwahara) + Wobbly Sobel Ink Post-Processing
+    let postFXEnabled = Boolean(customHooks && customHooks.postFX);
+    let colorTarget = null, normalTarget = null, normalOverrideMat = null, postScene = null, postCam = null, postUniforms = null;
+    if (customHooks && customHooks.postFX) {
+      renderer.toneMapping = T.NoToneMapping;
+      const rtW = Math.floor(global.innerWidth * renderer.getPixelRatio());
+      const rtH = Math.floor(global.innerHeight * renderer.getPixelRatio());
+      colorTarget = new T.WebGLRenderTarget(rtW, rtH, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, format: T.RGBAFormat });
+      normalTarget = new T.WebGLRenderTarget(rtW, rtH, { minFilter: T.NearestFilter, magFilter: T.NearestFilter, format: T.RGBAFormat });
+      normalOverrideMat = new T.MeshNormalMaterial({ side: T.DoubleSide });
+      const pfCfg = customHooks.postFX;
+      postUniforms = {
+        tColor: { value: colorTarget.texture },
+        tNormal: { value: normalTarget.texture },
+        uResolution: { value: new T.Vector2(rtW, rtH) },
+        uInkStrength: { value: pfCfg.inkStrength ?? 0.90 },
+        uWatercolor: { value: pfCfg.watercolor ?? 0.80 },
+        uWobble: { value: pfCfg.wobble ?? 1.00 },
+        uPaper: { value: pfCfg.paper ?? 0.50 },
+        uDusk: { value: 0.0 }
+      };
+      postScene = new T.Scene();
+      postCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      const postMat = new T.ShaderMaterial({
+        uniforms: postUniforms,
+        depthTest: false,
+        depthWrite: false,
+        vertexShader: `
+          varying vec2 vUv;
+          void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
+        `,
+        fragmentShader: `
+          uniform sampler2D tColor;
+          uniform sampler2D tNormal;
+          uniform vec2 uResolution;
+          uniform float uInkStrength;
+          uniform float uWatercolor;
+          uniform float uWobble;
+          uniform float uPaper;
+          uniform float uDusk;
+          varying vec2 vUv;
+          float hash(vec2 p) { p = fract(p * vec2(127.1, 311.7)); p += dot(p, p + 34.5); return fract(p.x * p.y); }
+          float vnoise(vec2 p) {
+            vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
+            return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+          }
+          float fbm(vec2 p) {
+            float v = 0.0, a = 0.5;
+            for (int i = 0; i < 3; i++) { v += a * vnoise(p); p *= 2.04; a *= 0.5; }
+            return v;
+          }
+          float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+          vec3 kuwahara(vec2 uv, vec2 px) {
+            vec3 m0=vec3(0.0),m1=vec3(0.0),m2=vec3(0.0),m3=vec3(0.0);
+            vec3 s0=vec3(0.0),s1=vec3(0.0),s2=vec3(0.0),s3=vec3(0.0);
+            for (int j=-2;j<=0;j++) for (int i=-2;i<=0;i++){ vec3 c=texture2D(tColor,uv+vec2(float(i),float(j))*px).rgb; m0+=c; s0+=c*c; }
+            for (int j=-2;j<=0;j++) for (int i=0;i<=2;i++){ vec3 c=texture2D(tColor,uv+vec2(float(i),float(j))*px).rgb; m1+=c; s1+=c*c; }
+            for (int j=0;j<=2;j++) for (int i=0;i<=2;i++){ vec3 c=texture2D(tColor,uv+vec2(float(i),float(j))*px).rgb; m2+=c; s2+=c*c; }
+            for (int j=0;j<=2;j++) for (int i=-2;i<=0;i++){ vec3 c=texture2D(tColor,uv+vec2(float(i),float(j))*px).rgb; m3+=c; s3+=c*c; }
+            float n=9.0; m0/=n; m1/=n; m2/=n; m3/=n;
+            float v0=dot(abs(s0/n-m0*m0),vec3(1.0)), v1=dot(abs(s1/n-m1*m1),vec3(1.0));
+            float v2=dot(abs(s2/n-m2*m2),vec3(1.0)), v3=dot(abs(s3/n-m3*m3),vec3(1.0));
+            vec3 res=m0; float mv=v0;
+            if(v1<mv){mv=v1;res=m1;} if(v2<mv){mv=v2;res=m2;} if(v3<mv){res=m3;}
+            return res;
+          }
+          void main() {
+            vec2 px = 1.0 / uResolution;
+            vec2 nCoord = vUv * (uResolution / 36.0);
+            vec2 wob = (vec2(fbm(nCoord), fbm(nCoord + vec2(17.3, 9.2))) - 0.5) * 2.0 * px * (1.45 * uWobble);
+            vec2 wUv = clamp(vUv + wob, px * 2.0, 1.0 - px * 2.0);
+            vec3 origCol = texture2D(tColor, wUv).rgb;
+            vec3 col = mix(origCol, kuwahara(wUv, px * 1.1), uWatercolor);
+            vec2 es = px * 1.1;
+            vec3 gxN = -texture2D(tNormal,wUv+vec2(-es.x,es.y)).rgb - 2.0*texture2D(tNormal,wUv+vec2(-es.x,0.0)).rgb - texture2D(tNormal,wUv+vec2(-es.x,-es.y)).rgb
+                       +texture2D(tNormal,wUv+vec2(es.x,es.y)).rgb + 2.0*texture2D(tNormal,wUv+vec2(es.x,0.0)).rgb + texture2D(tNormal,wUv+vec2(es.x,-es.y)).rgb;
+            vec3 gyN = -texture2D(tNormal,wUv+vec2(-es.x,es.y)).rgb - 2.0*texture2D(tNormal,wUv+vec2(0.0,es.y)).rgb - texture2D(tNormal,wUv+vec2(es.x,es.y)).rgb
+                       +texture2D(tNormal,wUv+vec2(-es.x,-es.y)).rgb + 2.0*texture2D(tNormal,wUv+vec2(0.0,-es.y)).rgb + texture2D(tNormal,wUv+vec2(es.x,-es.y)).rgb;
+            float edgeN = length(gxN) + length(gyN);
+            float gxC = -luma(texture2D(tColor,wUv+vec2(-es.x,es.y)).rgb) - 2.0*luma(texture2D(tColor,wUv+vec2(-es.x,0.0)).rgb) - luma(texture2D(tColor,wUv+vec2(-es.x,-es.y)).rgb)
+                        +luma(texture2D(tColor,wUv+vec2(es.x,es.y)).rgb) + 2.0*luma(texture2D(tColor,wUv+vec2(es.x,0.0)).rgb) + luma(texture2D(tColor,wUv+vec2(es.x,-es.y)).rgb);
+            float gyC = -luma(texture2D(tColor,wUv+vec2(-es.x,es.y)).rgb) - 2.0*luma(texture2D(tColor,wUv+vec2(0.0,es.y)).rgb) - luma(texture2D(tColor,wUv+vec2(es.x,es.y)).rgb)
+                        +luma(texture2D(tColor,wUv+vec2(-es.x,-es.y)).rgb) + 2.0*luma(texture2D(tColor,wUv+vec2(0.0,-es.y)).rgb) + luma(texture2D(tColor,wUv+vec2(es.x,-es.y)).rgb);
+            float edgeC = sqrt(gxC * gxC + gyC * gyC);
+            float press = 0.74 + 0.44 * vnoise(vUv * (uResolution / 15.0));
+            float lineN = smoothstep(0.40, 1.08, edgeN);
+            float lineC = smoothstep(0.24, 0.72, edgeC) * 0.70;
+            float ink = clamp(max(lineN, lineC) * press * uInkStrength, 0.0, 0.86);
+            float halo = smoothstep(0.10, 0.34, edgeC) * (1.0 - lineC) * 0.11 * uPaper;
+            col *= (1.0 - halo);
+            float paperTex = (fbm(vUv * (uResolution / 6.8)) - 0.5) * 0.068 * uPaper;
+            col += vec3(paperTex * 1.04, paperTex * 0.98, paperTex * 0.86);
+            vec3 inkCol = uDusk > 0.5 ? vec3(0.09, 0.13, 0.16) : vec3(0.27, 0.25, 0.21);
+            col = mix(col, inkCol, ink);
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+      postScene.add(new T.Mesh(new T.PlaneGeometry(2, 2), postMat));
+    }
 
     // =========================================================================
     // 6. ACTS, TIME-OF-DAY LIGHTING, ROOF X-RAY & CAMERA CONTROLS
@@ -665,6 +767,7 @@
     }
 
     function setTimeOfDay(tod) {
+      if (postUniforms) postUniforms.uDusk.value = tod === 'dusk' ? 1.0 : 0.0;
       if (customHooks && typeof customHooks.onTimeOfDay === 'function') {
         customHooks.onTimeOfDay(tod);
         return;
@@ -760,6 +863,13 @@
       camera.bottom = -frustumSize / 2;
       camera.updateProjectionMatrix();
       renderer.setSize(global.innerWidth, global.innerHeight);
+      if (colorTarget && normalTarget && postUniforms) {
+        const w = Math.floor(global.innerWidth * renderer.getPixelRatio());
+        const h = Math.floor(global.innerHeight * renderer.getPixelRatio());
+        colorTarget.setSize(w, h);
+        normalTarget.setSize(h > 0 ? w : 1, h > 0 ? h : 1);
+        postUniforms.uResolution.value.set(w, h);
+      }
     });
 
     setTimeOfDay('afternoon');
@@ -852,7 +962,35 @@
         }
       });
 
-      renderer.render(scene, camera);
+      if (postFXEnabled && colorTarget && normalTarget && postScene) {
+        renderer.setRenderTarget(colorTarget);
+        renderer.render(scene, camera);
+
+        const prevBg = scene.background;
+        scene.background = null;
+        const hideList = customHooks.normalPassExclude || [];
+        hideList.forEach(o => { o.visible = false; });
+        scene.overrideMaterial = normalOverrideMat;
+        renderer.setRenderTarget(normalTarget);
+        renderer.setClearColor(0x000000, 0);
+        renderer.clear();
+        renderer.render(scene, camera);
+        scene.overrideMaterial = null;
+        hideList.forEach(o => { o.visible = true; });
+        scene.background = prevBg;
+
+        renderer.setRenderTarget(null);
+        renderer.render(postScene, postCam);
+      } else {
+        renderer.setRenderTarget(null);
+        renderer.render(scene, camera);
+      }
+
+      // Render crisp curatorial hotspot labels on top (never blurred by watercolor filter!)
+      renderer.autoClear = false;
+      renderer.clearDepth();
+      renderer.render(uiScene, camera);
+      renderer.autoClear = true;
     }
     requestAnimationFrame(animate);
 
@@ -864,7 +1002,11 @@
       goalPitch = camPitch = pitch;
     }
 
-    return { goToAct, setTimeOfDay, setRoofVisible, setViewMode, focusCustom, getCurrentAct: () => currentAct };
+    function setPostFXEnabled(enabled) {
+      if (postScene) postFXEnabled = Boolean(enabled);
+    }
+
+    return { goToAct, setTimeOfDay, setRoofVisible, setViewMode, setPostFXEnabled, hasPostFX: () => Boolean(postScene), focusCustom, getCurrentAct: () => currentAct };
   }
 
   global.createIsometricScrollEngine = createIsometricScrollEngine;

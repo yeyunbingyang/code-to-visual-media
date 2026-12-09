@@ -73,10 +73,12 @@
     </select>
     <span class="cur-divider" aria-hidden="true"></span>
     <button type="button" class="cur-btn outline" id="btnRoof" aria-pressed="false">屋顶透视</button>
+    <button type="button" class="cur-btn outline" id="btnPostFX" aria-pressed="true" hidden>水彩后处理</button>
     <span class="cur-divider" id="songLabDivider" aria-hidden="true"></span>
     <a class="cur-btn outline" id="btnCharLab" href="./character-lab.html" style="text-decoration:none">人物对照</a>
     <a class="cur-btn outline" id="btnProjLab" href="./projection-lab.html" style="text-decoration:none">原画投影</a>
-    <a class="cur-btn outline" id="btnGardenSliceLab" href="./garden-slice-lab.html" style="text-decoration:none" hidden>局部精修实验台</a>
+    <a class="cur-btn outline" id="btnGardenSliceLab" href="./garden-slice-lab.html" style="text-decoration:none" hidden>局部实验台</a>
+    <a class="cur-btn outline" id="btnGardenGuide" href="./instances/jiangnan-garden/production-guide.html" style="text-decoration:none" hidden>制作说明</a>
   </div>
 </header>
 
@@ -156,6 +158,7 @@
     document.getElementById('btnCharLab').hidden = true;
     document.getElementById('btnProjLab').hidden = true;
     document.getElementById('btnGardenSliceLab').hidden = false;
+    document.getElementById('btnGardenGuide').hidden = false;
   }
 
   window.COURSEWARE_PORTAL?.mountReturnButton(document.getElementById('topLeftPlaque'));
@@ -208,6 +211,16 @@
     engine.setRoofVisible(roofsVisible);
     e.currentTarget.setAttribute('aria-pressed', String(!roofsVisible));
   });
+  if (engine.hasPostFX && engine.hasPostFX()) {
+    const btnPost = document.getElementById('btnPostFX');
+    btnPost.hidden = false;
+    let postOn = true;
+    btnPost.addEventListener('click', () => {
+      postOn = !postOn;
+      engine.setPostFXEnabled(postOn);
+      btnPost.setAttribute('aria-pressed', String(postOn));
+    });
+  }
 
   let tourTimer = null;
   function stopTour() {

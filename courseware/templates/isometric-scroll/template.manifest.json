@@ -1,0 +1,48 @@
+{
+  "id": "isometric-scroll",
+  "order": 5,
+  "direction": "courseware",
+  "status": "stable",
+  "seal": "卷",
+  "title": "等轴测古建长卷",
+  "subtitle": "正交等轴真三维宋风古建 · 宣平门与官署礼仪",
+  "category": "paper",
+  "categoryLabel": "纸艺与古建",
+  "tags": [
+    "等轴测真3D",
+    "三时辰光影",
+    "古建长卷"
+  ],
+  "port": 8778,
+  "thumb": "shared/thumbnails/isometric-scroll.jpg",
+  "entry": "index.html",
+  "guideHtml": "",
+  "primarySkill": "",
+  "recipeVersion": "v1.0",
+  "presentation": {
+    "browsingMode": "等轴测长卷",
+    "navigationStyle": "长卷漫游",
+    "shellMode": "策展工具栏",
+    "canvasEmbedMode": "iframe-on-demand"
+  },
+  "instances": [
+    {
+      "id": "song-city",
+      "label": "大宋长卷 · 宣平门与官署",
+      "params": {
+        "instance": "song-city"
+      },
+      "status": "stable",
+      "default": true
+    },
+    {
+      "id": "jiangnan-garden",
+      "label": "青绿庭院 · 江南水韵沙盘",
+      "params": {
+        "instance": "jiangnan-garden"
+      },
+      "status": "experimental",
+      "default": false
+    }
+  ]
+}

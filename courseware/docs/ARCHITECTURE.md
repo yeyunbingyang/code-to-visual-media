@@ -1,24 +1,44 @@
-# 三维交互课件（Courseware）一模板 · 多实例 · 双栖运行架构规范
+# 课件模板、实例与三维画布接入
 
-## 1. 核心原则（Single Source of Truth）
+## 模板目录的单一数据源
 
-1. **一类形态 = 唯一一套核心引擎**：全仓库不为同一种三维空间形态维护两套平行引擎。
-2. **一模板多实例（`instances/`）**：每个模板通过 `instances/<instanceId>/` 挂载任意多个数据与素材实例，支持 `?instance=<id>` 与左上角下拉切换。
-3. **双栖运行（独立运行 + 画布组件）**：同一份引擎源码既可通过 `templates/<tpl>/index.html?instance=<id>` 独立运行，也可被 `spatial-canvas-engine` 直接通过相对路径零拷贝引用，挂载为连线画布中的 3D 组件或全屏联动空间。
-4. **材质与风格正交解耦**：`courseware/shared/material-presets.js` 与 `courseware/assets/` 索引的 8 套手工定格材质（`lemo-animi`）可跨四大形态模板按需复用。
+每个模板的 `template.manifest.json` 定义门户展示信息、入口、封面、制作说明、主要技能、配方版本和实例清单。`order` 沿用门户展示顺序，每个模板设一个默认实例。实例的 `params` 由对应模板解释，可使用 `instance`、`space`、`scene` 或沿用无参数入口。
 
-## 2. 四大空间交互形态模板与旗舰实例
+`presentation` 声明模板内部的浏览模式、导航方式、外壳和画布嵌入方式。页面布局与实例运行仍由各自的引擎负责。已有原生组件入口的模板可以复用渲染模块，其他独立页面可通过 `iframe-on-demand` 接入。
 
-| 模板目录 | 端口 | 唯一引擎入口 | 已有旗舰实例（`instances/`） | 双栖形态 |
-| :--- | :---: | :--- | :--- | :--- |
-| `spatial-canvas-engine` | `8769` | `index.html` + `app/` | `default`（4 面板综合展厅，第 4 组件直接挂载 `popup-book(mechanics)`）· `?space=liberation-war`（直接复用 `map-sandbox(liberation-war)`） | 独立连线画布 + 总导演台 |
-| `popup-book` | `8777` | `engine/popup-book-engine.js` | `mechanics`（物理力学立体书 · 7 折实验） | 独立全屏翻页书 + 画布第 4 组件 |
-| `map-sandbox` | `8776` | `engine/map-sandbox-engine.js` · `engine/map-sandbox-2d.js` | `liberation-war`（3D 地形沙盘 · 解放战争 1945—1948）· `zhang-qian-westward`（2D 地图沙盘 · 张骞出使西域） | 独立全屏地图沙盘 + 画布联动空间 |
-| `papercraft-diorama` | `8775` | `scene.js` + `lib/` | `default` / `examples/*` | 独立立体纸艺箱 + 画布钻入空间 |
+## 八个课件模板
 
-## 3. 共享底座（`courseware/shared/`）
+| 模板 | 端口 | 实例（粗体为默认） | 画布接入声明 |
+| --- | ---: | --- | --- |
+| `spatial-canvas-engine` | 8769 | **三维空间展厅**、三维面板连线控制模板、全模板三维画布总览 | `native-module` |
+| `popup-book` | 8777 | **物理力学立体书 · 7 折实验** | `native-module` |
+| `papercraft-diorama` | 8775 | **立体纸艺微缩箱** | `iframe-on-demand` |
+| `map-sandbox` | 8776 | **解放战争 · 1945—1951**、张骞出使西域 | `native-module` |
+| `isometric-scroll` | 8778 | **大宋长卷 · 宣平门与官署**、青绿庭院 · 江南水韵沙盘（实验） | `iframe-on-demand` |
+| `gongbi-glb-sandbox` | 18778 | **全园五景 · 江南庭院**、上院精雕 · 重檐门楼（MVP） | `iframe-on-demand` |
+| `hd2d-pixel-courseware` | 8781 | **暖灯微缩剧场**、像素博物实验室、夜幕战术沙盘 | `iframe-on-demand` |
+| `pixel2d-lit-courseware` | 8783 | **横版视差光照**、竖井光影剖面、室内多灯实验舱 | `iframe-on-demand` |
 
-- `curatorial-shell.css`：统一「东方策展 · 墨线展签与朱砂印」UI 外壳（`2px` 双细线展签、墨黑选中态、朱砂主按钮、暗色主题与响应式布局）。
-- `material-presets.js`：跨模板材质与光照预设表。
-- `portal-bridge.js`：跨模板钻入跳转与 `← 返回连线画布` 自动返回协议（兼容 `http://` 与 `file://`）。
-- `module-contract.js`：轻量 3D/2D 面板直嵌生命周期契约。
+## 门户与三维画布
+
+统一入口和 `?space=template-gallery` 读取同一个生成目录。门户为至少有两个可见实例的模板提供实例胶囊。稳定实例与 MVP 默认可见，实验实例由 `?exp=1` 或调用方的 `includeExperimental` 启用，废弃实例从浏览器目录中移除。
+
+三维总览使用画布现有场景和镜头系统，在三维世界中按分类布置展板。选择展板后可直接进入实例，或选择实例并在画布内实时预览。所有实时预览共用一个按需创建的 iframe，关闭后即销毁。这个通用预览也适用于已经有原生模块的模板。钻入全屏复用 `returnTo`、`returnLabel` 和 `returnNode`，返回地址的片段标记源展板，画布据此恢复选择和视角中心。
+
+## 同步与检查
+
+在仓库根目录修改清单后运行下列命令，Python 3 标准库即可执行。
+
+```powershell
+python scripts/sync_templates.py --sync
+python scripts/sync_templates.py --check
+```
+
+`--sync` 仅重写 `shared/portal-bridge.js` 的目录生成区块。提交变更前运行 `--check`，它会检查未登记目录、清单字段、文件引用和目录漂移。空的 `guideHtml` 会单独提示，指向不存在文件的非空引用会使检查失败。
+
+## 共享底座
+
+- `curatorial-shell.css` 提供策展风格外壳和主题。
+- `material-presets.js` 提供跨模板材质与光照预设。
+- `portal-bridge.js` 提供跨模板跳转、实例过滤和返回上下文，兼容 HTTP 与本地文件路径。
+- `module-contract.js` 定义原生 3D/2D 面板的嵌入生命周期。

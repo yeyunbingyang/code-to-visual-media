@@ -1,0 +1,39 @@
+{
+  "id": "popup-book",
+  "order": 2,
+  "direction": "courseware",
+  "status": "stable",
+  "seal": "书",
+  "title": "三维翻页立体书",
+  "subtitle": "真实书脊折页 · 力学七章立体纸艺机关",
+  "category": "paper",
+  "categoryLabel": "纸艺与古建",
+  "tags": [
+    "书脊折页",
+    "力学七章",
+    "多材质皮肤"
+  ],
+  "port": 8777,
+  "thumb": "shared/thumbnails/popup-book.jpg",
+  "entry": "index.html",
+  "guideHtml": "",
+  "primarySkill": "",
+  "recipeVersion": "v1.0",
+  "presentation": {
+    "browsingMode": "章节翻阅",
+    "navigationStyle": "书页导航",
+    "shellMode": "策展工具栏",
+    "canvasEmbedMode": "native-module"
+  },
+  "instances": [
+    {
+      "id": "mechanics",
+      "label": "物理力学立体书 · 7 折实验",
+      "params": {
+        "instance": "mechanics"
+      },
+      "status": "stable",
+      "default": true
+    }
+  ]
+}

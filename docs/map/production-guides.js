@@ -95,7 +95,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       {
         stage: "01 · 数据契约",
         title: "JS Schema 空间配置",
-        items: ["data/courseware-data.js（主展厅）", "data/panel-network-data.js（连线空间）", "data/component-details-data.js（四维说明）"]
+        items: ["data/courseware-data.js（主展厅）", "data/panel-network-data.js（连线空间）", "data/template-gallery-space.js（模板总览）", "data/component-details-data.js（四维说明）"]
       },
       {
         stage: "02 · 三维画布引擎",
@@ -117,6 +117,8 @@ window.PROJECT_PRODUCTION_GUIDES = {
       { path: "courseware/templates/spatial-canvas-engine/index.html", role: "三维空间画布主入口（支持 ?space= 切换）", tag: "入口" },
       { path: "courseware/templates/spatial-canvas-engine/data/courseware-data.js", role: "章节、面板三维坐标与内容配置", tag: "数据" },
       { path: "courseware/templates/spatial-canvas-engine/data/panel-network-data.js", role: "三维面板连线空间配置数据", tag: "数据" },
+      { path: "courseware/templates/spatial-canvas-engine/data/template-gallery-space.js", role: "读取门户目录并按分类生成三维展板", tag: "数据" },
+      { path: "scripts/sync_templates.py", role: "同步模板清单与检查门户目录漂移", tag: "脚本" },
       { path: "courseware/templates/spatial-canvas-engine/app/", role: "共用渲染、空间注册、面板动效与样式", tag: "引擎" },
       { path: "courseware/templates/spatial-canvas-engine/docs/ANIMATION_STATUS.md", role: "动效状态表与验收追踪文档", tag: "文档" },
       { path: "courseware/templates/spatial-canvas-engine/scripts/start.bat", role: "Windows 本地 8769 启动脚本", tag: "脚本" }
@@ -130,7 +132,8 @@ window.PROJECT_PRODUCTION_GUIDES = {
     acceptance: [
       "面板名称与正文在屏幕上的实际字号 ≥ 13 CSS 像素，对比度 ≥ 4.5:1。",
       "鸟瞰/地面/平视三视角下对象前后遮挡关系准确，与底部控件互不重叠。",
-      "开启系统 prefers-reduced-motion 后动效平滑降级，键盘操作完整可用。"
+      "开启系统 prefers-reduced-motion 后动效平滑降级，键盘操作完整可用。",
+      "模板总览仅在点击时创建单个预览 iframe，关闭后卸载，独立课件返回时定位源展板。"
     ]
   },
 

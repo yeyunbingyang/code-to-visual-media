@@ -1,0 +1,49 @@
+{
+  "id": "gongbi-glb-sandbox",
+  "order": 6,
+  "direction": "courseware",
+  "status": "stable",
+  "seal": "苑",
+  "title": "工笔青绿沙盘 · Blender GLB",
+  "subtitle": "Blender 5.2 精雕 GLB + 三通道工笔水彩 · 全园五景 / 上院 MVP",
+  "category": "paper",
+  "categoryLabel": "纸艺与古建",
+  "badge": "Blender GLB · 3D",
+  "tags": [
+    "工笔水彩三通道",
+    "Blender GLB",
+    "双实例切换"
+  ],
+  "port": 18778,
+  "thumb": "shared/thumbnails/gongbi-glb-sandbox.jpg",
+  "entry": "index.html",
+  "guideHtml": "gongbi-glb-sandbox-制作说明与技术地图.html",
+  "primarySkill": "gongbi-glb-sandbox",
+  "recipeVersion": "v1.0",
+  "presentation": {
+    "browsingMode": "庭院漫游",
+    "navigationStyle": "五景导览",
+    "shellMode": "策展工具栏",
+    "canvasEmbedMode": "iframe-on-demand"
+  },
+  "instances": [
+    {
+      "id": "full",
+      "label": "全园五景 · 江南庭院",
+      "params": {
+        "instance": "full"
+      },
+      "status": "stable",
+      "default": true
+    },
+    {
+      "id": "mvp",
+      "label": "上院精雕 · 重檐门楼 MVP",
+      "params": {
+        "instance": "mvp"
+      },
+      "status": "mvp",
+      "default": false
+    }
+  ]
+}

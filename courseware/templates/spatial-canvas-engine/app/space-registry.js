@@ -28,6 +28,18 @@ const SPACES = [
     accentSoft: 'rgba(29, 122, 110, 0.12)',
     thumb: '../../shared/thumbnails/panel-network.jpg',
     getConfig: () => global.PANEL_NETWORK_COURSEWARE_CONFIG
+  },
+  {
+    id: 'template-gallery',
+    seal: '览',
+    title: '全模板三维画布总览',
+    shortTitle: '全模板三维画布总览',
+    subtitle: '按分类浏览展板、实时预览与实例直达',
+    tag: '模板总览',
+    accent: '#1d7a6e',
+    accentSoft: 'rgba(29, 122, 110, 0.12)',
+    thumb: '../../shared/thumbnails/spatial-hall.jpg',
+    getConfig: () => global.TEMPLATE_GALLERY_COURSEWARE_CONFIG
   }
 ];
 
@@ -234,28 +246,24 @@ function mountSpaceRail() {
 
       const portalList = document.createElement('div');
       portalList.className = 'space-portal-grid';
-      const portals = [
-        { id: 'popup-book', seal: '书', title: '三维翻页立体书', desc: '力学 7 折 · 多实例', thumb: '../../shared/thumbnails/popup-book.jpg', params: { instance: 'mechanics' } },
-        { id: 'map-sandbox', seal: '图', title: '三维地图推演沙盘', desc: '解放战争 3D · 张骞西域 2D', thumb: '../../shared/thumbnails/map-sandbox.jpg', params: { instance: 'liberation-war' } },
-        { id: 'isometric-scroll', seal: '卷', title: '等轴测古建长卷', desc: '宣平门 · 官署礼仪', thumb: '../../shared/thumbnails/isometric-scroll.jpg', params: { instance: 'song-city' } },
-        { id: 'papercraft-diorama', seal: '纸', title: '立体纸艺微缩箱', desc: '折页纸艺 · 移轴微距', thumb: '../../shared/thumbnails/papercraft-diorama.jpg', params: {} }
-      ];
+      const portal = global.COURSEWARE_PORTAL;
+      const portals = Object.values(portal.templates).filter(template => template.id !== 'spatial-canvas-engine');
       portals.forEach(p => {
         const pBtn = document.createElement('button');
         pBtn.type = 'button';
         pBtn.className = 'space-portal-chip';
         pBtn.dataset.portalTarget = p.id;
         pBtn.innerHTML = `
-          <span class="space-portal-thumb"><img src="${p.thumb}" alt="${p.title}预览" loading="lazy"/></span>
+          <span class="space-portal-thumb"><img src="../../${p.thumb}" alt="${p.title}预览" loading="lazy"/></span>
           <span class="space-portal-meta">
             <span class="space-menu-seal">${p.seal}</span>
-            <span class="space-portal-copy"><strong>${p.title}</strong><small>${p.desc}</small></span>
+            <span class="space-portal-copy"><strong>${p.title}</strong><small>${p.subtitle}</small></span>
           </span>
         `;
         pBtn.addEventListener('click', () => {
           closeMenu();
           global.COURSEWARE_PORTAL.openTemplatePortal(p.id, {
-            params: p.params,
+            params: portal.listVisibleInstances(p.id).find(instance => instance.default)?.params,
             returnLabel: '返回空间画布'
           });
         });
@@ -266,7 +274,7 @@ function mountSpaceRail() {
       const hubBtn = document.createElement('button');
       hubBtn.type = 'button';
       hubBtn.className = 'space-portal-hub-btn';
-      hubBtn.textContent = '查看全部 7 大课件模板 · 打开统一总入口 →';
+      hubBtn.textContent = `查看全部 ${Object.keys(global.COURSEWARE_PORTAL.templates).length} 大课件模板 · 打开统一总入口 →`;
       hubBtn.addEventListener('click', () => {
         closeMenu();
         global.COURSEWARE_PORTAL.openHub();

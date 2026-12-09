@@ -107,18 +107,19 @@ window.PROJECT_MAP_DATA = {
       port: 8769,
       previewImage: "courseware/shared/thumbnails/spatial-hall.jpg",
       previewCaption: "三维空间展厅实拍：四面板展厅、鸟瞰/地面/平视视角岛与面板连线系统",
-      summary: "在真实三维空间中组织知识展板、讲解主线、面板内分支步骤与三维实验模型，内置四面板展厅与面板连线控制双空间。",
+      summary: "在真实三维空间中组织知识展板、讲解主线、面板内分支步骤与三维实验模型，内置四面板展厅、面板连线控制与全模板三维总览。",
       techStack: ["Three.js (CDN)", "原生 HTML / ES JS", "JS Schema 数据驱动", "暖纸/暗色双主题"],
       techSummary: "将共用渲染交互（app/）与章节、面板坐标配置（data/courseware-data.js）解耦，支持多空间隔离、8 种组织模型与 5 套 3D 连线风格。",
       capabilities: [
         "总览（0）与鸟瞰/地面/平视（3/2/1）平滑补间视角，支持平移、环视、缩放与双击聚焦",
-        "内置「四面板总览展厅」与「三维面板连线控制模板（?space=panel-network）」双空间",
+        "内置四面板展厅、三维面板连线控制与全模板三维画布总览",
         "浏览、讲解、沉浸三模式自由切换，右侧抽屉同步展示结构/技术/动画/交互四维说明",
         "接入统一返回桥，从项目总入口进入可一键返回"
       ],
       previewLinks: [
         { label: "四面板展厅", url: "courseware/templates/spatial-canvas-engine/index.html" },
-        { label: "面板连线系统", url: "courseware/templates/spatial-canvas-engine/index.html?space=panel-network" }
+        { label: "面板连线系统", url: "courseware/templates/spatial-canvas-engine/index.html?space=panel-network" },
+        { label: "全模板三维画布总览", url: "courseware/templates/spatial-canvas-engine/index.html?space=template-gallery" }
       ],
       startCommand: ".\\courseware\\templates\\spatial-canvas-engine\\scripts\\start.bat",
       readmePath: "courseware/templates/spatial-canvas-engine/README.md",

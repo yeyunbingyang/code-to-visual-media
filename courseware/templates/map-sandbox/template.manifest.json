@@ -1,0 +1,48 @@
+{
+  "id": "map-sandbox",
+  "order": 4,
+  "direction": "courseware",
+  "status": "stable",
+  "seal": "图",
+  "title": "三维地图推演沙盘",
+  "subtitle": "解放战争三维拼图沙盘 · 张骞出使西域路线",
+  "category": "canvas",
+  "categoryLabel": "空间画布与沙盘",
+  "tags": [
+    "真实地形",
+    "时序推演",
+    "双实例切换"
+  ],
+  "port": 8776,
+  "thumb": "shared/thumbnails/map-sandbox.jpg",
+  "entry": "index.html",
+  "guideHtml": "",
+  "primarySkill": "",
+  "recipeVersion": "v1.0",
+  "presentation": {
+    "browsingMode": "地图推演",
+    "navigationStyle": "阶段与事件",
+    "shellMode": "策展工具栏",
+    "canvasEmbedMode": "native-module"
+  },
+  "instances": [
+    {
+      "id": "liberation-war",
+      "label": "解放战争 · 1945—1951",
+      "params": {
+        "instance": "liberation-war"
+      },
+      "status": "stable",
+      "default": true
+    },
+    {
+      "id": "zhang-qian-westward",
+      "label": "张骞出使西域 · 2D 地图",
+      "params": {
+        "instance": "zhang-qian-westward"
+      },
+      "status": "stable",
+      "default": false
+    }
+  ]
+}

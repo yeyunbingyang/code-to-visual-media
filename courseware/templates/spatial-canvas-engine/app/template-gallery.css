@@ -1,0 +1,46 @@
+#templateGalleryActions,
+#templateGalleryPreview {
+  color: var(--ink);
+  background: var(--panelSolid, #f6f3ea);
+  border: 1px solid currentColor;
+  border-radius: 12px;
+}
+#templateGalleryActions {
+  position: fixed;
+  z-index: 12;
+  right: 16px;
+  bottom: 56px;
+  width: min(304px, calc(100vw - 32px));
+  max-height: 54vh;
+  overflow: auto;
+  padding: 12px;
+}
+#templateGalleryActions h2,
+#templateGalleryPreview h2 { font-size: 16px; margin: 0; }
+#templateGalleryActions p { margin: 4px 0 8px; font-size: 13px; }
+#templateGalleryActions img { display: block; width: 100%; height: 85px; object-fit: cover; }
+.template-gallery-buttons .tool-btn { font-size: 13px; }
+.template-gallery-buttons { display: flex; gap: 5px; flex-wrap: wrap; margin: 8px 0 0; }
+#templateGalleryActions label { display: block; font-size: 13px; margin-top: 8px; }
+#templateGalleryActions select {
+  max-width: 100%;
+  width: 100%;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 4px;
+  font: inherit;
+  color: inherit;
+  background: inherit;
+}
+#templateGalleryPreview { padding: 10px; width: min(1120px, calc(100vw - 32px)); }
+#templateGalleryPreview::backdrop { background: rgb(15 24 27 / 65%); }
+#templateGalleryPreview form { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+#templateGalleryFrame iframe { display: block; width: 100%; height: min(74vh, 720px); border: 0; }
+html:is([data-course-style="dark"], [data-course-style="neon"]) :is(#templateGalleryActions, #templateGalleryPreview) {
+  color: #edf5f5;
+  background: #18252b;
+}
+@media (max-width: 1100px) {
+  #templateGalleryActions { width: min(250px, calc(100vw - 32px)); }
+  #templateGalleryActions img { height: 56px; }
+}

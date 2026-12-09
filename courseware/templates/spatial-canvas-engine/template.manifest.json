@@ -1,0 +1,57 @@
+{
+  "id": "spatial-canvas-engine",
+  "order": 1,
+  "direction": "courseware",
+  "status": "stable",
+  "seal": "空",
+  "title": "三维空间画布引擎",
+  "subtitle": "多视角三维展厅 · 主线与分支讲解画布",
+  "category": "canvas",
+  "categoryLabel": "空间画布与沙盘",
+  "tags": [
+    "鸟瞰/地面/平视",
+    "四面板展厅",
+    "多空间隔离"
+  ],
+  "port": 8769,
+  "thumb": "shared/thumbnails/spatial-hall.jpg",
+  "entry": "index.html",
+  "guideHtml": "",
+  "primarySkill": "impeccable",
+  "recipeVersion": "v1.1",
+  "presentation": {
+    "browsingMode": "自由空间",
+    "navigationStyle": "三维目录与章节",
+    "shellMode": "空间画布外壳",
+    "canvasEmbedMode": "native-module"
+  },
+  "instances": [
+    {
+      "id": "default",
+      "label": "三维空间展厅",
+      "params": {
+        "space": "default"
+      },
+      "status": "stable",
+      "default": true
+    },
+    {
+      "id": "panel-network",
+      "label": "三维面板连线控制模板",
+      "params": {
+        "space": "panel-network"
+      },
+      "status": "stable",
+      "default": false
+    },
+    {
+      "id": "template-gallery",
+      "label": "全模板三维画布总览",
+      "params": {
+        "space": "template-gallery"
+      },
+      "status": "stable",
+      "default": false
+    }
+  ]
+}

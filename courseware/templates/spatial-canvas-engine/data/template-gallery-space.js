@@ -1,0 +1,72 @@
+(function (global) {
+  'use strict';
+
+  const portal = global.COURSEWARE_PORTAL;
+  const templates = Object.values(portal.templates);
+  const categories = [...new Set(templates.map(item => item.category))];
+  const rows = categories.map(category => templates.filter(item => item.category === category));
+  const boards = rows.flatMap((row, rowIndex) => row.map((template, column) => {
+    const x = (column - (row.length - 1) / 2) * 12;
+    const z = (rowIndex - (rows.length - 1) / 2) * 9;
+    return {
+      id: template.id,
+      title: template.title,
+      categoryLabel: template.categoryLabel,
+      thumb: '../../' + template.thumb,
+      instances: portal.listVisibleInstances(template.id),
+      x, z, width: 10.5, depth: 7, center: [x, 1.3, z]
+    };
+  }));
+  const anchor = global.location.hash.slice(1);
+  const anchorIndex = boards.findIndex(board => board.id === anchor);
+  const initialBoard = boards[Math.max(0, anchorIndex)];
+
+  global.TEMPLATE_GALLERY_COURSEWARE_CONFIG = {
+    schemaVersion: 1,
+    configVersion: '1.0.0',
+    spaceType: 'template-gallery',
+    meta: {
+      id: 'template-gallery',
+      title: '全模板三维画布总览',
+      description: '按空间形态浏览全部课件展板。',
+      language: 'zh-CN'
+    },
+    initialState: {
+      activeChapter: Math.max(0, anchorIndex),
+      activeContentParent: initialBoard.id,
+      storyMode: 'browse'
+    },
+    camera: {
+      initial: {
+        target: anchorIndex >= 0 ? initialBoard.center : [-4.4, 0, 0],
+        azimuth: 0, elevation: 77, distance: anchorIndex >= 0 ? 22 : 79, fov: 43, mode: 'bird'
+      }
+    },
+    layout: {
+      panels: Object.fromEntries(boards.map(board => [board.id, board])),
+      chapterAxis: {
+        id: 'chapterAxis', hidden: true, startX: -21, endX: 21, z: -15,
+        lineY: .2, nodeY: .3, arrowY: .35, labelY: .7, labelZOffset: 0, center: [0, 0, 0]
+      },
+      modules: {},
+      cards: {}
+    },
+    chapters: boards.map(board => ({
+      part: board.categoryLabel,
+      title: board.title,
+      body: portal.templates[board.id].subtitle,
+      focus: board.id,
+      target: board.center,
+      distance: 22
+    })),
+    contentObjects: boards.map(board => ({
+      id: board.id, label: board.title, meta: board.categoryLabel,
+      kind: 'template-gallery', focus: board.id,
+      desc: portal.templates[board.id].subtitle,
+      children: []
+    })),
+    relationExamples: {},
+    relationGraph: {},
+    relationLayouts: {}
+  };
+})(window);

@@ -1,0 +1,58 @@
+{
+  "id": "pixel2d-lit-courseware",
+  "order": 8,
+  "direction": "courseware",
+  "status": "stable",
+  "seal": "光",
+  "title": "像素风 · 2D 光照互动",
+  "subtitle": "二维四通道实时光照教学 · 横版视差 / 竖井光影 / 实验舱",
+  "category": "pixel",
+  "categoryLabel": "像素风",
+  "badge": "像素风 · 2D",
+  "tags": [
+    "2D 光照",
+    "四通道视图",
+    "定格角色"
+  ],
+  "port": 8783,
+  "thumb": "shared/thumbnails/pixel2d-lit-courseware.jpg",
+  "entry": "index.html",
+  "guideHtml": "",
+  "primarySkill": "pixel2d-lit-courseware",
+  "recipeVersion": "v1.0",
+  "presentation": {
+    "browsingMode": "分场景体验",
+    "navigationStyle": "场景标签与光照通道",
+    "shellMode": "像素教学控制台",
+    "canvasEmbedMode": "iframe-on-demand"
+  },
+  "instances": [
+    {
+      "id": "canal",
+      "label": "横版视差光照",
+      "params": {
+        "scene": "canal"
+      },
+      "status": "stable",
+      "default": true
+    },
+    {
+      "id": "shaft",
+      "label": "竖井光影剖面",
+      "params": {
+        "scene": "shaft"
+      },
+      "status": "stable",
+      "default": false
+    },
+    {
+      "id": "workshop",
+      "label": "室内多灯实验舱",
+      "params": {
+        "scene": "workshop"
+      },
+      "status": "stable",
+      "default": false
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "papercraft-diorama",
+  "order": 3,
+  "direction": "courseware",
+  "status": "stable",
+  "seal": "纸",
+  "title": "立体纸艺微缩箱",
+  "subtitle": "铰链折叠展开 · 移轴微距三维纸艺沙盘",
+  "category": "paper",
+  "categoryLabel": "纸艺与古建",
+  "tags": [
+    "折叠铰链",
+    "移轴微距",
+    "折页纸艺"
+  ],
+  "port": 8775,
+  "thumb": "shared/thumbnails/papercraft-diorama.jpg",
+  "entry": "index.html",
+  "guideHtml": "",
+  "primarySkill": "papercraft",
+  "recipeVersion": "v1.0",
+  "presentation": {
+    "browsingMode": "三维漫游",
+    "navigationStyle": "场景操作",
+    "shellMode": "全屏纸艺视窗",
+    "canvasEmbedMode": "iframe-on-demand"
+  },
+  "instances": [
+    {
+      "id": "default",
+      "label": "立体纸艺微缩箱",
+      "params": {},
+      "status": "stable",
+      "default": true
+    }
+  ]
+}

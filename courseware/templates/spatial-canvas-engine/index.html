@@ -179,6 +179,7 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
 <link rel="stylesheet" href="../popup-book/engine/popup-book.css?v=1.1.0">
 <link rel="stylesheet" href="./app/course-atelier.css?v=1.1.0">
 <link rel="stylesheet" href="./app/space-rail.css?v=1.1.0">
+<link rel="stylesheet" href="./app/template-gallery.css?v=1.0.0">
 <link rel="stylesheet" href="../map-sandbox/engine/map-sandbox.css?v=1.1.0">
 <link rel="stylesheet" href="./app/panel-object-system/panel-object-system.css?v=1.0.0">
 </head>
@@ -260,6 +261,15 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
     <section id="detailsPanel-interaction" data-details-section="interaction" role="tabpanel" aria-labelledby="detailsTab-interaction" tabindex="0" hidden></section>
   </div>
 </aside>
+
+<aside id="templateGalleryActions" aria-label="模板展板操作" hidden></aside>
+<dialog id="templateGalleryPreview" aria-labelledby="templateGalleryPreviewTitle">
+  <form method="dialog">
+    <h2 id="templateGalleryPreviewTitle"></h2>
+    <button type="submit" class="tool-btn" autofocus>关闭预览</button>
+  </form>
+  <div id="templateGalleryFrame"></div>
+</dialog>
 
 <div class="gallery-marker" id="galleryMarker" aria-hidden="true" hidden>
   <strong id="galleryMarkerTitle"></strong>
@@ -387,9 +397,11 @@ if(!window.THREE){
 <script src="../map-sandbox/instances/liberation-war/data.js?v=1.0.0"></script>
 <script src="./data/panel-network-data.js?v=1.0.0"></script>
 <script src="./data/component-details-data.js?v=1.1.0"></script>
-<script src="../../shared/portal-bridge.js?v=1.0.0"></script>
+<script src="../../shared/portal-bridge.js?v=1.3.0" data-context-return></script>
 <script src="../../shared/module-contract.js?v=1.0.0"></script>
-<script src="./app/space-registry.js?v=1.2.0"></script>
+<script src="./data/template-gallery-space.js?v=1.0.0"></script>
+<script src="./app/space-registry.js?v=1.3.0"></script>
+<script src="./app/template-gallery-controls.js?v=1.0.0"></script>
 <script src="./app/component-details.js?v=1.1.0"></script>
 <script src="./app/panel-motions.js"></script>
 <script src="./app/color-navigation.js"></script>
@@ -610,6 +622,7 @@ function init(){
   const majorLines=groundLines(36,.012);
   const isLiberationWarSpace=COURSEWARE_CONFIG.spaceType==='liberation-war';
   const isPanelNetworkSpace=COURSEWARE_CONFIG.spaceType==='panel-network';
+  const isTemplateGallery=COURSEWARE_CONFIG.spaceType==='template-gallery';
   let liberationWarShowcase=null;
   let panelNetworkShowcase=null;
   function updateGround(){
@@ -774,6 +787,36 @@ function init(){
     const group=createGroundPanel(layout.id,layout.x,layout.z,layout.width,layout.depth,layout.title||parent.label,false);
     return [parent.focus,{parent,layout,group,center:new THREE.Vector3(...layout.center),type:'ground'}];
   }));
+  const galleryBoards=isTemplateGallery?Object.fromEntries(Object.values(SCENE_LAYOUT.panels).map(board=>{
+    const group=createGroundPanel(board.id,board.x,board.z,board.width,board.depth,board.title,false);
+    group.name=board.title;
+    const thumbnail=new Image();
+    const screenTexture=image=>makeCanvasTexture((ctx,width,height)=>{
+      ctx.fillStyle='#f6f0e3';ctx.fillRect(0,0,width,height);
+      ctx.fillStyle='#203533';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.font='bold 96px "Microsoft YaHei", sans-serif';
+      ctx.fillText(board.title,width/2,65,width-60);
+      if(image){
+        const ratio=Math.min((width-40)/image.naturalWidth,(height-145)/image.naturalHeight);
+        const w=image.naturalWidth*ratio,h=image.naturalHeight*ratio;
+        ctx.drawImage(image,(width-w)/2,130+(height-145-h)/2,w,h);
+      }
+    },1024,576);
+    const screen=new THREE.Mesh(new THREE.PlaneGeometry(9,5.06),new THREE.MeshBasicMaterial({
+      map:screenTexture(),side:THREE.DoubleSide,toneMapped:false
+    }));
+    screen.rotation.x=-Math.PI/3;
+    screen.position.set(0,1.5,.2);
+    group.add(screen);
+    thumbnail.addEventListener('load',()=>{
+      const texture=screenTexture(thumbnail);
+      screen.material.map.dispose();
+      screen.material.map=texture;
+    });
+    thumbnail.src=board.thumb;
+    return [board.id,{group,center:new THREE.Vector3(...board.center),type:'template-gallery'}];
+  })):{};
+  const updateGalleryControls=isTemplateGallery?createTemplateGalleryControls():null;
   const colorNavConfig=SCENE_LAYOUT.colorNavigation;
   const colorNavigation=createColorNavigation({THREE,scene,board:colorNavBoard,config:colorNavConfig,addBox,addPick,makeGroundLabel,makeSprite});
   const mainline=CONTENT_OBJECTS.filter(parent=>parent.kind==='composition'||(parent.kind!=='relations'&&
@@ -1080,6 +1123,7 @@ function init(){
   // The two panels and their spatial anchors are selectable as a hierarchy.
   const sceneObjects={
     ...Object.fromEntries(compositionBoards),
+    ...galleryBoards,
     ...audioScene?.objects,
     ...(holographicBoard&&{holographicPanel:{group:holographicBoard,center:new THREE.Vector3(...holographicLayout.center),type:'ground'}}),
     ...(mechanicsBookBoard&&{mechanicsBookPanel:{group:mechanicsBookBoard,center:new THREE.Vector3(...mechanicsBookLayout.center),type:'ground'}}),
@@ -1301,6 +1345,7 @@ function init(){
       p.mode=mode;
       return p;
     }
+    if(galleryBoards[id])return poseForView(obj.center,22,mode);
     if(compositionBoards.has(id))return poseForView(obj.center,compositionDistance(id,mode),mode);
     if(id==='motionPanel'){
       return poseForView(obj.center,16,mode);
@@ -1810,6 +1855,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     holographicShowcase?.setActive(holographicActive==='true');
     const bookActive=courseSection==='templates'&&parent===mechanicsBookParent;
     mechanicsBookShowcase?.setActive(bookActive,cameraState.mode);
+    updateGalleryControls?.(SCENE_LAYOUT.panels[selectedId],courseSection==='templates'&&courseMode!=='immersive');
     componentDetails.render(parent,child,branch,SCENE_LAYOUT.cards[child?.id]?.observation);
     if(parent===holographicParent&&currentHolographicSegment){
       componentDetails.setSegment(currentHolographicSegment.index,currentHolographicSegment.label);
@@ -2017,6 +2063,11 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     }).join('');
   }
   function syncContentSelectionForSceneObject(id){
+    if(galleryBoards[id]){
+      openContentParent(id);
+      renderContentNavigation();
+      return;
+    }
     if(compositionBoards.has(id)){
       const {parent}=compositionBoards.get(id);
       if(activeContentParent!==parent.id){activeContentChild=null;activeContentBranch=null;}
@@ -2224,7 +2275,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       setRelationExample(null);
       if(parent.focus&&!sameComposition)focusObject(parent.focus,true,false);
     }
-    SPACE_REGISTRY?.saveSpaceProgress('default',{label:parent.label});
+    SPACE_REGISTRY?.saveSpaceProgress(isTemplateGallery?'template-gallery':'default',{label:parent.label});
     renderContentNavigation();
   }
 

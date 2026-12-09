@@ -493,6 +493,120 @@
     </ul>
   </section>
 
+  <section id="three-phase-gate">
+    <h2><span class="sec-num">06</span> 三阶段解耦复原、90% 综合相似度门禁与瓶颈提醒</h2>
+    <p style="margin:0 0 12px;font-size:13.5px;color:var(--ink-soft);">
+      针对后续所有新切片与新 2D→3D 插画复原案例，严格采用 <strong>拆图清单 → P1.0 相机标定 → P1 灰模对位 → P2 形态精雕 → P3 风格渲染</strong> 解耦流程，并用 <code>scripts/calc_similarity.py</code> 执行 90% 综合门禁与瓶颈检测：
+    </p>
+    <div class="grid-4" style="margin-bottom:14px;">
+      <div class="stage-card">
+        <div class="stage-kicker">P1.0 · 相机标定</div>
+        <h3>50% 叠影锁相机</h3>
+        <ul>
+          <li>仅摆主台基 + 1 个主建筑灰模</li>
+          <li>与原图半透明叠影校准 <code>yaw/pitch/frustum</code></li>
+          <li>锁死相机后再摆细小物体</li>
+        </ul>
+      </div>
+      <div class="stage-card">
+        <div class="stage-kicker">P1 · 高度还原</div>
+        <h3>纯灰模位置与数量</h3>
+        <ul>
+          <li><strong>严禁提前上色/画风/勾线</strong></li>
+          <li>对照 8×8 网格核对数量与遮挡</li>
+          <li>召回率 ≥ 95%，落位 ≥ 90%</li>
+        </ul>
+      </div>
+      <div class="stage-card">
+        <div class="stage-kicker">P2 · 形状复原</div>
+        <h3>中性受光精雕形态</h3>
+        <ul>
+          <li>在锁定坐标内替换精细 3D 轮廓</li>
+          <li>四宫格 2× 微距逐物验收</li>
+          <li>多视角 0 穿模 0 闪烁</li>
+        </ul>
+      </div>
+      <div class="stage-card">
+        <div class="stage-kicker">P3 · 风格复原</div>
+        <h3>着墨与 ≥90% 门禁</h3>
+        <ul>
+          <li>接入工笔三通道与色彩校准</li>
+          <li><strong>综合分 ≥ 90%</strong> 方可通过</li>
+          <li>不得再改已锁定的位置数量</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pass-grid">
+      <div class="pass-box">
+        <strong>90% 综合相似度公式</strong>
+        <code>0.40×布局数量分 + 0.30×形态结构分 + 0.30×风格色彩分</code>。其中风格色彩分结合 RGB/明度/ΔE 与 VLM 画风评分；SSIM 仅作同技术栈轮次间趋势参考，避免 2D 手绘透视差异引发假瓶颈。
+      </div>
+      <div class="pass-box">
+        <strong>瓶颈提醒触发条件</strong>
+        连续 <strong>2 轮</strong> 综合分增益 <code>&lt; 2</code> 分且仍 <code>&lt; 90%</code>，或反复回归/出现结构性瓶颈时强制暂停，提示切换路线（如纯代码 → Blender GLB、2D 贴图 → 真 3D、PBR → 工笔三通道）。
+      </div>
+      <div class="pass-box">
+        <strong>防膨胀归档规范</strong>
+        每轮文字指标与 Top-3 差异按 <code>restore_log/round_template.json</code> 全量记入本页；离线 Base64 仅内嵌关键里程碑图（控体积 ≤ ~600 KB），过程原始大图保留在仓库外。
+      </div>
+    </div>
+  </section>
+
+  <section id="restore-history">
+    <h2><span class="sec-num">07</span> 还原演进记录（本案例真实历史归档）</h2>
+    <p style="margin:0 0 12px;font-size:13px;color:var(--ink-soft);">
+      下表如实记录本标杆案例从核心院落 MVP 到江南全园五景的真实演进历程（历史轮次在三阶段规范前完成，故不倒推编造估算分；后续新切片与新案例将严格按 P1→P3 填报三项分与综合分）。
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:13%;">阶段 / 轮次</th>
+          <th style="width:16%;">核心目标</th>
+          <th>关键改动与问题解决</th>
+          <th style="width:22%;">验收结果 / 里程碑</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>MVP 基线</strong></td>
+          <td>打通 Blender 5.2 管线</td>
+          <td>放弃纯代码/2D 贴图卡片路线，隔离旧模板 <code>isometric-scroll</code>；打通 Blender 无头建模导出 <code>garden_mvp.glb</code>（239 网格 / 36.0k 面），无底面开放拱门彻底消除旋转闪烁。</td>
+          <td>0 报错，进入核心切片迭代</td>
+        </tr>
+        <tr>
+          <td><strong>Round 1–3</strong></td>
+          <td>水彩纹理与植被密度</td>
+          <td>NumPy 生成 4 张水彩纹理直接 <code>pack()</code> 进 GLB；替换光滑树球为多层点叶与 3D 竹叶簇；挖空莲花石槽、补 16 骨伞与西瓜切瓣、三级马头墙与水畔躺椅。</td>
+          <td>明度由 193 校准至 173.3（贴近原图 166.5）</td>
+        </tr>
+        <tr>
+          <td><strong>Round 4</strong></td>
+          <td>四宫格 2× 微距精雕</td>
+          <td>建立 4 区 2× 微距对照，逐物精雕门楼壁柱花窗、圆竹条桌椅、黑籽西瓜果刀、紫砂茶具托盘蒲团拖鞋、双铁箍木桶水勺、波浪大荷叶与 15 座斧劈青绿山峰。</td>
+          <td>486 网格 / 71.3k 面，微距结构大幅贴合</td>
+        </tr>
+        <tr>
+          <td><strong>Round 5–6</strong></td>
+          <td>画风破局（消除黏土感）</td>
+          <td>诊断出 PBR 灰黑阴影 + 反面黑壳导致“3D 黏土玩具感”；重写为 <strong>工笔平涂分染 + 视图法线深度 + 屏幕 Sobel 松烟茶墨游丝勾线与宣纸水彩</strong> 三通道管线，隐藏水下硬框。</td>
+          <td>画风与原画高度统一（核心里程碑）</td>
+        </tr>
+        <tr>
+          <td><strong>Round 7–8</strong></td>
+          <td>空间位置与形态纠偏</td>
+          <td>补全左翼白墙与东岸单拱门花墙、右高背竹扶手椅、阔叶芭蕉与礁石青蛙；修正东拱门遮挡第 3 只陶罐、躺椅座背缝隙与东南小白花堆叠。</td>
+          <td>554 网格 / 79.5k 面，上院切片定型</td>
+        </tr>
+        <tr>
+          <td><strong>全园五景</strong></td>
+          <td>完整地图复原与归档</td>
+          <td>扩建中院祈福古树红丝带与双茶席、东侧九曲桥大锦鲤莲池、下院临水书画双联敞轩、左下垂柳鸭塘与小白鸭；新增 0–5 一键导览与本离线制作说明。</td>
+          <td>785 网格 / 78.5k 面，双窗宽与暮色 0 报错</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
   <footer>
     code-to-visual-media · <code>courseware/templates/gongbi-glb-sandbox/</code> · 离线自包含制作说明与技术地图
   </footer>

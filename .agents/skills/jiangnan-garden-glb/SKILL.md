@@ -33,3 +33,19 @@ description: 专门用于维护、精修、扩展或复刻「江南工笔青绿�
 2. **屋顶透视绑定**：`index.html` 按对象名隐藏 `Pav_Roof_Lower`、`Pav_Roof_Upper`、`Gal_Roof_L`、`Gal_Roof_R`；新增可透视屋顶须同步登记对象名。
 3. **着色器分类规则**：`createGongbiMaterial()` 按网格命名前缀识别植被（`BackTree_Foliage` / `WishingTree_Foliage` / `Willow_*` / `Bamboo*` / `Banana_*` / `*LotusLeaf*`）、花朵（`Flower_*` / `*LotusFl*`）、山石（`Rock_*`）与灯笼（`*Lantern*`）；新增同类型物体时沿用对应命名即可自动获得正确的工笔水彩分染与勾线权重。
 4. **严格隔离**：禁止修改旧版 `courseware/templates/isometric-scroll/`；修改本实例后运行 `blender/run_blender.bat` 重建 GLB，并用 Chrome 双窗口尺寸验收后按路径局部提交。
+
+## 相似度验收与单轮归档命令
+
+对本实例任一战区执行增量精修后，按 `gongbi-glb-sandbox` 的 P1→P2→P3 与 90% 门禁规范运行相似度评估并归档：
+
+```powershell
+python courseware/templates/gongbi-glb-sandbox/scripts/calc_similarity.py `
+  --ref "<仓库外原图裁切.png>" `
+  --render "<仓库外本轮渲染.png>" `
+  --layout-score 95 --shape-score 90 --style-vlm-score 92 `
+  --prev-scores "84.5,88.2"
+```
+
+- 单轮结构化记录模板：`courseware/templates/gongbi-glb-sandbox/restore_log/round_template.json`
+- 每次精修完成须在 `courseware/templates/gongbi-glb-sandbox/gongbi-glb-sandbox-制作说明与技术地图.html` 的「07 · 还原演进记录」中追加一条文字记录（仅在重要里程碑替换内嵌大图）。
+

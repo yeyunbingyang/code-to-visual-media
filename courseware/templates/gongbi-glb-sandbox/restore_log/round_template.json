@@ -1,0 +1,31 @@
+{
+  "round_id": "R01",
+  "phase": "P1_layout_graybox",
+  "target_slice": "zone_1_upper_courtyard",
+  "camera_locked": {
+    "yaw": 0.68,
+    "pitch": 0.56,
+    "frustum_size": 14.8,
+    "overlay_calibrated": true
+  },
+  "images_external": {
+    "reference_crop": "<external_run_dir>/gt/zone1_crop.png",
+    "render_shot": "<external_run_dir>/iter_01/render_1440x900.png",
+    "detail_2x_sheet": "<external_run_dir>/iter_01/detail_audit_r01.png"
+  },
+  "scores": {
+    "layout_and_count_40pct": 94.0,
+    "shape_and_morphology_30pct": 72.0,
+    "style_and_color_30pct": 0.0,
+    "total_similarity_score": 0.0,
+    "ssim_trend_reference_only": 0.61
+  },
+  "gate_90_passed": false,
+  "bottleneck_alert": false,
+  "top3_diffs": [
+    "示例差异 1：东侧拱门略遮挡第 3 只瀑布陶罐",
+    "示例差异 2：竹躺椅靠背与座面存在 12cm 缝隙",
+    "示例差异 3：东南角小白花堆叠偏高"
+  ],
+  "next_action": "进入 P2 形态精雕，修正上述 Top-3 几何结构问题"
+}

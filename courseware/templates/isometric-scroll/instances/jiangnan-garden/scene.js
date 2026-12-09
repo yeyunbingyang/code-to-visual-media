@@ -918,7 +918,7 @@
       return g;
     }
 
-    // Extruded Real Arched Garden Wall (真镂空圆弧拱门院墙)
+    // Extruded Real Arched Garden Wall (开放轮廓直接走拱门，绝不使用共底边 hole，100% 消除拱门下退化面闪烁!)
     function addArchedWall(x1, z1, x2, z2, baseY, height = 2.0, archCount = 1) {
       const dx = x2 - x1, dz = z2 - z1;
       const len = Math.hypot(dx, dz), ang = Math.atan2(dx, dz);
@@ -926,23 +926,23 @@
       g.position.set((x1 + x2) * 0.5, baseY, (z1 + z2) * 0.5);
       g.rotation.y = ang - Math.PI * 0.5;
       const shape = new T.Shape();
-      shape.moveTo(-len * 0.5, 0); shape.lineTo(len * 0.5, 0);
-      shape.lineTo(len * 0.5, height); shape.lineTo(-len * 0.5, height); shape.closePath();
-      const archW = 0.92, archH = Math.min(height * 0.75, 1.48);
-      for (let i = 0; i < archCount; i++) {
-        const cx = archCount === 2 ? (i === 0 ? -len * 0.23 : len * 0.23) : 0;
-        const hole = new T.Path();
-        hole.moveTo(cx - archW * 0.5, 0);
-        hole.lineTo(cx - archW * 0.5, archH - archW * 0.45);
-        hole.absarc(cx, archH - archW * 0.45, archW * 0.5, Math.PI, 0, true);
-        hole.lineTo(cx + archW * 0.5, 0);
-        hole.closePath();
-        shape.holes.push(hole);
-      }
+      const archW = 0.92, archH = Math.min(height * 0.75, 1.48), r = archW * 0.5;
+      const centers = archCount === 2 ? [-len * 0.23, len * 0.23] : (archCount === 1 ? [0] : []);
+      shape.moveTo(-len * 0.5, 0);
+      centers.forEach(cx => {
+        shape.lineTo(cx - r, 0);
+        shape.lineTo(cx - r, archH - r);
+        shape.absarc(cx, archH - r, r, Math.PI, 0, true);
+        shape.lineTo(cx + r, 0);
+      });
+      shape.lineTo(len * 0.5, 0);
+      shape.lineTo(len * 0.5, height);
+      shape.lineTo(-len * 0.5, height);
+      shape.closePath();
       const geo = new T.ExtrudeGeometry(shape, { depth: 0.30, bevelEnabled: false, curveSegments: 16 });
       geo.translate(0, 0, -0.15);
       const wallM = new T.Mesh(geo, matPlaster);
-      addR5Outline(wallM, true);
+      addR5Outline(wallM);
       g.add(wallM);
       for (const side of [-1, 1]) {
         const cap = new T.Mesh(new T.BoxGeometry(len + 0.28, 0.08, 0.44), matRoof);

@@ -7,6 +7,7 @@
 - 每个方向目录统一包含 `README.md`、`docs/`（方法论与调研文档）、`templates/`（可独立运行的模板工程）与 `assets/`（方向级共享素材）。
 - 新增模板目录统一使用英文 `kebab-case` 命名，模板内部自包含运行所需的源码、配置与局部静态资源；跨模板复用的大体积二进制素材（如 PMX 模型库、长视频、音频包）放入对应方向的 `assets/`，并在该目录的 `.gitignore` 中忽略二进制大文件、仅提交说明文档与样例清单。
 - 项目维护的 Agent 技能统一放在 `.agents/skills/`（确保工具自动发现），并在根 [README.md](README.md) 及对应方向的 `README.md` 中登记索引。
+- **制作说明与技术地图同步**：每个已建成模板须在 [docs/map/map-data.js](docs/map/map-data.js) 与 [docs/map/production-guides.js](docs/map/production-guides.js) 中维护结构化的四阶段技术地图、制作文件清单、标准流程与验收红线，由根目录 [index.html](index.html) 统一展示并支持一键导出独立离线 HTML；后续在仓库外新建本地视觉作品（如定格动画、纯代码短片、像素工程、纸艺视频等）时，建议随制作文件一并放置对应模板导出的制作说明与技术地图 HTML，确保任意作品目录自解释、可复现。
 
 ## 项目技能
 

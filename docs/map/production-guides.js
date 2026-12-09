@@ -1,0 +1,625 @@
+window.PROJECT_PRODUCTION_GUIDES = {
+  "code-art-lab": {
+    outputScope: "纯静态前端；新图形数据直接沉淀在 images/templates/code-art-lab/（JSON + HTML 预览），导出 PNG / SVG 放到仓库外。",
+    techMap: [
+      {
+        stage: "01 · 输入与数据",
+        title: "结构化图形矩阵",
+        items: ["lighthouse.json（像素网格与色板）", "workflow.json（节点行列与连线）", "固定随机种子与笔触参数"]
+      },
+      {
+        stage: "02 · 渲染引擎",
+        title: "双管线实时渲染",
+        items: ["Canvas 2D 位图整数倍缩放", "SVG 矢量路径确定性生成", "同源数据左右对照渲染"]
+      },
+      {
+        stage: "03 · 交互调参",
+        title: "参数与比例控制",
+        items: ["像素缩放倍率 / 网格辅助线", "手绘粗糙度与种子复现", "背景透明与画幅检查"]
+      },
+      {
+        stage: "04 · 输出与验收",
+        title: "无损导出与核对",
+        items: ["逻辑像素尺寸透明 PNG", "可二次编辑 SVG 矢量文件", "节点文字与连线无重叠"]
+      }
+    ],
+    files: [
+      { path: "images/templates/code-art-lab/pixel.html", role: "像素画双渲染预览与导出入口", tag: "入口" },
+      { path: "images/templates/code-art-lab/sketch.html", role: "手绘流程图预览与参数面板", tag: "入口" },
+      { path: "images/templates/code-art-lab/lighthouse.json", role: "像素矩阵与调色板定义（可替换）", tag: "数据" },
+      { path: "images/templates/code-art-lab/workflow.json", role: "流程图节点、布局与连线数据", tag: "数据" },
+      { path: "images/templates/code-art-lab/pixel.js · sketch.js", role: "Canvas 2D 与 SVG 双渲染逻辑", tag: "引擎" },
+      { path: "images/templates/code-art-lab/lab.css · lab.js", role: "共用工具栏样式与导出工具", tag: "界面" }
+    ],
+    steps: [
+      { title: "确定画幅与数据格式", detail: "按像素画（行列色板矩阵）或流程图（节点与边）准备 JSON 数据。" },
+      { title: "接入本地预览页", detail: "在 pixel.html 或 sketch.html 中加载新 JSON，实时观察 Canvas 与 SVG 一致性。" },
+      { title: "锁定视觉参数", detail: "确认像素对齐无抗锯齿模糊、流程图种子固定且文字不与连线碰撞。" },
+      { title: "导出成图并验收", detail: "导出透明 PNG 或可编辑 SVG 至仓库外目录，抽查缩放清晰度。" }
+    ],
+    acceptance: [
+      "Canvas 2D 与 SVG 双视图结构、配色与比例保持一致。",
+      "透明 PNG 保持逻辑像素整数尺寸，无边缘灰边或模糊。",
+      "Chrome 常规与窄桌面窗口下工具栏、画布与导出按钮无遮挡。"
+    ]
+  },
+
+  "pixelcore-studio": {
+    outputScope: "模板位于 images/templates/pixelcore-studio/；派生独立工程、截帧、GIF 与 MP4 须输出到仓库之外（如 D:\\pixel-works\\）。",
+    techMap: [
+      {
+        stage: "01 · 场景与脚手架",
+        title: "工程派生与意图",
+        items: ["still / loop / film / game / character / ui", "逻辑分辨率与调色板锁定", "DECISIONS.md 记录构图与光照"]
+      },
+      {
+        stage: "02 · WebGL2 引擎",
+        title: "延迟 2D 分层光照",
+        items: ["engine/gfx/ 深度平面与法线材质", "实时光源与阴影投射管线", "调色板量化与像素完美输出"]
+      },
+      {
+        stage: "03 · 动效与音频",
+        title: "固定步长与合成音",
+        items: ["engine/anim/ 确定性循环算子", "engine/audio/ Web Audio 像素音效", "final / albedo / normal / light 四通道"]
+      },
+      {
+        stage: "04 · 质检与录制",
+        title: "自动化截帧与成片",
+        items: ["selftest.mjs 零报错自检", "shot.mjs 输出四通道质检图", "record.mjs --check 校验首尾接缝"]
+      }
+    ],
+    files: [
+      { path: "images/templates/pixelcore-studio/index.html", role: "零依赖离线浏览器预览入口", tag: "入口" },
+      { path: "images/templates/pixelcore-studio/main.js", role: "主场景构图、光源与循环动画代码", tag: "场景" },
+      { path: "images/templates/pixelcore-studio/engine/", role: "146 个 ES 模块（WebGL2 光照、音频、物理、UI）", tag: "引擎" },
+      { path: "images/templates/pixelcore-studio/DECISIONS.md", role: "分辨率、色板与灯光设计决策记录", tag: "文档" },
+      { path: "images/templates/pixelcore-studio/scripts/start.bat", role: "Windows 本地 8779 预览启动脚本", tag: "脚本" },
+      { path: "<外部工程>/out/*.png · *.gif · *.mp4", role: "四通道截帧与无缝循环成片（仓库外）", tag: "产物" }
+    ],
+    steps: [
+      { title: "派生仓库外工程", detail: "按作品类型（still / loop / film / character / ui）在仓库外初始化独立目录。" },
+      { title: "编写分层像素场景", detail: "在 main.js 中定义深度平面、法线材质、点光源/环境光与固定步长动效。" },
+      { title: "四通道光照质检", detail: "浏览器或 shot.mjs 切换 final / albedo / normal / light 检查受光与投影合理性。" },
+      { title: "录制并校验循环", detail: "执行 selftest.mjs 与 record.mjs --check，确认无缝循环 GIF / MP4 首尾帧衔接。" }
+    ],
+    acceptance: [
+      "四通道（final / albedo / normal / light）均无黑块、法线翻转或漏光。",
+      "无缝循环作品通过首尾帧接缝校验，帧率与逻辑像素无拉伸。",
+      "所有派生工程、截帧与视频产物均存放在仓库之外。"
+    ]
+  },
+
+  "spatial-canvas-engine": {
+    outputScope: "模板与课件数据位于 courseware/templates/spatial-canvas-engine/；截图验收输出到仓库外。",
+    techMap: [
+      {
+        stage: "01 · 数据契约",
+        title: "JS Schema 空间配置",
+        items: ["data/courseware-data.js（主展厅）", "data/panel-network-data.js（连线空间）", "data/component-details-data.js（四维说明）"]
+      },
+      {
+        stage: "02 · 三维画布引擎",
+        title: "多空间隔离与渲染",
+        items: ["Three.js 真实 3D 场景与面板坐标", "app/space-registry.js 多空间路由", "app/panel-object-system/ 3D 连线与对象"]
+      },
+      {
+        stage: "03 · 交互与编排",
+        title: "视角与讲解模式",
+        items: ["总览(0) / 平视(1) / 地面(2) / 鸟瞰(3)", "浏览 / 讲解 / 沉浸三模式切换", "暖纸 / 暗色主题与减少动态效果"]
+      },
+      {
+        stage: "04 · 空间验收",
+        title: "多视角与字号红线",
+        items: ["正文 ≥ 13px 且对比度 ≥ 4.5:1", "同步更新 docs/ANIMATION_STATUS.md", "Chrome 常规与窄桌面双尺寸实测"]
+      }
+    ],
+    files: [
+      { path: "courseware/templates/spatial-canvas-engine/index.html", role: "三维空间画布主入口（支持 ?space= 切换）", tag: "入口" },
+      { path: "courseware/templates/spatial-canvas-engine/data/courseware-data.js", role: "章节、面板三维坐标与内容配置", tag: "数据" },
+      { path: "courseware/templates/spatial-canvas-engine/data/panel-network-data.js", role: "三维面板连线空间配置数据", tag: "数据" },
+      { path: "courseware/templates/spatial-canvas-engine/app/", role: "共用渲染、空间注册、面板动效与样式", tag: "引擎" },
+      { path: "courseware/templates/spatial-canvas-engine/docs/ANIMATION_STATUS.md", role: "动效状态表与验收追踪文档", tag: "文档" },
+      { path: "courseware/templates/spatial-canvas-engine/scripts/start.bat", role: "Windows 本地 8769 启动脚本", tag: "脚本" }
+    ],
+    steps: [
+      { title: "规划三维空间与数据", detail: "参照 docs/COURSEWARE_SCHEMA.md 在 data/ 中定义面板三维坐标、分支步骤与对象。" },
+      { title: "编写 3D 实验模型", detail: "在真实 3D 场景中构建可交互几何体与深度关系，禁止用平面 DOM 冒充三维。" },
+      { title: "三视角与主题联调", detail: "验证鸟瞰/地面/平视镜头、暖纸/暗色主题、键盘快捷键与减少动态效果模式。" },
+      { title: "更新状态表与截图验收", detail: "同步更新 docs/ANIMATION_STATUS.md，并在 Chrome 常规与窄桌面窗口截屏复核。" }
+    ],
+    acceptance: [
+      "面板名称与正文在屏幕上的实际字号 ≥ 13 CSS 像素，对比度 ≥ 4.5:1。",
+      "鸟瞰/地面/平视三视角下对象前后遮挡关系准确，与底部控件互不重叠。",
+      "开启系统 prefers-reduced-motion 后动效平滑降级，键盘操作完整可用。"
+    ]
+  },
+
+  "popup-book": {
+    outputScope: "模板位于 courseware/templates/popup-book/；新立体书章节新增至 instances/ 并注册到 instances/registry.js。",
+    techMap: [
+      {
+        stage: "01 · 章节与材质",
+        title: "实例注册与皮肤",
+        items: ["instances/registry.js 书目注册", "instances/mechanics/ 七章机关数据", "多套手工纸张材质皮肤预设"]
+      },
+      {
+        stage: "02 · 书脊折页引擎",
+        title: "开合联动 3D 几何",
+        items: ["engine/popup-book-engine.js", "真实书脊铰链与翻页插值", "随开合角度弹出的立体纸艺结构"]
+      },
+      {
+        stage: "03 · 交互外壳",
+        title: "翻页与视角控制",
+        items: ["逐章翻页、目录跳转与视角切换", "暖纸 / 暗色主题与减少动态效果", "统一返回桥直返项目总入口"]
+      },
+      {
+        stage: "04 · 立体验收",
+        title: "折页穿模与遮挡",
+        items: ["翻页过程无纸片穿模与倒置", "鸟瞰 / 地面 / 平视三视角复核", "Chrome 常规与窄桌面窗口实测"]
+      }
+    ],
+    files: [
+      { path: "courseware/templates/popup-book/index.html", role: "三维翻页立体书运行入口", tag: "入口" },
+      { path: "courseware/templates/popup-book/instances/registry.js", role: "立体书实例与章节注册表", tag: "数据" },
+      { path: "courseware/templates/popup-book/instances/mechanics/", role: "力学七章立体纸艺机关定义", tag: "场景" },
+      { path: "courseware/templates/popup-book/engine/popup-book-engine.js", role: "书脊翻页与铰链弹出三维引擎", tag: "引擎" },
+      { path: "courseware/templates/popup-book/engine/popup-book.css", role: "外壳控制条、主题与响应式样式", tag: "界面" }
+    ],
+    steps: [
+      { title: "设计书页折痕与弹起机制", detail: "明确每页立起部件的铰链轴位置、折叠角与展开后的三维高度。" },
+      { title: "编写章节实例并注册", detail: "在 instances/ 下新增章节模块，并在 instances/registry.js 中登记入口。" },
+      { title: "调试翻页动画与皮肤", detail: "检查翻页 0°→180° 过程中各部件联动收展、光影与材质质感。" },
+      { title: "多视角与双窗宽验收", detail: "在 Chrome 常规与窄屏下逐页翻阅，确认无穿模、无文字遮挡。" }
+    ],
+    acceptance: [
+      "书页开合全程立体部件沿铰链自然收展，无穿插书底或悬浮脱节。",
+      "暖纸/暗色主题与各套纸张皮肤下标注文字清晰可读。",
+      "单端口直达及一键返回项目总入口正常可用。"
+    ]
+  },
+
+  "papercraft-diorama": {
+    outputScope: "互动场景位于 courseware/templates/papercraft-diorama/；capture.py 导出的高清截帧与多画幅视频须输出到仓库外。",
+    techMap: [
+      {
+        stage: "01 · 场景与灯光",
+        title: "纸艺构件与时段",
+        items: ["scene.js 场景主程序", "lights.json 晨/午/暮/夜光照预设", "structures.html 交叉卡/折盒/扇形对照"]
+      },
+      {
+        stage: "02 · 纸艺 3D 库",
+        title: "卡纸厚度与彩色软影",
+        items: ["Three.js r187 + lib/paperkit-3d.js", "折痕弹簧铰链（paper-motion.js）", "世界色温软阴影与移轴微距镜头"]
+      },
+      {
+        stage: "03 · 交互与音效",
+        title: "漫游与纸艺拟音",
+        items: ["WASD 漫游 / 点击折展铰链", "lib/paper-sound.js 合成纸张音效", "URL 参数 ?still / ?mood / ?aspect"]
+      },
+      {
+        stage: "04 · 固定时钟渲染",
+        title: "静帧与多画幅视频",
+        items: ["harness.js 暴露确定性时间钩子", "capture.py 录制 16:9 / 9:16 MP4", "measure.py 构图与覆盖度校验"]
+      }
+    ],
+    files: [
+      { path: "courseware/templates/papercraft-diorama/index.html", role: "立体纸艺微缩世界主交互页", tag: "入口" },
+      { path: "courseware/templates/papercraft-diorama/structures.html", role: "参数化纸艺结构族参考展板", tag: "参考" },
+      { path: "courseware/templates/papercraft-diorama/scene.js", role: "定制新主题时主要编写的场景脚本", tag: "场景" },
+      { path: "courseware/templates/papercraft-diorama/lights.json", role: "多时段光照与环境色温预设", tag: "数据" },
+      { path: "courseware/templates/papercraft-diorama/harness.js · lib/", role: "固定底座、纸艺几何、弹簧动效与音效库", tag: "引擎" },
+      { path: "<仓库外>/out/*.png · *.mp4", role: "capture.py 导出的多画幅视频与截帧", tag: "产物" }
+    ],
+    steps: [
+      { title: "对照结构族选型", detail: "打开 structures.html 选定建筑、植被与道具对应的卡纸折盒/交叉卡构件。" },
+      { title: "编写 scene.js 与 lights.json", detail: "在真实 3D 坐标中搭建底板、分层纸卡与弹簧铰链，配置时段灯光。" },
+      { title: "浏览器交互与 URL 参数测试", detail: "测试 ?roam、?mood=dusk、?aspect=9:16 下的视角、点击折展与纸艺音效。" },
+      { title: "按需导出视频并验收", detail: "调用 papercraft 技能的 capture.py 输出到仓库外，用 ffprobe 与抽帧核验。" }
+    ],
+    acceptance: [
+      "卡纸切片具备真实厚度与折痕铰链，前后景层次与彩色软阴影无穿模。",
+      "交互漫游与点击折叠响应流畅，支持多种画幅与光照时段切换。",
+      "若导出视频，成片与中间帧均输出至仓库外且音画同步无黑帧。"
+    ]
+  },
+
+  "map-sandbox": {
+    outputScope: "模板与历史沙盘实例位于 courseware/templates/map-sandbox/；新主题新增至 instances/<topic>/ 并在 registry.js 注册。",
+    techMap: [
+      {
+        stage: "01 · 地理与编年数据",
+        title: "DEM 高程与时序节点",
+        items: ["instances/registry.js 实例清单", "高程地形数据与态势贴图", "时序节点（位置/事件/镜头焦距）"]
+      },
+      {
+        stage: "02 · 沙盘三维引擎",
+        title: "地形板与 3D 立牌",
+        items: ["engine/map-sandbox-engine.js", "立体地形起伏、路线与战局动画", "双视角兼容（3D 沙盘 + 2D 联动）"]
+      },
+      {
+        stage: "03 · 推演控制",
+        title: "时间轴与视角编排",
+        items: ["自动推演 / 节点跳转 / 相机缓动", "鸟瞰 / 地面 / 平视三视角切换", "双实例热切换与主题联动"]
+      },
+      {
+        stage: "04 · 空间验收",
+        title: "居中与遮挡复核",
+        items: ["各视角下地图水平居中且立牌清晰", "时间轴底栏与信息卡片互不压挡", "Chrome 常规与窄桌面窗口实测"]
+      }
+    ],
+    files: [
+      { path: "courseware/templates/map-sandbox/index.html", role: "三维地图推演沙盘主入口", tag: "入口" },
+      { path: "courseware/templates/map-sandbox/instances/registry.js", role: "多历史/地理沙盘实例注册表", tag: "数据" },
+      { path: "courseware/templates/map-sandbox/instances/liberation-war/", role: "解放战争 36 节点编年推演实例", tag: "场景" },
+      { path: "courseware/templates/map-sandbox/instances/zhang-qian-westward/", role: "张骞出使西域丝路推演实例", tag: "场景" },
+      { path: "courseware/templates/map-sandbox/engine/map-sandbox-engine.js", role: "DEM 地形板、立牌与相机编排引擎", tag: "引擎" },
+      { path: "courseware/templates/map-sandbox/vendor/three.min.js", role: "离线内置 Three.js 运行时", tag: "依赖" }
+    ],
+    steps: [
+      { title: "整理时序节点与地理坐标", detail: "按时间顺序梳理关键事件坐标、路线折点、立牌角色与讲解文案。" },
+      { title: "创建新实例目录并注册", detail: "在 instances/ 下新建主题目录，写入地形与节点数据并在 registry.js 登记。" },
+      { title: "编排推演镜头与立牌", detail: "调校每个节点的相机俯仰角与缩放距离，确保立牌始终朝向清晰。" },
+      { title: "三视角与窄屏交互验收", detail: "验证自动播放、手动切节点、鸟瞰/地面/平视视角与窄屏时间轴布局。" }
+    ],
+    acceptance: [
+      "地形起伏、路线箭头与立体立牌处于正确三维高度，无陷地或漂浮。",
+      "自动推演与手动跳转节点时镜头过渡平顺，卡片说明清晰无截断。",
+      "常规与窄桌面窗口下底栏时间轴与右侧/悬浮信息区不重叠。"
+    ]
+  },
+
+  "isometric-scroll": {
+    outputScope: "模板位于 courseware/templates/isometric-scroll/；新增古建或长卷段落放入 instances/ 并注册到 registry.js。",
+    techMap: [
+      {
+        stage: "01 · 长卷建筑数据",
+        title: "宋风古建与人物素材",
+        items: ["instances/song-city/ 建筑群配置", "gongbi-textures.js 工笔肌理贴图", "晨 / 午 / 暮三时辰光影表"]
+      },
+      {
+        stage: "02 · 正交三维引擎",
+        title: "等轴古建与着色器",
+        items: ["engine/isometric-scroll-engine.js", "Three.js 正交等轴相机", "GLSL 反壳工笔描边与法线重打光"]
+      },
+      {
+        stage: "03 · 实验子台",
+        title: "人物与 2.5D 活画对照",
+        items: ["character-lab.html 工笔人物实验", "projection-lab.html 2.5D 投影位移", "镜头巡游、点击注解与时辰切换"]
+      },
+      {
+        stage: "04 · 视觉验收",
+        title: "古画质感与遮挡",
+        items: ["等轴遮挡关系与屋檐层次准确", "三时辰下描边粗细与文字对比度达标", "Chrome 常规与窄桌面窗口实测"]
+      }
+    ],
+    files: [
+      { path: "courseware/templates/isometric-scroll/index.html", role: "宋画等轴测古建长卷主入口", tag: "入口" },
+      { path: "courseware/templates/isometric-scroll/character-lab.html", role: "HD-2D 切片与 3D 工笔人物对照实验室", tag: "参考" },
+      { path: "courseware/templates/isometric-scroll/projection-lab.html", role: "2.5D 相机投影深度位移活画实验室", tag: "参考" },
+      { path: "courseware/templates/isometric-scroll/instances/song-city/", role: "宋风古建长卷场景与点位注解数据", tag: "场景" },
+      { path: "courseware/templates/isometric-scroll/engine/", role: "等轴测引擎、四方向工笔精灵与 3D 人物脚本", tag: "引擎" }
+    ],
+    steps: [
+      { title: "规划长卷段落与建筑群", detail: "确定等轴网格尺度、主建筑群前后遮挡层次与可点击礼仪/市井点位。" },
+      { title: "配置工笔贴图与角色", detail: "通过 gongbi-textures.js 与人物模块设定建筑彩绘、瓦片肌理与描边参数。" },
+      { title: "联调三时辰光影与巡游", detail: "验证晨/午/暮三时辰打光、水面反光与镜头沿长卷平移的平滑度。" },
+      { title: "对比实验与双窗宽验收", detail: "核对 character-lab / projection-lab 无报错，并用 Chrome 双尺寸检查 UI 对比度。" }
+    ],
+    acceptance: [
+      "正交等轴视角下建筑屋脊、廊柱、水面与人物的前后遮挡关系准确无闪烁。",
+      "晨/午/暮三时辰切换与暖纸/暗色主题下，标注文字对比度均 ≥ 4.5:1。",
+      "单端口直达及一键返回项目总入口运行正常。"
+    ]
+  },
+
+  "hd2d-pixel-courseware": {
+    outputScope: "模板位于 courseware/templates/hd2d-pixel-courseware/；支持按需只裁剪保留 3 套方案中的 1 套或组合使用。",
+    techMap: [
+      {
+        stage: "01 · 方案与脚本配置",
+        title: "三方案按需选配",
+        items: ["data/courseware-config.js", "暖灯微缩剧场 / 像素博物实验室 / 夜幕战术沙盘", "章节台词、工位热点与镜头预设"]
+      },
+      {
+        stage: "02 · HD-2D 真 3D 引擎",
+        title: "体积光影与景深",
+        items: ["app/hd2d-engine.js + vendor/three.min.js", "真实三维微缩体块 + 像素贴图", "暖灯体积光、阴影与移轴景深"]
+      },
+      {
+        stage: "03 · 定格像素角色",
+        title: "8–12fps 步进演绎",
+        items: ["app/pixel-characters.js（24×32 精细角色）", "8–12fps 定格动画节奏锁帧", "热点交互、讲解弹窗与多视角切换"]
+      },
+      {
+        stage: "04 · 裁剪与验收",
+        title: "真三维与节奏复核",
+        items: ["确认仅保留所需方案且无冗余入口", "鸟瞰 / 地面 / 平视三视角无穿模", "Chrome 常规与窄桌面窗口实测"]
+      }
+    ],
+    files: [
+      { path: "courseware/templates/hd2d-pixel-courseware/index.html", role: "HD-2D 像素微缩剧场运行入口", tag: "入口" },
+      { path: "courseware/templates/hd2d-pixel-courseware/data/courseware-config.js", role: "三套方案场景、热点与讲解数据", tag: "数据" },
+      { path: "courseware/templates/hd2d-pixel-courseware/app/hd2d-engine.js", role: "Three.js 真三维像素光影与定格步进引擎", tag: "引擎" },
+      { path: "courseware/templates/hd2d-pixel-courseware/app/pixel-characters.js", role: "24×32 精细像素人物绘制与动作帧", tag: "角色" },
+      { path: "courseware/templates/hd2d-pixel-courseware/vendor/three.min.js", role: "离线内置 Three.js 运行时", tag: "依赖" }
+    ],
+    steps: [
+      { title: "选定或裁剪方案", detail: "根据题材从暖灯剧场 / 博物实验室 / 战术沙盘中选定 1 套或多套组合。" },
+      { title: "配置热点与三维布景", detail: "编辑 data/courseware-config.js 与三维场景布景，布置 24×32 像素角色站位。" },
+      { title: "校准光影与 8–12fps 节奏", detail: "调试体积暖光、地面投影与定格帧步进，兼顾像素锐利与空间纵深。" },
+      { title: "多视角与双窗宽验收", detail: "检查各视角遮挡、热点讲解可读性及减少动态效果模式表现。" }
+    ],
+    acceptance: [
+      "场景具备真实三维坐标与前后遮挡，像素贴图采用最近邻采样无模糊。",
+      "24×32 像素角色按 8–12fps 定格节奏运行自然，不抖动不飘移。",
+      "常规与窄桌面窗口下讲解卡片、视角控件与场景主视觉互不压挡。"
+    ]
+  },
+
+  "pixel-story-courseware": {
+    outputScope: "零依赖纯前端模板，位于 courseware/templates/pixel-story-courseware/；新故事章节编辑 data/story-config.js 即可。",
+    techMap: [
+      {
+        stage: "01 · 故事脚本数据",
+        title: "多场景与分支对话",
+        items: ["data/story-config.js", "炉草镇 / 森林峡谷 / 水晶尖塔地图", "NPC 站位、触发区与剧情对话树"]
+      },
+      {
+        stage: "02 · 整数像素引擎",
+        title: "960×540 锐利渲染",
+        items: ["app/story-engine.js（零依赖 Canvas 2D）", "1:1 整数像素画布，无糊边拉伸", "碰撞边界与场景传送门管理"]
+      },
+      {
+        stage: "03 · 点阵角色与叙事",
+        title: "36×38 精雕角色",
+        items: ["app/pixel-characters.js（四方向 1px 描边）", "WASD / 方向键漫游与交互提示", "纯故事叙事对话框（去冗余游戏血条）"]
+      },
+      {
+        stage: "04 · 剧情验收",
+        title: "动线与对话闭环",
+        items: ["场景切换与碰撞边界无卡死", "对话排版清晰、键盘全程可通关", "Chrome 常规与窄桌面窗口实测"]
+      }
+    ],
+    files: [
+      { path: "courseware/templates/pixel-story-courseware/index.html", role: "像素互动故事世界运行入口", tag: "入口" },
+      { path: "courseware/templates/pixel-story-courseware/data/story-config.js", role: "多场景地图、NPC 与分支对话脚本", tag: "数据" },
+      { path: "courseware/templates/pixel-story-courseware/app/story-engine.js", role: "960×540 整数像素渲染与漫游碰撞引擎", tag: "引擎" },
+      { path: "courseware/templates/pixel-story-courseware/app/pixel-characters.js", role: "36×38 四方向逐像素角色点阵数据", tag: "角色" },
+      { path: "courseware/templates/pixel-story-courseware/app/style.css", role: "纯故事对话框与外壳响应式样式", tag: "界面" }
+    ],
+    steps: [
+      { title: "编写场景与对话树", detail: "在 data/story-config.js 中设计场景区块、障碍物碰撞盒、NPC 与多段剧情对话。" },
+      { title: "绘制或扩展 36×38 角色", detail: "在 app/pixel-characters.js 中补充四方向行走帧，保持 1px 轮廓与统一色板。" },
+      { title: "测试漫游与剧情触发", detail: "使用键盘 WASD / 方向键与交互键走通全流程，确认无穿墙或死锁。" },
+      { title: "双窗宽视觉验收", detail: "在常规与窄桌面窗口下检查 960×540 整数缩放清晰度与对话框字号。" }
+    ],
+    acceptance: [
+      "零外部依赖离线可开，960×540 画布保持锐利像素边缘无模糊。",
+      "36×38 角色四方向行走循环连贯，场景碰撞边界与传送门触发准确。",
+      "全流程支持纯键盘操作，对话框文字清晰无溢出。"
+    ]
+  },
+
+  "pixel2d-lit-courseware": {
+    outputScope: "仅在明确指定二维像素形式时使用；位于 courseware/templates/pixel2d-lit-courseware/，支持按需裁剪单方案。",
+    techMap: [
+      {
+        stage: "01 · 场景方案选配",
+        title: "三大 2D 光影构型",
+        items: ["横版视差光照 / 竖井光影剖面 / 室内多灯实验舱", "按教学目标裁剪保留 1–3 套方案", "24×32 像素角色与灯具布局"]
+      },
+      {
+        stage: "02 · 2D 实时光照引擎",
+        title: "四通道着色管线",
+        items: ["app/pixel2d-engine.js", "实时计算反照率、法线与多光源衰减", "视差层深度与 8–12fps 定格节奏"]
+      },
+      {
+        stage: "03 · 教学交互视图",
+        title: "4 通道一键对照",
+        items: ["最终合成 / 反照率 / 法线 / 光照切换", "实时拖拽或调节多盏光源色温强度", "角色互动与教学讲解同步"]
+      },
+      {
+        stage: "04 · 光照验收",
+        title: "四通道与布局复核",
+        items: ["四通道视图切换无闪烁、含义准确", "多灯混光与光衰减符合预期", "Chrome 常规与窄桌面窗口实测"]
+      }
+    ],
+    files: [
+      { path: "courseware/templates/pixel2d-lit-courseware/index.html", role: "2D 光照像素实验舱主入口", tag: "入口" },
+      { path: "courseware/templates/pixel2d-lit-courseware/app/pixel2d-engine.js", role: "2D 实时光照、4 通道视图与三方案引擎", tag: "引擎" },
+      { path: "courseware/templates/pixel2d-lit-courseware/app/pixel-characters.js", role: "24×32 定格像素角色与法线贴图生成", tag: "角色" },
+      { path: "courseware/templates/pixel2d-lit-courseware/app/style.css", role: "通道切换条与实验舱响应式样式", tag: "界面" },
+      { path: "courseware/templates/pixel2d-lit-courseware/scripts/start.bat", role: "Windows 本地 8783 启动脚本", tag: "脚本" }
+    ],
+    steps: [
+      { title: "确认二维形式并选方案", detail: "在明确采用 2D 像素形式前提下，从横版视差 / 竖井剖面 / 室内实验舱中选型。" },
+      { title: "配置光源与材质层", detail: "在 app/pixel2d-engine.js 中设置前景/中景/背景视差层、法线起伏与光源参数。" },
+      { title: "验证 4 通道教学视图", detail: "逐一切换最终合成、反照率、法线、光照四个通道，核对光影计算直观性。" },
+      { title: "双窗宽交互验收", detail: "在 Chrome 常规与窄桌面下检查光源控件、通道按钮与画面无重叠。" }
+    ],
+    acceptance: [
+      "4 通道（最终合成 / 反照率 / 法线 / 光照）切换即时生效且视觉特征明确。",
+      "24×32 角色定格动画与多灯实时受光同步更新，无掉帧卡顿。",
+      "常规与窄桌面窗口下控件布局整齐、键盘操作无阻塞。"
+    ]
+  },
+
+  "lemo-animi-studio": {
+    outputScope: "引导工作台位于 video/templates/lemo-animi-studio/（:8777）；单部影片工程、素材、中间帧与成片必须生成在仓库之外（如 D:\\films\\<name>）。",
+    techMap: [
+      {
+        stage: "01 · 导演计划与选材",
+        title: "8 套材质与定时表",
+        items: ["production-log.md 故事骨架/分镜/资产表", "8 种锁定手工材质风格包（STYLE.md）", "sound.json 先定旁白/节拍时长"]
+      },
+      {
+        stage: "02 · 透明原画与预处理",
+        title: "生图、切片与锚点",
+        items: ["prompts/*.slots.txt → animi.py prompt", "透明 PNG 角色表/8 格动作表/道具/空背景", "animi.py check → slice → anchors"]
+      },
+      {
+        stage: "03 · 代码合成与声音",
+        title: "拍二运镜与乐器配乐",
+        items: ["tools/film.py 逐帧合成/运镜/转场/字幕", "sound.py build 真实乐器采样配乐与拟音", "边缘 TTS 可选旁白混音（audio/mix.wav）"]
+      },
+      {
+        stage: "04 · 自检与审片交付",
+        title: "逐帧质检与审片 HTML",
+        items: ["selfcheck.py 接触表与连续帧检查", "review.py 生成影片专用 review.html", "ffprobe 校验后输出 out/<name>.mp4"]
+      }
+    ],
+    files: [
+      { path: "video/templates/lemo-animi-studio/index.html", role: "8 种手工材质可视化预览与工程初始化工作台", tag: "工作台" },
+      { path: "video/templates/lemo-animi-studio/scripts/new-film.ps1", role: "仓库外一键初始化影片工程脚本", tag: "脚本" },
+      { path: "<外部影片>/production-log.md", role: "导演计划、分镜表、资产清单与质检结论", tag: "计划" },
+      { path: "<外部影片>/sound.json", role: "旁白台词、配乐段落、重音与拟音时间表", tag: "音频" },
+      { path: "<外部影片>/tools/film.py", role: "逐帧切片加载、锚点定位、运镜与合成主脚本", tag: "合成" },
+      { path: "<外部影片>/prompts/ · src/ · work/ · audio/", role: "提示词、透明原图、切片锚点与音轨工作区", tag: "素材" },
+      { path: "<外部影片>/out/<name>.mp4 · review.html", role: "最终成片、接触表与本地交互审片页", tag: "产物" }
+    ],
+    steps: [
+      { title: "检查环境并确定创作参数", detail: "确认 Python 3.11–3.13、FFmpeg 与 ~/lemo-animi-env 乐器采样就绪，选定材质/时长/画幅。" },
+      { title: "初始化外部工程与导演计划", detail: "通过工作台或 new-film.ps1 在仓库外建目录，写好 production-log.md 与 sound.json 时长。" },
+      { title: "分批生图、切片与锚点对齐", detail: "先做角色表与主背景过分镜板（film.py board），再补动作表/特写/特效并执行 check/slice/anchors。" },
+      { title: "合成配乐、自检与审片", detail: "运行 sound.py build、film.py 渲染、selfcheck.py 逐帧质检，打开 review.html 审片定稿。" }
+    ],
+    acceptance: [
+      "遵循 CC BY-NC 4.0 署名规范，所有影片工程、缓存与成片均在仓库之外。",
+      "通过 film.py lint、sound.py check 与 selfcheck.py，接触表与切镜连续帧无跳变穿帮。",
+      "角色全片比例与材质一致，动作落点与拟音时间码对齐，经 review.html 审片确认。"
+    ]
+  },
+
+  "lemo-opuscar-studio": {
+    outputScope: "风格检索与提示词工作台位于 video/templates/lemo-opuscar-studio/（:8787）；上游风格缓存（~/lemo-opuscar）、影片工程与成片须放在仓库之外。",
+    techMap: [
+      {
+        stage: "01 · 风格检索与导演单",
+        title: "15 大类 99 种纯代码风格",
+        items: ["data/catalog.json 99 种离线风格库", "工作台筛选纯代码/题材并生成导演提示词", "选定画幅、时长、帧率与外部输出目录"]
+      },
+      {
+        stage: "02 · 逐帧代码渲染",
+        title: "零视频模型画面生成",
+        items: ["Canvas 2D / WebGL / Three.js 场景脚本", "固定时间轴逐帧导出 PNG 序列", "排版字幕、转场与风格化着色器"]
+      },
+      {
+        stage: "03 · 音频与旁白管线",
+        title: "Python 合成配乐与 TTS",
+        items: ["Python 程序化配乐、节拍与音效", "可选多语种 TTS 旁白与字幕时间轴", "音频响度归一化与多轨混音"]
+      },
+      {
+        stage: "04 · 封装与成片质检",
+        title: "FFmpeg 编码与抽帧",
+        items: ["FFmpeg 7+ 合成 1080p 24/30fps MP4", "ffprobe 核查编码、帧率与音轨参数", "关键时间点抽帧对照剧本节奏"]
+      }
+    ],
+    files: [
+      { path: "video/templates/lemo-opuscar-studio/index.html", role: "99 种风格离线检索与导演提示词工作台", tag: "工作台" },
+      { path: "video/templates/lemo-opuscar-studio/data/catalog.json", role: "15 大类 99 种风格元数据与分类索引", tag: "数据" },
+      { path: "video/templates/lemo-opuscar-studio/assets/posters/", role: "98 张离线样片海报联系表资源", tag: "素材" },
+      { path: "~/lemo-opuscar/", role: "上游风格库缓存（仓库外）", tag: "缓存" },
+      { path: "<外部影片>/render/ · audio/ · out/*.mp4", role: "逐帧渲染脚本、音轨与最终成片（仓库外）", tag: "产物" }
+    ],
+    steps: [
+      { title: "在工作台选定目标风格", detail: "按 15 大类或关键词检索 99 种风格（可勾选仅看纯代码），预览样片海报。" },
+      { title: "填写参数并生成导演提示词", detail: "在右侧面板填入主题、时长、画幅与仓库外输出目录，一键复制导演提示词。" },
+      { title: "搭建纯代码渲染与音频工程", detail: "按 lemo-opuscar 技能拉取对应风格规范，在仓库外生成逐帧渲染与配乐脚本。" },
+      { title: "FFmpeg 合成与抽帧质检", detail: "封装 MP4 后执行 ffprobe 参数核验与关键时间点抽帧检查字幕与节奏。" }
+    ],
+    acceptance: [
+      "96 种纯代码风格零外部视频模型即可复现，严格遵守多层级开源许可约定。",
+      "ffprobe 检查分辨率、帧率、码率与音轨完整，无音画不同步或黑场。",
+      "上游风格缓存、影片中间帧与成片均存放在仓库之外。"
+    ]
+  },
+
+  "mmd-model-viewer": {
+    outputScope: "Vite 前端位于 models/templates/mmd-model-viewer/（:8765）；大体积 PMX / VMD 素材放入 models/assets/mmd-library/（已在 .gitignore 忽略不入库）。",
+    techMap: [
+      {
+        stage: "01 · 本地模型库",
+        title: "PMX / VMD 资产映射",
+        items: ["models/assets/mmd-library/catalog.json", "vite.config.js 将 /models/* 映射到本地库", "完全离线加载，不依赖外部 CDN"]
+      },
+      {
+        stage: "02 · 三维展厅引擎",
+        title: "MMDLoader 与棚拍光影",
+        items: ["Vite 6 + Three.js 0.160 + MMDLoader", "正交人脸镜头离屏自动截取头像缓存", "暗夜棚 / 柔光棚 / 轮廓光影棚预设"]
+      },
+      {
+        stage: "03 · 表情与骨骼控制",
+        title: "四象限悬浮工作台",
+        items: ["行式表情滑块 + 右上角画中画特写（F）", "VMD 倍速试播（0.25x–1.5x）与时间条", "30fps 骨骼关键帧编辑与 3D 方向轴球"]
+      },
+      {
+        stage: "04 · 导出与验收",
+        title: "VMD / PNG 抓拍核查",
+        items: ["纯净模式（H）高清 PNG 摄影抓拍", "骨骼关键帧导出为 .vmd 动作文件", "Chrome 常规与窄桌面双尺寸实测"]
+      }
+    ],
+    files: [
+      { path: "models/templates/mmd-model-viewer/index.html", role: "MMD 3D 角色展厅主入口", tag: "入口" },
+      { path: "models/templates/mmd-model-viewer/vite.config.js", role: "8765 端口与本地 /models/* 静态映射配置", tag: "配置" },
+      { path: "models/templates/mmd-model-viewer/src/scene/", role: "Three.js 展厅、MMDLoader、灯光与离屏头像", tag: "引擎" },
+      { path: "models/templates/mmd-model-viewer/src/ui/ · src/styles/", role: "暗炭香槟金四象限悬浮坞、表情滑块与播放条", tag: "界面" },
+      { path: "models/assets/mmd-library/catalog.json", role: "本地 PMX/VMD 素材清单（二进制模型不入库）", tag: "素材" }
+    ],
+    steps: [
+      { title: "准备本地 PMX / VMD 素材库", detail: "将模型与动作放入 models/assets/mmd-library/ 并维护 catalog.json 清单。" },
+      { title: "启动离线 Vite 服务", detail: "在模板目录运行 npm run dev，访问 http://127.0.0.1:8765/ 验证头像自动缓存。" },
+      { title: "调校影棚灯光、表情与动作", detail: "切换三套影棚预设、调节表情画中画（F）或导入临时 VMD 编辑关键帧。" },
+      { title: "抓拍导出与双窗宽验收", detail: "按 H 进入纯净模式导出高清 PNG 或 VMD，并检查窄屏下悬浮坞无遮挡。" }
+    ],
+    acceptance: [
+      "完全离线运行，首次载入可正确生成并缓存角色 3D 人脸头像。",
+      "表情画中画、3D 方向轴球与底部播放坞在常规和 1024px 窄屏下互不重叠。",
+      "大体积 PMX / VMD 二进制素材仅放本地忽略目录，不误提交进 Git。"
+    ]
+  },
+
+  "scene-blocking-studio": {
+    outputScope: "工作台位于 models/templates/scene-blocking-studio/（:8773）；本地分镜工程保存在 projects/<id>/scene.json，导出参考图建议存至仓库外。",
+    techMap: [
+      {
+        stage: "01 · 房间与角色资产",
+        title: "多镜头共享舞台",
+        items: ["projects/<id>/scene.json 持久化工程", "10 套 CC0 骨骼 GLB 角色（本地准备）", "src/poses.ts 15 种角色空间姿势预设"]
+      },
+      {
+        stage: "02 · 3D 分镜引擎",
+        title: "机位、画幅与骨骼",
+        items: ["React 19 + TS + Vite 8 + Three.js 0.186", "多镜头独立机位 / FOV / 画幅比例", "视口骨骼旋转环拖拽 + 语义滑块微调"]
+      },
+      {
+        stage: "03 · 本地读写服务",
+        title: "工程存取与落地校验",
+        items: ["server/index.mjs Node HTTP 工程接口", "自动双脚精准落地与左右镜像换算", "兼容旧版局部空间项目自动迁移"]
+      },
+      {
+        stage: "04 · 导出与自动化测试",
+        title: "1920 参考图与 Vitest",
+        items: ["按镜头画幅一键导出 1920 级构图 PNG", "npm test 全量 10 模型落地与语义单测", "Chrome 常规与窄桌面窗口交互验收"]
+      }
+    ],
+    files: [
+      { path: "models/templates/scene-blocking-studio/scripts/start.bat", role: "Windows 一键启动 8773 端口分镜工作台", tag: "脚本" },
+      { path: "models/templates/scene-blocking-studio/src/App.tsx · SceneViewport.tsx", role: "多镜头管理界面与 Three.js 三维视口", tag: "界面" },
+      { path: "models/templates/scene-blocking-studio/src/poses.ts · actorPose.ts", role: "角色空间欧拉角姿势预设与骨骼求解", tag: "核心" },
+      { path: "models/templates/scene-blocking-studio/src/model.ts · model.test.ts", role: "工程数据模型与 Vitest 单元测试", tag: "数据" },
+      { path: "models/templates/scene-blocking-studio/server/index.mjs", role: "读写本地 projects/<id>/scene.json 的 HTTP 服务", tag: "服务" },
+      { path: "models/templates/scene-blocking-studio/docs/POSES.md · COMPONENTS.md", role: "姿势坐标系规范与组件说明文档", tag: "文档" }
+    ],
+    steps: [
+      { title: "准备本地 GLB 角色并启动服务", detail: "按 grab3d-characters/README.md 备齐 10 套角色，运行 scripts/start.bat 打开 :8773。" },
+      { title: "搭建共享房间与多镜头列表", detail: "配置房间尺寸与道具，新建或深拷贝多个镜头并设定各自画幅与焦段。" },
+      { title: "摆放演员站位与微调骨骼", detail: "应用 15 种角色空间姿势预设，在视口旋转环或滑块中微调肢体与朝向。" },
+      { title: "运行测试并导出构图参考图", detail: "修改代码或姿势后跑通 npm test，按各镜头画幅导出 1920 像素级 PNG 参考图。" }
+    ],
+    acceptance: [
+      "npm test（含全部 10 个模型的自动双脚落地测试与语义校验）100% 通过。",
+      "多镜头切换时房间共享、机位/画幅/演员位置与姿势彼此独立保存。",
+      "导出 PNG 与视口安全框构图一致，Chrome 双窗口尺寸下操控面板无遮挡。"
+    ]
+  }
+};

@@ -57,10 +57,13 @@
     external: `<svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M11.5 4.5h4v4M15.5 4.5l-6 6M8.5 5.5H5a1 1 0 0 0-1 1v8.5a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1v-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     copy: `<svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="1.6" stroke="currentColor" stroke-width="1.6"/><path d="M13 7V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`,
     check: `<svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.5 10.5 3.6 3.6 7.4-7.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    arrowRight: `<svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10h11M11 5.5 15.5 10 11 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    arrowRight: `<svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10h11M11 5.5 15.5 10 11 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    download: `<svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3.8v8.4m0 0-3.2-3.2M10 12.2l3.2-3.2M4.5 14.8h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    link: `<svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M8.5 11.5 11.5 8.5M7 13.8a3.2 3.2 0 0 1-1.3-5.6l1.7-1.7a3.2 3.2 0 0 1 4.5 4.5M13 6.2a3.2 3.2 0 0 1 1.3 5.6l-1.7 1.7a3.2 3.2 0 0 1-4.5-4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
   };
 
   const skillMap = new Map(data.skills.map((s) => [s.id, s]));
+  const guidesMap = window.PROJECT_PRODUCTION_GUIDES || {};
 
   function escapeHtml(str) {
     return String(str)
@@ -226,6 +229,16 @@
         return false;
       }
       if (!q) return true;
+      const guide = guidesMap[tpl.id];
+      const guideText = guide
+        ? [
+            guide.outputScope,
+            ...(guide.techMap || []).flatMap((node) => [node.stage, node.title, ...(node.items || [])]),
+            ...(guide.files || []).flatMap((f) => [f.path, f.role, f.tag]),
+            ...(guide.steps || []).flatMap((s) => [s.title, s.detail]),
+            ...(guide.acceptance || [])
+          ]
+        : [];
       const haystack = [
         tpl.name,
         tpl.shortName,
@@ -239,7 +252,8 @@
         tpl.primarySkill,
         ...tpl.companionSkills,
         ...tpl.prompts,
-        tpl.prerequisites
+        tpl.prerequisites,
+        ...guideText
       ]
         .join(" ")
         .toLowerCase();
@@ -491,7 +505,7 @@
                     : `<a class="btn btn-sm ${tpl.launchMode === "direct" ? "btn-enter" : "btn-teal"}" href="${escapeHtml(launchHref)}" ${tpl.supportsPortalReturn ? "" : 'target="_blank" rel="noopener noreferrer"'}><span>${escapeHtml(primaryLink.label)}</span>${tpl.supportsPortalReturn ? "" : ICONS.external}</a>`
                 }
                 <button type="button" class="btn btn-sm btn-ghost" data-open-detail="${escapeHtml(tpl.id)}">
-                  <span>精读</span>
+                  <span>制作说明</span>
                   ${ICONS.arrowRight}
                 </button>
               </div>
@@ -502,6 +516,278 @@
       .join("");
 
     renderPlannedStyles();
+  }
+
+  function renderProductionGuideSection(tpl) {
+    const guide = guidesMap[tpl.id];
+    if (!guide) return "";
+
+    const fileListText = (guide.files || [])
+      .map((f) => `- [${f.tag}] ${f.path} — ${f.role}`)
+      .join("\n");
+
+    const techNodes = (guide.techMap || [])
+      .map(
+        (node, index) => `
+          <div class="tech-map-stage">
+            <div class="tech-stage-head">
+              <span class="tech-stage-index">${escapeHtml(node.stage)}</span>
+              <h4 class="tech-stage-title">${escapeHtml(node.title)}</h4>
+            </div>
+            <ul class="tech-stage-items">
+              ${(node.items || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+            </ul>
+            ${
+              index < guide.techMap.length - 1
+                ? `<span class="tech-stage-arrow" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M4.5 10h10.5M11 6l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`
+                : ""
+            }
+          </div>
+        `
+      )
+      .join("");
+
+    const fileRows = (guide.files || [])
+      .map(
+        (f) => `
+          <div class="file-manifest-row">
+            <span class="file-tag">${escapeHtml(f.tag)}</span>
+            <code class="file-path">${escapeHtml(f.path)}</code>
+            <span class="file-role">${escapeHtml(f.role)}</span>
+          </div>
+        `
+      )
+      .join("");
+
+    const stepItems = (guide.steps || [])
+      .map(
+        (step, i) => `
+          <li class="guide-step-item">
+            <span class="guide-step-num" aria-hidden="true">${i + 1}</span>
+            <div class="guide-step-copy">
+              <strong>${escapeHtml(step.title)}</strong>
+              <p>${escapeHtml(step.detail)}</p>
+            </div>
+          </li>
+        `
+      )
+      .join("");
+
+    const acceptItems = (guide.acceptance || [])
+      .map((item) => `<li>${escapeHtml(item)}</li>`)
+      .join("");
+
+    return `
+      <section class="detail-guide-section" aria-label="${escapeHtml(tpl.name)} 制作说明与技术地图">
+        <div class="guide-header">
+          <div class="guide-header-copy">
+            <h3>制作说明与技术地图</h3>
+            <p class="guide-scope">${escapeHtml(guide.outputScope)}</p>
+          </div>
+          <div class="guide-header-actions">
+            <button type="button" class="btn btn-sm btn-ghost" data-copy-guide-link="${escapeHtml(tpl.id)}">
+              ${ICONS.link}
+              <span>复制直链</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary" data-export-guide-html="${escapeHtml(tpl.id)}">
+              ${ICONS.download}
+              <span>导出独立 HTML</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="guide-block">
+          <div class="guide-block-head">
+            <h4>技术地图（从输入数据到验收交付）</h4>
+            <span class="section-note">四阶段端到端管线</span>
+          </div>
+          <div class="tech-map-flow" role="list" aria-label="四阶段技术管线">
+            ${techNodes}
+          </div>
+        </div>
+
+        <div class="guide-block">
+          <div class="guide-block-head">
+            <h4>相关制作文件清单</h4>
+            <button
+              type="button"
+              class="btn btn-sm btn-ghost btn-copy"
+              data-copy-text="${escapeHtml(fileListText)}"
+              data-copy-label="制作文件清单"
+            >
+              ${ICONS.copy}
+              <span>复制清单</span>
+            </button>
+          </div>
+          <div class="file-manifest">
+            ${fileRows}
+          </div>
+        </div>
+
+        <div class="guide-bottom-grid">
+          <div class="guide-block">
+            <div class="guide-block-head">
+              <h4>标准制作流程</h4>
+            </div>
+            <ol class="guide-step-list">
+              ${stepItems}
+            </ol>
+          </div>
+
+          <div class="guide-block">
+            <div class="guide-block-head">
+              <h4>验收红线与质检项</h4>
+            </div>
+            <ul class="guide-accept-list">
+              ${acceptItems}
+            </ul>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function buildStandaloneGuideHtml(tpl) {
+    const guide = guidesMap[tpl.id];
+    if (!guide) return "";
+    const techHtml = (guide.techMap || [])
+      .map(
+        (node) => `
+          <div class="stage">
+            <div class="stage-tag">${escapeHtml(node.stage)}</div>
+            <h3>${escapeHtml(node.title)}</h3>
+            <ul>${(node.items || []).map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>
+          </div>`
+      )
+      .join("");
+    const filesHtml = (guide.files || [])
+      .map(
+        (f) => `
+          <tr>
+            <td><span class="tag">${escapeHtml(f.tag)}</span></td>
+            <td><code>${escapeHtml(f.path)}</code></td>
+            <td>${escapeHtml(f.role)}</td>
+          </tr>`
+      )
+      .join("");
+    const stepsHtml = (guide.steps || [])
+      .map((s) => `<li><strong>${escapeHtml(s.title)}</strong><p>${escapeHtml(s.detail)}</p></li>`)
+      .join("");
+    const acceptHtml = (guide.acceptance || []).map((a) => `<li>${escapeHtml(a)}</li>`).join("");
+    const promptsHtml = (tpl.prompts || []).map((p) => `<pre class="prompt">${escapeHtml(p)}</pre>`).join("");
+
+    return `<!doctype html>
+<html lang="zh-CN" data-theme="paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(tpl.name)} · 制作说明与技术地图</title>
+  <style>
+    :root {
+      --bg: #f3eee3; --surface: #fcf9f2; --subtle: #efe9db;
+      --ink: #1a2426; --muted: #4c595c; --line: rgba(24,26,25,0.16);
+      --accent: #1d7a6e; --vermilion: #9e2a22;
+    }
+    html[data-theme="dark"] {
+      --bg: #121a1d; --surface: #192327; --subtle: #212e33;
+      --ink: #ecf5f3; --muted: #b1c4c7; --line: rgba(186,214,210,0.18);
+      --accent: #3fb8a7; --vermilion: #d95d4c;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 14.5px/1.65 "PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 22px 48px; }
+    header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 18px; }
+    h1 { margin: 0 0 6px; font-size: 1.55rem; }
+    h2 { margin: 28px 0 12px; font-size: 1.08rem; }
+    p { margin: 0; color: var(--muted); }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--subtle); border: 1px solid var(--line); font-size: 0.82rem; }
+    button { padding: 7px 13px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font-weight: 600; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-top: 16px; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .stage { background: var(--subtle); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+    .stage-tag { font-size: 0.78rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+    .stage h3 { margin: 0 0 8px; font-size: 0.96rem; }
+    .stage ul { margin: 0; padding-left: 16px; color: var(--muted); font-size: 0.86rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--subtle); font-size: 0.78rem; font-weight: 600; }
+    code { font-family: "Cascadia Code","Consolas",monospace; font-size: 0.86em; }
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    ol, .accept { margin: 0; padding-left: 20px; }
+    ol li { margin-bottom: 10px; }
+    ol li p { margin-top: 2px; font-size: 0.9rem; }
+    .accept li { margin-bottom: 8px; }
+    pre.cmd, pre.prompt { margin: 8px 0 0; padding: 11px 13px; border-radius: 8px; background: var(--subtle); border: 1px solid var(--line); overflow-x: auto; white-space: pre-wrap; font-family: "Cascadia Code","Consolas",monospace; font-size: 0.86rem; }
+    @media (max-width: 860px) { .flow, .two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>${escapeHtml(tpl.name)}（<code>${escapeHtml(tpl.slug)}</code>）</h1>
+        <p>${escapeHtml(tpl.summary)}</p>
+        <div class="meta">
+          <span class="pill">方向：${escapeHtml(tpl.directionLabel)}</span>
+          <span class="pill">主用技能：${escapeHtml(tpl.primarySkill)}</span>
+          ${tpl.techStack.map((t) => `<span class="pill">${escapeHtml(t)}</span>`).join("")}
+        </div>
+      </div>
+      <button type="button" onclick="const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'paper':'dark'">切换暖纸 / 暗色</button>
+    </header>
+
+    <section class="panel">
+      <p><strong>文件归属与输出边界：</strong>${escapeHtml(guide.outputScope)}</p>
+      <p style="margin-top:6px"><strong>前置条件：</strong>${escapeHtml(tpl.prerequisites)}</p>
+      <pre class="cmd">${escapeHtml(tpl.startCommand)}</pre>
+    </section>
+
+    <h2>一、技术地图（四阶段管线）</h2>
+    <div class="flow">${techHtml}</div>
+
+    <h2>二、相关制作文件清单</h2>
+    <div class="panel" style="padding:8px 16px">
+      <table>
+        <thead><tr><th style="width:76px">类型</th><th>文件 / 目录路径</th><th>职责说明</th></tr></thead>
+        <tbody>${filesHtml}</tbody>
+      </table>
+    </div>
+
+    <div class="two-col">
+      <section class="panel">
+        <h2 style="margin-top:0">三、标准制作流程</h2>
+        <ol>${stepsHtml}</ol>
+      </section>
+      <section class="panel">
+        <h2 style="margin-top:0">四、验收红线与质检项</h2>
+        <ul class="accept">${acceptHtml}</ul>
+      </section>
+    </div>
+
+    <h2>五、可直接复用的 Agent 示例提示词</h2>
+    ${promptsHtml}
+  </div>
+</body>
+</html>`;
+  }
+
+  function downloadStandaloneGuide(tplId) {
+    const tpl = data.templates.find((t) => t.id === tplId);
+    if (!tpl) return;
+    const html = buildStandaloneGuideHtml(tpl);
+    if (!html) return;
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${tpl.slug}-制作说明与技术地图.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`已导出 ${tpl.slug}-制作说明与技术地图.html`);
   }
 
   function renderDetailView() {
@@ -659,6 +945,8 @@
             </div>
           </div>
         </div>
+
+        ${renderProductionGuideSection(tpl)}
       </article>
 
       <div class="detail-pager">
@@ -886,6 +1174,20 @@
       const copyBtn = e.target.closest("[data-copy-text]");
       if (copyBtn) {
         copyText(copyBtn.dataset.copyText, copyBtn, copyBtn.dataset.copyLabel || "内容");
+        return;
+      }
+
+      const copyGuideLinkBtn = e.target.closest("[data-copy-guide-link]");
+      if (copyGuideLinkBtn) {
+        const tplId = copyGuideLinkBtn.dataset.copyGuideLink;
+        const base = window.location.href.split("#")[0];
+        copyText(`${base}#detail/${tplId}`, copyGuideLinkBtn, "制作说明直链");
+        return;
+      }
+
+      const exportGuideBtn = e.target.closest("[data-export-guide-html]");
+      if (exportGuideBtn) {
+        downloadStandaloneGuide(exportGuideBtn.dataset.exportGuideHtml);
         return;
       }
 

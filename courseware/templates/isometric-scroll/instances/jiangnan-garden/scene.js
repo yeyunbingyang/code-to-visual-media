@@ -407,6 +407,9 @@
         },
         side: options.doubleSide ? T.DoubleSide : T.FrontSide,
         vertexColors: Boolean(options.vertexColors),
+        polygonOffset: true,
+        polygonOffsetFactor: 1,
+        polygonOffsetUnits: 1,
         vertexShader: `
           varying vec2 vUv; varying vec3 vNormalW; varying vec3 vWorldPos; varying vec3 vVC;
           void main() {
@@ -497,10 +500,13 @@
     const matBirdBlue = createGongbiMat(0x5272a8);
     const matBirdRed = createGongbiMat(0xd96858);
 
-    // Round 5 Crisp Fine Warm-Ink Outlines (Inverted-Hull + soft crease lines, zero post-fx blur!)
+    // Round 5 Crisp Fine Warm-Ink Outlines (polygonOffset prevents depth fighting during camera orbit!)
     const outlineMat = new T.ShaderMaterial({
       uniforms: { uDusk: sharedU.uDusk },
       side: T.BackSide,
+      polygonOffset: true,
+      polygonOffsetFactor: 2,
+      polygonOffsetUnits: 2,
       vertexShader: `void main() { vec3 pos = position + normal * 0.016; gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0); }`,
       fragmentShader: `uniform float uDusk; void main() { gl_FragColor = vec4(uDusk > 0.5 ? vec3(0.10, 0.14, 0.17) : vec3(0.29, 0.26, 0.22), 1.0); }`
     });
@@ -993,10 +999,10 @@
       const g = new T.Group();
       g.position.set(x, yBottom, z);
       g.rotation.y = rotY;
-      const sh = (yTop - yBottom) / steps, sd = depth / steps;
+      const sh = (yTop - yBottom - 0.012) / steps, sd = depth / steps;
       for (let i = 0; i < steps; i++) {
         const h = sh * (i + 1);
-        box(matStep, 0, h * 0.5, -depth * 0.5 + sd * (i + 0.5), width, h, sd * 1.04, g);
+        box(matStep, 0, h * 0.5, -depth * 0.5 + sd * (i + 0.5), width - i * 0.004, h, sd * 0.99, g);
       }
       scene.add(g);
     }
@@ -1033,31 +1039,31 @@
     scene.add(pondMesh);
     normalPassExclude.push(pondMesh);
 
-    // Tier 3: Upper Courtyard Terrace (y = 2.0)
-    box(matCourtyard, -3.8, 0.95, -6.4, 13.4, 2.1, 8.6);
-    box(matLawn, -7.8, 1.98, -7.8, 5.2, 0.12, 5.4);
-    box(matStoneTrim, -3.8, 1.98, -2.06, 13.5, 0.16, 0.24);
-    box(matStoneTrim, 2.94, 1.98, -6.4, 0.24, 0.16, 8.7);
+    // Tier 3: Upper Courtyard Terrace (y = 2.0, zero coplanar overlap!)
+    box(matCourtyard, -3.8, 0.95, -6.4, 13.4, 2.1, 8.6, scene, false);
+    box(matLawn, -7.8, 2.012, -7.75, 5.2, 0.024, 5.1, scene, false);
+    box(matStoneTrim, -3.8, 2.02, -2.06, 13.5, 0.12, 0.24, scene, true);
+    box(matStoneTrim, 2.94, 2.02, -6.4, 0.24, 0.12, 8.7, scene, true);
 
-    // Tier 2: Mid Ancient-Tree Courtyard (y = 1.0)
-    box(matLawn, -5.6, 0.45, 1.6, 10.6, 1.1, 8.0);
-    box(matCourtyard, -1.6, 0.97, 1.4, 3.0, 0.10, 7.2);
+    // Tier 2: Mid Ancient-Tree Courtyard (y = 1.0, strictly non-overlapping with Tier 1 & 3)
+    box(matLawn, -5.6, 0.45, 1.7, 10.6, 1.1, 7.8, scene, false);
+    box(matCourtyard, -1.6, 1.012, 1.65, 2.95, 0.024, 7.5, scene, false);
 
-    // Tier 1: Front Courtyard & Waterside Pavilion Terrace (y = 0.45)
-    box(matLawn, -5.2, 0.18, 8.2, 11.4, 0.54, 5.4);
-    box(matCourtyard, 3.6, 0.18, 8.3, 9.2, 0.54, 5.2);
+    // Tier 1: Front Courtyard & Waterside Pavilion Terrace (y = 0.45, exact flush seam at x = 0.0, zero overlap!)
+    box(matLawn, -5.45, 0.18, 8.25, 10.9, 0.54, 5.3, scene, false);
+    box(matCourtyard, 4.10, 0.18, 8.25, 8.2, 0.54, 5.3, scene, false);
     const duckPool = new T.Mesh(new T.CircleGeometry(2.05, 22), pondMat);
-    duckPool.rotation.x = -Math.PI / 2; duckPool.position.set(-6.4, 0.47, 8.8);
+    duckPool.rotation.x = -Math.PI / 2; duckPool.position.set(-6.4, 0.475, 8.8);
     scene.add(duckPool); normalPassExclude.push(duckPool);
     const springRim = new T.Mesh(new T.TorusGeometry(0.95, 0.15, 8, 18), matStone);
     springRim.rotation.x = Math.PI / 2; springRim.position.set(-1.2, 0.52, 6.2); scene.add(springRim);
     const springWater = new T.Mesh(new T.CircleGeometry(0.88, 16), pondMat);
-    springWater.rotation.x = -Math.PI / 2; springWater.position.set(-1.2, 0.50, 6.2);
+    springWater.rotation.x = -Math.PI / 2; springWater.position.set(-1.2, 0.505, 6.2);
     scene.add(springWater); normalPassExclude.push(springWater);
 
-    // East rocky shore islands
-    box(matLawn, 8.8, 0.18, -5.8, 4.6, 0.54, 7.6);
-    box(matLawn, 9.4, 0.18, 3.8, 3.4, 0.54, 7.2);
+    // East rocky shore islands (strictly clear of x = 8.2 front terrace seam — zero Z-fighting!)
+    box(matLawn, 8.8, 0.18, -5.8, 4.6, 0.54, 7.6, scene, false);
+    box(matLawn, 9.65, 0.18, 3.8, 2.9, 0.54, 7.2, scene, false);
 
     // =========================================================================
     // 2. HERO ARCHITECTURE (R6 定型曲面反宇重檐门楼 + 双拱院墙 + 临水双进画榭 + 曲桥)

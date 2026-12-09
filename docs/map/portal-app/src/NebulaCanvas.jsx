@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 
-const NEBULA_VERT = `
+const BG_VERT = `
   varying vec2 vUv;
   void main() {
     vUv = uv;
@@ -8,7 +8,7 @@ const NEBULA_VERT = `
   }
 `;
 
-const NEBULA_FRAG = `
+const BG_FRAG = `
   precision highp float;
   varying vec2 vUv;
   uniform float uTime;
@@ -46,35 +46,35 @@ const NEBULA_FRAG = `
 
   void main() {
     vec2 uv = vUv;
-    vec2 p = uv * 2.6 + vec2(uTime * 0.035, -uTime * 0.022) + uMouse * 0.08;
+    vec2 p = uv * 2.5 + vec2(uTime * 0.03, -uTime * 0.018) + uMouse * 0.06;
     float q = fbm(p);
-    float r = fbm(p + vec2(q * 1.4, -q * 1.1) + vec2(uTime * 0.02, 0.0));
+    float r = fbm(p + vec2(q * 1.35, -q * 1.1) + vec2(uTime * 0.018, 0.0));
 
-    float distCore = length((uv - uCoreUv) * vec2(1.6, 1.0));
-    float coreGlow = exp(-distCore * 3.1) * (0.78 + 0.22 * r);
-    float haloCyan = exp(-length((uv - vec2(0.62, 0.28)) * vec2(1.4, 1.0)) * 2.2) * r;
-    float haloViolet = exp(-length((uv - vec2(0.76, 0.78)) * vec2(1.4, 1.0)) * 2.1) * q;
+    float distCore = length((uv - uCoreUv) * vec2(1.65, 1.0));
+    float coreAura = exp(-distCore * 3.0) * (0.76 + 0.24 * r);
+    float innerFlare = exp(-distCore * 7.8) * (0.85 + 0.15 * q);
+    float wingLeft = exp(-length((uv - (uCoreUv + vec2(-0.18, 0.02))) * vec2(2.2, 1.4)) * 2.6) * q;
+    float wingRight = exp(-length((uv - (uCoreUv + vec2(0.20, -0.02))) * vec2(2.2, 1.4)) * 2.6) * r;
 
     if (uDark > 0.5) {
-      vec3 base = vec3(0.027, 0.035, 0.052);
-      vec3 ember = vec3(0.96, 0.66, 0.28) * coreGlow * 0.44;
-      vec3 cyan = vec3(0.24, 0.78, 0.74) * haloCyan * 0.22;
-      vec3 violet = vec3(0.52, 0.40, 0.88) * haloViolet * 0.20;
-      vec3 mist = vec3(0.09, 0.14, 0.22) * r * 0.32;
-      vec3 col = base + mist + ember + cyan + violet;
-      col *= mix(1.0, 0.42, uDim);
+      vec3 base = vec3(0.014, 0.022, 0.039);
+      vec3 deepSapphire = vec3(0.06, 0.25, 0.62) * coreAura * 0.44;
+      vec3 electricCyan = vec3(0.22, 0.72, 0.98) * innerFlare * 0.46;
+      vec3 wingGlow = vec3(0.14, 0.46, 0.86) * (wingLeft + wingRight) * 0.24;
+      vec3 nebulaMist = vec3(0.04, 0.10, 0.20) * r * 0.28;
+      vec3 col = base + nebulaMist + deepSapphire + electricCyan + wingGlow;
+      col *= mix(1.0, 0.36, uDim);
       gl_FragColor = vec4(col, 1.0);
     } else {
       vec3 base = vec3(0.953, 0.933, 0.890);
-      vec3 warm = vec3(0.76, 0.28, 0.20) * coreGlow * 0.14;
-      vec3 teal = vec3(0.11, 0.48, 0.43) * haloCyan * 0.10;
-      vec3 col = base - vec3(0.02) * r + warm * 0.35 + teal * 0.25;
+      vec3 blueTint = vec3(0.12, 0.42, 0.58) * coreAura * 0.12;
+      vec3 col = base - vec3(0.018) * r + blueTint * 0.28;
       gl_FragColor = vec4(col, 1.0);
     }
   }
 `;
 
-const STAR_VERT = `
+const PARTICLE_VERT = `
   attribute float aSize;
   attribute float aPhase;
   attribute vec3 aColor;
@@ -86,14 +86,14 @@ const STAR_VERT = `
   void main() {
     vColor = aColor;
     vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-    float twinkle = 0.65 + 0.35 * sin(uTime * 2.1 + aPhase);
-    vAlpha = twinkle;
-    gl_PointSize = aSize * uPixelRatio * (260.0 / max(1.0, -mvPos.z));
+    float pulse = 0.62 + 0.38 * sin(uTime * 2.4 + aPhase);
+    vAlpha = pulse;
+    gl_PointSize = aSize * uPixelRatio * (270.0 / max(1.0, -mvPos.z));
     gl_Position = projectionMatrix * mvPos;
   }
 `;
 
-const STAR_FRAG = `
+const PARTICLE_FRAG = `
   precision highp float;
   varying vec3 vColor;
   varying float vAlpha;
@@ -101,37 +101,94 @@ const STAR_FRAG = `
   void main() {
     float d = length(gl_PointCoord - vec2(0.5));
     if (d > 0.5) discard;
-    float glow = pow(1.0 - d * 2.0, 2.2);
-    gl_FragColor = vec4(vColor, glow * vAlpha * 0.92);
+    float core = exp(-d * d * 18.0);
+    float halo = pow(1.0 - d * 2.0, 2.0) * 0.62;
+    gl_FragColor = vec4(vColor, (core + halo) * vAlpha * 0.95);
   }
 `;
 
-const CORE_VERT = `
-  varying vec3 vNormal;
-  varying vec3 vPos;
-  void main() {
-    vNormal = normalize(normalMatrix * normal);
-    vPos = position;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+function organicDisplace(geo, amp, freq, phase) {
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const len = Math.hypot(x, y, z) || 1;
+    const nx = x / len;
+    const ny = y / len;
+    const nz = z / len;
+    const n1 = Math.sin(nx * freq + phase) * Math.cos(ny * freq * 1.15 - phase * 0.7) * Math.sin(nz * freq * 0.9 + phase * 1.3);
+    const n2 = Math.cos((nx + ny) * freq * 1.8 - phase) * 0.45;
+    const n3 = Math.sin((ny - nz) * freq * 2.6 + phase * 0.5) * 0.25;
+    const scale = 1 + (n1 + n2 + n3) * amp;
+    pos.setXYZ(i, x * scale, y * scale, z * scale);
   }
-`;
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  return geo;
+}
 
-const CORE_FRAG = `
-  precision highp float;
-  varying vec3 vNormal;
-  varying vec3 vPos;
-  uniform float uTime;
-  uniform float uDark;
+function buildJellyfishMesh(THREE, accentHex) {
+  const group = new THREE.Group();
+  const domeGeo = new THREE.SphereGeometry(0.56, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.56);
+  organicDisplace(domeGeo, 0.14, 3.6, accentHex * 0.001);
 
-  void main() {
-    float fresnel = pow(1.0 - abs(vNormal.z), 2.0);
-    float wave = 0.5 + 0.5 * sin(vPos.x * 6.0 + uTime * 2.2) * cos(vPos.y * 6.0 - uTime * 1.7);
-    vec3 inner = uDark > 0.5 ? vec3(1.0, 0.92, 0.68) : vec3(0.86, 0.34, 0.24);
-    vec3 outer = uDark > 0.5 ? vec3(0.95, 0.48, 0.16) : vec3(0.62, 0.16, 0.13);
-    vec3 col = mix(inner, outer, fresnel * 0.8 + wave * 0.2);
-    gl_FragColor = vec4(col, 0.94);
+  const domeWire = new THREE.LineSegments(
+    new THREE.WireframeGeometry(domeGeo),
+    new THREE.LineBasicMaterial({ color: accentHex, transparent: true, opacity: 0.42 })
+  );
+  group.add(domeWire);
+
+  // Inner bioluminescent points inside jellyfish dome
+  const pCount = 46;
+  const pPos = new Float32Array(pCount * 3);
+  const pCol = new Float32Array(pCount * 3);
+  const pSize = new Float32Array(pCount);
+  const pPhase = new Float32Array(pCount);
+  const c1 = new THREE.Color(accentHex);
+  const c2 = new THREE.Color(0xe0f6ff);
+  for (let i = 0; i < pCount; i++) {
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.random() * Math.PI * 0.5;
+    const r = 0.2 + Math.random() * 0.38;
+    pPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    pPos[i * 3 + 1] = r * Math.cos(phi) - 0.06;
+    pPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    const c = i % 3 === 0 ? c2 : c1;
+    pCol[i * 3] = c.r;
+    pCol[i * 3 + 1] = c.g;
+    pCol[i * 3 + 2] = c.b;
+    pSize[i] = 0.07 + Math.random() * 0.09;
+    pPhase[i] = Math.random() * Math.PI * 2;
   }
-`;
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+  pGeo.setAttribute("aColor", new THREE.BufferAttribute(pCol, 3));
+  pGeo.setAttribute("aSize", new THREE.BufferAttribute(pSize, 1));
+  pGeo.setAttribute("aPhase", new THREE.BufferAttribute(pPhase, 1));
+
+  // Delicate drifting tentacles
+  const tentMat = new THREE.LineBasicMaterial({ color: accentHex, transparent: true, opacity: 0.34 });
+  for (let t = 0; t < 7; t++) {
+    const ang = (t / 7) * Math.PI * 2;
+    const pts = [];
+    const baseR = 0.26 + (t % 2) * 0.14;
+    for (let s = 0; s <= 6; s++) {
+      const f = s / 6;
+      pts.push(
+        new THREE.Vector3(
+          Math.cos(ang) * baseR * (1 - f * 0.25) + Math.sin(f * 4 + t) * 0.08,
+          -0.02 - f * 0.78,
+          Math.sin(ang) * baseR * (1 - f * 0.25) + Math.cos(f * 3 + t) * 0.08
+        )
+      );
+    }
+    const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
+    group.add(new THREE.Line(lineGeo, tentMat));
+  }
+
+  return { group, pGeo };
+}
 
 export default function NebulaCanvas({ mode, theme, onCorePointChange }) {
   const canvasRef = useRef(null);
@@ -141,8 +198,8 @@ export default function NebulaCanvas({ mode, theme, onCorePointChange }) {
     onCorePointChange,
     targetCoreX: -4.2,
     currentCoreX: -4.2,
-    targetScale: 0.66,
-    currentScale: 0.66,
+    targetScale: 0.68,
+    currentScale: 0.68,
     targetDim: 0,
     currentDim: 0,
     mouseX: 0,
@@ -174,7 +231,7 @@ export default function NebulaCanvas({ mode, theme, onCorePointChange }) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     renderer.setPixelRatio(dpr);
 
-    // Background Nebula Scene
+    // 1. Deep-Blue Cosmic Nebula Shader Backdrop
     const bgScene = new THREE.Scene();
     const bgCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const bgUniforms = {
@@ -187,8 +244,8 @@ export default function NebulaCanvas({ mode, theme, onCorePointChange }) {
     const bgMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(2, 2),
       new THREE.ShaderMaterial({
-        vertexShader: NEBULA_VERT,
-        fragmentShader: NEBULA_FRAG,
+        vertexShader: BG_VERT,
+        fragmentShader: BG_FRAG,
         uniforms: bgUniforms,
         depthWrite: false,
         depthTest: false
@@ -196,7 +253,7 @@ export default function NebulaCanvas({ mode, theme, onCorePointChange }) {
     );
     bgScene.add(bgMesh);
 
-    // Foreground 3D Neural Core Scene
+    // 2. Foreground 3D Organic Neural Core Scene
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(44, 16 / 9, 0.1, 100);
     camera.position.set(0, 0, 11.5);
@@ -204,120 +261,180 @@ export default function NebulaCanvas({ mode, theme, onCorePointChange }) {
     const root = new THREE.Group();
     scene.add(root);
 
-    // 1. Plasma Core Sphere
-    const coreUniforms = {
-      uTime: { value: 0 },
-      uDark: { value: stateRef.current.theme === "dark" ? 1.0 : 0.0 }
-    };
-    const plasmaCore = new THREE.Mesh(
-      new THREE.SphereGeometry(0.62, 32, 32),
-      new THREE.ShaderMaterial({
-        vertexShader: CORE_VERT,
-        fragmentShader: CORE_FRAG,
-        uniforms: coreUniforms,
-        transparent: true
-      })
-    );
-    root.add(plasmaCore);
+    // Layer A: Outer Crumpled Dark-Crystal Organic Shell (sculpted, NOT a regular sphere!)
+    const outerGeo = organicDisplace(new THREE.IcosahedronGeometry(2.08, 2), 0.28, 3.1, 0.7);
+    const outerFacetMat = new THREE.MeshBasicMaterial({
+      color: 0x0b1626,
+      transparent: true,
+      opacity: 0.26,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const outerFacet = new THREE.Mesh(outerGeo, outerFacetMat);
+    root.add(outerFacet);
 
-    // 2. Inner Golden Geodesic Lattice
-    const innerGeo = new THREE.IcosahedronGeometry(1.06, 1);
-    const innerWire = new THREE.LineSegments(
-      new THREE.WireframeGeometry(innerGeo),
-      new THREE.LineBasicMaterial({ color: 0xffc05c, transparent: true, opacity: 0.72 })
-    );
+    const outerWireMat = new THREE.LineBasicMaterial({
+      color: 0x3b6ea5,
+      transparent: true,
+      opacity: 0.44
+    });
+    const outerWire = new THREE.LineSegments(new THREE.WireframeGeometry(outerGeo), outerWireMat);
+    root.add(outerWire);
+
+    // Layer B: Inner Hollow Crumpled Bioluminescent Lattice + Electric-Blue Energy Fissures
+    const innerGeo = organicDisplace(new THREE.IcosahedronGeometry(1.12, 2), 0.34, 4.2, 2.1);
+    const innerFacetMat = new THREE.MeshBasicMaterial({
+      color: 0x071324,
+      transparent: true,
+      opacity: 0.42,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const innerFacet = new THREE.Mesh(innerGeo, innerFacetMat);
+    root.add(innerFacet);
+
+    const innerWireMat = new THREE.LineBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.62
+    });
+    const innerWire = new THREE.LineSegments(new THREE.WireframeGeometry(innerGeo), innerWireMat);
     root.add(innerWire);
 
-    // 3. Outer Crystalline Neural Shell
-    const outerGeo = new THREE.IcosahedronGeometry(2.15, 2);
-    const outerMat = new THREE.LineBasicMaterial({ color: 0x8ea9c4, transparent: true, opacity: 0.24 });
-    const outerShell = new THREE.LineSegments(new THREE.WireframeGeometry(outerGeo), outerMat);
-    root.add(outerShell);
-
-    // 4. Orbital Energy Rings
-    const ring1Mat = new THREE.MeshBasicMaterial({ color: 0x6ee7d8, transparent: true, opacity: 0.26 });
-    const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.62, 0.014, 10, 110), ring1Mat);
-    ring1.rotation.set(Math.PI * 0.42, 0.26, 0);
-    root.add(ring1);
-
-    const ring2Mat = new THREE.MeshBasicMaterial({ color: 0xf6bd60, transparent: true, opacity: 0.34 });
-    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.78, 0.012, 10, 96), ring2Mat);
-    ring2.rotation.set(-Math.PI * 0.34, 0, 0.5);
-    root.add(ring2);
-
-    // 5. Soft Radial-Glow Nebula Particles (520 particles)
-    const count = 520;
-    const positions = new Float32Array(count * 3);
-    const colors = new Float32Array(count * 3);
-    const sizes = new Float32Array(count);
-    const phases = new Float32Array(count);
-
-    const palette = [
-      new THREE.Color(0xffd27d),
-      new THREE.Color(0x6ee7d8),
-      new THREE.Color(0xa996ff),
-      new THREE.Color(0xf09362)
-    ];
-
-    for (let i = 0; i < count; i++) {
-      let x, y, z;
-      if (i < 220) {
-        // Dense swirling inner neural swarm
-        const r = 1.25 + Math.random() * 1.65;
-        const theta = Math.random() * Math.PI * 2;
-        const phi = Math.acos(2 * Math.random() - 1);
-        x = r * Math.sin(phi) * Math.cos(theta);
-        y = r * Math.sin(phi) * Math.sin(theta);
-        z = r * Math.cos(phi);
-        sizes[i] = 0.09 + Math.random() * 0.14;
-      } else if (i < 380) {
-        // Spiral nebula arm
-        const arm = i % 3;
-        const t = Math.random();
-        const r = 2.0 + t * 5.2;
-        const angle = arm * ((Math.PI * 2) / 3) + t * 2.8 + (Math.random() - 0.5) * 0.55;
-        x = Math.cos(angle) * r;
-        y = Math.sin(angle) * r * 0.62 + (Math.random() - 0.5) * 0.9;
-        z = (Math.random() - 0.5) * 2.6;
-        sizes[i] = 0.07 + Math.random() * 0.12;
-      } else {
-        // Deep space ambient stars
-        x = (Math.random() - 0.5) * 22;
-        y = (Math.random() - 0.5) * 13;
-        z = -2 - Math.random() * 7;
-        sizes[i] = 0.05 + Math.random() * 0.09;
+    // Electric-Blue Synaptic Fissure Arcs inside the core
+    const fissureGroup = new THREE.Group();
+    const fissureMat = new THREE.LineBasicMaterial({
+      color: 0x7dd3fc,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending
+    });
+    for (let f = 0; f < 16; f++) {
+      const a0 = (f / 16) * Math.PI * 2;
+      const b0 = (Math.random() - 0.5) * Math.PI;
+      const pts = [];
+      for (let s = 0; s <= 5; s++) {
+        const r = 0.22 + (s / 5) * 1.05;
+        const jitter = 0.16;
+        pts.push(
+          new THREE.Vector3(
+            Math.cos(a0 + s * 0.22) * Math.cos(b0) * r + (Math.random() - 0.5) * jitter,
+            Math.sin(b0 + s * 0.18) * r + (Math.random() - 0.5) * jitter,
+            Math.sin(a0 + s * 0.22) * Math.cos(b0) * r + (Math.random() - 0.5) * jitter
+          )
+        );
       }
-      positions[i * 3] = x;
-      positions[i * 3 + 1] = y;
-      positions[i * 3 + 2] = z;
-
-      const c = palette[i % palette.length];
-      colors[i * 3] = c.r;
-      colors[i * 3 + 1] = c.g;
-      colors[i * 3 + 2] = c.b;
-      phases[i] = Math.random() * Math.PI * 2;
+      fissureGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), fissureMat));
     }
+    root.add(fissureGroup);
 
-    const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    starGeo.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
-    starGeo.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
-    starGeo.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
-
+    // Layer C: Flanking Bokeh Neural Constellations + Inner Micro-Embers + Deep Space Stars
     const starUniforms = {
       uTime: { value: 0 },
       uPixelRatio: { value: dpr }
     };
     const starMat = new THREE.ShaderMaterial({
-      vertexShader: STAR_VERT,
-      fragmentShader: STAR_FRAG,
+      vertexShader: PARTICLE_VERT,
+      fragmentShader: PARTICLE_FRAG,
       uniforms: starUniforms,
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending
     });
+
+    const pCount = 540;
+    const pPos = new Float32Array(pCount * 3);
+    const pCol = new Float32Array(pCount * 3);
+    const pSize = new Float32Array(pCount);
+    const pPhase = new Float32Array(pCount);
+
+    const cIce = new THREE.Color(0xdaf4ff);
+    const cCyan = new THREE.Color(0x38bdf8);
+    const cSapphire = new THREE.Color(0x3b82f6);
+    const cIndigo = new THREE.Color(0x818cf8);
+
+    const wingNodes = [];
+    for (let i = 0; i < pCount; i++) {
+      let x, y, z, sz, col;
+      if (i < 170) {
+        // Dense bioluminescent embers erupting inside/around the hollow core
+        const r = 0.18 + Math.pow(Math.random(), 0.72) * 1.45;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        x = r * Math.sin(phi) * Math.cos(theta);
+        y = r * Math.sin(phi) * Math.sin(theta);
+        z = r * Math.cos(phi);
+        sz = r < 0.75 ? 0.12 + Math.random() * 0.16 : 0.08 + Math.random() * 0.11;
+        col = r < 0.65 ? cIce : i % 2 === 0 ? cCyan : cSapphire;
+      } else if (i < 310) {
+        // Left & Right flanking bokeh neural wings (matching the reference close-up!)
+        const side = i % 2 === 0 ? -1 : 1;
+        x = side * (2.2 + Math.random() * 2.15);
+        y = (Math.random() - 0.5) * 2.6;
+        z = (Math.random() - 0.5) * 2.1;
+        sz = 0.10 + Math.random() * 0.18;
+        col = side < 0 ? (i % 3 === 0 ? cIndigo : cCyan) : (i % 3 === 0 ? cIce : cSapphire);
+        if (wingNodes.length < 76) wingNodes.push(new THREE.Vector3(x, y, z));
+      } else {
+        // Deep-space cosmic stars
+        x = (Math.random() - 0.5) * 24;
+        y = (Math.random() - 0.5) * 14;
+        z = -2.2 - Math.random() * 7;
+        sz = 0.05 + Math.random() * 0.09;
+        col = i % 4 === 0 ? cIce : cCyan;
+      }
+      pPos[i * 3] = x;
+      pPos[i * 3 + 1] = y;
+      pPos[i * 3 + 2] = z;
+      pCol[i * 3] = col.r;
+      pCol[i * 3 + 1] = col.g;
+      pCol[i * 3 + 2] = col.b;
+      pSize[i] = sz;
+      pPhase[i] = Math.random() * Math.PI * 2;
+    }
+
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+    starGeo.setAttribute("aColor", new THREE.BufferAttribute(pCol, 3));
+    starGeo.setAttribute("aSize", new THREE.BufferAttribute(pSize, 1));
+    starGeo.setAttribute("aPhase", new THREE.BufferAttribute(pPhase, 1));
     const starField = new THREE.Points(starGeo, starMat);
     root.add(starField);
+
+    // Delicate synaptic web connecting the flanking wing bokeh pearls
+    const webPts = [];
+    for (let i = 0; i < wingNodes.length; i++) {
+      let links = 0;
+      for (let j = i + 1; j < wingNodes.length && links < 3; j++) {
+        if (wingNodes[i].distanceTo(wingNodes[j]) < 1.35) {
+          webPts.push(wingNodes[i], wingNodes[j]);
+          links++;
+        }
+      }
+    }
+    const wingWeb = new THREE.LineSegments(
+      new THREE.BufferGeometry().setFromPoints(webPts),
+      new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.24 })
+    );
+    root.add(wingWeb);
+
+    // Layer D: 5 Real 3D Bioluminescent Jellyfish (shown in Graph mode)
+    const jellyGroup = new THREE.Group();
+    const jellySpecs = [
+      { pos: [0, 3.05, 0], color: 0x67e8f9 },
+      { pos: [-4.6, 0.75, -0.3], color: 0x38bdf8 },
+      { pos: [4.6, 0.75, -0.3], color: 0x60a5fa },
+      { pos: [-3.7, -2.05, -0.2], color: 0x818cf8 },
+      { pos: [3.7, -2.05, -0.2], color: 0x3b82f6 }
+    ];
+    const jellies = jellySpecs.map((sp) => {
+      const { group, pGeo } = buildJellyfishMesh(THREE, sp.color);
+      group.add(new THREE.Points(pGeo, starMat));
+      group.position.set(...sp.pos);
+      jellyGroup.add(group);
+      return group;
+    });
+    scene.add(jellyGroup);
 
     const updateTargets = () => {
       const rect = canvas.getBoundingClientRect();
@@ -330,7 +447,7 @@ export default function NebulaCanvas({ mode, theme, onCorePointChange }) {
 
       if (st.mode === "graph") {
         st.targetCoreX = 0;
-        st.targetScale = w < 1024 ? 0.85 : 1.06;
+        st.targetScale = w < 1024 ? 0.84 : 1.04;
         st.targetDim = 0;
       } else if (st.mode === "live") {
         st.targetCoreX = -halfW * 0.92;
@@ -389,10 +506,10 @@ export default function NebulaCanvas({ mode, theme, onCorePointChange }) {
 
       const isDark = st.theme === "dark";
       bgUniforms.uDark.value = isDark ? 1.0 : 0.0;
-      coreUniforms.uDark.value = isDark ? 1.0 : 0.0;
-      outerMat.color.setHex(isDark ? 0x8ea9c4 : 0x3f5458);
-      ring1Mat.color.setHex(isDark ? 0x6ee7d8 : 0x1d7a6e);
-      ring2Mat.color.setHex(isDark ? 0xf6bd60 : 0x9e2a22);
+      outerWireMat.color.setHex(isDark ? 0x3b6ea5 : 0x2d536b);
+      innerWireMat.color.setHex(isDark ? 0x38bdf8 : 0x1d7a6e);
+      outerFacetMat.opacity = isDark ? 0.26 : 0.06;
+      innerFacetMat.opacity = isDark ? 0.42 : 0.08;
       starMat.blending = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
 
       if (!reducedMotion) {
@@ -408,23 +525,38 @@ export default function NebulaCanvas({ mode, theme, onCorePointChange }) {
 
       bgUniforms.uTime.value = clock;
       bgUniforms.uDim.value = st.currentDim;
-      bgUniforms.uMouse.value.set(st.mouseX * 0.5, -st.mouseY * 0.5);
+      bgUniforms.uMouse.value.set(st.mouseX * 0.45, -st.mouseY * 0.45);
       starUniforms.uTime.value = clock;
-      coreUniforms.uTime.value = clock;
 
       root.position.x = st.currentCoreX;
-      root.position.y = st.mode === "graph" ? 0.28 : 0;
+      root.position.y = st.mode === "graph" ? 0.25 : 0;
       root.scale.setScalar(st.currentScale);
 
-      innerWire.rotation.y = clock * 0.95;
-      innerWire.rotation.x = clock * 0.45;
-      outerShell.rotation.y = -clock * 0.32 + st.mouseX * 0.22;
-      outerShell.rotation.x = clock * 0.18 + st.mouseY * 0.16;
-      starField.rotation.y = clock * 0.12;
-      starField.rotation.z = Math.sin(clock * 0.2) * 0.08;
-      ring1.rotation.z = clock * 0.34;
-      ring2.rotation.y = -clock * 0.44;
-      plasmaCore.scale.setScalar(1 + Math.sin(clock * 2.4) * 0.055);
+      // Organic counter-rotating crumpled neural shells
+      outerFacet.rotation.y = -clock * 0.24 + st.mouseX * 0.22;
+      outerFacet.rotation.x = clock * 0.14 + st.mouseY * 0.16;
+      outerWire.rotation.copy(outerFacet.rotation);
+
+      innerFacet.rotation.y = clock * 0.48;
+      innerFacet.rotation.x = -clock * 0.26;
+      innerWire.rotation.copy(innerFacet.rotation);
+
+      fissureGroup.rotation.y = clock * 0.65;
+      fissureGroup.rotation.z = Math.sin(clock * 0.8) * 0.25;
+      const pulse = 1 + Math.sin(clock * 2.2) * 0.05;
+      fissureGroup.scale.setScalar(pulse);
+
+      starField.rotation.y = clock * 0.09;
+      wingWeb.rotation.y = clock * 0.09;
+
+      // Show 3D jellyfish only in graph mode
+      jellyGroup.visible = st.mode === "graph";
+      if (jellyGroup.visible) {
+        jellies.forEach((jg, idx) => {
+          jg.position.y = jellySpecs[idx].pos[1] + Math.sin(clock * 1.4 + idx * 1.2) * 0.12;
+          jg.rotation.y = clock * 0.25 + idx;
+        });
+      }
 
       if (Math.abs(st.currentCoreX - lastCoreX) > 0.015) {
         lastCoreX = st.currentCoreX;

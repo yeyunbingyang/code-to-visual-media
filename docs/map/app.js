@@ -1324,7 +1324,7 @@
         return;
       }
 
-      if (!isTyping && state.view === "workspace" && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+      if (!isTyping && (state.view === "workspace" || state.view === "live") && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
         e.preventDefault();
         if (window.NeuralReactBridge) window.NeuralReactBridge.stepItem(e.key === "ArrowDown" ? 1 : -1);
         return;

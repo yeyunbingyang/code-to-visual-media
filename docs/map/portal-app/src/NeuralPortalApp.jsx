@@ -3,11 +3,11 @@ import NebulaCanvas from "./NebulaCanvas.jsx";
 import LiveStagePanel from "./LiveStagePanel.jsx";
 
 const CLUSTER_COLORS = {
-  images: "#e0845c",
-  courseware: "#5fd3c2",
-  video: "#e8b45a",
-  models: "#7eaef5",
-  skills: "#b392f0"
+  images: "#38bdf8",
+  courseware: "#67e8f9",
+  video: "#60a5fa",
+  models: "#818cf8",
+  skills: "#93c5fd"
 };
 
 function buildClusters(data) {
@@ -92,6 +92,9 @@ export default function NeuralPortalApp({ data, guidesMap, bridgeHooks }) {
   const [graphQuery, setGraphQuery] = useState("");
   const [graphAnalysisOpen, setGraphAnalysisOpen] = useState(false);
   const [inspectorQuery, setInspectorQuery] = useState("");
+  const [liveFilterDir, setLiveFilterDir] = useState("all");
+  const [liveSearch, setLiveSearch] = useState("");
+  const [liveRailCollapsed, setLiveRailCollapsed] = useState(false);
   const [portalServerAvailable, setPortalServerAvailable] = useState(false);
   const [serviceStatusMap, setServiceStatusMap] = useState({});
   const [startingServiceId, setStartingServiceId] = useState(null);
@@ -331,6 +334,13 @@ export default function NeuralPortalApp({ data, guidesMap, bridgeHooks }) {
       getActiveTemplateId: () => activeTemplate?.id || data.templates[0].id,
       openLiveFor: (tplId) => jumpToTemplate(tplId, true),
       stepItem: (delta) => {
+        if (mode === "live") {
+          const list = data.templates;
+          const idx = list.findIndex((t) => t.id === activeTemplate?.id);
+          const next = list[(idx + delta + list.length) % list.length];
+          if (next) jumpToTemplate(next.id, true);
+          return;
+        }
         if (mode !== "workspace") return;
         const idx = activeCluster.items.findIndex((it) => it.kind === activeItemKind && it.id === activeItemId);
         const next = activeCluster.items[(idx + delta + activeCluster.items.length) % activeCluster.items.length];
@@ -944,41 +954,106 @@ export default function NeuralPortalApp({ data, guidesMap, bridgeHooks }) {
         </div>
       )}
 
-      {/* MODE 3: Full Embedded Live Stage (Zero Second Launch) */}
+      {/* MODE 3: Full Embedded Live Stage (Nav Proposal 1: Visual Filmstrip Rail) */}
       {mode === "live" && (
-        <div className="neural-live-stage">
-          <aside className="live-rail" aria-label="实机成品快速切换栏">
-            <div className="live-rail-head">
-              <strong>实机成品直达</strong>
-              <span>{data.templates.length} 套模板</span>
-            </div>
-            <div className="live-rail-scroll">
-              {clusters
-                .filter((c) => c.id !== "skills")
-                .map((c) => (
-                  <div key={c.id} className="live-rail-group">
-                    <div className="live-rail-glabel" style={{ color: c.color }}>{c.label}</div>
-                    {c.items.map((it) => {
-                      const tpl = it.data;
-                      const st = getStatusMeta(tpl);
-                      const isAct = activeTemplate?.id === tpl.id;
-                      return (
-                        <button
-                          key={tpl.id}
-                          type="button"
-                          className={`live-rail-item ${isAct ? "is-active" : ""}`}
-                          onClick={() => jumpToTemplate(tpl.id, true)}
-                        >
-                          <span className="lri-name">{tpl.shortName}</span>
-                          <span className={`lri-tag ${st.online ? "is-online" : ""}`}>
-                            {tpl.launchMode === "direct" ? "即开" : st.online ? `:${tpl.port}` : "自动启"}
-                          </span>
-                        </button>
-                      );
-                    })}
+        <div className={`neural-live-stage ${liveRailCollapsed ? "is-rail-collapsed" : ""}`}>
+          <aside className={`live-rail is-filmstrip ${liveRailCollapsed ? "is-collapsed" : ""}`} aria-label="实机成品视觉胶片导航">
+            <div className="live-rail-top">
+              <div className="live-rail-head">
+                {!liveRailCollapsed && <strong>实机成品导航</strong>}
+                <button
+                  type="button"
+                  className="live-collapse-btn"
+                  onClick={() => setLiveRailCollapsed((v) => !v)}
+                  title={liveRailCollapsed ? "展开视觉胶片导航" : "收起为极简窄轨"}
+                >
+                  {liveRailCollapsed ? "⇥" : "⇤ 收起"}
+                </button>
+              </div>
+
+              {!liveRailCollapsed && (
+                <>
+                  <input
+                    type="search"
+                    className="live-rail-search"
+                    value={liveSearch}
+                    onChange={(e) => setLiveSearch(e.target.value)}
+                    placeholder="筛选模板或技术…"
+                    aria-label="筛选实机成品模板"
+                  />
+                  <div className="live-filter-pills" role="tablist" aria-label="按方向筛选成品">
+                    {[
+                      ["all", `全部 ${data.templates.length}`],
+                      ["courseware", "互动"],
+                      ["images", "图片"],
+                      ["video", "视频"],
+                      ["models", "模型"]
+                    ].map(([dirId, label]) => (
+                      <button
+                        key={dirId}
+                        type="button"
+                        role="tab"
+                        className={`live-filter-pill ${liveFilterDir === dirId ? "is-active" : ""}`}
+                        aria-selected={liveFilterDir === dirId}
+                        onClick={() => setLiveFilterDir(dirId)}
+                      >
+                        {label}
+                      </button>
+                    ))}
                   </div>
-                ))}
+                </>
+              )}
             </div>
+
+            <div className="live-rail-scroll is-filmstrip-list">
+              {data.templates
+                .filter((tpl) => {
+                  if (liveFilterDir !== "all" && tpl.direction !== liveFilterDir) return false;
+                  const q = liveSearch.trim().toLowerCase();
+                  if (!q) return true;
+                  return `${tpl.name} ${tpl.shortName} ${tpl.directionLabel} ${(tpl.techStack || []).join(" ")} ${tpl.primarySkill}`
+                    .toLowerCase()
+                    .includes(q);
+                })
+                .map((tpl) => {
+                  const st = getStatusMeta(tpl);
+                  const isAct = activeTemplate?.id === tpl.id;
+                  const techLine = (tpl.techStack || []).slice(0, 2).join(" · ");
+                  return (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      className={`filmstrip-item ${isAct ? "is-active" : ""}`}
+                      onClick={() => jumpToTemplate(tpl.id, true)}
+                      title={`${tpl.name} · ${techLine}`}
+                    >
+                      <img src={tpl.previewImage} alt={tpl.shortName} className="filmstrip-thumb" />
+                      {!liveRailCollapsed && (
+                        <div className="filmstrip-copy">
+                          <div className="filmstrip-title-row">
+                            <span className="filmstrip-name">{tpl.shortName}</span>
+                            {tpl.launchMode === "direct" ? (
+                              <span className="filmstrip-dot is-online" title="单端口即开" />
+                            ) : st.online ? (
+                              <span className="filmstrip-dot is-online" title={`运行中 :${tpl.port}`} />
+                            ) : (
+                              <span className="filmstrip-srv-pill">一键启</span>
+                            )}
+                          </div>
+                          <span className="filmstrip-sub">{techLine}</span>
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
+            </div>
+
+            {!liveRailCollapsed && (
+              <div className="live-rail-foot">
+                <span>● 绿点即开 · 琥珀一键启</span>
+                <span>↑↓ 切换</span>
+              </div>
+            )}
           </aside>
 
           <div className="live-main-col">

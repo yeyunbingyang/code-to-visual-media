@@ -210,7 +210,7 @@ def main():
         bottleneck_reason = (
             f"触发 Anti-Boxy 低模/缺贴图拦截（edge_detail_ratio={edge_detail_ratio:.6f}，"
             f"local_texture_ratio={local_texture_ratio:.6f}）。"
-            "建议切换「1+3 混合冷启动管线：AI 图生 3D 单体 + 多视角 UV 投影烘焙」。"
+            "建议切换真三维精雕路线：Blender 5.2 高精 bmesh 构件库 + numpy 水彩贴图逐区精雕，或 AI 图生 3D 单体组装。"
         )
 
     report = {

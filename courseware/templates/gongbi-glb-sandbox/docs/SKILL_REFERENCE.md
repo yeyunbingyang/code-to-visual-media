@@ -56,7 +56,7 @@
 | :--- | :--- | :--- |
 | **V1 · 单院精雕（Zone 1 MVP）** | `garden_mvp.glb`（554 网格 / 79.5k 面），相似度 `92.51%` | 无底面双拱门墙根治闪烁、140+ 点叶团、`numpy` 打包水彩贴图、三通道工笔着色 + Sobel 松烟细墨、瀑布水带与水底垫板排除墨线 |
 | **V2 · 全园五景实例** | `garden_full.glb`（785 网格 / 78.5k 面），五大战区完整贯通 | 五战区高程台基蓝图、`Waterfall_Jar_0..2` 世界坐标自动绑瀑布、屋顶透视绑定、三时辰光照与 `0–5` 快捷键导览 |
-| **V3 · 有图逆向防漏防错套件** | 扩图闭环 + 双门禁全链路实测通过 | 前置扩图提醒、`audit_inventory_coverage.py`、`verify_reprojection.py`（含 `--apply-fix`）、`calc_similarity.py`（Anti-Boxy + ≥90%）、1+3 混合冷启动管线 |
+| **V3 · 有图逆向防漏防错套件** | 扩图闭环 + 双门禁全链路实测通过 | 前置扩图提醒、`audit_inventory_coverage.py`、`verify_reprojection.py`（含 `--apply-fix`）、`calc_similarity.py`（Anti-Boxy + ≥90% 双门禁） |
 
 ---
 

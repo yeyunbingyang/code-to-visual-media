@@ -80,7 +80,7 @@ description: 从零快速复现「工笔青绿水彩 3D 交互沙盘（gongbi-gl
 | :--- | :--- | :--- |
 | **V1 · 单院精雕（Zone 1 MVP）** | `garden_mvp.glb`（554 网格 / 79.5k 面），综合相似度 `92.51%` | 无底面双拱门墙根治闪烁、140+ 点叶团、`numpy` 打包水彩贴图、三通道工笔着色 + Sobel 松烟细墨、瀑布水带与水底垫板排除墨线 |
 | **V2 · 全园五景实例** | `garden_full.glb`（785 网格 / 78.5k 面），五大战区完整贯通 | 五战区高程台基蓝图、`Waterfall_Jar_0..2` 世界坐标自动绑瀑布、屋顶透视绑定、三时辰光照与 `0–5` 快捷键导览 |
-| **V3 · 有图逆向防漏防错套件** | 扩图闭环 + 双门禁全链路实测通过 | 前置扩图提醒、`audit_inventory_coverage.py`（未覆盖红框找漏）、`verify_reprojection.py`（3D→2D 反向投影 IoU + `--apply-fix` 1 轮纠偏）、`calc_similarity.py`（Anti-Boxy + ≥90% 双门禁）、1+3 混合冷启动管线 |
+| **V3 · 有图逆向防漏防错套件** | 扩图闭环 + 双门禁全链路实测通过 | 前置扩图提醒、`audit_inventory_coverage.py`（未覆盖红框找漏）、`verify_reprojection.py`（3D→2D 反向投影 IoU + `--apply-fix` 1 轮纠偏）、`calc_similarity.py`（Anti-Boxy + ≥90% 双门禁） |
 
 ---
 
@@ -90,7 +90,7 @@ description: 从零快速复现「工笔青绿水彩 3D 交互沙盘（gongbi-gl
 
 1. **Step 0 扩图提醒**：原图四边被裁切或含文字/播放键水印时，先提醒用户扩图（Outpainting）封口后再建全图。
 2. **P1 → P2 防漏防错硬门禁**：清单必填 `bbox_2d + foot_uv + terrace_id/base_y`，依次通过 `scripts/audit_inventory_coverage.py`（`uncovered_count == 0`）与 `scripts/verify_reprojection.py`（`mean_iou >= 0.70`、`red_failed_count == 0`，支持 `--apply-fix` 自动纠偏）后才进入 P2。
-3. **零原始建模 1+3 混合冷启动**：无现成 3D 模型时，严禁用低模积木硬糊全图；用 **Route 3（正交 Camera Projection UV 投影烘焙原画肌理）+ Route 1（核心立体主角高精度替换）**，验收以主视角 + 柔和微旋视差为主（取消强制 360° 背面四视角验收）。
+3. **零原始建模真三维路线（已废弃单视角 UV 投影）**：无现成 3D 模型时，严禁用低模积木硬糊全图，且**已废弃单视角 Camera Projection UV 投影路线**（旋转时存在投影拉伸与重影）；须采用 **Route 1（AI 图生 3D 单体 `.glb` + Blender 组装）** 或 **Route 2（Blender 5.2 高精 `bmesh` 构件库 + `numpy` 程序化水彩贴图逐区精雕）**。
 4. **P3 双门禁与瓶颈提醒**：运行 `scripts/calc_similarity.py`，须同时满足 **`total_similarity_score >= 90%`** 与 **`anti_boxy_passed == true`**（`edge_detail_ratio >= 0.45` 且 `local_texture_ratio >= 0.50`）；连续 2 轮增益 `< 2` 分或触发拦截时立即提醒切换技术路线。
 
 ---

@@ -214,7 +214,8 @@
   if (engine.hasPostFX && engine.hasPostFX()) {
     const btnPost = document.getElementById('btnPostFX');
     btnPost.hidden = false;
-    let postOn = true;
+    let postOn = engine.isPostFXEnabled ? engine.isPostFXEnabled() : true;
+    btnPost.setAttribute('aria-pressed', String(postOn));
     btnPost.addEventListener('click', () => {
       postOn = !postOn;
       engine.setPostFXEnabled(postOn);

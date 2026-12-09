@@ -651,7 +651,7 @@
     });
 
     // Optional Full-Screen Painterly Watercolor (Kuwahara) + Wobbly Sobel Ink Post-Processing
-    let postFXEnabled = Boolean(customHooks && customHooks.postFX);
+    let postFXEnabled = Boolean(customHooks && customHooks.postFX && customHooks.postFX.enabled !== false);
     let colorTarget = null, normalTarget = null, normalOverrideMat = null, postScene = null, postCam = null, postUniforms = null;
     if (customHooks && customHooks.postFX) {
       renderer.toneMapping = T.NoToneMapping;
@@ -1006,7 +1006,7 @@
       if (postScene) postFXEnabled = Boolean(enabled);
     }
 
-    return { goToAct, setTimeOfDay, setRoofVisible, setViewMode, setPostFXEnabled, hasPostFX: () => Boolean(postScene), focusCustom, getCurrentAct: () => currentAct };
+    return { goToAct, setTimeOfDay, setRoofVisible, setViewMode, setPostFXEnabled, hasPostFX: () => Boolean(postScene), isPostFXEnabled: () => postFXEnabled, focusCustom, getCurrentAct: () => currentAct };
   }
 
   global.createIsometricScrollEngine = createIsometricScrollEngine;

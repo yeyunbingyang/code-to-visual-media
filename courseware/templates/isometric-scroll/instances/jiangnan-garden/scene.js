@@ -443,9 +443,27 @@
     const matWillowCard = new T.MeshBasicMaterial({ map: tex.willowCard, transparent: true, alphaTest: 0.16, side: T.DoubleSide });
     const matBushCard = new T.MeshBasicMaterial({ map: tex.bushCard, transparent: true, alphaTest: 0.16, side: T.DoubleSide });
 
-    function box(mat, x, y, z, w, h, d, parent = scene) {
+    // Round 5 Crisp Fine Warm-Ink Outlines (Inverted-Hull + soft crease lines, zero post-fx blur!)
+    const outlineMat = new T.ShaderMaterial({
+      uniforms: { uDusk: sharedU.uDusk },
+      side: T.BackSide,
+      vertexShader: `void main() { vec3 pos = position + normal * 0.016; gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0); }`,
+      fragmentShader: `uniform float uDusk; void main() { gl_FragColor = vec4(uDusk > 0.5 ? vec3(0.10, 0.14, 0.17) : vec3(0.29, 0.26, 0.22), 1.0); }`
+    });
+    const creaseInkMat = new T.LineBasicMaterial({ color: 0x4b4338, transparent: true, opacity: 0.26 });
+
+    function addR5Outline(mesh, withCrease = true) {
+      mesh.add(new T.Mesh(mesh.geometry, outlineMat));
+      if (withCrease) {
+        mesh.add(new T.LineSegments(new T.EdgesGeometry(mesh.geometry, 32), creaseInkMat));
+      }
+      return mesh;
+    }
+
+    function box(mat, x, y, z, w, h, d, parent = scene, withOutline = true) {
       const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
       m.position.set(x, y, z);
+      if (withOutline && w < 20 && d < 20) addR5Outline(m, true);
       parent.add(m);
       return m;
     }
@@ -501,6 +519,7 @@
         geo.computeVertexNormals();
         const mesh = new T.Mesh(geo, matRoof);
         mesh.rotation.y = rotY;
+        addR5Outline(mesh, false);
         g.add(mesh);
 
         const ridgePts = [];
@@ -551,7 +570,9 @@
       }
       const geo = new T.ExtrudeGeometry(shape, { depth: 0.30, bevelEnabled: false, curveSegments: 16 });
       geo.translate(0, 0, -0.15);
-      g.add(new T.Mesh(geo, matPlaster));
+      const wallM = new T.Mesh(geo, matPlaster);
+      addR5Outline(wallM, true);
+      g.add(wallM);
       for (const side of [-1, 1]) {
         const cap = new T.Mesh(new T.BoxGeometry(len + 0.28, 0.08, 0.44), matRoof);
         cap.position.set(0, height + 0.08, side * 0.16);
@@ -1010,7 +1031,7 @@
     scene.fog = null; // Keep crisp airy Gongbi watercolor clarity matching R6!
 
     return {
-      postFX: { inkStrength: 0.72, watercolor: 0.48, wobble: 0.62, paper: 0.42 },
+      postFX: { enabled: false, inkStrength: 0.72, watercolor: 0.48, wobble: 0.62, paper: 0.42 },
       normalPassExclude,
       onTimeOfDay,
       onUpdate(t, dt, reduce) { animatedCallbacks.forEach(fn => fn(t, dt, reduce)); }

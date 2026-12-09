@@ -435,7 +435,8 @@
     .catalog-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
     .catalog-toolbar .space-overview-switch { flex: none; }
   </style>
-  <link rel="stylesheet" href="./shared/template-preview.css?v=1.0.0">
+  <link rel="stylesheet" href="./shared/template-preview.css?v=1.1.0">
+  <link rel="stylesheet" href="./shared/catalog-admin.css?v=1.0.0">
 </head>
 <body>
   <header class="hub-header">
@@ -475,9 +476,12 @@
           <p>按空间交互形态分类，全部配备实景渲染预览图与规范中文命名</p>
         </div>
         <div class="catalog-toolbar">
-          <nav class="space-overview-switch" aria-label="模板总览视图">
-            <a href="#secAll" aria-current="page">2D 总览</a>
+          <nav class="space-overview-switch" aria-label="模板总览与管理">
             <a id="catalog3dView" href="./templates/spatial-canvas-engine/index.html?space=template-gallery&amp;arrival=2d">3D 总览</a>
+            <a href="#secAll" aria-current="page">2D 总览</a>
+            <button type="button" class="space-overview-tab" data-admin-tab="styles" aria-pressed="false">风格分类</button>
+            <button type="button" class="space-overview-tab" data-admin-tab="sets" aria-pressed="false">模板集</button>
+            <button type="button" class="space-overview-tab" data-admin-tab="instances" aria-pressed="false">实例管理</button>
           </nav>
           <div id="filterBar" class="filter-bar" role="tablist" aria-label="模板分类"></div>
         </div>
@@ -497,8 +501,9 @@
     </section>
   </main>
 
-  <script src="./shared/portal-bridge.js?v=1.3.2"></script>
+  <script src="./shared/portal-bridge.js?v=1.4.0"></script>
   <script src="./shared/template-preview.js?v=1.0.0"></script>
+  <script src="./shared/catalog-admin.js?v=1.0.0"></script>
   <script>
     (() => {
       const FEATURED_SPACES = [
@@ -828,6 +833,15 @@
         const gallery = portal.listVisibleInstances('spatial-canvas-engine').find(inst => inst.id === 'template-gallery');
         if (gallery) openCard('spatial-canvas-engine', gallery.params, false);
       });
+
+      const catalogAdmin = createCoursewareAdmin();
+      document.querySelectorAll('.space-overview-tab[data-admin-tab]').forEach(btn => {
+        btn.addEventListener('click', () => catalogAdmin?.open(btn.dataset.adminTab, btn));
+      });
+      portal.subscribeAdminChange?.(() => renderTemplates());
+      if (location.hash.startsWith('#admin=')) {
+        catalogAdmin?.open(location.hash.slice('#admin='.length));
+      }
 
       syncThemeBtn();
       renderFeatured();

@@ -51,7 +51,7 @@ function getActiveSpaceId() {
       return requested;
     }
   } catch {}
-  return 'default';
+  return 'template-gallery';
 }
 
 function getSpaceById(id) {
@@ -60,7 +60,7 @@ function getSpaceById(id) {
 
 function buildSpaceUrl(spaceId) {
   const url = new URL(global.location.href);
-  if (spaceId === 'default') {
+  if (spaceId === 'template-gallery') {
     url.searchParams.delete('space');
   } else {
     url.searchParams.set('space', spaceId);
@@ -160,17 +160,39 @@ function mountSpaceRail() {
   brandEl.replaceWith(trigger);
   const overviewSwitch = document.createElement('nav');
   overviewSwitch.className = 'space-overview-switch';
-  overviewSwitch.setAttribute('aria-label', '模板总览视图');
+  overviewSwitch.setAttribute('aria-label', '模板总览与管理');
   const catalogUrl = global.COURSEWARE_PORTAL.resolveCatalogUrl();
   for (const [label, href, isCurrent] of [
-    ['2D 总览', catalogUrl, false],
-    ['3D 总览', buildSpaceUrl('template-gallery'), activeId === 'template-gallery']
+    ['3D 总览', buildSpaceUrl('template-gallery'), activeId === 'template-gallery'],
+    ['2D 总览', catalogUrl, false]
   ]) {
     const link = document.createElement('a');
     link.href = href;
     link.textContent = label;
     if (isCurrent) link.setAttribute('aria-current', 'page');
     overviewSwitch.appendChild(link);
+  }
+  for (const [tabId, label] of [
+    ['styles', '风格分类'],
+    ['sets', '模板集'],
+    ['instances', '实例管理']
+  ]) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'space-overview-tab';
+    btn.dataset.adminTab = tabId;
+    btn.setAttribute('aria-pressed', 'false');
+    btn.textContent = label;
+    btn.addEventListener('click', () => {
+      if (global.COURSEWARE_ADMIN?.open) {
+        global.COURSEWARE_ADMIN.open(tabId, btn);
+      } else {
+        const target = new URL(catalogUrl);
+        target.hash = `admin=${tabId}`;
+        global.location.href = target.href;
+      }
+    });
+    overviewSwitch.appendChild(btn);
   }
   trigger.after(overviewSwitch);
 

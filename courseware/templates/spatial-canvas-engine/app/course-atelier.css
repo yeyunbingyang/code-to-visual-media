@@ -630,30 +630,69 @@ body:has(.gallery-lesson:not([hidden])) .hint {
 }
 
 /* ---------- RESPONSIVE BREAKPOINTS ---------- */
-@media (max-width: 1120px) {
-  :root { --course-directory: 220px; }
-  .topbar.course-toolbar {
-    inset: 10px 10px auto 10px;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
+@media (max-width: 1580px) {
   .course-view-tools {
-    top: 62px;
+    top: 64px;
   }
   body[data-course-mode="immersive"] .course-view-tools {
     top: 12px;
   }
   .course-directory {
-    top: 108px;
-    left: 10px;
-    max-height: calc(100dvh - 186px);
+    top: 112px;
+    max-height: calc(100dvh - 190px);
   }
-  .component-details {
-    top: 108px;
-    right: 10px;
-  }
+  .component-details,
   .component-details-trigger:not([hidden]) {
+    top: 112px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .topbar.course-toolbar {
+    inset: 10px 10px auto 10px;
+    gap: 6px;
+  }
+  .course-island {
+    padding: 4px 6px;
+    gap: 4px;
+  }
+  .course-toolbar .brand-name {
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .space-overview-switch a,
+  .space-overview-switch button {
+    padding: 4px 7px;
+    font-size: 12px;
+  }
+  .course-island button:not([hidden]):not(.space-switcher-btn) {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 900px) {
+  :root { --course-directory: 220px; }
+  .topbar.course-toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .course-view-tools {
     top: 108px;
+  }
+  body[data-course-mode="immersive"] .course-view-tools {
+    top: 12px;
+  }
+  .course-directory {
+    top: 156px;
+    left: 10px;
+    max-height: calc(100dvh - 210px);
+  }
+  .component-details,
+  .component-details-trigger:not([hidden]) {
+    top: 156px;
     right: 10px;
   }
   #groundSettings {

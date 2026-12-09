@@ -55,7 +55,7 @@
       }
     },
     layout: {
-      templateShowcase: { width: 26, height: 7.4, radius: 19, screenY: 5.4, screenZ: -7 },
+      templateShowcase: { width: 28, height: 8.6, radius: 20, screenY: 5.5, screenZ: -7 },
       panels: Object.fromEntries(boards.map(board => [board.id, board])),
       chapterAxis: {
         id: 'chapterAxis', hidden: true, startX: -21, endX: 21, z: -15,

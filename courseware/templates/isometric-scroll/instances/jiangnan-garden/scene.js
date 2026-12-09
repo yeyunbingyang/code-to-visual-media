@@ -290,7 +290,7 @@
       }
     });
 
-    // 13. Hand-Painted Flower Bush Card
+    // 13. Hand-Painted Flower Bush Card (with white & blue-violet clusters)
     const bushCard = createCanvasTex(T, 256, 256, (ctx, w, h) => {
       ctx.clearRect(0, 0, w, h);
       const greens = ['#5ca686', '#72b995', '#8ac9a4', '#9ed6b0'];
@@ -310,7 +310,44 @@
       });
     });
 
-    // 14. Soft Cool-Teal Ground Drop Shadow Decal
+    // 14. Bright Spring-Green Backdrop Tree Canopy (门楼正后方鲜亮嫩绿大树冠，衬托灰青屋顶!)
+    const springTreeCard = createCanvasTex(T, 512, 512, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      [[256, 220, 150, '#9bd47c'], [150, 250, 110, '#aee08a'], [360, 245, 115, '#8ac872'], [256, 145, 115, '#bde896']].forEach(([px, py, pr, col]) => {
+        const g = ctx.createRadialGradient(px, py, 10, px, py, pr);
+        g.addColorStop(0, col); g.addColorStop(0.8, col); g.addColorStop(1, 'rgba(155,212,124,0)');
+        ctx.fillStyle = g; ctx.globalAlpha = 0.88; ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < 95; i++) {
+        const a = (i / 95) * Math.PI * 2 * 5, r = 16 + Math.sqrt(i / 95) * 170;
+        ctx.fillStyle = i % 2 ? '#c6ec9e' : '#96d078';
+        ctx.beginPath(); ctx.arc(256 + Math.cos(a) * r * 1.08, 224 + Math.sin(a) * r * 0.82, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(72, 108, 58, 0.30)'; ctx.lineWidth = 1.4; ctx.stroke();
+      }
+    });
+
+    // 15. Perforated Taihu Scholar Rock Card (多孔浅灰太湖石，还原曲桥右下标志景石!)
+    const taihuCard = createCanvasTex(T, 256, 256, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      const g = ctx.createLinearGradient(0, 40, 0, 220);
+      g.addColorStop(0, '#dde4dc'); g.addColorStop(0.6, '#bfc8c2'); g.addColorStop(1, '#8c9c98');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(58, 218); ctx.quadraticCurveTo(36, 138, 86, 62); ctx.quadraticCurveTo(138, 22, 188, 72);
+      ctx.quadraticCurveTo(222, 136, 198, 218); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#52605c'; ctx.lineWidth = 3.2; ctx.stroke();
+      // Carved scholar-rock holes (瘦漏透孔洞)
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath(); ctx.ellipse(122, 126, 20, 26, 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(166, 166, 11, 13, -0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = '#52605c'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.ellipse(122, 126, 20, 26, 0.2, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(166, 166, 11, 13, -0.3, 0, Math.PI * 2); ctx.stroke();
+    });
+
+    // 16. Soft Cool-Teal Ground Drop Shadow Decal
     const softShadow = createCanvasTex(T, 256, 256, (ctx, w, h) => {
       const g = ctx.createRadialGradient(w * 0.5, h * 0.5, 8, w * 0.5, h * 0.5, w * 0.48);
       g.addColorStop(0, 'rgba(54, 102, 106, 0.38)');
@@ -320,7 +357,7 @@
       ctx.fillRect(0, 0, w, h);
     });
 
-    return { roof, plaster, courtyard, lawn, umbrella, lattice, melonTop, cushion, bambooCloud, rockCard, treeCanopyCard, willowCard, bushCard, softShadow };
+    return { roof, plaster, courtyard, lawn, umbrella, lattice, melonTop, cushion, bambooCloud, rockCard, treeCanopyCard, willowCard, bushCard, springTreeCard, taihuCard, softShadow };
   }
 
   function buildJiangnanGardenScene(ctx) {
@@ -442,6 +479,13 @@
     const matTreeCard = new T.MeshBasicMaterial({ map: tex.treeCanopyCard, transparent: true, alphaTest: 0.16, side: T.DoubleSide });
     const matWillowCard = new T.MeshBasicMaterial({ map: tex.willowCard, transparent: true, alphaTest: 0.16, side: T.DoubleSide });
     const matBushCard = new T.MeshBasicMaterial({ map: tex.bushCard, transparent: true, alphaTest: 0.16, side: T.DoubleSide });
+    const matSpringTreeCard = new T.MeshBasicMaterial({ map: tex.springTreeCard, transparent: true, alphaTest: 0.16, side: T.DoubleSide });
+    const matTaihuCard = new T.MeshBasicMaterial({ map: tex.taihuCard, transparent: true, alphaTest: 0.16, side: T.DoubleSide });
+    const matJarBrown = createGongbiMat(0x8d4a3a);
+    const matClothBlue = createGongbiMat(0x88a8b8);
+    const matYellowDuck = createGongbiMat(0xf4da72);
+    const matBirdBlue = createGongbiMat(0x5272a8);
+    const matBirdRed = createGongbiMat(0xd96858);
 
     // Round 5 Crisp Fine Warm-Ink Outlines (Inverted-Hull + soft crease lines, zero post-fx blur!)
     const outlineMat = new T.ShaderMaterial({
@@ -990,8 +1034,115 @@
     const dBeak = new T.Mesh(new T.ConeGeometry(0.05, 0.14, 6), createGongbiMat(0xe8a856)); dBeak.rotation.x = Math.PI / 2; dBeak.position.set(0, 0.18, 0.34);
     duck.add(dBody, dHead, dBeak); duck.position.set(-6.4, 0.56, 8.8); scene.add(duck);
 
+    // 4D. Stone Pond Frog + Incense Burner with Rising Smoke (池石青蛙 + 香炉袅袅青烟)
     const frog = new T.Mesh(new T.DodecahedronGeometry(0.28, 1), createGongbiMat(0x76968c));
     frog.scale.set(1.1, 0.8, 1.2); frog.position.set(6.5, 0.58, -0.6); scene.add(frog);
+
+    const censer = new T.Mesh(new T.CylinderGeometry(0.16, 0.22, 0.26, 10), matJarBrown);
+    censer.position.set(7.6, 0.62, -1.8); scene.add(censer);
+    const smokePuffs = [];
+    const matSmoke = new T.MeshBasicMaterial({ color: 0xf6faf6, transparent: true, opacity: 0.52, depthWrite: false });
+    for (let i = 0; i < 4; i++) {
+      const sp = new T.Mesh(new T.SphereGeometry(0.10 + i * 0.03, 8, 6), matSmoke);
+      sp.position.set(7.6, 0.88 + i * 0.30, -1.8);
+      scene.add(sp); normalPassExclude.push(sp);
+      smokePuffs.push({ mesh: sp, phase: i * 1.5 });
+    }
+
+    // =========================================================================
+    // 5. EXTRA REFERENCE DETAILS (12 组原图高辨识度生活与景物细节!)
+    // =========================================================================
+    // 5A. Upper-Left Wooden Birdcage with Blue-Red Songbird & Woven Picnic Basket (左上鸟笼蓝雀与竹篮)
+    const cageG = new T.Group(); cageG.position.set(-9.1, 2.0, -8.5);
+    const cPole = new T.Mesh(new T.CylinderGeometry(0.045, 0.055, 2.1, 6), matDarkWood); cPole.position.y = 1.05; cageG.add(cPole);
+    box(matDarkWood, 0.34, 2.05, 0, 0.72, 0.06, 0.06, cageG);
+    const cageBody = new T.Mesh(new T.CylinderGeometry(0.28, 0.28, 0.52, 8, 1, true), new T.MeshBasicMaterial({ color: 0x9c7e54, wireframe: true }));
+    cageBody.position.set(0.62, 1.66, 0); cageG.add(cageBody);
+    const birdBody = new T.Mesh(new T.SphereGeometry(0.11, 8, 8), matBirdBlue); birdBody.position.set(0.62, 1.64, 0);
+    const birdChest = new T.Mesh(new T.SphereGeometry(0.08, 8, 6), matBirdRed); birdChest.position.set(0.66, 1.60, 0.05);
+    cageG.add(birdBody, birdChest);
+    // Woven picnic basket on upper-left lawn
+    const basket = new T.Mesh(new T.CylinderGeometry(0.28, 0.20, 0.28, 10), matWarmBamboo); basket.position.set(-8.6, 2.16, -6.9); scene.add(basket);
+    scene.add(cageG);
+
+    // 5B. Bright Spring-Green Backdrop Trees behind Gatehouse Pavilion (门楼后方鲜亮嫩绿大树冠 + 树干落地!)
+    const sTrunk = new T.Mesh(new T.CylinderGeometry(0.16, 0.24, 2.2, 7), matTreeTrunk);
+    sTrunk.position.set(1.3, 3.1, -8.9); scene.add(sTrunk);
+    addCard(matSpringTreeCard, 1.3, 2.4, -8.9, 4.8, 4.4, true);
+    addCard(matSpringTreeCard, -3.2, 2.1, -9.2, 4.0, 3.6, true);
+    // Wooden rustic garden fence behind upper lawn
+    for (let i = 0; i < 4; i++) {
+      box(matDarkWood, -6.2 + i * 0.82, 2.45, -10.2, 0.08, 0.85, 0.08);
+    }
+    box(matDarkWood, -5.0, 2.68, -10.2, 2.8, 0.07, 0.07);
+
+    // 5C. 3 Tilted Terracotta Water-Pouring Jars crowning the Waterfall! (瀑布顶三只倾水棕红陶罐!)
+    [[4.7, 2.52, -5.1, 0.45], [5.4, 2.82, -4.8, 0.55], [6.0, 2.38, -4.5, 0.42]].forEach(([jx, jy, jz, tilt]) => {
+      const jar = new T.Mesh(new T.SphereGeometry(0.32, 12, 10), matJarBrown);
+      jar.scale.set(0.95, 1.15, 0.95);
+      jar.position.set(jx, jy, jz); jar.rotation.z = -tilt; jar.rotation.x = 0.35;
+      addR5Outline(jar, false); scene.add(jar);
+    });
+
+    // 5D. Stone Lotus Basin + Wooden Bucket + Folded Linen Bench between Tea Table & Pond (石莲槽/木水桶/叠衣矮凳)
+    box(matStone, 1.85, 2.24, -1.85, 1.35, 0.48, 0.78);
+    const basinW = new T.Mesh(new T.PlaneGeometry(1.12, 0.56), pondMat);
+    basinW.rotation.x = -Math.PI / 2; basinW.position.set(1.85, 2.50, -1.85); scene.add(basinW); normalPassExclude.push(basinW);
+    const bucket = new T.Mesh(new T.CylinderGeometry(0.24, 0.20, 0.38, 10), matDarkWood);
+    bucket.position.set(0.85, 2.20, -1.55); addR5Outline(bucket, false); scene.add(bucket);
+    box(matWarmBamboo, 3.05, 1.85, -2.65, 1.15, 0.32, 0.62); // Wooden bench with folded blue-white cloth
+    box(matClothBlue, 3.05, 2.10, -2.65, 0.58, 0.16, 0.44);
+    box(matPlaster, 3.05, 2.24, -2.65, 0.52, 0.12, 0.40);
+
+    // 5E. Twin Stone Bunnies at Wishing Tree Planter + Bamboo Water Spout + Log Stools (古树石兔/竹筒活水/木桩凳)
+    [[-5.25, 1.32, 1.85], [-3.25, 1.32, 2.15]].forEach(([rx, ry, rz]) => {
+      const sb = new T.Mesh(new T.CapsuleGeometry(0.14, 0.22, 4, 8), createGongbiMat(0x9fb0a8));
+      sb.position.set(rx, ry, rz); addR5Outline(sb, false); scene.add(sb);
+    });
+    // Bamboo spout flowing between the two mid-courtyard water jars
+    const spoutPipe = new T.Mesh(new T.CylinderGeometry(0.045, 0.045, 0.72, 6), matBamboo);
+    spoutPipe.position.set(-9.35, 1.62, 2.02); spoutPipe.rotation.x = 0.85; scene.add(spoutPipe);
+    // Log stools around mid-courtyard tea table
+    [[-7.4, 1.18, 0.75], [-8.9, 1.18, 0.95], [-8.1, 1.18, 1.45]].forEach(([sx, sy, sz]) => {
+      const st = new T.Mesh(new T.CylinderGeometry(0.22, 0.24, 0.36, 10), matWarmBamboo);
+      st.position.set(sx, sy, sz); addR5Outline(st, false); scene.add(st);
+    });
+
+    // 5F. Perforated Taihu Scholar Rock + Tall Stemmed Lotus + Bamboo Fence around Spring Basin (多孔太湖石/高茎大荷叶/竹篱圆泉)
+    addCard(matTaihuCard, 7.6, 0.0, 5.8, 2.1, 2.1, false);
+    addCard(matTaihuCard, -4.6, 0.45, 10.2, 1.6, 1.6, false);
+    // Tall umbrella-like stemmed lotus leaves
+    [[2.9, 0.65, -1.6, 0.62], [3.5, 0.82, -1.3, 0.55], [7.2, 0.68, 4.6, 0.58]].forEach(([lx, ly, lz, lr]) => {
+      const stem = new T.Mesh(new T.CylinderGeometry(0.025, 0.03, ly, 5), matBamboo);
+      stem.position.set(lx, ly * 0.5, lz); scene.add(stem);
+      const leaf = new T.Mesh(new T.CircleGeometry(lr, 14, 0, Math.PI * 1.85), matLotusLeaf);
+      leaf.rotation.x = -Math.PI / 2 + 0.15; leaf.position.set(lx, ly, lz); scene.add(leaf); normalPassExclude.push(leaf);
+    });
+    // Mini bamboo fence hugging the round spring basin
+    for (let i = 0; i < 7; i++) {
+      const a = Math.PI * 0.65 + (i / 6) * Math.PI * 0.85;
+      const fx = -1.2 + Math.cos(a) * 1.18, fz = 6.2 + Math.sin(a) * 1.18;
+      const fp = new T.Mesh(new T.CylinderGeometry(0.028, 0.032, 0.48, 5), matWarmBamboo);
+      fp.position.set(fx, 0.68, fz); scene.add(fp);
+    }
+
+    // 5G. Two Baby Yellow Ducklings trailing White Duck + Waterside Chair (两只小黄鸭雏 + 池边小木椅)
+    const ducklings = [];
+    for (let i = 0; i < 2; i++) {
+      const dl = new T.Mesh(new T.SphereGeometry(0.10, 8, 6), matYellowDuck);
+      dl.scale.set(0.9, 0.8, 1.15); dl.position.set(-6.0 + i * 0.25, 0.53, 9.0);
+      scene.add(dl); ducklings.push(dl);
+    }
+    // Tiny rustic wooden chair next to duck pond
+    const pChair = new T.Group(); pChair.position.set(-4.5, 0.45, 8.6); pChair.rotation.y = -0.6;
+    box(matDarkWood, 0, 0.30, 0, 0.42, 0.06, 0.42, pChair);
+    box(matDarkWood, -0.18, 0.62, 0, 0.06, 0.62, 0.40, pChair);
+    scene.add(pChair);
+
+    // 5H. Studio Red Screen & Porcelain Vase with Flowers (画榭朱红屏风与青花插瓶)
+    box(matWood, 6.2, 1.25, 9.1, 0.14, 1.35, 0.88);
+    const vase = new T.Mesh(new T.CylinderGeometry(0.11, 0.15, 0.42, 10), matClothBlue);
+    vase.position.set(2.85, 0.68, 9.35); addR5Outline(vase, false); scene.add(vase);
 
     animatedCallbacks.push((t, _dt, reduce) => {
       if (reduce) return;
@@ -999,6 +1150,14 @@
       const hop = Math.max(0, Math.sin(t * 2.4));
       bunny.position.y = 2.08 + hop * hop * 0.24;
       bunny.rotation.y = 0.55 + Math.sin(t * 0.7) * 0.25;
+      birdBody.position.y = 1.64 + Math.sin(t * 5.2) * 0.025;
+      birdChest.position.y = 1.60 + Math.sin(t * 5.2) * 0.025;
+      smokePuffs.forEach(sp => {
+        const cyc = (t * 0.45 + sp.phase) % 2.4;
+        sp.mesh.position.y = 0.82 + cyc * 0.55;
+        sp.mesh.position.x = 7.6 + Math.sin(cyc * 3.0) * 0.12;
+        sp.mesh.scale.setScalar(0.75 + cyc * 0.35);
+      });
       const ka = t * 0.42;
       koi.position.set(4.6 + Math.cos(ka) * 1.9, 0.02 + Math.sin(t * 2.2) * 0.03, 3.9 + Math.sin(ka) * 1.3);
       koi.rotation.y = Math.atan2(-Math.sin(ka) * 1.9, Math.cos(ka) * 1.3);
@@ -1006,6 +1165,10 @@
       const da = t * 0.55;
       duck.position.set(-6.4 + Math.cos(da) * 0.65, 0.55 + Math.sin(t * 3.0) * 0.025, 8.8 + Math.sin(da) * 0.42);
       duck.rotation.y = Math.atan2(-Math.sin(da) * 0.65, Math.cos(da) * 0.42);
+      ducklings.forEach((dl, i) => {
+        const dla = da - (i + 1) * 0.42;
+        dl.position.set(-6.4 + Math.cos(dla) * 0.65, 0.52 + Math.sin(t * 3.8 + i) * 0.02, 8.8 + Math.sin(dla) * 0.42);
+      });
     });
 
     function onTimeOfDay(tod) {

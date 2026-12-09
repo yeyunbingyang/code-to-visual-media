@@ -16,6 +16,7 @@ window.PROJECT_MAP_DATA = {
     { label: "立体纸艺微缩世界", templateId: "papercraft-diorama" },
     { label: "三维地图推演沙盘", templateId: "map-sandbox" },
     { label: "宋画等轴测古建长卷", templateId: "isometric-scroll" },
+    { label: "Blender GLB 工笔青绿沙盘", templateId: "gongbi-glb-sandbox" },
     { label: "HD-2D 像素真三维剧场", templateId: "hd2d-pixel-courseware" },
     { label: "2D 光照像素实验舱", templateId: "pixel2d-lit-courseware" },
     { label: "8 种手工材质定格动画", templateId: "lemo-animi-studio" },
@@ -269,6 +270,42 @@ window.PROJECT_MAP_DATA = {
         "调整宋画等轴测长卷的工笔描边粗细与水面反光效果，并在暖纸与暗色主题下验收视觉对比度。"
       ],
       prerequisites: "支持 WebGL 的现代浏览器，单端口直达即开。"
+    },
+    {
+      id: "gongbi-glb-sandbox",
+      seal: "苑",
+      name: "工笔青绿沙盘（Blender GLB）",
+      shortName: "工笔 GLB 沙盘",
+      slug: "gongbi-glb-sandbox",
+      direction: "courseware",
+      directionLabel: "互动网页",
+      launchMode: "direct",
+      supportsPortalReturn: true,
+      port: 18778,
+      previewImage: "docs/map/previews/gongbi-glb-sandbox.jpg",
+      previewCaption: "江南全园五景实拍：Blender 5.2 精雕 GLB + 工笔平涂分染与屏幕空间游丝勾线",
+      summary: "面向「单张 2D 国风/插画图 → 真三维可交互沙盘课件」的独立离线管线，融合 Blender 5.2 参数化建模、NumPy 内置水彩纹理与 Three.js 三通道工笔渲染。",
+      techStack: ["Blender 5.2 GLB", "Three.js ESM 离线", "工笔平涂分染 Shader", "Sobel 游丝勾线"],
+      techSummary: "用 Blender 5.2 无头脚本生成真实筒瓦飞檐、无底面开放拱门、虬曲古树与斧劈叠石并打包水彩纹理进 GLB，前端经三通道渲染（平涂分染 + 法线深度 + 茶墨勾线与宣纸肌理）还原手绘质感。",
+      capabilities: [
+        "内置「江南工笔青绿庭院全园五景」（785 网格 / 78.5k 面），支持 0–5 一键分区导览",
+        "默认固定俯仰 360° 水平旋转 + 自由视角开关，午后暖阳 / 清晨薄雾 / 暮色点灯三时辰切换",
+        "支持门楼与临水书画轩一键屋顶透视，以及工笔勾线与宣纸水彩独立开关对照",
+        "零外部 CDN 离线运行，配套通用模板技能 gongbi-glb-sandbox 与实例技能 jiangnan-garden-glb"
+      ],
+      previewLinks: [
+        { label: "进入全园五景", url: "courseware/templates/gongbi-glb-sandbox/index.html" },
+        { label: "离线制作说明", url: "courseware/templates/gongbi-glb-sandbox/gongbi-glb-sandbox-制作说明与技术地图.html" }
+      ],
+      startCommand: ".\\courseware\\templates\\gongbi-glb-sandbox\\scripts\\start.bat",
+      readmePath: "courseware/templates/gongbi-glb-sandbox/README.md",
+      primarySkill: "gongbi-glb-sandbox",
+      companionSkills: ["jiangnan-garden-glb", "impeccable", "check"],
+      prompts: [
+        "使用 gongbi-glb-sandbox 技能，将我上传的 2D 国风古镇插画复原为 Blender 5.2 GLB + 工笔水彩三通道 3D 沙盘，先做核心街口切片并跑通 2× 微距还原循环。",
+        "使用 jiangnan-garden-glb 技能，在江南全园的「③ 曲水莲池」旁新增一座六角凉亭与拱桥石栏，重新导出 garden_full.glb 并在 Chrome 双视口验收。"
+      ],
+      prerequisites: "浏览器离线直开；重建或修改 3D 模型需本机 Blender 5.2.0 LTS（scripts/run_blender.bat）。"
     },
     {
       id: "hd2d-pixel-courseware",
@@ -541,6 +578,22 @@ window.PROJECT_MAP_DATA = {
       whenToUse: "设计或重构前端界面、空间面板、互动网页与动效，执行多方案对比与 Chrome 双尺寸实测验收。",
       linkedTemplates: ["code-art-lab", "spatial-canvas-engine", "map-sandbox", "isometric-scroll", "mmd-model-viewer"],
       path: ".agents/skills/impeccable/SKILL.md"
+    },
+    {
+      id: "gongbi-glb-sandbox",
+      name: "gongbi-glb-sandbox",
+      role: "2D 插画 → Blender GLB 工笔 3D 沙盘通用模板技能",
+      whenToUse: "将任意 2D 国风/水彩/等轴插画复原为 Blender 5.2 GLB + 工笔水彩三通道渲染的可旋转 3D 课件，并执行全景指标与 2× 微距还原循环。",
+      linkedTemplates: ["gongbi-glb-sandbox"],
+      path: ".agents/skills/gongbi-glb-sandbox/SKILL.md"
+    },
+    {
+      id: "jiangnan-garden-glb",
+      name: "jiangnan-garden-glb",
+      role: "江南全园五景 Blender GLB 实例维护技能",
+      whenToUse: "精修、扩展或复刻江南工笔青绿庭院全园五景（重檐门楼、祈福古树、九曲莲池、临水书画敞轩、垂柳鸭塘）的坐标、模型与交互。",
+      linkedTemplates: ["gongbi-glb-sandbox"],
+      path: ".agents/skills/jiangnan-garden-glb/SKILL.md"
     },
     {
       id: "check",

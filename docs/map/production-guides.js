@@ -578,6 +578,52 @@ window.PROJECT_PRODUCTION_GUIDES = {
     ]
   },
 
+  "gongbi-glb-sandbox": {
+    outputScope: "独立离线模板位于 courseware/templates/gongbi-glb-sandbox/（:18778，与 isometric-scroll 严格隔离）；大体积 .blend 工程、全景/2× 微距对照图与 Chrome 实测截图均存放在仓库之外。",
+    techMap: [
+      {
+        stage: "01 · 单图空间解构",
+        title: "高程分区与核心切片",
+        items: ["多级台基高差测绘（z=2.0/1.0/0.85/0.55/0）", "建筑/水体/植被/道具拓扑与朝向清单", "先做核心院落 MVP 切片，定型后再扩全园"]
+      },
+      {
+        stage: "02 · Blender 5.2 精雕",
+        title: "无头建模与纹理打包",
+        items: ["bmesh 立体筒瓦飞檐与无底面开放拱门", "3D Curve 虬曲树干、波浪荷叶与斧劈叠石", "NumPy 生成 5 张水彩纹理直接 pack() 进 GLB"]
+      },
+      {
+        stage: "03 · 工笔三通道渲染",
+        title: "平涂分染与游丝勾线",
+        items: ["Pass 1：工笔平涂分染 Shader（零灰黑 PBR 阴影）", "Pass 2：HalfFloat 视图法线 + 正交线性深度", "Pass 3：3×3 Sobel 松烟茶墨勾线 + 宣纸后处理"]
+      },
+      {
+        stage: "04 · 还原循环验收",
+        title: "量化指标与 2× 微距巡检",
+        items: ["全景并排对照：RGB / 明度 Val / 边缘丰富度", "四宫格 2× 微距逐区排查穿模与结构细节", "Chrome 1440×900 & 1024×768 双窗宽 0 报错"]
+      }
+    ],
+    files: [
+      { path: "courseware/templates/gongbi-glb-sandbox/index.html", role: "离线 Three.js 工笔水彩三通道预览与五景导览主入口", tag: "入口" },
+      { path: "courseware/templates/gongbi-glb-sandbox/gongbi-glb-sandbox-制作说明与技术地图.html", role: "独立离线制作说明与技术地图 HTML", tag: "说明" },
+      { path: "courseware/templates/gongbi-glb-sandbox/blender/build_garden_full.py", role: "Blender 5.2 全园五景无头建模与 GLB 原子导出脚本", tag: "建模" },
+      { path: "courseware/templates/gongbi-glb-sandbox/blender/build_garden_mvp.py", role: "核心上院切片精雕脚本（用于微距迭代实验）", tag: "切片" },
+      { path: "courseware/templates/gongbi-glb-sandbox/assets/garden_full.glb", role: "全园五景纹理自包含 glTF 2.0 模型（785 网格 / 78.5k 面）", tag: "资产" },
+      { path: "courseware/templates/gongbi-glb-sandbox/vendor/three.module.js · GLTFLoader.js", role: "离线本地化 Three.js ESM 与修补版 GLTFLoader", tag: "引擎" },
+      { path: "courseware/templates/gongbi-glb-sandbox/blender/run_blender.bat · scripts/start.bat", role: "Windows 一键重建 GLB 与 18778 预览启动脚本", tag: "脚本" }
+    ],
+    steps: [
+      { title: "空间解构与 MVP 切片定界", detail: "按高程分层梳理原图建筑、水体、植被与道具的相对坐标，先锁定 1 个核心切片验证画风。" },
+      { title: "Blender 5.2 建模与原子导出 GLB", detail: "运行 build_garden_mvp.py / build_garden_full.py，用无底面开放拱门防闪烁并打包 NumPy 水彩纹理。" },
+      { title: "执行「画风 + 2× 微距」还原循环", detail: "通过全景对照与四宫格 2× 微距脚本先对齐工笔水彩画风，再逐格修正道具形态与空间遮挡。" },
+      { title: "全园扩建与双窗宽验收", detail: "补全五景与 0–5 分区机位，在 Chrome 常规/窄桌面及暮色模式下确认 0 报错后按路径本地提交。" }
+    ],
+    acceptance: [
+      "严禁使用 2D 平面贴图卡片冒充 3D 自然物，360° 旋转全程无 Z-fighting 闪烁与穿模。",
+      "主画面采用工笔平涂分染 + 温润茶墨游丝勾线 + 宣纸肌理，彻底消除 3D 黏土玩具感。",
+      "Chrome 1440×900、1024×768 与暮色模式下按钮文字清晰无折行、控制台 0 报错，且不污染 isometric-scroll。"
+    ]
+  },
+
   "scene-blocking-studio": {
     outputScope: "工作台位于 models/templates/scene-blocking-studio/（:8773）；本地分镜工程保存在 projects/<id>/scene.json，导出参考图建议存至仓库外。",
     techMap: [

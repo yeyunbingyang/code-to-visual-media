@@ -164,8 +164,12 @@
     <div class="cur-plaque" id="topLeftPlaque">
       <div class="cur-brand">
         <span class="cur-seal">苑</span>
-        <span class="cur-title">工笔青绿沙盘 · 江南全园</span>
-        <span class="cur-badge">Blender GLB · 全园五景</span>
+        <span class="cur-title" id="brandTitle">工笔青绿沙盘 · 江南全园</span>
+        <span class="cur-badge" id="brandBadge">Blender GLB · 全园五景</span>
+        <select class="cur-select" id="instanceSelect" aria-label="切换工笔沙盘实例" style="margin-left:4px;font-size:12.5px;padding:3px 8px;">
+          <option value="full">全园五景 · 江南庭院</option>
+          <option value="mvp">上院精雕 · 重檐门楼 MVP</option>
+        </select>
       </div>
     </div>
 
@@ -860,9 +864,31 @@
     const roofNodes = [];
     const inkExcludeNodes = [];
     const softInkNodes = [];
+    const urlParams = new URLSearchParams(window.location.search);
+    const activeInstance = urlParams.get('instance') === 'mvp' ? 'mvp' : 'full';
+    const INSTANCE_MAP = {
+      full: { glb: './assets/garden_full.glb?v=full1', title: '工笔青绿沙盘 · 江南全园', badge: 'Blender GLB · 全园五景', defaultZone: 'all' },
+      mvp:  { glb: './assets/garden_mvp.glb?v=mvp1',   title: '工笔青绿沙盘 · 重檐门楼', badge: 'Blender GLB · 上院 MVP', defaultZone: 'z1' }
+    };
+    const instCfg = INSTANCE_MAP[activeInstance];
+    const instanceSelect = document.getElementById('instanceSelect');
+    if (instanceSelect) {
+      instanceSelect.value = activeInstance;
+      instanceSelect.addEventListener('change', () => {
+        const next = instanceSelect.value;
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set('instance', next);
+        window.location.href = nextUrl.toString();
+      });
+    }
+    const brandTitleEl = document.getElementById('brandTitle');
+    const brandBadgeEl = document.getElementById('brandBadge');
+    if (brandTitleEl) brandTitleEl.textContent = instCfg.title;
+    if (brandBadgeEl) brandBadgeEl.textContent = instCfg.badge;
+
     const loader = new GLTFLoader();
     loader.load(
-      './assets/garden_full.glb?v=full1',
+      instCfg.glb,
       (gltf) => {
         const root = gltf.scene;
         let meshCount = 0;
@@ -1003,6 +1029,7 @@
     document.querySelectorAll('[data-zone]').forEach((btn) => {
       btn.addEventListener('click', () => setZonePreset(btn.dataset.zone));
     });
+    if (instCfg.defaultZone !== 'all') setZonePreset(instCfg.defaultZone);
     document.getElementById('btnRotL').addEventListener('click', () => { camState.yaw -= Math.PI / 4; });
     document.getElementById('btnRotR').addEventListener('click', () => { camState.yaw += Math.PI / 4; });
 

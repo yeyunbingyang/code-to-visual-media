@@ -68,6 +68,20 @@
       relFromHub: './templates/isometric-scroll/index.html',
       relFromTemplates: '../isometric-scroll/index.html'
     },
+    'gongbi-glb-sandbox': {
+      id: 'gongbi-glb-sandbox',
+      seal: '苑',
+      title: '工笔青绿沙盘 · Blender GLB',
+      subtitle: 'Blender 5.2 精雕 GLB + 三通道工笔水彩 · 全园五景 / 上院 MVP',
+      category: 'paper',
+      categoryLabel: '纸艺与古建',
+      badge: 'Blender GLB · 3D',
+      tags: ['工笔水彩三通道', 'Blender GLB', '双实例切换'],
+      port: 18778,
+      thumb: 'shared/thumbnails/gongbi-glb-sandbox.jpg',
+      relFromHub: './templates/gongbi-glb-sandbox/index.html',
+      relFromTemplates: '../gongbi-glb-sandbox/index.html'
+    },
     'hd2d-pixel-courseware': {
       id: 'hd2d-pixel-courseware',
       seal: '景',

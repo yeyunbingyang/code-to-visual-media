@@ -335,20 +335,20 @@
 
     const TIME_PRESETS = {
       day: {
-        bg: 0xeef3e8,
-        hemiSky: 0xf7faef,
-        hemiGnd: 0x8eb8a6,
-        hemiInt: 0.96,
-        sunColor: 0xfff6e2,
-        sunInt: 1.52,
+        bg: 0xeaece0,
+        hemiSky: 0xf8f6e8,
+        hemiGnd: 0x8eb49a,
+        hemiInt: 1.06,
+        sunColor: 0xfff0ce,
+        sunInt: 1.22,
         sunPos: [14, 22, 12],
-        rimColor: 0xbce2dc,
-        rimInt: 0.45,
-        exposure: 1.06,
+        rimColor: 0xc2e2d4,
+        rimInt: 0.46,
+        exposure: 1.00,
         lanternLight: 0.0,
-        lanternEmissive: 0.25,
-        waterDeep: [0.34, 0.72, 0.67],
-        waterShallow: [0.64, 0.90, 0.85],
+        lanternEmissive: 0.30,
+        waterDeep: [0.36, 0.74, 0.66],
+        waterShallow: [0.66, 0.90, 0.82],
       },
       mist: {
         bg: 0xe6f0ec,
@@ -557,8 +557,8 @@
       polygonOffsetFactor: 1.5,
       polygonOffsetUnits: 1.5,
       uniforms: {
-        uColor: { value: new THREE.Color(0x3a423b) },
-        uThickness: { value: 0.022 },
+        uColor: { value: new THREE.Color(0x465249) },
+        uThickness: { value: 0.014 },
       },
       vertexShader: `
         uniform float uThickness;
@@ -584,7 +584,7 @@
     // -------------------------------------------------------------------------
     const loader = new GLTFLoader();
     loader.load(
-      './assets/garden_mvp.glb',
+      './assets/garden_mvp.glb?v=r3',
       (gltf) => {
         const root = gltf.scene;
         let meshCount = 0;
@@ -624,10 +624,16 @@
             const skipOutline =
               obj.name.startsWith('Flagstone_') ||
               obj.name.startsWith('Terrace_') ||
+              obj.name.startsWith('Upper_Terrace_') ||
               obj.name.includes('_Tile_') ||
               obj.name.includes('_Drip_') ||
               obj.name.startsWith('Pav_WinBar_') ||
-              obj.name.startsWith('BambooStalk_');
+              obj.name.startsWith('BambooStalk_') ||
+              obj.name.startsWith('BambooSpray_') ||
+              obj.name.startsWith('BroadShrub_') ||
+              obj.name.startsWith('BushLeaves_') ||
+              obj.name.startsWith('Umb_Rib_') ||
+              obj.name.startsWith('Basin_Water');
             if (!skipOutline && obj.geometry.attributes.normal) {
               outlineTargets.push(obj);
             }

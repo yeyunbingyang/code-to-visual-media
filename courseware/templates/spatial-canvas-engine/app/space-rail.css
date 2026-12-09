@@ -61,6 +61,8 @@
   left: 16px;
   top: 58px;
   width: min(378px, calc(100vw - 24px));
+  max-height: calc(100dvh - var(--space-menu-top, 58px) - 10px);
+  overflow-y: auto;
   padding: 10px;
   border-radius: 2px;
   border: 1px solid var(--course-border-strong, rgba(24, 26, 25, 0.52));
@@ -269,99 +271,24 @@
   border-top: 1px solid var(--course-border, rgba(24, 26, 25, 0.22));
 }
 
-.space-portal-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.space-portal-chip {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0;
-  padding: 0;
-  border-radius: 3px;
-  overflow: hidden;
-  border: 1px solid var(--course-border, rgba(24, 26, 25, 0.24));
-  background: var(--course-control-bg, #fffdf8);
-  color: var(--course-ink, #181a19);
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
-}
-
-.space-portal-chip:hover {
-  background: var(--course-subtle, #f1ebde);
-  border-color: var(--course-vermilion, #9e2a22);
-}
-
-.space-portal-thumb {
+.space-overview-link {
   display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: var(--course-subtle, #efe8da);
-  border-bottom: 1px solid var(--course-border, rgba(24, 26, 25, 0.16));
-}
-
-.space-portal-thumb img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.22s ease;
-}
-
-.space-portal-chip:hover .space-portal-thumb img {
-  transform: scale(1.04);
-}
-
-.space-portal-meta {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 8px;
-  min-width: 0;
-}
-
-.space-portal-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-
-.space-portal-copy strong {
-  font-family: var(--course-display-font, "Songti SC", Georgia, serif);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--course-ink);
-}
-
-.space-portal-copy small {
-  font-size: 10.5px;
-  color: var(--course-muted);
-  line-height: 1.3;
-}
-
-.space-portal-hub-btn {
-  width: 100%;
-  margin-top: 8px;
+  margin-top: 10px;
   padding: 8px 10px;
   border-radius: 3px;
-  border: 1px solid var(--course-vermilion, #9e2a22);
   background: var(--course-vermilion, #9e2a22);
   color: #fffaf0;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   text-align: center;
-  cursor: pointer;
-  transition: opacity 0.14s ease;
+  text-decoration: none;
 }
 
-.space-portal-hub-btn:hover {
-  opacity: 0.9;
+.space-overview-link:hover { opacity: .88; }
+
+.space-switcher-menu a:focus-visible {
+  outline: 2px solid var(--course-vermilion, #9e2a22);
+  outline-offset: 2px;
 }
 
 /* Smooth Warm-Paper / Dark Space Transition Curtain */

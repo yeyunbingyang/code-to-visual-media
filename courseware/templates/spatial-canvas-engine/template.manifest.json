@@ -16,7 +16,7 @@
   "port": 8769,
   "thumb": "shared/thumbnails/spatial-hall.jpg",
   "entry": "index.html",
-  "guideHtml": "",
+  "guideHtml": "spatial-canvas-engine-制作说明与技术地图.html",
   "primarySkill": "impeccable",
   "recipeVersion": "v1.1",
   "presentation": {

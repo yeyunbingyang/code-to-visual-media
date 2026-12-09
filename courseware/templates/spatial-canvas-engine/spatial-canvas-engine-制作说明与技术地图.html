@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三维空间画布制作说明与技术地图</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { max-width: 76ch; margin: 3rem auto; padding: 0 1.5rem; font: 16px/1.65 system-ui, sans-serif; }
+  h1, h2 { line-height: 1.25; }
+  h2 { margin-top: 2rem; }
+  code { overflow-wrap: anywhere; }
+</style>
+<main>
+  <h1>三维空间画布制作说明与技术地图</h1>
+  <p>从 <code>scripts/start.bat</code> 启动本地服务，可打开<a href="./index.html">三维空间展厅</a>、<a href="./index.html?space=panel-network">三维面板连线</a>或<a href="./index.html?space=template-gallery">全模板三维画布总览</a>。</p>
+  <h2>四阶段技术地图</h2>
+  <ol>
+    <li><strong>定义空间数据</strong>。在 <code>data/</code> 配置三维坐标、章节、镜头和关系。模板总览用 <code>data/template-gallery-space.js</code> 读取共享门户目录并生成分类展板。</li>
+    <li><strong>构建三维场景</strong>。在 <code>index.html</code> 注册对象几何体与拾取范围。连线由 <code>app/panel-object-system/</code> 绘制，场景提供鸟瞰、地面和平视。</li>
+    <li><strong>编排导航和预览</strong>。<code>app/space-registry.js</code> 管理空间菜单与 2D／3D 切换。总入口的全部模板区提供二维目录，共用的 <code>../../shared/template-preview.js</code> 管理预览切换、卸载及全屏往返。</li>
+    <li><strong>验证空间交互</strong>。用 Chrome 在常规与窄桌面检查三视角、主题、键盘和减少动态效果。对照 <a href="./docs/ANIMATION_STATUS.md">动效状态表</a>记录预期行为。</li>
+  </ol>
+  <h2>实例预览流程</h2>
+  <p>在三维总览单击展板，或从顶部切到<a href="../../index.html#secAll">全模板2D画布总览</a>并选择实例。Alt+S 空间菜单底部也提供该入口。预览顶部可切换实例。进入全屏后，展板入口返回时定位源展板，目录入口返回全部模板区。空间本身已嵌入时，选择入口会直接打开实例，避免嵌套预览。</p>
+  <h2>验收红线</h2>
+  <ul>
+    <li>真实三维对象的位移、透视和遮挡符合各视角，场景正文至少 13 CSS 像素，对比度至少 4.5:1。</li>
+    <li>单击与拖动应明确区分。打开预览后只有一个实时画面，切换时更新标题，关闭后卸载画面并恢复焦点。</li>
+    <li>窄桌面下实例选项可横向滚动，关闭与全屏按钮保持可见。Chrome 截图保存在仓库外。</li>
+  </ul>
+</main>
+</html>

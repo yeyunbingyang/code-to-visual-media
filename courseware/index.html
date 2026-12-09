@@ -333,7 +333,7 @@
       cursor: pointer;
     }
     .btn-enter:hover { opacity: 0.92; }
-    .btn-newwin {
+    .btn-newwin, .btn-preview {
       padding: 7px 11px;
       border-radius: 7px;
       border: 1px solid var(--border-strong);
@@ -343,7 +343,8 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-newwin:hover { border-color: var(--teal); color: var(--teal); }
+    :is(.btn-newwin, .btn-preview):hover { border-color: var(--teal); color: var(--teal); }
+    .btn-preview { white-space: nowrap; }
 
     .planned-section {
       padding-top: 22px;
@@ -430,7 +431,11 @@
       font-size: 12px;
       font-weight: 600;
     }
+    #secAll { scroll-margin-top: 110px; }
+    .catalog-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .catalog-toolbar .space-overview-switch { flex: none; }
   </style>
+  <link rel="stylesheet" href="./shared/template-preview.css?v=1.0.0">
 </head>
 <body>
   <header class="hub-header">
@@ -469,7 +474,13 @@
           <h2 id="secAll">全部 <span data-template-count></span> 大可视化交互网页模板</h2>
           <p>按空间交互形态分类，全部配备实景渲染预览图与规范中文命名</p>
         </div>
-        <div id="filterBar" class="filter-bar" role="tablist" aria-label="模板分类"></div>
+        <div class="catalog-toolbar">
+          <nav class="space-overview-switch" aria-label="模板总览视图">
+            <a href="#secAll" aria-current="page">2D 总览</a>
+            <a id="catalog3dView" href="./templates/spatial-canvas-engine/index.html?space=template-gallery">3D 总览</a>
+          </nav>
+          <div id="filterBar" class="filter-bar" role="tablist" aria-label="模板分类"></div>
+        </div>
       </div>
       <div id="templateGrid" class="template-grid"></div>
     </section>
@@ -486,7 +497,8 @@
     </section>
   </main>
 
-  <script src="./shared/portal-bridge.js?v=1.3.1"></script>
+  <script src="./shared/portal-bridge.js?v=1.3.2"></script>
+  <script src="./shared/template-preview.js?v=1.0.0"></script>
   <script>
     (() => {
       const FEATURED_SPACES = [
@@ -513,6 +525,11 @@
       ];
 
       const portal = window.COURSEWARE_PORTAL;
+      const previewTemplate = createTemplatePreview();
+      const catalogUrl = portal.resolveCatalogUrl();
+      const catalog3dParams = { space: 'template-gallery' };
+      if (new URL(catalogUrl).searchParams.has('exp')) catalog3dParams.exp = '1';
+      document.getElementById('catalog3dView').href = portal.resolveTemplateUrl('spatial-canvas-engine', catalog3dParams);
       const allTemplates = Object.values(portal.templates);
       document.querySelectorAll('[data-template-count]').forEach(node => {
         node.textContent = allTemplates.length;
@@ -667,27 +684,32 @@
             <div class="card-tags">${(item.tags || []).map(t => `<span class="card-tag">${t}</span>`).join('')}</div>
             <div class="card-actions">
               <button type="button" class="btn-enter">立即进入</button>
+              ${isFeatured ? '' : '<button type="button" class="btn-preview" aria-haspopup="dialog">快速预览</button>'}
               <button type="button" class="btn-newwin" title="在新窗口打开">新窗口</button>
             </div>
           </div>
         `;
         const instances = isFeatured ? [] : portal.listVisibleInstances(item.id);
+        const preview = (trigger, instanceId) => previewTemplate(item.id, {
+          trigger, instanceId, returnTo: catalogUrl, returnLabel: '返回全模板2D画布总览'
+        });
         if (instances.length >= 2) {
           const pills = document.createElement('div');
           pills.className = 'instance-pills';
           pills.setAttribute('role', 'group');
-          pills.setAttribute('aria-label', '实例直达');
+          pills.setAttribute('aria-label', '预览实例');
           for (const inst of instances) {
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'instance-pill';
+            button.setAttribute('aria-haspopup', 'dialog');
             button.textContent = inst.status === 'mvp' ? inst.label.replace(/ MVP$/, '') : inst.label;
             if (inst.status === 'mvp') {
               const badge = document.createElement('small');
               badge.textContent = 'MVP';
               button.append(' ', badge);
             }
-            button.addEventListener('click', () => openCard(item.id, inst.params, false));
+            button.addEventListener('click', () => preview(button, inst.id));
             pills.append(button);
           }
           el.querySelector('.card-actions').before(pills);
@@ -699,6 +721,7 @@
           if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
         });
         el.querySelector('.btn-enter').addEventListener('click', go);
+        el.querySelector('.btn-preview')?.addEventListener('click', event => preview(event.currentTarget));
         el.querySelector('.btn-newwin').addEventListener('click', () => openCard(item.id, params, true));
         return el;
       }

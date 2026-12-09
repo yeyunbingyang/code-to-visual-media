@@ -22,7 +22,7 @@
       "port": 8769,
       "thumb": "shared/thumbnails/spatial-hall.jpg",
       "entry": "index.html",
-      "guideHtml": "",
+      "guideHtml": "spatial-canvas-engine-制作说明与技术地图.html",
       "primarySkill": "impeccable",
       "recipeVersion": "v1.1",
       "presentation": {
@@ -435,6 +435,15 @@
     return new URL('./index.html', global.location.href).toString();
   }
 
+  function resolveCatalogUrl() {
+    const url = new URL(resolveHubUrl());
+    if (new URLSearchParams(global.location.search).get('exp') === '1') {
+      url.searchParams.set('exp', '1');
+    }
+    url.hash = 'secAll';
+    return url.href;
+  }
+
   function resolveTemplateUrl(targetId, queryParams = {}) {
     const entry = TEMPLATE_DIRECTORY[targetId];
     if (!entry) return '';
@@ -539,6 +548,7 @@
     templates: TEMPLATE_DIRECTORY,
     listVisibleInstances,
     resolveHubUrl,
+    resolveCatalogUrl,
     openHub,
     resolveTemplateUrl,
     getReturnContext,

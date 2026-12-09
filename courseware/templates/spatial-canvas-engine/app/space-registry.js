@@ -147,7 +147,6 @@ function mountSpaceRail() {
   trigger.id = 'spaceSwitcherBtn';
   trigger.type = 'button';
   trigger.className = 'brand space-switcher-btn';
-  trigger.setAttribute('aria-haspopup', 'menu');
   trigger.setAttribute('aria-expanded', 'false');
   trigger.setAttribute('aria-controls', 'spaceSwitcherMenu');
   trigger.setAttribute('title', '切换独立三维空间（Alt+S）');
@@ -159,13 +158,28 @@ function mountSpaceRail() {
     </span>
   `;
   brandEl.replaceWith(trigger);
+  const overviewSwitch = document.createElement('nav');
+  overviewSwitch.className = 'space-overview-switch';
+  overviewSwitch.setAttribute('aria-label', '模板总览视图');
+  const catalogUrl = global.COURSEWARE_PORTAL.resolveCatalogUrl();
+  for (const [label, href, isCurrent] of [
+    ['2D 总览', catalogUrl, false],
+    ['3D 总览', buildSpaceUrl('template-gallery'), activeId === 'template-gallery']
+  ]) {
+    const link = document.createElement('a');
+    link.href = href;
+    link.textContent = label;
+    if (isCurrent) link.setAttribute('aria-current', 'page');
+    overviewSwitch.appendChild(link);
+  }
+  trigger.after(overviewSwitch);
 
   // Build refined curatorial dropdown menu
   const menu = document.createElement('div');
   menu.id = 'spaceSwitcherMenu';
   menu.className = 'space-switcher-menu';
-  menu.setAttribute('role', 'menu');
-  menu.setAttribute('aria-label', '选择独立三维空间');
+  menu.setAttribute('role', 'group');
+  menu.setAttribute('aria-label', '三维空间与模板目录');
   menu.hidden = true;
 
   function renderMenuItems() {
@@ -189,8 +203,7 @@ function mountSpaceRail() {
       const mainBtn = document.createElement('button');
       mainBtn.type = 'button';
       mainBtn.className = 'space-menu-item';
-      mainBtn.setAttribute('role', 'menuitemradio');
-      mainBtn.setAttribute('aria-checked', String(isActive));
+      if (isActive) mainBtn.setAttribute('aria-current', 'page');
       mainBtn.dataset.spaceId = space.id;
 
       const thumb = document.createElement('span');
@@ -237,50 +250,11 @@ function mountSpaceRail() {
 
     menu.appendChild(list);
 
-    // Cross-template standalone spatial portals (dual-mode drill-in with return breadcrumb)
-    if (global.COURSEWARE_PORTAL) {
-      const portalHead = document.createElement('div');
-      portalHead.className = 'space-menu-head space-menu-head-sub';
-      portalHead.innerHTML = '<span>独立形态模板</span><span class="space-menu-kbd">钻入联动</span>';
-      menu.appendChild(portalHead);
-
-      const portalList = document.createElement('div');
-      portalList.className = 'space-portal-grid';
-      const portal = global.COURSEWARE_PORTAL;
-      const portals = Object.values(portal.templates).filter(template => template.id !== 'spatial-canvas-engine');
-      portals.forEach(p => {
-        const pBtn = document.createElement('button');
-        pBtn.type = 'button';
-        pBtn.className = 'space-portal-chip';
-        pBtn.dataset.portalTarget = p.id;
-        pBtn.innerHTML = `
-          <span class="space-portal-thumb"><img src="../../${p.thumb}" alt="${p.title}预览" loading="lazy"/></span>
-          <span class="space-portal-meta">
-            <span class="space-menu-seal">${p.seal}</span>
-            <span class="space-portal-copy"><strong>${p.title}</strong><small>${p.subtitle}</small></span>
-          </span>
-        `;
-        pBtn.addEventListener('click', () => {
-          closeMenu();
-          global.COURSEWARE_PORTAL.openTemplatePortal(p.id, {
-            params: portal.listVisibleInstances(p.id).find(instance => instance.default)?.params,
-            returnLabel: '返回空间画布'
-          });
-        });
-        portalList.appendChild(pBtn);
-      });
-      menu.appendChild(portalList);
-
-      const hubBtn = document.createElement('button');
-      hubBtn.type = 'button';
-      hubBtn.className = 'space-portal-hub-btn';
-      hubBtn.textContent = `查看全部 ${Object.keys(global.COURSEWARE_PORTAL.templates).length} 大可视化交互网页模板 · 打开统一总入口 →`;
-      hubBtn.addEventListener('click', () => {
-        closeMenu();
-        global.COURSEWARE_PORTAL.openHub();
-      });
-      menu.appendChild(hubBtn);
-    }
+    const overviewLink = document.createElement('a');
+    overviewLink.className = 'space-overview-link';
+    overviewLink.href = catalogUrl;
+    overviewLink.textContent = '全模板2D画布总览';
+    menu.appendChild(overviewLink);
   }
 
   function positionMenu() {
@@ -288,6 +262,7 @@ function mountSpaceRail() {
     const topPos = Math.round(rect.bottom + 8);
     const leftPos = Math.max(10, Math.round(rect.left - 7));
     menu.style.top = `${topPos}px`;
+    menu.style.setProperty('--space-menu-top', `${topPos}px`);
     menu.style.left = `${leftPos}px`;
   }
 
@@ -327,6 +302,7 @@ function mountSpaceRail() {
       closeMenu(true);
     }
     if (e.altKey && (e.key === 's' || e.key === 'S')) {
+      if (document.getElementById('templateGalleryPreview')?.open) return;
       e.preventDefault();
       if (menu.hidden) {
         openMenu();

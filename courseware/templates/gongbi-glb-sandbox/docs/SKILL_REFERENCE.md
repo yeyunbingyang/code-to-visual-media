@@ -1,89 +1,67 @@
-# 模板随附离线技能规范副本 (`docs/SKILL_REFERENCE.md`)
+# 模板随附离线制作技能手册 (`docs/SKILL_REFERENCE.md`)
 
-> **同步说明**：本文件为仓库顶层自动发现技能 `.agents/skills/gongbi-glb-sandbox/SKILL.md` 与 `.agents/skills/jiangnan-garden-glb/SKILL.md` 的**模板内自包含离线副本**，方便在独立打包、迁移或脱离仓库阅读本模板目录时直接查阅完整规范。每次修改 `.agents/skills/` 中对应技能后，须同步更新本文件。
-
----
-
-# 第一部分：通用模板技能 (`gongbi-glb-sandbox`)
-
-本技能将「单张 2D 插画/沙盘图 → 真三维可交互课件」的完整工程流程标准化，基于本机 **Blender 5.2.0 LTS 无头建模导出 GLB + Three.js 离线工笔水彩三通道渲染 + 自动化微距还原循环**，起步模板位于 `courseware/templates/gongbi-glb-sandbox/`（预览端口 `18778`）。
-
-## 适用场景与边界
-
-- **技能定位（重要）**：本技能是 **「已有 2D 参考图 → 3D 逆向复原技能（Reverse-Reconstruction）」**，所有扩图、拆图清单、漏检审计、反向投影纠偏与 ≥90% 相似度门禁均以**既有参考原图（Ground Truth）**为前提；**不是**无参考图、从零原创构思与美术设计的「从零正向制作技能」。若要从零原创一个全新场景，应先完成概念设定与定稿原图（或使用独立的正向创作技能），再进入本逆向复原管线。
-- **适用**：
-  - 将 2D 国风工笔、水彩、绘本或等轴测建筑/园林插画复原为可旋转、分区导览的真实 3D 交互课件；
-  - 需要精细曲面（反宇飞檐、立体筒瓦、虬曲古树、斧劈叠石、波浪荷叶）且要求 **零平面贴图废板、零旋转闪烁** 的场景；
-  - 希望同时保留 `.blend` 工程供人工精修、并输出单文件自包含 `.glb` 供离线网页加载的项目。
-- **不适用**：
-  - 纯 2D 平面矢量流程图或像素画（改用 `code-art-lab` / `pixelcore`）；
-  - 只需轻量化纯 JS 数据驱动的宋画长卷（已有独立模板 `isometric-scroll`，两者严格隔离，互不污染）。
-
-## 核心架构：为什么不走纯代码或默认 PBR
-
-1. **几何由 Blender 5.2 负责**：用 `bmesh`、`Solidify`、`Bevel`、`3D Curve` 生成圆润倒角、真实筒瓦脊、无底面开放拱门（彻底根治拱门下 Z-fighting）与多层次 3D 植被；用 Blender 内置 `numpy` 生成程序化水彩纹理并 `img.pack()` 直接打入 `.glb`，实现零外部图片依赖。
-2. **画风由 Three.js 三通道工笔管线负责**（根治“3D 黏土玩具感”）：
-   - **Pass 1（工笔平涂分染 `colorRT`）**：将 GLB 网格自动转为自定义 `ShaderMaterial`，关闭 `ACESFilmic` 与灰黑阴影，改用青绿石青暗部 + 暖宣纸米黄亮部 + 顶部留白 + 连续 3D 颜料沉淀肌理 + 柔和接地水彩投影；
-   - **Pass 2（法线+线性深度 `normalDepthRT`）**：输出 `HalfFloatType` 视图法线与正交线性深度，并自动隐藏水面、水下底座与细伞骨防止杂线；
-   - **Pass 3（游丝勾线 + 宣纸后处理 `postScene`）**：3×3 Sobel 提取温润松烟茶墨细线（`#555244`），叠加水彩积水边、宣纸纤维肌理与画卷晕染；动态水体与瀑布水流用 GLSL 叠加并自动对齐 Blender 物体世界坐标。
-
-## 标准分阶段工作流（扩图提醒 → 拆图防漏清单 → P1.0 → P1 → P2 → P3 → 全园）
-
-### Step 0 · 前置原图完整性核查与扩图提醒（Outpainting Gate）
-- 在复原**完整 3D 场景**前，先检查原图四边是否存在被裁切的院墙、建筑、水面或植被，以及是否覆盖了文字/播放键水印。
-- **强制提醒用户**：若存在边缘裁切，**必须主动提醒用户先进行扩图（Outpainting）**，将四边补全为完整闭环沙盘后再进入全园 3D 建模；若用户仅做单局部切片测试，可确认跳过。
-- **扩图途径**：可调用内置图像生成（Gemini 生图）、浏览器驱动 GPT / Gemini 生图，或由用户自备扩图；扩图提示词须强制约束「**保持中心原图 100% 不变、去除覆盖文字与播放按钮、四边按同一正交等轴角度与工笔水彩画风自然延展**」。
-
-### Step 1 · 图片分区拆解、三级粒度清单与防漏检机制（Slice-First & Multi-Pass Audit）
-- 按高程台基与功能区块将整张 2D 原图划分为 `N` 个逻辑区域，**先只取 1 个核心切片跑通全流程**，严禁一开始直接建全图。
-- **提升物体识别准确度与防漏检三件套**：
-  1. **分块高倍重叠切片扫描**：禁止只看整张缩略大图一次性盘点；按战区或 3×3（15% 重叠防切半）裁出高清局部切片逐块识别，再按网格坐标去重合并；必要时可调用 Codex / 视觉模型交叉复盘取并集。
-  2. **L1 / L2 / L3 三级粒度强制填表**：在 `8×8`（局部）或 `10×10`/`12×8`（全园）网格上逐块强制分三层登记——**L1 宏观骨架**（100%：地台/院墙/主建筑/水系/主桥/阶梯）、**L2 中观陈设**（≥95%：古树/假山/桌椅/伞/躺椅/水槽/灯笼/栏杆）、**L3 微观叙事点景**（专项清点：西瓜/茶具/蒲团/折布/木桶/荷花/锦鲤/石蛙/白鸭/红丝带/卷轴/小动物），每项记录 `编号 / 名称 / 所属区块 / 粒度(L1-L3) / terrace_id & base_y / bbox_2d / foot_uv / 数量 / 形态关键词 / 遮挡关系`。
-  3. **残差热力图与未覆盖前景孤岛找缺**：见 Step 2 双脚本硬门禁。
-
-### Step 2 · P1.0 相机标定 + P1 灰模对位 + P1→P2 防漏防错硬门禁（严禁提前上画风）
-- **脚点与高程台基先验**：清单中每个物体强制区分**视觉包围盒 `bbox_2d`** 与**落地脚点 `foot_uv`**，并绑定高程台基 `terrace_id / base_y`，通过正交解析逆投影算出唯一 3D 落地坐标 `(x, base_y, z)`，彻底消除“把屋顶中心当成地基坐标”导致的漂移。
-- **P1.0 相机标定**：仅摆主台基 + 主建筑灰模，与原图做 **50% 半透明叠影对比**，锁死 `yaw / pitch / frustum` 参数。
-- **P1 灰模对位与双脚本硬门禁（未通过禁止进入 P2 白模）**：
-  1. 运行 `scripts/audit_inventory_coverage.py`：在原图上标出未覆盖高细节前景孤岛红框，红框数必须 **`uncovered_count == 0`**（0 漏检）；
-  2. 运行 `scripts/verify_reprojection.py`：将 P1 灰模的 3D 包围盒反向投影回 2D 原图，逐物计算 `IoU` 与中心偏差；通过红线：**平均 `mean_iou >= 0.70` 且无 `IoU < 0.45` 的错位红框（`red_failed_count == 0`）**；若存在黄/红框，使用 `--apply-fix` 解析反算 `(Δx, Δz)` 1 轮纠偏收敛后再放行进入 P2。
-
-### Step 3 · P2 形状复原与零原始建模冷启动（1+3 混合整合管线 + Blender 5.2 组装）
-- **零原始建模铁律**：若手里只有单张 2D 图片、没有现成原始 3D 模型，**严禁用基础 `cube/cone/sphere` 一次性硬糊全图**，必须采用 **1+3 混合冷启动管线**：
-  - **Route 3（全局底盘与原画肌理）**：基于 Step 0 扩图母图，在 Blender 5.2 搭建中精立体骨架（有机曲岸、台基、阶梯、粉墙），通过正交 **Camera Projection** 将原画工笔水彩笔触烘焙到 UV 贴图，彻底消除纯色塑料草地/墙面；
-  - **Route 1（核心立体主角单体）**：按 L1/L2 清单裁出高清单体图（门楼、亭台、古树、太湖石、飞瀑等），调用 **Image-to-3D**（Tripo3D / Hunyuan3D / Meshy / Rodin 等；纯离线环境降级为高精度 `bmesh` 构件库逐区精雕）生成独立 `.glb`，在 Blender 5.2 中按 P1 锁定坐标精准组装并去底面防闪烁。
-- 关键建模铁律：
-  - 拱门墙体采用 **无底面开放轮廓挤压**，杜绝底面与地面共面闪烁；
-  - 树冠用 **实心内胆 + 140+ 圆润重叠点叶团**，竹林用 **青碧叶云团 + 3D 尖长竹叶簇**，山石用 **斧劈瘦削峰峦**；
-  - 导出 `.glb` 先写 `.tmp.glb` 再 `os.replace()` 原子替换，配套 `.blend` 输出到仓库外目录。
-- 通过 **主视角 + 柔和水平微旋（±15°~20°）与局部微距对照**（取消强制 360° 背面四视角验收；仅当用户明确要求全周 360° 背面旋转时才加做背面与全周验收）后放行进入 P3。
-
-### Step 4 · P3 风格复原（工笔水彩三通道渲染 + 90% 与 Anti-Boxy 双门禁）
-- 在 `index.html` 中加载离线 Three.js ESM 与 GLB，启用工笔平涂分染 + 法线深度 + 屏幕 Sobel 游丝勾线与宣纸后处理，**不得再改动 P1/P2 已锁定的物体位置与数量**。
-- 运行 `scripts/calc_similarity.py` 按公式评估综合相似度：
-  - `综合相似度 = 0.40 × 布局数量分 + 0.30 × 形态结构分 + 0.30 × 风格色彩分`（SSIM 仅作同技术栈内轮次间趋势参考）；
-  - **Anti-Boxy 细节与纹理密度硬门禁**：自动检测 `edge_detail_ratio >= 0.45` 且 `local_texture_ratio >= 0.50`；任意一项不达标时自动封顶形态/风格分、强制 `gate_90_passed = false` 并触发 `bottleneck_alert = true`；
-  - **通过红线**：综合相似度 **≥ 90%**、`anti_boxy_passed = true` 且控制台 0 报错。
-- **瓶颈提醒门禁**：若连续 **2 轮** 综合相似度增益 `< 2` 分且仍 `< 90%`，或触发 Anti-Boxy / 结构性瓶颈，必须立即暂停并提醒用户切换技术路线。
-
-### Step 5 & Step 6 · 全园扩建、制作说明 HTML 与隔离提交
-- 按 `restore_log/round_template.json` 记录每轮三项分、Top-3 差异与瓶颈状态，同步更新 `gongbi-glb-sandbox-制作说明与技术地图.html`；
-- Chrome 实测 **1440×900**、**1024×768** 与 **暮色模式** 0 报错后按路径精准本地提交。
+> **定位与同步说明**：本文件是 `.agents/skills/gongbi-glb-sandbox/SKILL.md`（从零快速复现本模板效果的正向制作技能）与 `.agents/skills/jiangnan-garden-glb/SKILL.md`（江南全园五景实例坐标手册）的**模板内自包含离线完整副本**。单独打包或脱离仓库使用本模板时，可直接照本手册从零复现同款工笔青绿 3D 沙盘效果。每次更新 `.agents/skills/` 对应技能后，须同步更新本文件。
 
 ---
 
-# 第二部分：江南全园五景标杆实例技能 (`jiangnan-garden-glb`)
+# 第一部分：从零快速复现模板效果（`gongbi-glb-sandbox` 正向制作手册）
 
-## 实例资产与入口
-- **交互预览页**：`index.html`（默认端口 `18778`）
-- **全园 Blender 脚本**：`blender/build_garden_full.py` → `assets/garden_full.glb`（785 网格 / 78.5k 面）
-- **核心上院切片脚本**：`blender/build_garden_mvp.py` → `assets/garden_mvp.glb`（554 网格 / 79.5k 面）
-- **验收脚本集**：
-  - `scripts/audit_inventory_coverage.py`（未覆盖前景孤岛找漏）
-  - `scripts/verify_reprojection.py`（逐物 3D→2D 反向投影 IoU 与 `--apply-fix` 自动纠偏）
-  - `scripts/calc_similarity.py`（90% 综合相似度与 Anti-Boxy 双门禁）
+本手册直接拆解当前标杆实例中已经验证有效的 **Blender 5.2 精雕建模配方 + Three.js 工笔水彩三通道渲染管线 + 交互外壳**，让你不走“纯代码积木感 / 黏土玩具感 / 旋转闪烁”弯路，按标准 5 步即可从零复现同款国风手绘 3D 沙盘。
 
-## 五大战区精确空间坐标蓝图（Blender Z-up → glTF Y-up）
+## 一、6 大核心复现配方（源码均已内置在 `blender/build_garden_full.py` 与 `index.html`）
+
+### 配方 1 · 零外部图片依赖：Blender 内置 `numpy` 程序化水彩贴图
+- 用 `fbm_2d(size, octaves=4, base_freq=3.0, seed=...)` 在 Blender 内生成无缝水彩底纹（草地晕染、粉墙斑驳、石砖肌理、青瓦暗纹、宣纸木纹），通过 `create_packed_image()` + `img.pack()` 直接打包进 `.glb`。
+- 材质粗糙度统一 `0.90–0.94`，基础色经 `srgb_to_linear()` 转换，所有方体默认加 `add_bevel(width=0.018, segments=2)` 柔和倒角 + `shade_smooth()` + `apply_box_uv()`。
+
+### 配方 2 · 零积木感：10 类已验证 `bmesh` 精雕构件（直接调用）
+| 构件类别 | 复用函数（`blender/build_garden_full.py`） | 决定质感的关键设计 |
+| :--- | :--- | :--- |
+| **反宇飞檐屋顶** | `build_curved_roof()` / `build_gabled_tile_roof()` | 曲面挑檐 + 逐根立体筒瓦（`tile_cols=12–14`）+ 屋脊压瓦 |
+| **开放式拱门粉墙** | `build_arched_wall()` | **无底面开放轮廓挤压**，根治拱门下与地面的 Z-fighting 闪烁 |
+| **望柱石栏杆与汀步** | `build_balustrade()` / `scatter_flagstones()` | 独立望柱+圆珠柱头；不规则倒角石板嵌入草坪（`+0.02m`） |
+| **青绿斧劈叠石** | `add_qinglv_peak()` + `paint_gradient_vc()` | 瘦削多峰变形 + 石青 `#2f6867` 到石绿 `#8ecab6` 顶点色渐变 |
+| **高密度点叶古树** | `build_fine_leaf_canopy()` | 实心内胆 + **140+ 圆润重叠点叶团**，三阶色带（`deep / mid / bright`） |
+| **青碧竹林与芭蕉** | `build_bamboo_leaf_spray()` / `build_banana_plant()` | 立体叶云团 + 3D 尖长竹叶簇（`#2a8679 → #82d8c2`）；弧形阔叶芭蕉 |
+| **波浪荷叶与粉荷** | `add_wavy_lotus_leaf()` / `add_blooming_lotus()` | 波浪翻卷圆叶 + 多层渐变花瓣 |
+| **纸灯笼与点景花丛** | `add_lantern_unit()` / `add_flower_cluster()` | 红/黄纸灯笼加垂穗；多色点状花簇过渡墙脚 |
+
+### 配方 3 · 零“黏土玩具感”：Three.js 三通道工笔水彩渲染（`index.html`）
+1. **全局相机与色彩**：`OrthographicCamera`（紧凑近远裁面），关闭 `ACESFilmic`（`NoToneMapping` + `SRGBColorSpace`）。
+2. **Pass 1（工笔平涂分染 `colorRT`）**：石青冷暗部（`uShadowTint`）+ 暖宣纸亮部（`uSunTint`）+ 山石顶部留白（`uRimTint`）+ 连续 3D 颜料沉淀 `wash(vW)`（禁用离散 `floor()` 噪声防闪烁）。
+3. **Pass 2（法线 + 线性深度 `normalDepthRT`）**：`HalfFloatType` 缓冲，自动隐藏水面、水下垫板（`Base_Plinth_Wood`/`Pond_Bed`）、瀑布水带与细伞骨。
+4. **Pass 3（松烟细墨勾线 + 宣纸肌理 `postScene`）**：3×3 Sobel 提取松烟茶墨细线（`#555244`），叠加水彩积水边与宣纸纤维肌理。
+
+### 配方 4 · 网格命名前缀约定（命名对了，画风与交互自动生效）
+- **植被**：`BackTree_Foliage` / `WishingTree_Foliage` / `Willow_*` / `Bamboo*` / `Banana_*` / `*LotusLeaf*`
+- **花朵**：`Flower_*` / `*LotusFl*`
+- **山石**：`Rock_*`
+- **屋顶**：`*_slope_*` / `*_cap_*` / `*_ridge*`（可透视屋顶另命名为 `Pav_Roof_*` / `Gal_Roof_*`）
+- **灯笼**：`*Lantern*`
+- **三罐飞瀑自动绑定**：陶罐命名为 `Waterfall_Jar_0..2`，前端自动读取世界坐标生成 3 道无黑边半透明动态水带
+- **勾线排除项**：`Umb_Rib_*` / `WaterFoam_*` / `MelonSeed_*` / `FlowerStem_*` / `Base_Plinth_Wood` / `Pond_Bed`
+
+### 配方 5 · 从零创建新沙盘的 5 步实操
+1. **定台基与战区蓝图**：规划 1–5 个高程台基，先跑通 1 个核心院落再扩全园。
+2. **复用构件库搭场景**：复制 `blender/build_garden_mvp.py` 或 `blender/build_garden_full.py`，直接调用 10 类 `bmesh` 函数摆放物体并遵守命名前缀。
+3. **原子导出 GLB**：运行 `blender/run_blender.bat`（先写 `.tmp.glb` 再原子替换）。
+4. **挂载三通道前端**：在 `index.html` 指向新 `.glb` 并调整分区机位坐标与三时辰色温。
+5. **双窗宽实测**：运行 `scripts/start.bat`（端口 `18778`），Chrome 实测 `1440×900`、`1024×768` 与暮色模式 `0` 报错。
+
+---
+
+## 二、已验证复原版本演进沉淀（持续追加）
+
+| 版本 | 验证里程碑 | 已沉淀进本技能的核心能力 |
+| :--- | :--- | :--- |
+| **V1 · 单院精雕（Zone 1 MVP）** | `garden_mvp.glb`（554 网格 / 79.5k 面），相似度 `92.51%` | 无底面双拱门墙根治闪烁、140+ 点叶团、`numpy` 打包水彩贴图、三通道工笔着色 + Sobel 松烟细墨、瀑布水带与水底垫板排除墨线 |
+| **V2 · 全园五景实例** | `garden_full.glb`（785 网格 / 78.5k 面），五大战区完整贯通 | 五战区高程台基蓝图、`Waterfall_Jar_0..2` 世界坐标自动绑瀑布、屋顶透视绑定、三时辰光照与 `0–5` 快捷键导览 |
+| **V3 · 有图逆向防漏防错套件** | 扩图闭环 + 双门禁全链路实测通过 | 前置扩图提醒、`audit_inventory_coverage.py`、`verify_reprojection.py`（含 `--apply-fix`）、`calc_similarity.py`（Anti-Boxy + ≥90%）、1+3 混合冷启动管线 |
+
+---
+
+# 第二部分：江南全园五景标杆实例坐标蓝图 (`jiangnan-garden-glb`)
+
 > 坐标换算：`Blender (x, y, z)` 经 `export_yup=True` 导出至 Three.js 为 `(x, z, -y)`。
 
 | 战区 | 快捷键 / 按钮 | Blender 坐标范围 | 核心对象清单 |
@@ -94,8 +72,10 @@
 | **④ 下院东 · 临水书画敞轩** | `4` / `④书画轩` | `z=0.85`, `x:-0.5..5.6, y:-14.8..-10.4` | `Waterside_Gallery` 双联悬山黛瓦顶（`Gal_Roof_L/R` 接入屋顶透视）、美人靠、书画斋（卧榻/案几/长卷/立屏）、圆形涌泉荷花石池与青碧竹丛。 |
 | **⑤ 下院西 · 垂柳鸭塘** | `5` / `⑤垂柳塘` | `z=0.55`, `x:-7.2..-1.0, y:-14.8..-9.8` | 弯曲垂柳 `Weeping_Willow`（22条柳丝 + 2盏灯笼）、浅水鸭塘 + 小白鸭 `White_Duck`、蜿蜒白石栏与青绿驳岸石。 |
 
-## 关键绑定与维护约束
-1. **三罐瀑布自动对齐**：`index.html` 直接读取 `Waterfall_Jar_0..2` 世界坐标生成动态水流。
-2. **屋顶透视绑定**：按对象名隐藏 `Pav_Roof_Lower`、`Pav_Roof_Upper`、`Gal_Roof_L`、`Gal_Roof_R`。
-3. **着色器分类规则**：按网格命名前缀识别植被、花朵、山石与灯笼；新增同类型物体沿用对应命名即可自动获得正确的工笔水彩分染与勾线权重。
-4. **严格隔离**：禁止修改旧版 `courseware/templates/isometric-scroll/`。
+---
+
+# 第三部分：可选逆向复原门禁脚本速查（有 2D 原图时使用）
+
+- `scripts/audit_inventory_coverage.py`：未覆盖前景高细节孤岛红框找漏（要求 `uncovered_count == 0`）。
+- `scripts/verify_reprojection.py`：逐物 3D→2D 反向投影 IoU 校验与 `--apply-fix` 1 轮自动纠偏（要求 `mean_iou >= 0.70` 且 `red_failed_count == 0`）。
+- `scripts/calc_similarity.py`：P3 综合相似度 ≥ 90% + Anti-Boxy（`edge_detail_ratio >= 0.45` 且 `local_texture_ratio >= 0.50`）双门禁。

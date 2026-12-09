@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>代码电影风格工作台（lemo-opuscar-studio）· 制作说明与技术地图</title>
+<style>
+  :root {
+    --bg: #121316;
+    --paper: #191b20;
+    --paper-2: #21242b;
+    --ink: #f3efe6;
+    --ink-soft: #b2aca0;
+    --accent: #e0a448;
+    --vermilion: #f03c1e;
+    --border: rgba(243, 239, 230, 0.12);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: "PingFang SC", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.65; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+  .hero { background: var(--paper); border: 1px solid var(--border); border-radius: 10px; padding: 26px 28px; display: flex; justify-content: space-between; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(224,164,72,0.16); color: var(--accent); font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+  h1 { margin: 0 0 6px; font-size: 24px; }
+  .lead { margin: 0; color: var(--ink-soft); font-size: 14px; }
+  .meta-box { background: var(--paper-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; font-size: 12.5px; color: var(--ink-soft); }
+  .meta-box strong { color: var(--ink); }
+  h2 { margin: 28px 0 12px; font-size: 18px; border-left: 4px solid var(--accent); padding-left: 10px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .card { background: var(--paper); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .stage-tag { font-family: var(--mono); font-size: 12px; color: var(--accent); font-weight: 700; }
+  .card h3 { margin: 6px 0 8px; font-size: 15px; }
+  .card ul { margin: 0; padding-left: 18px; color: var(--ink-soft); font-size: 13px; }
+  .card li { margin-bottom: 4px; }
+  table { width: 100%; border-collapse: collapse; background: var(--paper); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; font-size: 13px; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: var(--paper-2); color: var(--accent); font-weight: 600; }
+  code { font-family: var(--mono); background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 4px; font-size: 12px; color: #f7d288; }
+  pre { background: #0c0d10; border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--mono); font-size: 12.5px; color: #e8e2d5; }
+  .redline { border-left: 4px solid var(--vermilion); }
+  footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <span class="badge">代码视频场景 · 模板制作说明与技术地图</span>
+      <h1>代码电影风格工作台（lemo-opuscar-studio）</h1>
+      <p class="lead">15 大类 99 种纯代码驱动短片风格检索与导演提示词工作台 · 零视频生成模型、Canvas / WebGL / Three.js 逐帧渲染 + Python 音频 + FFmpeg 成片。</p>
+    </div>
+    <div class="meta-box">
+      <div><strong>模板路径：</strong><code>video/templates/lemo-opuscar-studio/</code></div>
+      <div><strong>本地端口：</strong><code>http://127.0.0.1:8787/</code></div>
+      <div><strong>配套技能：</strong><code>.agents/skills/lemo-opuscar/SKILL.md</code></div>
+      <div><strong>产物红线：</strong>缓存 <code>~/lemo-opuscar</code> 与成片均在仓库外</div>
+    </div>
+  </header>
+
+  <h2>一、四阶段技术地图</h2>
+  <div class="grid-4">
+    <div class="card">
+      <div class="stage-tag">01 · 风格检索与导演单</div>
+      <h3>15 大类 99 种纯代码风格</h3>
+      <ul>
+        <li><code>data/catalog.json</code> 离线索引 99 种风格</li>
+        <li>工作台筛选纯代码 / 需生图 ✦ 并生成导演提示词</li>
+        <li>选定画幅、时长、帧率与仓库外工程目录</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="stage-tag">02 · 逐帧代码渲染</div>
+      <h3>零视频模型画面生成</h3>
+      <ul>
+        <li>Canvas 2D / WebGL / Three.js 确定性时间轴渲染</li>
+        <li>标有 ✦ 风格（如 <code>manga-panels</code>）先经 Codex/参考图准备素材并网点化</li>
+        <li>Playwright 无头浏览器按固定帧率导出 PNG 帧流</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="stage-tag">03 · 音频与旁白管线</div>
+      <h3>Python 合成配乐与拟音</h3>
+      <ul>
+        <li>Python 按 BPM 节拍表程序化合成配乐与拟音（Foley）</li>
+        <li>可选多语种 TTS 旁白与字幕时间轴对齐</li>
+        <li>响度归一化与多轨立体声混音导出 WAV</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="stage-tag">04 · 封装与成片质检</div>
+      <h3>FFmpeg 限码率编码与质检</h3>
+      <ul>
+        <li>FFmpeg 封装 <code>1080p 24/30fps H.264 + AAC</code></li>
+        <li>建议 <code>-crf 22 -maxrate 10M -bufsize 20M -g 48 +faststart</code> 保证零卡顿播放</li>
+        <li><code>ffprobe</code> 参数核验 + <code>freezedetect</code> 零冻结检测 + 关键帧抽帧核对</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>二、制作文件清单</h2>
+  <table>
+    <thead><tr><th>路径</th><th>定位</th><th>职责说明</th></tr></thead>
+    <tbody>
+      <tr><td><code>video/templates/lemo-opuscar-studio/index.html</code></td><td>工作台</td><td>99 种风格离线检索与导演提示词生成器入口</td></tr>
+      <tr><td><code>video/templates/lemo-opuscar-studio/data/catalog.json</code></td><td>数据</td><td>15 大类 99 种风格中英文名、slug、用途与样片元数据</td></tr>
+      <tr><td><code>video/templates/lemo-opuscar-studio/assets/posters/</code></td><td>素材</td><td>98 张离线样片海报联系表资源（按上游许可排除第三方角色图）</td></tr>
+      <tr><td><code>video/templates/lemo-opuscar-studio/scripts/start.bat</code></td><td>脚本</td><td>Windows 一键启动本地 8787 预览服务</td></tr>
+      <tr><td><code>.agents/skills/lemo-opuscar/scripts/setup.sh</code></td><td>技能</td><td>在仓库外 <code>~/lemo-opuscar</code> 稀疏克隆风格库与分层依赖</td></tr>
+      <tr><td><code>&lt;外部影片目录&gt;/film.js · audio/ · out/*.mp4</code></td><td>产物</td><td>具体影片的逐帧渲染脚本、音轨与最终成片（严禁入库）</td></tr>
+    </tbody>
+  </table>
+
+  <h2>三、标准制作流程与启动命令</h2>
+  <pre># 1. 启动 99 种风格可视化工作台（或直接双击 scripts/start.bat）
+py -m http.server 8787 --bind 127.0.0.1 -d video/templates/lemo-opuscar-studio
+
+# 2. 首次初始化仓库外上游风格库与核心依赖
+sh .agents/skills/lemo-opuscar/scripts/setup.sh
+sh .agents/skills/lemo-opuscar/scripts/setup.sh deps
+
+# 3. 标有 ✦ 的风格（如 manga-panels）校验 Codex CLI 生图能力
+python ~/lemo-opuscar/core/image/gen_image.py --check</pre>
+
+  <h2>四、验收红线</h2>
+  <div class="card redline">
+    <ul>
+      <li><strong>零视频模型与许可合规</strong>：96 种纯代码风格零外部视频模型即可复现；遵循上游多层级许可（文档 CC BY-NC 4.0 + 商业成片制作授权 / 样片 CC BY 4.0 / 代码 MIT）。</li>
+      <li><strong>仓库外隔离</strong>：上游风格库缓存（<code>~/lemo-opuscar</code>）、参考图、生图素材、中间帧与最终 <code>out/*.mp4</code> 一律存放在仓库之外。</li>
+      <li><strong>成片播放与质检</strong>：必须通过 <code>ffprobe</code>（编码/分辨率/帧率/音轨）、<code>freezedetect</code>（无异常冻结卡顿）与关键时间点抽帧对照，并在仓库外作品目录一并放置本制作说明 HTML。</li>
+    </ul>
+  </div>
+
+  <footer>Lemo-Opuscar by Lemomo (LemoLab) · 上游仓库：github.com/lemomo-ai/lemo-opuscar · 本文件随模板与外部作品目录离线配套保存。</footer>
+</div>
+</body>
+</html>

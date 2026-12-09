@@ -62,6 +62,10 @@
     <button type="button" class="cur-btn" data-view="bird" aria-pressed="false" aria-keyshortcuts="3">鸟瞰</button>
     <button type="button" class="cur-btn" data-view="ground" aria-pressed="true" aria-keyshortcuts="2">等轴</button>
     <button type="button" class="cur-btn" data-view="front" aria-pressed="false" aria-keyshortcuts="1">平视</button>
+    <span class="cur-divider" aria-hidden="true"></span>
+    <button type="button" class="cur-btn outline" id="btnRotL" title="向左旋转 45° (Q)" aria-keyshortcuts="q">↺</button>
+    <button type="button" class="cur-btn outline" id="btnRotR" title="向右旋转 45° (E)" aria-keyshortcuts="e">↻</button>
+    <button type="button" class="cur-btn outline" id="btnAutoRot" aria-pressed="false" title="自动 360° 环绕旋转">环绕</button>
   </div>
 
   <div class="cur-plaque" role="group" aria-label="时辰光影与透视">
@@ -193,7 +197,15 @@
   });
 
   document.getElementById('hsClose').addEventListener('click', () => { hsCard.hidden = true; });
-  document.getElementById('btnOverview').addEventListener('click', () => { stopTour(); engine.goToAct(0); });
+  document.getElementById('btnOverview').addEventListener('click', () => { stopTour(); engine.setAutoRotate?.(false); document.getElementById('btnAutoRot').setAttribute('aria-pressed', 'false'); engine.goToAct(0); });
+  const btnAutoRot = document.getElementById('btnAutoRot');
+  document.getElementById('btnRotL').addEventListener('click', () => { engine.rotateBy?.(-Math.PI * 0.25); btnAutoRot.setAttribute('aria-pressed', 'false'); });
+  document.getElementById('btnRotR').addEventListener('click', () => { engine.rotateBy?.(Math.PI * 0.25); btnAutoRot.setAttribute('aria-pressed', 'false'); });
+  btnAutoRot.addEventListener('click', () => {
+    const next = !(engine.isAutoRotate && engine.isAutoRotate());
+    engine.setAutoRotate?.(next);
+    btnAutoRot.setAttribute('aria-pressed', String(next));
+  });
   function activateView(mode) {
     document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === mode)));
     engine.setViewMode(mode);
@@ -241,6 +253,8 @@
     else if (e.key === '3') activateView('bird');
     else if (e.key === '2') activateView('ground');
     else if (e.key === '1') activateView('front');
+    else if (e.key === 'q' || e.key === 'Q') { engine.rotateBy?.(-Math.PI * 0.25); btnAutoRot.setAttribute('aria-pressed', 'false'); }
+    else if (e.key === 'e' || e.key === 'E') { engine.rotateBy?.(Math.PI * 0.25); btnAutoRot.setAttribute('aria-pressed', 'false'); }
     else if (e.key === 'ArrowRight') { stopTour(); engine.goToAct(engine.getCurrentAct() + 1); }
     else if (e.key === 'ArrowLeft') { stopTour(); engine.goToAct(engine.getCurrentAct() - 1); }
     else if (e.key === 'Escape') hsCard.hidden = true;

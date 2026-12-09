@@ -818,11 +818,13 @@
       else if (mode === 'front') { goalPitch = 0.30; }
     }
 
-    // Pointer pan/orbit/zoom + hotspot click
+    // Pointer orbit (left-drag) / pan (right-drag or Shift+drag) / zoom + hotspot click
     let dragMode = null, lx = 0, ly = 0, downX = 0, downY = 0;
+    let autoRotate = false;
     renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
     renderer.domElement.addEventListener('pointerdown', e => {
-      dragMode = (e.button === 2 || e.altKey) ? 'orbit' : 'pan';
+      dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+      if (dragMode === 'orbit') autoRotate = false;
       lx = downX = e.clientX; ly = downY = e.clientY;
     });
     global.addEventListener('pointerup', e => {
@@ -887,6 +889,7 @@
         customHooks.onUpdate(now * 0.001, dt, reduce);
       }
       const k = reduce ? 1.0 : 0.10;
+      if (autoRotate && !reduce) goalYaw += dt * 0.28;
       camTarget.lerp(goalTarget, k);
       camYaw += (goalYaw - camYaw) * k;
       camPitch += (goalPitch - camPitch) * k;
@@ -1006,7 +1009,16 @@
       if (postScene) postFXEnabled = Boolean(enabled);
     }
 
-    return { goToAct, setTimeOfDay, setRoofVisible, setViewMode, setPostFXEnabled, hasPostFX: () => Boolean(postScene), isPostFXEnabled: () => postFXEnabled, focusCustom, getCurrentAct: () => currentAct };
+    function rotateBy(deltaYaw) {
+      autoRotate = false;
+      goalYaw += deltaYaw;
+    }
+
+    function setAutoRotate(enabled) {
+      autoRotate = Boolean(enabled);
+    }
+
+    return { goToAct, setTimeOfDay, setRoofVisible, setViewMode, setPostFXEnabled, rotateBy, setAutoRotate, isAutoRotate: () => autoRotate, hasPostFX: () => Boolean(postScene), isPostFXEnabled: () => postFXEnabled, focusCustom, getCurrentAct: () => currentAct };
   }
 
   global.createIsometricScrollEngine = createIsometricScrollEngine;

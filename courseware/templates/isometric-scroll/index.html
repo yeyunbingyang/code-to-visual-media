@@ -7,6 +7,17 @@
 <link rel="stylesheet" href="../../shared/curatorial-shell.css">
 <style>
   [hidden] { display: none !important; }
+  #topLeftPlaque { flex-wrap: nowrap; }
+  #instanceSelect {
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-width: 176px;
+    max-width: 240px;
+    height: 30px;
+    font-family: var(--cur-serif);
+    font-size: 14px;
+    font-weight: 700;
+  }
   .hotspot-card {
     position: fixed;
     z-index: 20;
@@ -143,7 +154,6 @@
 
   if (reg.list.length > 1) {
     const sel = document.getElementById('instanceSelect');
-    const div = document.getElementById('instanceDivider');
     reg.list.forEach(item => {
       const opt = document.createElement('option');
       opt.value = item.id;
@@ -151,8 +161,8 @@
       if (item.id === activeInst.id) opt.selected = true;
       sel.appendChild(opt);
     });
+    document.getElementById('instanceTitle').hidden = true;
     sel.hidden = false;
-    div.hidden = false;
     sel.addEventListener('change', e => {
       const url = new URL(window.location.href);
       url.searchParams.set('instance', e.target.value);

@@ -582,7 +582,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
   },
 
   "gongbi-glb-sandbox": {
-    outputScope: "独立离线模板位于 courseware/templates/gongbi-glb-sandbox/（:18778，与 isometric-scroll 严格隔离）；大体积 .blend 工程、全景/2× 微距对照图与 Chrome 实测截图均存放在仓库之外。",
+    outputScope: "模板位于 courseware/templates/gongbi-glb-sandbox/（:18778）。江南水韵标注实例复用仓库内的等轴测引擎。大体积 .blend 工程、全景/2× 微距对照图与 Chrome 实测截图均存放在仓库之外。",
     techMap: [
       {
         stage: "01 · 单图空间解构",
@@ -606,7 +606,11 @@ window.PROJECT_PRODUCTION_GUIDES = {
       }
     ],
     files: [
-      { path: "courseware/templates/gongbi-glb-sandbox/index.html", role: "离线 Three.js 工笔水彩三通道预览与五景导览主入口", tag: "入口" },
+      { path: "courseware/templates/gongbi-glb-sandbox/index.html", role: "工笔青绿沙盘三实例主入口", tag: "入口" },
+      { path: "courseware/templates/gongbi-glb-sandbox/jiangnan-garden.html", role: "江南水韵标注实例的独立三维预览", tag: "入口" },
+      { path: "courseware/templates/gongbi-glb-sandbox/instances/jiangnan-garden/scene.js", role: "标注实例的程序化三维庭院", tag: "场景" },
+      { path: "courseware/templates/gongbi-glb-sandbox/instances/jiangnan-garden/data.js", role: "四幕导览数据与六个三维标注锚点", tag: "场景" },
+      { path: "courseware/templates/gongbi-glb-sandbox/instances/jiangnan-garden/production-guide.html", role: "江南水韵标注实例离线制作说明与验收红线", tag: "说明" },
       { path: "courseware/templates/gongbi-glb-sandbox/gongbi-glb-sandbox-制作说明与技术地图.html", role: "独立离线制作说明与技术地图 HTML", tag: "说明" },
       { path: "courseware/templates/gongbi-glb-sandbox/blender/build_garden_full.py", role: "Blender 5.2 全园五景无头建模与 GLB 原子导出脚本", tag: "建模" },
       { path: "courseware/templates/gongbi-glb-sandbox/blender/build_garden_mvp.py", role: "核心上院切片精雕脚本（用于微距迭代实验）", tag: "切片" },
@@ -623,7 +627,8 @@ window.PROJECT_PRODUCTION_GUIDES = {
     acceptance: [
       "严禁使用 2D 平面贴图卡片冒充 3D 自然物，360° 旋转全程无 Z-fighting 闪烁与穿模。",
       "主画面采用工笔平涂分染 + 温润茶墨游丝勾线 + 宣纸肌理，彻底消除 3D 黏土玩具感。",
-      "Chrome 1440×900、1024×768 与暮色模式下按钮文字清晰无折行、控制台 0 报错，且不污染 isometric-scroll。"
+      "Chrome 1440×900、1024×768 与暮色模式下按钮文字清晰、控制台 0 报错。",
+      "江南水韵标注实例按场景坐标定位六个景物，点击可查看详情；切换实例后保留门户返回入口。"
     ]
   },
 

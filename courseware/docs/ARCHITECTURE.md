@@ -14,8 +14,8 @@
 | `popup-book` | 8777 | **物理力学立体书 · 7 折实验** | `native-module` |
 | `papercraft-diorama` | 8775 | **立体纸艺微缩箱** | `iframe-on-demand` |
 | `map-sandbox` | 8776 | **解放战争 · 1945—1951**、张骞出使西域 | `native-module` |
-| `isometric-scroll` | 8778 | **大宋长卷 · 宣平门与官署**、青绿庭院 · 江南水韵沙盘（实验） | `iframe-on-demand` |
-| `gongbi-glb-sandbox` | 18778 | **全园五景 · 江南庭院**、上院精雕 · 重檐门楼（MVP） | `iframe-on-demand` |
+| `isometric-scroll` | 8778 | **大宋长卷 · 宣平门与官署** | `iframe-on-demand` |
+| `gongbi-glb-sandbox` | 18778 | **全园五景 · 江南庭院**、上院精雕 · 重檐门楼（MVP）、江南水韵沙盘 · 标注实例 | `iframe-on-demand` |
 | `hd2d-pixel-courseware` | 8781 | **暖灯微缩剧场**、像素博物实验室、夜幕战术沙盘 | `iframe-on-demand` |
 | `pixel2d-lit-courseware` | 8783 | **横版视差光照**、竖井光影剖面、室内多灯实验舱 | `iframe-on-demand` |
 

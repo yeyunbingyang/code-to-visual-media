@@ -9,13 +9,6 @@
       title: '大宋长卷 · 宣平门与官署',
       subtitle: '图一官署大殿廊下揖礼 + 图二宣平门水岸市井连通长卷',
       getData: () => global.SONG_CITY_SCROLL_DATA
-    },
-    {
-      id: 'jiangnan-garden',
-      seal: '园',
-      title: '青绿庭院 · 江南水韵沙盘',
-      subtitle: '三级台地白墙黛瓦、重檐观景楼、叠石飞瀑、三折曲桥与翡翠莲池',
-      getData: () => global.JIANGNAN_GARDEN_SCROLL_DATA
     }
   ];
 

@@ -292,10 +292,12 @@ window.PROJECT_MAP_DATA = {
         "内置「江南工笔青绿庭院全园五景」（785 网格 / 78.5k 面），支持 0–5 一键分区导览",
         "默认固定俯仰 360° 水平旋转 + 自由视角开关，午后暖阳 / 清晨薄雾 / 暮色点灯三时辰切换",
         "支持门楼与临水书画轩一键屋顶透视，以及工笔勾线与宣纸水彩独立开关对照",
+        "江南水韵标注实例使用程序化三维场景，提供六处景物标注与四幕导览",
         "零外部 CDN 离线运行，配套通用模板技能 gongbi-glb-sandbox 与实例技能 jiangnan-garden-glb"
       ],
       previewLinks: [
         { label: "进入全园五景", url: "courseware/templates/gongbi-glb-sandbox/index.html" },
+        { label: "进入江南水韵标注实例", url: "courseware/templates/gongbi-glb-sandbox/index.html?instance=jiangnan-garden" },
         { label: "离线制作说明", url: "courseware/templates/gongbi-glb-sandbox/gongbi-glb-sandbox-制作说明与技术地图.html" }
       ],
       startCommand: ".\\courseware\\templates\\gongbi-glb-sandbox\\scripts\\start.bat",

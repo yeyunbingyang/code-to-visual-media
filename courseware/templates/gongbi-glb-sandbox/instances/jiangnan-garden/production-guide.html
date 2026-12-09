@@ -249,7 +249,7 @@
     <h1>青绿庭院 · 江南水韵 3D 沙盘制作说明与代码数据手册</h1>
   </div>
   <nav class="nav-actions">
-    <a class="btn primary" href="../../index.html?instance=jiangnan-garden">打开全园 3D 沙盘 →</a>
+    <a class="btn primary" href="../../jiangnan-garden.html">打开全园 3D 沙盘 →</a>
     <a class="btn" href="../../garden-slice-lab.html">局部精修实验台</a>
     <button type="button" class="btn" onclick="window.print()">打印 / 存为 PDF</button>
   </nav>
@@ -449,22 +449,22 @@ function blobGeo(radius, detail, amp, freq, flatBottom = false) {
       <h2><span class="badge">STAGE 05</span> 文件清单、运行方式与验收红线</h2>
       <table>
         <thead>
-          <tr><th>文件路径（相对 <code>courseware/templates/isometric-scroll/</code>）</th><th>职责说明</th></tr>
+          <tr><th>文件路径（相对 <code>courseware/templates/gongbi-glb-sandbox/</code>）</th><th>职责说明</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>engine/isometric-scroll-engine.js</code></td><td>正交等轴测主引擎，内置可选 3-Pass 全屏水彩后处理与独立清晰 UI 热点层</td></tr>
+          <tr><td><code>../isometric-scroll/engine/isometric-scroll-engine.js</code></td><td>正交等轴测主引擎，内置可选 3-Pass 全屏水彩后处理与独立清晰 UI 热点层</td></tr>
           <tr><td><code>instances/jiangnan-garden/scene.js</code></td><td>全园 3D 沙盘构建器（三级台地、反宇曲面建筑、GLSL 曲水/瀑布、手绘植被卡与生灵动画）</td></tr>
           <tr><td><code>instances/jiangnan-garden/data.js</code></td><td>4 幕叙事分镜、焦点缩放参数与 6 个建筑/景物考据热点</td></tr>
           <tr><td><code>instances/jiangnan-garden/production-guide.html</code></td><td>本独立离线制作说明与代码数据手册</td></tr>
           <tr><td><code>garden-slice-lab.html</code></td><td>局部高精度恢复测试台（支持实时调参、关闭后处理对比、曲面网格检视）</td></tr>
-          <tr><td><code>index.html</code> &amp; <code>instances/registry.js</code></td><td>多实例统一入口壳，支持 <code>?instance=jiangnan-garden</code> 直达与离线运行</td></tr>
+          <tr><td><code>jiangnan-garden.html</code> &amp; <code>instances/registry.js</code></td><td>多实例统一入口壳，支持 <code>?instance=jiangnan-garden</code> 直达与离线运行</td></tr>
         </tbody>
       </table>
 
       <ul class="checklist">
         <li><strong>真实 3D 空间红线</strong>：全部台地、建筑、拱门、阶梯、曲桥与生灵均在真实 3D 坐标中建模与定位，支持自由旋转、鸟瞰/等轴/平视三视角切换及屋顶透视。</li>
         <li><strong>热点清晰度红线</strong>：热点文字牌匾放入独立 <code>uiScene</code> 在全屏水彩后处理之后叠加渲染，确保中文标注 100% 锐利可读。</li>
-        <li><strong>离线自解释红线</strong>：已使用本地离线 <code>three.min.js</code>，双击 <code>index.html</code>、<code>garden-slice-lab.html</code> 或本手册均可零联网直接运行。</li>
+        <li><strong>离线自解释红线</strong>：已使用本地离线 <code>three.min.js</code>，双击 <code>jiangnan-garden.html</code>、<code>garden-slice-lab.html</code> 或本手册均可零联网直接运行。</li>
         <li><strong>无障碍与动效红线</strong>：支持 <code>prefers-reduced-motion</code> 自动静止水波、红绸、竹叶与生灵动画，支持键盘 <code>0/1/2/3</code> 与方向键切幕。</li>
       </ul>
     </section>

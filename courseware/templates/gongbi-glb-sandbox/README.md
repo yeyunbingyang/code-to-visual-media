@@ -1,6 +1,6 @@
 # 工笔青绿沙盘 · Blender GLB 独立管线 (`gongbi-glb-sandbox`)
 
-本模板采用 **Blender 5.2.0 LTS 精密三维建模 + GLB 导出 + Three.js 轻量化工笔着光与动态水体** 的独立生产路线，与纯代码生成的 `isometric-scroll` 完全隔离，互不污染。
+全园五景与上院精雕采用 Blender 建模、GLB 和 Three.js 工笔渲染。第三个实例为[江南水韵沙盘 · 标注实例](jiangnan-garden.html)，使用程序化三维场景与等轴测引擎，保留六个可点击景物标注。
 
 ## 目录结构
 
@@ -9,6 +9,7 @@
 - `assets/garden_mvp.glb`：导出的精雕三维资产包（可直接拖入 Blender 或其他 3D 软件二次精修）。
 - `vendor/`：离线本地化的 Three.js ESM 核心模块与 `GLTFLoader`。
 - `index.html`：交互式工笔青绿沙盘预览页（默认锁定俯仰角水平 360° 旋转、自由视角开关、时辰光照切换、屋顶透视、工笔墨线与三罐动态瀑布水流）。
+- `jiangnan-garden.html`、`instances/jiangnan-garden/`、`garden-slice-lab.html`：标注实例的入口、三维场景、点位数据、[离线制作说明](instances/jiangnan-garden/production-guide.html)和局部实验台。场景复用同仓库的等轴测引擎与 Three.js。
 - `scripts/start.bat`：Windows 本地预览启动脚本（端口 `18778`）。
 - `scripts/audit_inventory_coverage.py` / `verify_reprojection.py` / `calc_similarity.py`：P1→P2 防漏防错门禁与 P3 90% + Anti-Boxy 双门禁脚本。
 - `docs/SKILL_REFERENCE.md`：随模板自包含的离线技能规范完整副本（与 `.agents/skills/gongbi-glb-sandbox/SKILL.md` 及 `jiangnan-garden-glb/SKILL.md` 保持同步）。

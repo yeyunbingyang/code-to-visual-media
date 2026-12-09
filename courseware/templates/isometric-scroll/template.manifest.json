@@ -34,15 +34,6 @@
       },
       "status": "stable",
       "default": true
-    },
-    {
-      "id": "jiangnan-garden",
-      "label": "青绿庭院 · 江南水韵沙盘",
-      "params": {
-        "instance": "jiangnan-garden"
-      },
-      "status": "experimental",
-      "default": false
     }
   ]
 }

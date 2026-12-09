@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>工笔青绿沙盘 · Blender GLB 水彩画风管线</title>
+<script>
+  const instanceUrl = new URL(window.location.href);
+  if (instanceUrl.searchParams.get('instance') === 'jiangnan-garden') {
+    const gardenUrl = new URL('./jiangnan-garden.html', instanceUrl);
+    gardenUrl.search = instanceUrl.search;
+    gardenUrl.hash = instanceUrl.hash;
+    window.location.replace(gardenUrl);
+  }
+</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23355f57'/><text x='16' y='22' text-anchor='middle' font-size='18' fill='%23f8f5ec'>苑</text></svg>">
 <link rel="stylesheet" href="../../shared/curatorial-shell.css">
 <style>
@@ -169,6 +178,7 @@
         <select class="cur-select" id="instanceSelect" aria-label="切换工笔沙盘实例" style="margin-left:4px;font-size:12.5px;padding:3px 8px;">
           <option value="full">全园五景 · 江南庭院</option>
           <option value="mvp">上院精雕 · 重檐门楼 MVP</option>
+          <option value="jiangnan-garden">江南水韵沙盘 · 标注实例</option>
         </select>
       </div>
     </div>

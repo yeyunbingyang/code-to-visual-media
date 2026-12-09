@@ -19,7 +19,7 @@
       font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
-    html { scroll-padding-top: 1rem; }
+    html { scroll-padding-top: calc(var(--mast-height, 61px) + 1rem); }
     body { margin: 0; color: var(--ink); background: var(--bg); line-height: 1.7; }
     a { color: var(--gold); text-underline-offset: .22em; }
     a:hover { text-decoration-thickness: 2px; }
@@ -30,12 +30,12 @@
     img { display: block; max-width: 100%; height: auto; }
     code { font-family: "Cascadia Code", Consolas, monospace; overflow-wrap: anywhere; }
     .wrap { width: min(1120px, calc(100% - 3.5rem)); margin-inline: auto; }
-    .mast { background: #27343e; border-bottom: 1px solid var(--line); }
+    .mast { position: sticky; top: 0; z-index: 2; background: #27343e; border-bottom: 1px solid var(--line); }
     .mast .wrap { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
     .mast nav { display: flex; flex-wrap: wrap; gap: .35rem 1.2rem; }
     .mast a { font-size: .9rem; }
     .mast .name { color: var(--ink); text-decoration: none; font-weight: 750; }
-    .skip { position: absolute; left: .6rem; top: .6rem; z-index: 2; background: var(--deep); padding: .4rem .6rem; transform: translateY(-180%); }
+    .skip { position: fixed; left: .6rem; top: .6rem; z-index: 3; background: var(--deep); padding: .4rem .6rem; transform: translateY(-180%); }
     .skip:focus { transform: none; }
     .intro { margin-top: 1.4rem; border-radius: 14px; padding: clamp(1.4rem, 4vw, 3.4rem); background: linear-gradient(90deg, #201d1cf2 18%, #202b35e8 53%, #20272e26), url("../assets/one-lamp-four-friends/preview/film-poster.jpg") center 45% / cover; }
     h1 { font-size: clamp(2.2rem, 5vw, 4.35rem); letter-spacing: -.035em; }
@@ -376,6 +376,13 @@ python -B -X utf8 .agents/skills/lemo-animi/scripts/animi.py stylecheck new-mate
   <footer class="wrap footer">案例素材与声音管线使用 lemo-animi by Lemomo (LemoLab)。</footer>
 
   <script>
+    const mast = document.querySelector('.mast');
+    function updateMastHeight() {
+      document.documentElement.style.setProperty('--mast-height', mast.offsetHeight + 'px');
+    }
+    updateMastHeight();
+    new ResizeObserver(updateMastHeight).observe(mast);
+
     const outputRate = 24;
     const poses = ['举起右鳍', '伸手准备发力', '弯身向下压', '前倾用力', '摇柄失去阻力', '张开双鳍找回平衡', '向后缩身', '重新站稳'];
     const hold = document.getElementById('hold');

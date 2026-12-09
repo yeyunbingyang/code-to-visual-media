@@ -179,7 +179,7 @@
       openMarkdownDoc(param, { pushHistory: false, updateView: false });
     }
 
-    const isNeural = state.view === "workspace" || state.view === "graph";
+    const isNeural = state.view === "workspace" || state.view === "graph" || state.view === "live";
     if (els.neuralShell) els.neuralShell.hidden = !isNeural;
     if (els.classicShell) els.classicShell.hidden = isNeural;
 
@@ -192,8 +192,8 @@
     els.viewSkills.hidden = state.view !== "skills";
     els.viewDocs.hidden = state.view !== "docs";
 
-    if (isNeural && neuralPortal) {
-      neuralPortal.setMode(state.view);
+    if (isNeural && window.NeuralReactBridge) {
+      window.NeuralReactBridge.setMode(state.view);
     } else if (state.view === "detail") {
       renderDetailView();
     } else if (state.view === "gallery") {
@@ -208,13 +208,15 @@
         ? "#workspace"
         : state.view === "graph"
           ? "#graph"
-          : state.view === "detail"
-            ? `#detail/${state.activeTemplateId}`
-            : state.view === "skills"
-              ? "#skills"
-              : state.view === "docs"
-                ? `#doc/${state.activeDocPath}`
-                : "#gallery";
+          : state.view === "live"
+            ? "#live"
+            : state.view === "detail"
+              ? `#detail/${state.activeTemplateId}`
+              : state.view === "skills"
+                ? "#skills"
+                : state.view === "docs"
+                  ? `#doc/${state.activeDocPath}`
+                  : "#gallery";
     if (window.location.hash !== nextHash) {
       history.replaceState(null, "", nextHash);
     }
@@ -224,6 +226,8 @@
     const hash = window.location.hash.replace(/^#/, "");
     if (hash === "graph") {
       switchView("graph");
+    } else if (hash === "live") {
+      switchView("live");
     } else if (hash === "gallery") {
       switchView("gallery");
     } else if (hash.startsWith("detail/")) {
@@ -1150,7 +1154,7 @@
     updatePortSummary();
     if (state.view === "gallery") renderGallery();
     if (state.view === "detail") renderDetailView();
-    if (neuralPortal) neuralPortal.refreshStatus();
+    if (window.NeuralReactBridge) window.NeuralReactBridge.refreshStatus();
   }
 
   function resetFilters() {
@@ -1188,7 +1192,7 @@
         localStorage.setItem("spatial-course-style", next === "dark" ? "dark" : "atelier");
       } catch {}
       syncThemeButton();
-      if (neuralPortal) neuralPortal.syncTheme();
+      if (window.NeuralReactBridge) window.NeuralReactBridge.syncTheme();
     });
 
     if (els.topExportGuideBtn) {
@@ -1196,8 +1200,8 @@
         const targetId =
           state.view === "detail"
             ? state.activeTemplateId
-            : neuralPortal
-              ? neuralPortal.getActiveTemplateId()
+            : window.NeuralReactBridge
+              ? window.NeuralReactBridge.getActiveTemplateId()
               : state.activeTemplateId;
         downloadStandaloneGuide(targetId);
       });
@@ -1322,7 +1326,7 @@
 
       if (!isTyping && state.view === "workspace" && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
         e.preventDefault();
-        if (neuralPortal) neuralPortal.stepItem(e.key === "ArrowDown" ? 1 : -1);
+        if (window.NeuralReactBridge) window.NeuralReactBridge.stepItem(e.key === "ArrowDown" ? 1 : -1);
         return;
       }
 
@@ -1336,16 +1340,45 @@
     });
   }
 
-  if (typeof window.initNeuralPortal === "function") {
-    neuralPortal = window.initNeuralPortal({
+  async function copyTextDirect(text, label) {
+    let ok = false;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } catch {
+        ok = false;
+      }
+    }
+    if (!ok) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand("copy"); } catch { ok = false; }
+      document.body.removeChild(ta);
+    }
+    showToast(ok ? `已复制${label || "内容"}` : "复制失败，请手动复制");
+  }
+
+  const reactRootEl = document.getElementById("neural-react-root");
+  if (reactRootEl && typeof window.mountNeuralPortalReact === "function") {
+    window.mountNeuralPortalReact(reactRootEl, {
       getStatusMeta,
       buildLaunchUrl,
+      openLightbox,
+      showToast,
+      copyTextDirect,
+      exportGuideHtml: downloadStandaloneGuide,
+      onServiceStarted: () => probeServicePorts(),
       onModeChange: (mode) => {
         state.view = mode;
         els.viewTabs.querySelectorAll("[data-view]").forEach((tab) => {
           tab.setAttribute("aria-selected", tab.dataset.view === mode ? "true" : "false");
         });
-        const nextHash = mode === "graph" ? "#graph" : "#workspace";
+        const nextHash = mode === "graph" ? "#graph" : mode === "live" ? "#live" : "#workspace";
         if (window.location.hash !== nextHash) history.replaceState(null, "", nextHash);
       },
       openClassicDetail: (tplId) => switchView("detail", tplId)

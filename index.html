@@ -37,6 +37,10 @@
             <span class="nt-cn">星图</span>
             <span class="nt-en">GRAPH</span>
           </button>
+          <button type="button" role="tab" class="neural-tab" data-view="live" aria-selected="false">
+            <span class="nt-cn">实机台</span>
+            <span class="nt-en">LIVE</span>
+          </button>
           <button type="button" role="tab" class="neural-tab" data-view="gallery" aria-selected="false">
             <span class="nt-cn">经典总览</span>
             <span class="nt-en">CLASSIC</span>
@@ -65,60 +69,9 @@
   </header>
 
   <main id="main-workspace">
-    <!-- 神经星图与三栏工作台视图 -->
-    <section id="neural-shell" class="neural-shell" aria-label="神经星图与三栏工作台">
-      <canvas id="neural-3d-canvas" class="neural-3d-canvas" aria-hidden="true"></canvas>
-      <svg id="neural-wires-svg" class="neural-wires-svg" aria-hidden="true"></svg>
-
-      <div id="neural-breadcrumb" class="neural-breadcrumb"></div>
-
-      <!-- 态一：星图总览 -->
-      <div id="neural-graph-stage" class="neural-graph-stage" hidden>
-        <aside class="graph-legend" aria-label="图例说明">
-          <div class="gl-title">图例 Legend</div>
-          <div class="gl-row"><span class="gl-dot" style="background:#5fd3c2"></span><span>互动网页</span></div>
-          <div class="gl-row"><span class="gl-dot" style="background:#e0845c"></span><span>图片与图形</span></div>
-          <div class="gl-row"><span class="gl-dot" style="background:#e8b45a"></span><span>代码视频场景</span></div>
-          <div class="gl-row"><span class="gl-dot" style="background:#7eaef5"></span><span>3D 模型与展厅</span></div>
-          <div class="gl-row"><span class="gl-dot" style="background:#b392f0"></span><span>技能与待建设</span></div>
-        </aside>
-
-        <div id="neural-graph-nodes" class="neural-graph-nodes"></div>
-
-        <div class="graph-bottom-dock">
-          <div id="neural-graph-analysis" class="graph-analysis-card" hidden></div>
-          <div class="graph-command-card">
-            <div id="neural-graph-stats" class="graph-stats-row"></div>
-            <div class="graph-query-row">
-              <input
-                type="search"
-                id="neural-graph-query"
-                placeholder="问问你的项目图谱…（如：定格动画 / film.py / Three.js / 纸艺）"
-                autocomplete="off"
-                aria-label="在项目星图中检索模板、文件或技能"
-              >
-              <button type="button" class="graph-query-btn" data-graph-preset="" aria-label="展开图谱分析">→</button>
-            </div>
-            <div class="graph-preset-row">
-              <button type="button" class="graph-preset-chip" data-graph-preset="">最核心的能力</button>
-              <button type="button" class="graph-preset-chip" data-graph-preset="定格动画">定格动画管线</button>
-              <button type="button" class="graph-preset-chip" data-graph-preset="Three.js">Three.js 三维</button>
-              <button type="button" class="graph-preset-chip" data-graph-preset="像素">像素艺术体系</button>
-              <button type="button" class="graph-preset-chip" data-graph-preset="FFmpeg">视频合成工具</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 态二：展开式三栏神经工作台 -->
-      <div id="neural-workspace-stage" class="neural-workspace-stage">
-        <div class="nw-core-col" aria-hidden="true">
-          <div class="nw-core-caption">CODE / VISUAL</div>
-        </div>
-        <div id="neural-cluster-list" class="nw-cluster-col" aria-label="五大内容星团"></div>
-        <div id="neural-item-list" class="nw-item-col" aria-label="当前星团下的制作列表"></div>
-        <aside id="neural-inspector" class="nw-inspector-col" aria-label="选中项目详情与技术地图"></aside>
-      </div>
+    <!-- React 19 神经星图、三栏工作台与零二次启动实机台 -->
+    <section id="neural-shell" class="neural-shell" aria-label="神经星图、三栏工作台与实机成品台">
+      <div id="neural-react-root" class="neural-react-root"></div>
     </section>
 
     <!-- 经典卡片、1×14 精读、技能与文档视图（完整保留） -->
@@ -217,7 +170,7 @@
   <script src="docs/map/map-data.js"></script>
   <script src="docs/map/production-guides.js"></script>
   <script src="docs/map/md-viewer.js"></script>
-  <script src="docs/map/neural-portal.js"></script>
+  <script src="docs/map/bundle/portal-app.js"></script>
   <script src="docs/map/app.js"></script>
 </body>
 </html>

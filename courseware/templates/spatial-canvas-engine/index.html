@@ -2606,7 +2606,8 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const board=galleryBoards[id];
     if(!board)return templateOverviewPose(mode);
     const target=new THREE.Vector3(board.x,mode==='bird'?.26:.42,board.z);
-    return poseForView(target,Math.max(15.5,18.5/camera.aspect),mode==='bird'?'bird':'ground');
+    const dist=mode==='bird'?Math.max(12.2,15.2/camera.aspect):Math.max(15.5,18.5/camera.aspect);
+    return poseForView(target,dist,mode==='bird'?'bird':'ground');
   }
   function moveTemplateCamera(pose,duration,immediate){
     if(immediate||reducedMotion.matches){
@@ -2639,8 +2640,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const pose=templateFocus?.pose||transition?.to||capturePose();
     templateFocus={id,pose};
     selectObject(id);
-    const activeMode=cameraState.mode==='bird'?'bird':'ground';
-    moveTemplateCamera(focusPoseForBoard(id,activeMode),680,immediate);
+    moveTemplateCamera(focusPoseForBoard(id,'bird'),720,immediate);
     syncTemplateGalleryHud();
   }
   function exitTemplateFocus(){

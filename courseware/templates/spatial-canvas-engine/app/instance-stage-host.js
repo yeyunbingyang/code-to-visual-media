@@ -204,19 +204,9 @@
 
     const bounds = { width: board.width - 0.7, depth: board.depth - 0.7, maxHeight: 3.4 };
     const showcase3D = new THREE.Group();
-    showcase3D.position.set(0, 0.25, 0);
+    showcase3D.position.set(0, 0.26, 0);
+    showcase3D.visible = false;
     group.add(showcase3D);
-
-    // Subtle matte backdrop plane inside the stage (visible while async instance loads)
-    const backdropMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(board.width - 0.5, board.depth - 0.5),
-      new THREE.MeshStandardMaterial({ color: 0xf0eadc, roughness: 0.92, metalness: 0.02 })
-    );
-    backdropMesh.rotation.x = -Math.PI / 2;
-    backdropMesh.position.y = 0.02;
-    backdropMesh.receiveShadow = true;
-    backdropMesh.userData.pick = pickMeta;
-    showcase3D.add(backdropMesh);
 
     const mountContainer = new THREE.Group();
     showcase3D.add(mountContainer);
@@ -224,13 +214,17 @@
     let activeHandle = null;
     let mountedInstanceId = null;
     let mountToken = 0;
-    let foldProgress = 0;
+    let liveActive = false;
 
     function unmountCurrent() {
+      mountToken += 1;
+      liveActive = false;
+      showcase3D.visible = false;
       if (activeHandle) {
         try { activeHandle.dispose?.(); } catch {}
         activeHandle = null;
       }
+      mountedInstanceId = null;
       while (mountContainer.children.length) {
         const child = mountContainer.children[0];
         mountContainer.remove(child);
@@ -240,13 +234,22 @@
 
     function mountForInstance(instanceId) {
       const mod = global.COURSEWARE_MODULES?.get(board.id);
-      if (!mod) return;
+      if (!mod) return false;
       const token = ++mountToken;
       mountedInstanceId = instanceId;
+      liveActive = true;
 
       enqueueMount(async () => {
         if (token !== mountToken) return;
-        unmountCurrent();
+        if (activeHandle) {
+          try { activeHandle.dispose?.(); } catch {}
+          activeHandle = null;
+        }
+        while (mountContainer.children.length) {
+          const child = mountContainer.children[0];
+          mountContainer.remove(child);
+          disposeObjectTree(child);
+        }
         try {
           const handle = await mod.mount({
             THREE,
@@ -276,21 +279,12 @@
           console.warn(`[InstanceStageHost] Failed to mount ${board.id}/${instanceId}:`, err);
         }
       });
+      return true;
     }
 
-    // Mount immediately if module is registered, or auto-mount as soon as module registers
-    const initialInst = getActiveInstanceId(board.id);
-    if (global.COURSEWARE_MODULES?.has(board.id)) {
-      mountForInstance(initialInst);
-    }
-    global.COURSEWARE_MODULES?.onRegister?.(mod => {
-      if (mod.id === board.id && !activeHandle) {
-        mountForInstance(getActiveInstanceId(board.id));
-      }
-    });
-
-    // Hot-reload real instance when admin changes the default instance!
+    // Hot-reload ONLY if this board currently has an active on-demand live 3D instance
     global.COURSEWARE_PORTAL?.subscribeAdminChange?.(() => {
+      if (!liveActive) return;
       const nextInst = getActiveInstanceId(board.id);
       if (nextInst !== mountedInstanceId) {
         mountForInstance(nextInst);
@@ -300,44 +294,35 @@
     return {
       group,
       showcase3D,
+      isLive: () => liveActive,
+      mountLive() {
+        return mountForInstance(getActiveInstanceId(board.id));
+      },
+      unmountLive: unmountCurrent,
       update(mode, isFocused, elapsed, reduced, screenMesh) {
         const isFront = mode === 'front';
-        const target2D = (mode === 'bird' || isFocused) ? 1 : 0;
-        if (reduced) foldProgress = target2D;
-        else foldProgress += (target2D - foldProgress) * 0.16;
-
-        plaque.visible = !isFront && foldProgress < 0.5;
+        plaque.visible = !isFront && mode !== 'bird' && !isFocused;
 
         if (isFront) {
           showcase3D.visible = false;
           return;
         }
 
-        const show3D = foldProgress < 0.96;
+        // Only render heavy 3D scene if explicitly mounted on-demand for this board
+        const show3D = liveActive && Boolean(activeHandle);
         showcase3D.visible = show3D;
-        if (show3D) {
-          const ease = 1 - Math.pow(1 - foldProgress, 3);
-          if (typeof activeHandle?.setFold === 'function') {
-            showcase3D.scale.set(1, 1, 1);
-            activeHandle.setFold(ease);
-          } else {
-            showcase3D.position.set(0, 0.25, 0);
-            showcase3D.scale.set(1, Math.max(0.008, 1 - ease), 1);
-          }
-          // Only tick active 3D stage when upright (saves GPU when folded to 2D or in bird view)
-          if (foldProgress < 0.5 && typeof activeHandle?.tick === 'function') {
-            try { activeHandle.tick(0.016, elapsed, isFocused ? 'high' : 'overview'); } catch {}
-          }
+        if (show3D && typeof activeHandle?.tick === 'function') {
+          try { activeHandle.tick(0.016, elapsed, 'high'); } catch {}
         }
 
         if (screenMesh) {
-          screenMesh.visible = true;
+          screenMesh.visible = !show3D;
           screenMesh.position.set(0, 0.25, 0);
           screenMesh.rotation.set(-Math.PI / 2, 0, 0);
           screenMesh.scale.setScalar(1);
           if (screenMesh.material) {
-            screenMesh.material.transparent = true;
-            screenMesh.material.opacity = THREE.MathUtils.smoothstep(foldProgress, 0.15, 0.85);
+            screenMesh.material.transparent = false;
+            screenMesh.material.opacity = 1;
           }
         }
       },

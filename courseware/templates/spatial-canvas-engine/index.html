@@ -350,6 +350,7 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
   <div class="template-gallery-actions">
     <button class="tool-btn" type="button" id="templateGalleryPrevious" aria-label="上一个模板">上一张</button>
     <button class="tool-btn" type="button" id="templateGalleryNext" aria-label="下一个模板">下一张</button>
+    <button class="tool-btn" type="button" id="templateGalleryLive3d" hidden>加载实时 3D</button>
     <button class="tool-btn" type="button" id="templateGalleryOpen">快速预览</button>
     <button class="tool-btn" type="button" id="templateGalleryExit">退出聚焦</button>
   </div>
@@ -2617,6 +2618,12 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     if(templateTitle.textContent!==label)templateTitle.textContent=label;
     templateHint.textContent=front?'屏内滚动或拖动切换模板 · 屏外滚轮或 Esc 退出':'滚动滚轮或按 Esc 退出聚焦';
     templateExit.textContent=front?'退出展示':'退出聚焦';
+    const board=galleryBoards[id];
+    const liveBtn=document.getElementById('templateGalleryLive3d');
+    if(liveBtn){
+      liveBtn.hidden=front||!board?.diorama?.mountLive;
+      liveBtn.textContent=board?.diorama?.isLive?.()?'关闭实时 3D':'加载实时 3D';
+    }
   }
   function templateOverviewPose(mode){
     if(mode==='ground')return poseForView(defaultTarget,Math.max(46,56/camera.aspect),'ground');
@@ -2671,6 +2678,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const restore=templateShowcaseReturn||templateFocus;
     if(!restore)return false;
     const triggerInside=templateHud.contains(document.activeElement);
+    for(const b of Object.values(galleryBoards))b.diorama?.unmountLive?.();
     templateFocus=templateShowcaseReturn?.focus||null;
     templateShowcaseReturn=null;
     if(templateFocus)selectObject(templateFocus.id);
@@ -2688,6 +2696,20 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     templatePrevious.addEventListener('click',()=>templateShowcase.step(-1));
     templateNext.addEventListener('click',()=>templateShowcase.step(1));
     templateExit.addEventListener('click',exitTemplateFocus);
+    document.getElementById('templateGalleryLive3d')?.addEventListener('click',()=>{
+      const id=templateFocus?.id;
+      if(!id||!galleryBoards[id]?.diorama)return;
+      const target=galleryBoards[id].diorama;
+      const turningOn=!target.isLive();
+      for(const b of Object.values(galleryBoards))b.diorama?.unmountLive?.();
+      if(turningOn){
+        target.mountLive();
+        moveTemplateCamera(focusPoseForBoard(id,'ground'),620,false);
+      }else{
+        moveTemplateCamera(focusPoseForBoard(id,'bird'),620,false);
+      }
+      syncTemplateGalleryHud();
+    });
     templateOpen.addEventListener('click',()=>{
       const id=cameraState.mode==='front'?selectedId:templateFocus?.id;
       if(!id)return;

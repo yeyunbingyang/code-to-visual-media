@@ -4,15 +4,18 @@
   const DATA = window.HD2D_COURSEWARE_DATA;
   const PC = window.PixelCharacters;
   const canvas = document.getElementById('stage');
+  const isStandalone = Boolean(canvas && canvas.tagName === 'CANVAS');
 
   // 内部低分辨率像素画布（16:9 整数倍缩放，保持 HD-2D 锐利像素边缘）
   const INTERNAL_W = 640;
   const INTERNAL_H = 360;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, preserveDrawingBuffer: true });
-  renderer.setSize(INTERNAL_W, INTERNAL_H, false);
-  renderer.setPixelRatio(1);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const renderer = isStandalone ? new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, preserveDrawingBuffer: true }) : null;
+  if (renderer) {
+    renderer.setSize(INTERNAL_W, INTERNAL_H, false);
+    renderer.setPixelRatio(1);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  }
 
   const state = {
     sceneId: 'theater',
@@ -33,8 +36,10 @@
 
   // URL 参数支持（?scene=theater|museum|tactical&view=bird|ground|eye&step=0&reduced=1）
   const urlParams = new URLSearchParams(location.search);
-  if (urlParams.get('scene') && DATA.scenes[urlParams.get('scene')]) state.sceneId = urlParams.get('scene');
-  if (urlParams.get('reduced') === '1') state.reducedMotion = true;
+  if (isStandalone) {
+    if (urlParams.get('scene') && DATA?.scenes?.[urlParams.get('scene')]) state.sceneId = urlParams.get('scene');
+    if (urlParams.get('reduced') === '1') state.reducedMotion = true;
+  }
 
   // 轨道相机状态（60fps 顺滑阻尼，不随主体定格卡顿）
   const camState = {
@@ -497,6 +502,55 @@
       }
     };
   }
+
+  // Register unified real-instance stage adapter for host spatial canvas
+  window.COURSEWARE_MODULES?.register({
+    id: 'hd2d-pixel-courseware',
+    mode: 'native-3d-stage',
+    mount(ctx) {
+      const { THREE: T, instanceId, normalize, applyClipping, reducedMotion } = ctx;
+      const rig = instanceId === 'museum'
+        ? buildMuseumScene()
+        : (instanceId === 'tactical' ? buildTacticalScene() : buildTheaterScene());
+      const root = new T.Group();
+      root.name = `hd2d-${instanceId || 'theater'}`;
+
+      // Transfer real meshes, groups, and pixel character sprites (exclude global directional/hemi/point lights to stay within WebGL light budget)
+      const children = [...rig.scene.children];
+      for (const child of children) {
+        if (child.isLight) continue;
+        root.add(child);
+      }
+
+      normalize(root, { padX: 0.94, padZ: 0.92, padY: 1.0, floorOffset: 0.04 });
+      applyClipping(root);
+
+      let simTime = 0;
+      let lastFrame = -1;
+      return {
+        root,
+        tick(dt) {
+          if (reducedMotion.matches) {
+            if (lastFrame < 0) {
+              lastFrame = 0;
+              rig.update(0, 0, 0);
+            }
+            return;
+          }
+          simTime += dt;
+          const fps = 8; // Authentic 8fps stop-motion cadence
+          const frame = Math.floor(simTime * fps);
+          if (frame !== lastFrame) {
+            lastFrame = frame;
+            rig.update(frame / fps, 1 / fps, frame);
+          }
+        },
+        dispose() {}
+      };
+    }
+  });
+
+  if (!isStandalone) return;
 
   // ====== 场景切换与 UI 同步 ======
   function setCameraPreset(viewKey, instant = false) {

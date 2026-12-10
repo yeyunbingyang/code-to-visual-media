@@ -3,7 +3,9 @@
 
   const PC = window.PixelCharacters;
   const W = 426, H = 240;
-  const cv = document.getElementById('px-canvas');
+  const domCanvas = document.getElementById('px-canvas');
+  const isStandalone = Boolean(domCanvas && domCanvas.tagName === 'CANVAS');
+  const cv = isStandalone ? domCanvas : Object.assign(document.createElement('canvas'), { width: W, height: H });
   const ctx = cv.getContext('2d');
   const img = ctx.createImageData(W, H);
   const data = img.data;
@@ -381,6 +383,87 @@
       blitCharacter('engineer', 162, 152, 'idle', frameCount, 1, 1);
     }
   }
+
+  // Register unified live-2d-canvas-texture module for Spatial Canvas Host
+  window.COURSEWARE_MODULES?.register({
+    id: 'pixel2d-lit-courseware',
+    mode: 'live-2d-canvas-texture',
+    mount(ctxMount) {
+      const { THREE: T, bounds, instanceId, reducedMotion, applyClipping } = ctxMount;
+      const sceneKey = ['canal', 'shaft', 'workshop'].includes(instanceId) ? instanceId : 'canal';
+      const surf = document.createElement('canvas');
+      surf.width = W;
+      surf.height = H;
+      const surfCtx = surf.getContext('2d');
+
+      function renderOnce(t, frame) {
+        const prevScene = state.sceneId;
+        const prevMood = state.mood;
+        const prevChan = state.channel;
+        state.sceneId = sceneKey;
+        state.mood = 'dusk';
+        state.channel = 'final';
+        state.actorX = 185 + Math.sin(t * 0.55) * 42;
+        state.actorFacing = Math.cos(t * 0.55) >= 0 ? 1 : -1;
+        if (sceneKey === 'canal') renderCanal(t, frame, !reducedMotion.matches);
+        else if (sceneKey === 'shaft') renderShaft(t, frame);
+        else renderWorkshop(t, frame);
+        surfCtx.drawImage(cv, 0, 0);
+        state.sceneId = prevScene;
+        state.mood = prevMood;
+        state.channel = prevChan;
+      }
+
+      renderOnce(0, 0);
+      const tex = new T.CanvasTexture(surf);
+      tex.colorSpace = T.SRGBColorSpace;
+      tex.minFilter = T.NearestFilter;
+      tex.magFilter = T.NearestFilter;
+      tex.generateMipmaps = false;
+
+      const root = new T.Group();
+      root.name = `pixel2d-live-${sceneKey}`;
+      const planeW = bounds.width * 0.96;
+      const planeD = planeW * (H / W);
+      const mesh = new T.Mesh(
+        new T.PlaneGeometry(planeW, Math.min(bounds.depth * 0.96, planeD)),
+        new T.MeshBasicMaterial({ map: tex, toneMapped: false })
+      );
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.y = 0.08;
+      root.add(mesh);
+
+      // Subtle 3D glowing bezel around live 2D pixel screen
+      const frame = new T.LineSegments(
+        new T.EdgesGeometry(new T.BoxGeometry(planeW + 0.08, 0.16, Math.min(bounds.depth * 0.96, planeD) + 0.08)),
+        new T.LineBasicMaterial({ color: 0x4cc7e8 })
+      );
+      frame.position.y = 0.08;
+      root.add(frame);
+
+      applyClipping(root);
+
+      let accum = 0;
+      let frameIdx = 0;
+      return {
+        root,
+        tick(dt) {
+          if (reducedMotion.matches) return;
+          accum += dt;
+          if (accum < 0.12) return; // ~8fps authentic pixel cadence
+          accum = 0;
+          frameIdx += 1;
+          renderOnce(frameIdx * 0.12, frameIdx);
+          tex.needsUpdate = true;
+        },
+        dispose() {
+          tex.dispose();
+        }
+      };
+    }
+  });
+
+  if (!isStandalone) return;
 
   // ====== UI 控制同步 ======
   function syncSwitches() {

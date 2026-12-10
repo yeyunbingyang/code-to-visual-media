@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>三维空间画布引擎</title>
 <script type="importmap">
-{"imports":{"three":"../gongbi-glb-sandbox/vendor/three.module.js"}}
+{"imports":{"three":"../gongbi-glb-sandbox/vendor/three.module.js","papercraft/":"../papercraft-diorama/"}}
 </script>
 <script type="module">
 import { GLTFLoader } from '../gongbi-glb-sandbox/vendor/GLTFLoader.js';
 window.COURSEWARE_GLTF_LOADER = new GLTFLoader();
 window.dispatchEvent(new Event('courseware-gltf-ready'));
+import('../papercraft-diorama/stage-adapter.mjs').catch(err => console.warn('[papercraft-bridge]', err));
 </script>
 <script>
   try {
@@ -411,12 +412,27 @@ if(!window.THREE){
 <script src="./data/panel-network-data.js?v=1.0.0"></script>
 <script src="./data/component-details-data.js?v=1.1.0"></script>
 <script src="../../shared/portal-bridge.js?v=1.4.0" data-context-return></script>
-<script src="../../shared/module-contract.js?v=1.0.0"></script>
+<script src="../../shared/module-contract.js?v=2.0.0"></script>
 <script src="./data/template-gallery-space.js?v=3.0.0"></script>
 <script src="./app/space-registry.js?v=1.5.0"></script>
 <script src="../../shared/template-preview.js?v=1.0.0"></script>
 <script src="../../shared/catalog-admin.js?v=1.0.0"></script>
-<script src="./app/template-board-dioramas.js?v=4.1.0"></script>
+<script src="./app/instance-stage-host.js?v=1.0.0"></script>
+<script src="../hd2d-pixel-courseware/data/courseware-config.js?v=1.0.0"></script>
+<script src="../hd2d-pixel-courseware/app/pixel-characters.js?v=1.0.0"></script>
+<script src="../hd2d-pixel-courseware/app/hd2d-engine.js?v=2.0.0"></script>
+<script src="../pixel2d-lit-courseware/app/pixel2d-engine.js?v=2.0.0"></script>
+<script src="../isometric-scroll/engine/gongbi-textures.js?v=1.0.0"></script>
+<script src="../isometric-scroll/engine/gongbi-4dir-sprites.js?v=1.0.0"></script>
+<script src="../isometric-scroll/engine/song-characters-3d.js?v=1.0.0"></script>
+<script src="../isometric-scroll/instances/song-city/data.js?v=1.0.0"></script>
+<script src="../isometric-scroll/engine/isometric-scroll-engine.js?v=2.0.0"></script>
+<script src="../isometric-scroll/engine/stage-adapter.js?v=1.0.0"></script>
+<script src="../map-sandbox/instances/zhang-qian-westward/data.js?v=1.0.0"></script>
+<script src="../map-sandbox/engine/stage-adapter.js?v=1.0.0"></script>
+<script src="../popup-book/engine/stage-adapter.js?v=1.0.0"></script>
+<script src="../gongbi-glb-sandbox/engine/stage-adapter.js?v=1.0.0"></script>
+<script src="./app/spatial-hall-stage-adapter.js?v=1.0.0"></script>
 <script src="./app/component-details.js?v=1.1.0"></script>
 <script src="./app/panel-motions.js"></script>
 <script src="./app/color-navigation.js"></script>
@@ -424,7 +440,7 @@ if(!window.THREE){
 <script src="./app/holographic-panel.js?v=1.1.0"></script>
 <script src="./app/template-gallery-showcase.js?v=3.0.0"></script>
 <script src="../popup-book/engine/popup-book-engine.js?v=1.3.0"></script>
-<script src="../map-sandbox/engine/map-sandbox-engine.js?v=1.1.0"></script>
+<script src="../map-sandbox/engine/map-sandbox-engine.js?v=2.0.0"></script>
 <script src="./app/panel-composition.js"></script>
 <script src="./app/gallery-lesson.js?v=1.0.3"></script>
 <script src="./app/gallery-flowers.js?v=1.0.3"></script>

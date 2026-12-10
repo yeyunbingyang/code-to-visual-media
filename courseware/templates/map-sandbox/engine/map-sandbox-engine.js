@@ -11,7 +11,8 @@ function createLiberationWarSpace({
   data,
   assetBase = './instances/liberation-war/assets',
   onNodeChange,
-  onFocusNodeCamera
+  onFocusNodeCamera,
+  embedded = false
 }) {
   const DATA = data || global.LIBERATION_WAR_DATA;
   if (!DATA) return null;
@@ -22,10 +23,10 @@ function createLiberationWarSpace({
 
   const root = new T.Group();
   root.name = '解放战争三维中国拼图沙盘';
-  scene.add(root);
+  if (scene) scene.add(root);
 
   const loader = new T.TextureLoader();
-  const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4);
+  const maxAniso = Math.min(8, renderer?.capabilities?.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4);
 
   function loadTex(relPath, opts = {}) {
     const inlineMap = global.LIBERATION_WAR_INLINE_ASSETS;
@@ -46,7 +47,7 @@ function createLiberationWarSpace({
   const oceanSkirt = new T.Mesh(new T.PlaneGeometry(520, 520), oceanSkirtMat);
   oceanSkirt.rotation.x = -Math.PI / 2;
   oceanSkirt.position.y = -0.06;
-  root.add(oceanSkirt);
+  if (!embedded) root.add(oceanSkirt);
 
   // ---------- 2. FULL CHINA + EAST ASIA 3D JIGSAW RELIEF MAP (16 TERRITORY STAGES) ----------
   const baseTex = loadTex('maps/east_asia_base.webp');
@@ -1328,6 +1329,23 @@ function createLiberationWarSpace({
       </div>
     </div>
   `;
+  if (embedded) {
+    // Showcase a rich iconic campaign node with real 3D arrows, plaques, and unit standees inside the board
+    const showcaseIdx = Math.min(nodes.length - 1, Math.max(0, nodes.findIndex(n => (n.arrows || []).length >= 2)));
+    try { buildNodeActors(nodes[showcaseIdx]); } catch {}
+    return {
+      root,
+      advance(now, dt) {
+        if (reducedMotion?.matches) return;
+        const sec = now * 0.001;
+        animatedArrows.forEach(item => {
+          if (item.tex) item.tex.offset.x = -(sec * 0.55) % 1;
+        });
+      },
+      dispose() {}
+    };
+  }
+
   document.body.appendChild(hudRoot);
 
   const calYear = hudRoot.querySelector('#warCalYear');

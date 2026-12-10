@@ -2,19 +2,22 @@
 (function (global) {
   'use strict';
 
-  function createIsometricScrollEngine({ THREE, stage, data, reducedMotion, onActChange, onHotspotSelect }) {
+  function createIsometricScrollEngine({ THREE, stage, data, reducedMotion, onActChange, onHotspotSelect, embedded = false }) {
     const T = THREE;
     const A = global.GONGBI_ASSETS;
     if (!T || !A || !data) return null;
 
-    const renderer = new T.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, 2));
-    renderer.setSize(global.innerWidth, global.innerHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = T.PCFSoftShadowMap;
-    renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.04;
-    stage.appendChild(renderer.domElement);
+    let renderer = null;
+    if (!embedded) {
+      renderer = new T.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, 2));
+      renderer.setSize(global.innerWidth, global.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = T.PCFSoftShadowMap;
+      renderer.toneMapping = T.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.04;
+      stage.appendChild(renderer.domElement);
+    }
 
     const scene = new T.Scene();
     scene.background = new T.Color(0xe6dfd0);
@@ -649,6 +652,36 @@
       uiScene.add(sp);
       hotspotSprites.push(sp);
     });
+
+    // In embedded host mode, return the constructed 3D Song-city scene & citizen tick directly!
+    if (embedded) {
+      return {
+        scene,
+        tick(dt) {
+          actors.forEach(act => {
+            if (act.path && act.path.length >= 2 && !reducedMotion?.matches) {
+              act.t = (act.t + act.speed * dt) % 1;
+              const seg = act.t * (act.path.length - 1);
+              const idx = Math.floor(seg);
+              const frac = seg - idx;
+              const a = act.path[idx];
+              const b = act.path[Math.min(idx + 1, act.path.length - 1)];
+              const nx = a[0] + (b[0] - a[0]) * frac;
+              const ny = a[1] + (b[1] - a[1]) * frac;
+              const nz = a[2] + (b[2] - a[2]) * frac;
+              if (act.is3D) {
+                const dx = nx - act.mesh.position.x;
+                const dz = nz - act.mesh.position.z;
+                if (Math.hypot(dx, dz) > 0.0005) act.mesh.rotation.y = Math.atan2(dx, dz);
+                act.mesh.position.set(nx, ny, nz);
+              } else {
+                act.mesh.position.set(nx, ny + 0.82, nz);
+              }
+            }
+          });
+        }
+      };
+    }
 
     // Optional Full-Screen Painterly Watercolor (Kuwahara) + Wobbly Sobel Ink Post-Processing
     let postFXEnabled = Boolean(customHooks && customHooks.postFX && customHooks.postFX.enabled !== false);

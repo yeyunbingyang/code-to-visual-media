@@ -171,7 +171,7 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
 </style>
 <link rel="stylesheet" href="./app/panel-motions.css">
 <link rel="stylesheet" href="./app/holographic-panel.css?v=1.0.2">
-<link rel="stylesheet" href="./app/template-gallery-showcase.css?v=1.0.0">
+<link rel="stylesheet" href="./app/template-gallery-showcase.css?v=2.0.0">
 <link rel="stylesheet" href="./app/component-details.css">
 <link rel="stylesheet" href="./app/panel-composition.css">
 <link rel="stylesheet" href="./app/course-navigation.css">
@@ -404,17 +404,17 @@ if(!window.THREE){
 <script src="./data/component-details-data.js?v=1.1.0"></script>
 <script src="../../shared/portal-bridge.js?v=1.4.0" data-context-return></script>
 <script src="../../shared/module-contract.js?v=1.0.0"></script>
-<script src="./data/template-gallery-space.js?v=1.1.0"></script>
+<script src="./data/template-gallery-space.js?v=2.0.0"></script>
 <script src="./app/space-registry.js?v=1.5.0"></script>
 <script src="../../shared/template-preview.js?v=1.0.0"></script>
 <script src="../../shared/catalog-admin.js?v=1.0.0"></script>
-<script src="./app/template-board-dioramas.js?v=1.0.0"></script>
+<script src="./app/template-board-dioramas.js?v=2.0.0"></script>
 <script src="./app/component-details.js?v=1.1.0"></script>
 <script src="./app/panel-motions.js"></script>
 <script src="./app/color-navigation.js"></script>
 <script src="./app/holographic-choreography.js?v=1.0.2"></script>
 <script src="./app/holographic-panel.js?v=1.1.0"></script>
-<script src="./app/template-gallery-showcase.js?v=1.1.0"></script>
+<script src="./app/template-gallery-showcase.js?v=2.0.0"></script>
 <script src="../popup-book/engine/popup-book-engine.js?v=1.3.0"></script>
 <script src="../map-sandbox/engine/map-sandbox-engine.js?v=1.1.0"></script>
 <script src="./app/panel-composition.js"></script>
@@ -800,7 +800,7 @@ function init(){
   const galleryBoards=isTemplateGallery?Object.fromEntries(Object.values(SCENE_LAYOUT.panels).map(board=>{
     const group=createGroundPanel(board.id,board.x,board.z,board.width,board.depth,board.title,false);
     group.name=board.title;
-    const screen=new THREE.Mesh(new THREE.PlaneGeometry(9,5.06),new THREE.MeshBasicMaterial({
+    const screen=new THREE.Mesh(new THREE.PlaneGeometry(10.6,5.96),new THREE.MeshBasicMaterial({
       side:THREE.DoubleSide,toneMapped:false
     }));
     group.add(screen);
@@ -808,13 +808,20 @@ function init(){
     if(diorama)group.add(diorama.group);
     return [board.id,{...board,group,screen,diorama,center:new THREE.Vector3(...board.center),type:'template-gallery'}];
   })):{};
+  if(isTemplateGallery&&SCENE_LAYOUT.zoneBands){
+    window.buildTemplateZoneBands?.(SCENE_LAYOUT.zoneBands,scene,THREE);
+  }
   const maxAnisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   const templateShowcaseLayout=SCENE_LAYOUT.templateShowcase;
   const templateShowcase=isTemplateGallery?createTemplateGalleryShowcase(
     scene,stage,galleryBoards,templateShowcaseLayout,reducedMotion,id=>{
       if(selectedId!==id)selectObject(id);
       syncTemplateGalleryHud();
-    },maxAnisotropy
+    },maxAnisotropy,(id,instanceId)=>{
+      const returnTo=new URL(window.location.href);
+      returnTo.searchParams.set('galleryView',cameraState.mode);
+      previewTemplate(id,{boardId:id,instanceId,returnTo});
+    }
   ):null;
   window.createCoursewareAdmin?.({
     onFocusTemplate(id){
@@ -2585,13 +2592,19 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     templateExit.textContent=front?'退出展示':'退出聚焦';
   }
   function templateOverviewPose(mode){
-    if(mode==='ground')return initialPose;
-    if(mode==='bird')return poseForView(defaultTarget,Math.max(68,78/camera.aspect),'bird');
+    if(mode==='ground')return poseForView(defaultTarget,Math.max(46,56/camera.aspect),'ground');
+    if(mode==='bird')return poseForView(defaultTarget,Math.max(46,58/camera.aspect),'bird');
     const {width,screenY,screenZ}=templateShowcaseLayout;
     const distance=Math.max(19.5,width*.49/(Math.tan(THREE.MathUtils.degToRad(17.5))*camera.aspect));
     const pose=poseFromOrbit(new THREE.Vector3(0,screenY-.15,screenZ),0,2.5,distance,35);
     pose.mode='front';
     return pose;
+  }
+  function focusPoseForBoard(id,mode){
+    const board=galleryBoards[id];
+    if(!board)return templateOverviewPose(mode);
+    const target=new THREE.Vector3(board.x,mode==='bird'?.26:.42,board.z);
+    return poseForView(target,Math.max(15.5,18.5/camera.aspect),mode==='bird'?'bird':'ground');
   }
   function moveTemplateCamera(pose,duration,immediate){
     if(immediate||reducedMotion.matches){
@@ -2604,9 +2617,16 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     if(mode==='front'&&cameraState.mode==='front')return;
     if(mode==='front'){
       templateShowcaseReturn={pose:transition?.to||capturePose(),focus:templateFocus};
-    }else templateShowcaseReturn=null;
-    templateFocus=null;
-    moveTemplateCamera(templateOverviewPose(mode),mode==='front'?620:800,immediate);
+      templateFocus=null;
+      moveTemplateCamera(templateOverviewPose('front'),620,immediate);
+    }else if(templateFocus&&galleryBoards[templateFocus.id]){
+      templateShowcaseReturn=null;
+      moveTemplateCamera(focusPoseForBoard(templateFocus.id,mode),720,immediate);
+    }else{
+      templateShowcaseReturn=null;
+      templateFocus=null;
+      moveTemplateCamera(templateOverviewPose(mode),800,immediate);
+    }
     templateShowcase.setActive(mode==='front',selectedId,immediate);
     syncCourseChrome();
     syncTemplateGalleryHud();
@@ -2616,9 +2636,8 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const pose=templateFocus?.pose||transition?.to||capturePose();
     templateFocus={id,pose};
     selectObject(id);
-    const center=galleryBoards[id].center.clone();
-    center.y=.24;
-    moveTemplateCamera(poseForView(center,Math.max(15,18/camera.aspect),cameraState.mode),680,immediate);
+    const activeMode=cameraState.mode==='bird'?'bird':'ground';
+    moveTemplateCamera(focusPoseForBoard(id,activeMode),680,immediate);
     syncTemplateGalleryHud();
   }
   function exitTemplateFocus(){

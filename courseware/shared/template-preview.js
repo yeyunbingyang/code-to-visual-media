@@ -3,13 +3,16 @@ function createTemplatePreview() {
   document.body.insertAdjacentHTML('beforeend', `
     <dialog id="templateGalleryPreview" aria-labelledby="templateGalleryPreviewTitle">
       <header class="template-preview-header">
-        <h2 id="templateGalleryPreviewTitle"></h2>
+        <div class="template-preview-heading">
+          <span class="template-preview-kicker">快速预览</span>
+          <h2 id="templateGalleryPreviewTitle"></h2>
+        </div>
         <form method="dialog">
-          <button id="templateGalleryFullscreen" type="button" class="template-preview-button">进入全屏</button>
+          <button id="templateGalleryFullscreen" type="button" class="template-preview-button">进入完整页面 →</button>
           <button type="submit" class="template-preview-button" autofocus>关闭预览</button>
         </form>
       </header>
-      <div id="templateGalleryChoices" role="group" aria-label="切换预览实例" hidden></div>
+      <div id="templateGalleryChoices" role="group" aria-label="切换预览实例"></div>
       <div id="templateGalleryFrame"></div>
       <p id="templateGalleryStatus" role="status" hidden>正在加载实例…</p>
     </dialog>`);
@@ -32,10 +35,21 @@ function createTemplatePreview() {
     });
   }
 
+  function listPreviewInstances(templateId) {
+    const raw = portal.listVisibleInstances(templateId) || [];
+    // Prevent self-recursion when previewing spatial-canvas-engine from inside template-gallery
+    if (templateId === 'spatial-canvas-engine' && document.body?.dataset?.activeSpace === 'template-gallery') {
+      const filtered = raw.filter(item => item.id !== 'template-gallery');
+      if (filtered.length) return filtered;
+    }
+    return raw;
+  }
+
   function selectInstance(instance) {
     active.instance = instance;
-    title.textContent = instance.label;
-    for (const button of choices.children) {
+    const tplTitle = portal.templates?.[active.templateId]?.title || '';
+    title.textContent = tplTitle ? `${tplTitle} · ${instance.label}` : instance.label;
+    for (const button of choices.querySelectorAll('button[data-instance]')) {
       button.setAttribute('aria-pressed', String(button.dataset.instance === instance.id));
     }
     frameSlot.setAttribute('aria-busy', 'true');
@@ -66,7 +80,7 @@ function createTemplatePreview() {
   });
 
   return function preview(templateId, { instanceId, boardId, trigger, returnLabel, returnTo } = {}) {
-    const instances = portal.listVisibleInstances(templateId);
+    const instances = listPreviewInstances(templateId);
     const instance = instances.find(item => item.id === instanceId)
       || instances.find(item => item.default) || instances[0];
     if (!instance) return;
@@ -75,8 +89,11 @@ function createTemplatePreview() {
       openInstance(active);
       return;
     }
-    choices.hidden = instances.length < 2;
-    choices.replaceChildren(...instances.map(item => {
+    choices.hidden = false;
+    const labelSpan = document.createElement('span');
+    labelSpan.className = 'template-preview-choices-label';
+    labelSpan.textContent = instances.length > 1 ? `切换实例（${instances.length}）` : '当前实例';
+    choices.replaceChildren(labelSpan, ...instances.map(item => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'template-preview-button';

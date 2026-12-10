@@ -33,7 +33,7 @@
         "space": "default"
       },
       "status": "stable",
-      "default": false
+      "default": true
     },
     {
       "id": "panel-network",
@@ -51,7 +51,7 @@
         "space": "template-gallery"
       },
       "status": "stable",
-      "default": true
+      "default": false
     }
   ]
 }

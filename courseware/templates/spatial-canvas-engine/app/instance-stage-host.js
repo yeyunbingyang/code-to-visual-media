@@ -528,6 +528,33 @@
       group.add(plaqueMesh);
     });
 
+    // Lightweight Tiangong outer gilded astrolabe & auspicious cloud ring framing the 4-row exhibition
+    const outerRingMat = new THREE.MeshBasicMaterial({
+      color: 0xb88b3a,
+      transparent: true,
+      opacity: 0.22,
+      side: THREE.DoubleSide,
+      toneMapped: false
+    });
+    fadeMaterials.push({ mat: outerRingMat, base: 0.22 });
+    const outerRing = new THREE.Mesh(new THREE.RingGeometry(28.4, 28.65, 96), outerRingMat);
+    outerRing.rotation.x = -Math.PI / 2;
+    outerRing.position.set(0, 0.025, 0.6);
+    group.add(outerRing);
+
+    const innerRingMat = new THREE.MeshBasicMaterial({
+      color: 0x1d7a6e,
+      transparent: true,
+      opacity: 0.14,
+      side: THREE.DoubleSide,
+      toneMapped: false
+    });
+    fadeMaterials.push({ mat: innerRingMat, base: 0.14 });
+    const innerRing = new THREE.Mesh(new THREE.RingGeometry(27.2, 27.32, 96), innerRingMat);
+    innerRing.rotation.x = -Math.PI / 2;
+    innerRing.position.set(0, 0.024, 0.6);
+    group.add(innerRing);
+
     scene.add(group);
     return {
       group,

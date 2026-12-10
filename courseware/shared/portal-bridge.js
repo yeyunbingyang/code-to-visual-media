@@ -39,7 +39,7 @@
             "space": "default"
           },
           "status": "stable",
-          "default": false
+          "default": true
         },
         {
           "id": "panel-network",
@@ -57,7 +57,7 @@
             "space": "template-gallery"
           },
           "status": "stable",
-          "default": true
+          "default": false
         }
       ],
       "relFromHub": "./templates/spatial-canvas-engine/index.html",
@@ -594,18 +594,20 @@
 
   function resolveHubUrl() {
     if (isInsideTemplates()) {
-      return new URL('../../index.html', global.location.href).toString();
+      return new URL('../spatial-canvas-engine/index.html', global.location.href).toString();
     }
-    return new URL('./index.html', global.location.href).toString();
+    return new URL('./templates/spatial-canvas-engine/index.html', global.location.href).toString();
   }
 
   function resolveCatalogUrl() {
-    const url = new URL(resolveHubUrl());
+    const base = isInsideTemplates()
+      ? new URL('../../index.html', global.location.href)
+      : new URL('./index.html', global.location.href);
     if (new URLSearchParams(global.location.search).get('exp') === '1') {
-      url.searchParams.set('exp', '1');
+      base.searchParams.set('exp', '1');
     }
-    url.hash = 'secAll';
-    return url.href;
+    base.hash = 'secAll';
+    return base.href;
   }
 
   function resolveTemplateUrl(targetId, queryParams = {}) {
@@ -666,7 +668,11 @@
     if (opts.newWindow) {
       global.open(url, '_blank', 'noopener');
     } else {
-      global.location.href = url;
+      try {
+        (global.top || global).location.href = url;
+      } catch {
+        global.location.href = url;
+      }
     }
   }
 

@@ -24,7 +24,30 @@
   gap: 8px 14px;
   margin-bottom: 10px;
 }
-.template-preview-header h2 { font-size: 16px; margin: 0; }
+.template-preview-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.template-preview-kicker {
+  padding: 2px 7px;
+  border-radius: 2px;
+  background: var(--preview-focus);
+  color: #fffaf0;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.template-preview-choices-label {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 2px 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--course-muted, var(--muted, #565a57));
+  white-space: nowrap;
+}
+.template-preview-header h2 { font-size: 16px; margin: 0; font-family: var(--course-display-font, serif); }
 .template-preview-header form { display: flex; gap: 8px; margin: 0; }
 .template-preview-button {
   min-height: 34px;

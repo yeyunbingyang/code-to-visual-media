@@ -1,85 +1,79 @@
-/* Spatial Canvas Engine · Scheme C: L-Shaped Docked Plush Workbench (淡紫奶油毛绒 + 3色彩SVG + L型零遮挡固定工作台) */
+/* Spatial Canvas Engine · Tiangong Ancient-Architecture Curatorial Theme (天宫古建暖纸博物风 × 严格保持 L 型固定通顶布局) */
 :root[data-course-style="plush"] {
-  --plush-bg: #f8f6fc;
-  --plush-surface: #fffdf9;
-  --plush-surface-soft: #fcfaff;
-  --plush-surface-glass: rgba(255, 253, 249, 0.97);
-  --plush-subtle: #f5f1ff;
-  --plush-peach-soft: #fff3e8;
+  --tg-bg: #f3eee2;
+  --tg-surface: #fcf9f2;
+  --tg-surface-soft: #fffdf8;
+  --tg-surface-glass: rgba(252, 249, 242, 0.97);
+  --tg-subtle: #efe8da;
+  --tg-border: rgba(24, 26, 25, 0.22);
+  --tg-border-strong: rgba(24, 26, 25, 0.46);
+  --tg-inner: rgba(184, 139, 58, 0.24);
 
-  --plush-border: #dcd4f2;
-  --plush-border-strong: #c8bce8;
-  --plush-stitch: #e6dff7;
-  --plush-shadow-edge: #eae4f8;
+  --tg-ink: #181a19;
+  --tg-muted: #565a57;
+  --tg-vermilion: #9e2a22;
+  --tg-vermilion-hover: #832019;
+  --tg-vermilion-soft: rgba(158, 42, 34, 0.09);
+  --tg-celadon: #1d7a6e;
+  --tg-celadon-soft: rgba(29, 122, 110, 0.10);
+  --tg-gold: #b88b3a;
+  --tg-gold-light: #d6b267;
+  --tg-gold-soft: rgba(184, 139, 58, 0.13);
 
-  /* Soft Pastel Milk-Taro active pills (deep plum ink contrast >= 8.5:1) */
-  --plush-taro-top: #eae4ff;
-  --plush-taro-mid: #d9cefd;
-  --plush-taro-edge: #b09ee8;
-  --plush-taro-ink: #3c2a72;
-  --plush-taro-accent: #846fd6;
-  --plush-taro-soft: rgba(132, 111, 214, 0.11);
-
-  /* Warm Peach-Apricot active view & CTA pills (WCAG AA >= 4.6:1 with white text) */
-  --plush-peach: #d95d1a;
-  --plush-peach-mid: #ec7532;
-  --plush-peach-edge: #b5450e;
-  --plush-peach-soft-bg: rgba(236, 117, 50, 0.13);
-
-  --plush-ink: #3f3364;
-  --plush-muted: #726699;
+  /* Subtle Tiangong auspicious cloud watermark SVG (ultra-low contrast, never hurts legibility) */
+  --tg-cloud-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='48' viewBox='0 0 120 48' fill='none'%3E%3Cpath d='M8 30c6 0 9-5 15-5s8 5 15 5c7 0 11-7 20-7s12 7 20 7c8 0 11-5 18-5s9 5 16 5' stroke='%23b88b3a' stroke-opacity='0.14' stroke-width='1.1'/%3E%3Cpath d='M22 18c4-4 10-4 14 0m46 0c4-4 10-4 14 0' stroke='%23b88b3a' stroke-opacity='0.11' stroke-width='1'/%3E%3C/svg%3E");
 
   --dock-topbar-h: 54px;
   --dock-left-w: 58px;
 
   /* Bridge into engine tokens */
-  --course-bg: var(--plush-bg);
-  --course-surface: var(--plush-surface);
-  --course-surface-glass: var(--plush-surface-glass);
-  --course-subtle: var(--plush-subtle);
-  --course-control-bg: var(--plush-surface-soft);
-  --course-accent: var(--plush-taro-accent);
-  --course-accent-hover: #715cc4;
-  --course-accent-ink: #ffffff;
-  --course-accent-soft: var(--plush-taro-soft);
-  --course-vermilion: var(--plush-peach);
-  --course-vermilion-hover: #c44f12;
-  --course-vermilion-soft: var(--plush-peach-soft-bg);
-  --course-brass: var(--plush-taro-accent);
-  --course-brass-soft: var(--plush-taro-soft);
-  --course-brass-ink: var(--plush-taro-ink);
-  --course-border: var(--plush-border);
-  --course-border-strong: var(--plush-border-strong);
-  --course-inner-line: var(--plush-stitch);
-  --course-ink: var(--plush-ink);
-  --course-muted: var(--plush-muted);
+  --course-bg: var(--tg-bg);
+  --course-surface: var(--tg-surface);
+  --course-surface-glass: var(--tg-surface-glass);
+  --course-subtle: var(--tg-subtle);
+  --course-control-bg: var(--tg-surface-soft);
+  --course-accent: var(--tg-ink);
+  --course-accent-hover: #2c302e;
+  --course-accent-ink: #fcf9f2;
+  --course-accent-soft: rgba(24, 26, 25, 0.07);
+  --course-vermilion: var(--tg-vermilion);
+  --course-vermilion-hover: var(--tg-vermilion-hover);
+  --course-vermilion-soft: var(--tg-vermilion-soft);
+  --course-brass: var(--tg-gold);
+  --course-brass-soft: var(--tg-gold-soft);
+  --course-brass-ink: #6e4e18;
+  --course-border: var(--tg-border);
+  --course-border-strong: var(--tg-border-strong);
+  --course-inner-line: var(--tg-inner);
+  --course-ink: var(--tg-ink);
+  --course-muted: var(--tg-muted);
   --course-directory: 244px;
   --course-toolbar: var(--dock-topbar-h);
-  --course-radius-sm: 999px;
-  --course-radius-md: 20px;
-  --course-radius-lg: 24px;
-  --course-display-font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+  --course-radius-sm: 2px;
+  --course-radius-md: 3px;
+  --course-radius-lg: 3px;
+  --course-display-font: "Songti SC", "Noto Serif SC", "STSong", Georgia, serif;
   --course-plaque-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.96),
-    0 4px 0 var(--plush-shadow-edge),
-    0 10px 22px rgba(124, 103, 194, 0.10);
+    inset 0 0 0 2px #fcf9f2,
+    inset 0 0 0 3px rgba(184, 139, 58, 0.22),
+    0 6px 18px rgba(24, 20, 14, 0.10);
   --course-shadow-soft: var(--course-plaque-shadow);
   --course-shadow-elevated:
-    inset 0 2px 0 rgba(255, 255, 255, 0.96),
-    0 5px 0 var(--plush-shadow-edge),
-    0 14px 30px rgba(124, 103, 194, 0.13);
-  --component-details-bg: rgba(255, 253, 249, 0.97);
-  --component-details-line: var(--plush-border);
-  --component-details-path: var(--plush-taro-accent);
+    inset 0 0 0 2px #fcf9f2,
+    inset 0 0 0 3px rgba(184, 139, 58, 0.24),
+    0 12px 28px rgba(24, 20, 14, 0.14);
+  --component-details-bg: rgba(252, 249, 242, 0.97);
+  --component-details-line: var(--tg-border);
+  --component-details-path: var(--tg-vermilion);
 }
 
 :root[data-course-style="plush"] body {
-  background: var(--plush-bg);
-  color: var(--plush-ink);
-  font-family: var(--course-display-font);
+  background: var(--tg-bg);
+  color: var(--tg-ink);
+  font-family: "PingFang SC", "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
 }
 
-/* ---------- SCHEME C: SEAMLESS L-SHAPED FIXED WORKBENCH FRAME ---------- */
+/* ---------- FROZEN L-SHAPED FIXED WORKBENCH FRAME (ZERO LAYOUT CHANGE) ---------- */
 :root[data-course-style="plush"] body[data-nav-dock="fixed"] {
   --dock-topbar-h: 54px;
   --dock-left-w: 58px;
@@ -102,7 +96,7 @@
   transition: left 0.24s cubic-bezier(0.22, 1, 0.36, 1), top 0.2s ease;
 }
 
-/* ---------- FULL-WIDTH DOCKED PLUSH TOPBAR (54px, SINGLE ROW, ZERO CLUTTER) ---------- */
+/* ---------- 54px DOCKED TIANGONG CURATORIAL TOPBAR ---------- */
 :root[data-course-style="plush"] .topbar.course-toolbar[hidden],
 :root[data-course-style="plush"] body[data-course-mode="immersive"] .topbar.course-toolbar {
   display: none !important;
@@ -118,23 +112,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: linear-gradient(180deg, #fffdf9, #faf7ff) !important;
+  background: var(--tg-cloud-bg), linear-gradient(180deg, #fffdf8, #f9f4e8) !important;
+  background-repeat: repeat-x, no-repeat !important;
+  background-position: center bottom, center !important;
   border: 0 !important;
-  border-bottom: 2px solid var(--plush-border) !important;
+  border-bottom: 1.5px solid var(--tg-border-strong) !important;
   border-radius: 0 !important;
-  box-shadow: 0 3px 0 rgba(234, 228, 248, 0.65) !important;
+  box-shadow: inset 0 -3px 0 #fcf9f2, inset 0 -4px 0 rgba(184, 139, 58, 0.36), 0 4px 14px rgba(24, 20, 14, 0.06) !important;
   backdrop-filter: none !important;
   pointer-events: auto !important;
-}
-
-:root[data-course-style="plush"] .topbar.course-toolbar::after {
-  content: "";
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: 3px;
-  border-bottom: 1.5px dashed var(--plush-stitch);
-  pointer-events: none;
 }
 
 :root[data-course-style="plush"] .course-island {
@@ -160,7 +146,6 @@
   margin-left: auto;
 }
 
-/* Eliminate redundant controls in 3D Overview when L-shaped fixed rail is active */
 :root[data-course-style="plush"] body[data-nav-dock="fixed"] #directoryToggle {
   display: none !important;
 }
@@ -174,7 +159,7 @@
   height: 15px;
   flex: 0 0 15px;
   margin-right: 4px;
-  opacity: 1;
+  opacity: 0.92;
 }
 
 :root[data-course-style="plush"] .ui-ico svg {
@@ -183,34 +168,30 @@
   display: block;
 }
 
-/* Top-left Plush Brand Pill (Soft Pastel Milk-Taro) */
+/* Top-left Tiangong Vermilion Seal Space Switcher */
 :root[data-course-style="plush"] .space-switcher-btn {
   min-height: 32px;
-  padding: 3px 11px 3px 5px !important;
-  border-radius: 999px !important;
-  border: 1.5px solid var(--plush-taro-edge) !important;
-  background: linear-gradient(180deg, var(--plush-taro-top), var(--plush-taro-mid)) !important;
-  color: var(--plush-taro-ink) !important;
-  box-shadow: 0 2.5px 0 var(--plush-taro-edge), inset 0 1.5px 0 rgba(255, 255, 255, 0.72) !important;
-  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease !important;
+  padding: 3px 10px 3px 4px !important;
+  border-radius: 2px !important;
+  border: 1px solid var(--tg-border-strong) !important;
+  background: linear-gradient(180deg, #fffdf8, #f2ead9) !important;
+  color: var(--tg-ink) !important;
+  box-shadow: inset 0 0 0 1px rgba(184, 139, 58, 0.28) !important;
+  transition: background-color 0.14s ease, border-color 0.14s ease !important;
 }
 
 :root[data-course-style="plush"] .space-switcher-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 3.5px 0 var(--plush-taro-edge), inset 0 1.5px 0 rgba(255, 255, 255, 0.8) !important;
-}
-
-:root[data-course-style="plush"] .space-switcher-btn:active {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 var(--plush-taro-edge) !important;
+  background: #ede3cf !important;
+  border-color: var(--tg-gold) !important;
 }
 
 :root[data-course-style="plush"] .space-switcher-btn .brand-mark {
-  width: 23px;
-  height: 23px;
-  border-radius: 50%;
-  background: #fffdf9;
-  box-shadow: inset 0 -1.5px 0 #ebe4fb;
+  width: 24px;
+  height: 24px;
+  border-radius: 2px;
+  background: var(--tg-vermilion);
+  color: #fffaf0;
+  box-shadow: inset 0 0 0 1.5px rgba(214, 178, 103, 0.65);
   display: inline-grid;
   place-items: center;
 }
@@ -222,26 +203,25 @@
 }
 
 :root[data-course-style="plush"] .space-switcher-btn .brand-name {
-  color: var(--plush-taro-ink);
+  color: var(--tg-ink);
   font-family: var(--course-display-font);
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
 }
 
 :root[data-course-style="plush"] .space-switcher-btn .space-switcher-caret {
-  color: var(--plush-taro-ink);
-  opacity: 0.78;
+  color: var(--tg-gold);
 }
 
-/* Primary 5-tab Nav Pills */
+/* Primary 5-tab Nav (Curatorial Ink & Gold Hairline) */
 :root[data-course-style="plush"] .space-overview-switch {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   margin-left: 4px;
-  padding-left: 8px;
-  border-left: 1.5px dashed var(--plush-stitch);
+  padding-left: 10px;
+  border-left: 1px solid rgba(184, 139, 58, 0.36);
 }
 
 :root[data-course-style="plush"] .space-overview-switch a,
@@ -251,40 +231,38 @@
   justify-content: center;
   min-height: 31px;
   padding: 0 11px;
-  border-radius: 999px;
-  border: 1.5px dashed var(--plush-border);
-  background: #fffdf9;
-  color: var(--plush-ink);
+  border-radius: 2px;
+  border: 1px solid var(--tg-border);
+  background: var(--tg-surface-soft);
+  color: var(--tg-ink);
   font-family: var(--course-display-font);
   font-size: 13px;
-  font-weight: 750;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 2px 0 var(--plush-shadow-edge);
-  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.14s ease, box-shadow 0.14s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
 :root[data-course-style="plush"] .space-overview-switch a:hover,
 :root[data-course-style="plush"] .space-overview-switch button:hover {
-  background: var(--plush-subtle);
-  border-style: solid;
-  border-color: var(--plush-border-strong);
-  transform: translateY(-1px);
-  box-shadow: 0 3px 0 #e0d8f5;
+  background: var(--tg-subtle);
+  border-color: var(--tg-gold);
+  color: var(--tg-ink);
 }
 
 :root[data-course-style="plush"] .space-overview-switch a[aria-current="page"],
 :root[data-course-style="plush"] .space-overview-switch button[aria-pressed="true"] {
-  border: 1.5px solid var(--plush-taro-edge);
-  background: linear-gradient(180deg, var(--plush-taro-top), var(--plush-taro-mid));
-  color: var(--plush-taro-ink);
-  box-shadow: 0 2.5px 0 var(--plush-taro-edge), inset 0 1.5px 0 rgba(255, 255, 255, 0.72);
+  border-color: var(--tg-ink);
+  background: var(--tg-ink);
+  color: #fcf9f2;
+  box-shadow: inset 0 0 0 1px rgba(214, 178, 103, 0.45);
 }
 
-/* Right Utility Buttons (沉浸 / 设置 / 浏览 / 展示) */
+/* Right Utility Buttons */
 :root[data-course-style="plush"] .course-toolbar .top-actions {
-  border-left: 1.5px dashed var(--plush-stitch);
+  border-left: 1px solid rgba(184, 139, 58, 0.36);
   margin-left: 2px;
   padding-left: 8px;
   gap: 5px;
@@ -293,33 +271,29 @@
 :root[data-course-style="plush"] .course-island button:not([hidden]):not(.space-switcher-btn):not(.space-overview-tab) {
   min-height: 31px;
   padding: 0 11px;
-  border-radius: 999px;
-  border: 1.5px dashed var(--plush-border);
-  background: #fffdf9;
-  color: var(--plush-ink);
+  border-radius: 2px;
+  border: 1px solid var(--tg-border);
+  background: var(--tg-surface-soft);
+  color: var(--tg-ink);
   font-family: var(--course-display-font);
   font-size: 13px;
-  font-weight: 750;
-  box-shadow: 0 2px 0 var(--plush-shadow-edge);
-  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.14s ease, box-shadow 0.14s ease;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
 :root[data-course-style="plush"] .course-island button:not([hidden]):not(.space-switcher-btn):not(.space-overview-tab):hover:not(:disabled) {
-  background: var(--plush-subtle);
-  border-style: solid;
-  border-color: var(--plush-border-strong);
-  transform: translateY(-1px);
-  box-shadow: 0 3px 0 #e0d8f5;
+  background: var(--tg-subtle);
+  border-color: var(--tg-gold);
 }
 
 :root[data-course-style="plush"] .course-modes button[aria-pressed="true"] {
-  border: 1.5px solid var(--plush-taro-edge);
-  background: linear-gradient(180deg, var(--plush-taro-top), var(--plush-taro-mid));
-  color: var(--plush-taro-ink);
-  box-shadow: 0 2.5px 0 var(--plush-taro-edge);
+  border-color: var(--tg-ink);
+  background: var(--tg-ink);
+  color: #fcf9f2;
 }
 
-/* ---------- DOCKED VIEW SEGMENTED GROUP INSIDE TOPBAR (AND FLOATING ONLY IN IMMERSIVE) ---------- */
+/* ---------- DOCKED VIEW SEGMENTED GROUP INSIDE TOPBAR ---------- */
 :root[data-course-style="plush"] #courseToolbar .course-view-tools {
   position: static !important;
   transform: none !important;
@@ -337,53 +311,52 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding: 3px 4px;
-  border-radius: 999px;
-  border: 1.5px solid var(--plush-stitch);
-  background: var(--plush-subtle);
-  box-shadow: inset 0 1px 2px rgba(124, 103, 194, 0.08);
+  padding: 3px;
+  border-radius: 2px;
+  border: 1px solid var(--tg-border);
+  background: var(--tg-subtle);
+  box-shadow: inset 0 0 0 1px rgba(255, 253, 248, 0.7);
   backdrop-filter: none;
 }
 
 :root[data-course-style="plush"] #courseToolbar .course-views button:not([hidden]) {
   min-height: 27px;
   padding: 0 10px;
-  border-radius: 999px;
-  border: 1.5px solid transparent;
+  border-radius: 2px;
+  border: 1px solid transparent;
   background: transparent;
-  color: var(--plush-ink);
+  color: var(--tg-ink);
   font-family: var(--course-display-font);
   font-size: 12.5px;
-  font-weight: 750;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   box-shadow: none;
-  transition: transform 0.12s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
 :root[data-course-style="plush"] #courseToolbar .course-views button:not([hidden]):hover {
-  background: rgba(255, 253, 249, 0.85);
+  background: rgba(252, 249, 242, 0.85);
 }
 
 :root[data-course-style="plush"] #courseToolbar .course-views button[aria-pressed="true"],
 :root[data-course-style="plush"] body[data-course-mode="immersive"] .course-views button[aria-pressed="true"] {
-  border: 1.5px solid var(--plush-peach-edge);
-  background: linear-gradient(180deg, var(--plush-peach-mid), var(--plush-peach));
-  color: #ffffff;
-  box-shadow: 0 2px 0 var(--plush-peach-edge), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  border-color: var(--tg-vermilion);
+  background: var(--tg-vermilion);
+  color: #fffaf0;
+  box-shadow: inset 0 0 0 1px rgba(214, 178, 103, 0.45);
 }
 
 :root[data-course-style="plush"] #courseToolbar .course-views .view-overview-btn:not([hidden]) {
   order: 10;
   margin-inline: 3px 0;
-  background: var(--plush-peach-soft);
-  border: 1.5px dashed #f2be98;
-  color: #9a3412;
-  box-shadow: 0 1.5px 0 #f6dcc7;
+  background: var(--tg-vermilion-soft);
+  border: 1px solid rgba(158, 42, 34, 0.36);
+  color: var(--tg-vermilion);
 }
 
 :root[data-course-style="plush"] #courseToolbar .course-views .view-overview-btn:not([hidden]):hover {
-  background: #ffe6cf;
-  border-style: solid;
-  border-color: var(--plush-peach-mid);
+  background: rgba(158, 42, 34, 0.16);
+  border-color: var(--tg-vermilion);
 }
 
 /* Floating View Capsule ONLY in Immersive Mode */
@@ -402,38 +375,39 @@
 :root[data-course-style="plush"] body[data-course-mode="immersive"] .course-views {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   padding: 5px 8px;
-  border-radius: 999px;
-  border: 2px solid var(--plush-border);
-  background: linear-gradient(180deg, #fffdf9, #faf7ff);
+  border-radius: 2px;
+  border: 1px solid var(--tg-border-strong);
+  background: var(--tg-surface-glass);
   box-shadow: var(--course-plaque-shadow);
 }
 
 :root[data-course-style="plush"] body[data-course-mode="immersive"] .course-views button:not([hidden]) {
   min-height: 29px;
   padding: 0 11px;
-  border-radius: 999px;
-  border: 1.5px dashed var(--plush-border);
-  background: #fffdf9;
-  color: var(--plush-ink);
+  border-radius: 2px;
+  border: 1px solid var(--tg-border);
+  background: var(--tg-surface-soft);
+  color: var(--tg-ink);
+  font-family: var(--course-display-font);
   font-size: 12.5px;
-  font-weight: 750;
+  font-weight: 700;
 }
 
 :root[data-course-style="plush"] .course-view-tools #exitImmersive:not([hidden]),
 :root[data-course-style="plush"] .course-dock-trigger:not([hidden]) {
-  border-radius: 999px;
-  border: 2px solid var(--plush-border);
-  background: linear-gradient(180deg, #fffdf9, #faf7ff);
-  color: var(--plush-ink);
+  border-radius: 2px;
+  border: 1px solid var(--tg-border-strong);
+  background: var(--tg-surface-glass);
+  color: var(--tg-ink);
   box-shadow: var(--course-plaque-shadow);
   font-family: var(--course-display-font);
-  font-weight: 750;
+  font-weight: 700;
   padding: 0 14px;
 }
 
-/* ---------- FIXED COLLAPSIBLE LEFT PLUSH SIDEBAR (DOCKED FLUSH UNDER 54px TOPBAR) ---------- */
+/* ---------- FIXED COLLAPSIBLE LEFT TIANGONG CURATORIAL RAIL (58px / 244px) ---------- */
 :root[data-course-style="plush"] body[data-nav-dock="fixed"] .course-directory {
   position: fixed;
   z-index: 22;
@@ -441,29 +415,14 @@
   width: var(--dock-left-w) !important;
   max-height: none !important;
   border: 0 !important;
-  border-right: 2px solid var(--plush-border) !important;
+  border-right: 1.5px solid var(--tg-border-strong) !important;
   border-radius: 0 !important;
-  background: linear-gradient(180deg, #fffdf9, #faf7ff) !important;
-  box-shadow: 3px 0 0 rgba(234, 228, 248, 0.72) !important;
+  background: linear-gradient(180deg, #fcf9f2, #f6f0e2) !important;
+  box-shadow: inset -3px 0 0 #fcf9f2, inset -4px 0 0 rgba(184, 139, 58, 0.28), 4px 0 14px rgba(24, 20, 14, 0.05) !important;
   display: flex !important;
   flex-direction: column;
   overflow: hidden;
   transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-:root[data-course-style="plush"] body[data-nav-dock="fixed"] .course-directory::before {
-  content: "";
-  position: absolute;
-  inset: 6px 5px 6px 6px;
-  border-radius: 14px;
-  border: 1.5px dashed var(--plush-stitch);
-  pointer-events: none;
-  z-index: 0;
-}
-
-:root[data-course-style="plush"] body[data-nav-dock="fixed"] .course-directory > * {
-  position: relative;
-  z-index: 1;
 }
 
 :root[data-course-style="plush"] body[data-course-mode="immersive"] .course-directory {
@@ -476,8 +435,8 @@
   justify-content: space-between;
   gap: 8px;
   padding: 12px 14px 10px;
-  border-bottom: 1.5px dashed var(--plush-stitch);
-  min-height: 54px;
+  border-bottom: 1px solid rgba(184, 139, 58, 0.32);
+  min-height: 52px;
 }
 
 :root[data-course-style="plush"] .course-directory h2 {
@@ -485,10 +444,10 @@
   align-items: center;
   gap: 5px;
   font-family: var(--course-display-font);
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  color: var(--plush-ink);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--tg-ink);
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -500,81 +459,73 @@
   justify-content: center;
   gap: 4px;
   min-width: 34px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 999px;
-  border: 1.5px solid var(--plush-taro-edge, #b09ee8);
-  background: linear-gradient(180deg, var(--plush-taro-top, #eae4ff), var(--plush-taro-mid, #d9cefd));
-  color: var(--plush-taro-ink, #3c2a72);
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 2px;
+  border: 1px solid var(--tg-border-strong, rgba(24, 26, 25, 0.46));
+  background: var(--tg-subtle, #efe8da);
+  color: var(--tg-ink, #181a19);
+  font-family: var(--course-display-font, serif);
   font-size: 12px;
-  font-weight: 800;
-  box-shadow: 0 2.5px 0 var(--plush-taro-edge, #b09ee8);
+  font-weight: 700;
   cursor: pointer;
   flex: 0 0 auto;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
 .dock-collapse-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 3.5px 0 var(--plush-taro-edge, #b09ee8);
+  background: #e6dcc7;
+  border-color: var(--tg-gold, #b88b3a);
 }
 
-.dock-collapse-btn:active {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 var(--plush-taro-edge, #b09ee8);
-}
-
-/* Collapsed mini rail icons inside #chapterPanel */
 .dock-mini-rail {
   display: none;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   padding: 12px 8px;
   flex: 1;
 }
 
 .dock-mini-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 13px;
-  border: 1.5px dashed var(--plush-border, #dcd4f2);
-  background: #fffdf9;
-  color: var(--plush-ink, #3f3364);
+  width: 36px;
+  height: 36px;
+  border-radius: 2px;
+  border: 1px solid var(--tg-border, rgba(24, 26, 25, 0.22));
+  background: #fffdf8;
+  color: var(--tg-ink, #181a19);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   display: grid;
   place-items: center;
   cursor: pointer;
-  box-shadow: 0 2px 0 var(--plush-shadow-edge, #eae4f8);
-  transition: transform 0.12s ease, background-color 0.14s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
 .dock-mini-btn:hover {
-  background: var(--plush-subtle, #f5f1ff);
-  border-style: solid;
-  border-color: var(--plush-border-strong, #c8bce8);
-  transform: translateY(-1px);
+  background: var(--tg-subtle, #efe8da);
+  border-color: var(--tg-gold, #b88b3a);
 }
 
 .dock-mini-btn.is-active {
-  border-style: solid;
-  border-color: var(--plush-peach-edge, #b5450e);
-  background: linear-gradient(180deg, var(--plush-peach-mid, #ec7532), var(--plush-peach, #d95d1a));
-  color: #ffffff;
-  box-shadow: 0 3px 0 var(--plush-peach-edge, #b5450e);
+  border-color: var(--tg-vermilion, #9e2a22);
+  background: var(--tg-vermilion, #9e2a22);
+  color: #fffaf0;
+  box-shadow: inset 0 0 0 1.5px rgba(214, 178, 103, 0.52);
 }
 
 .dock-mini-label {
   margin-top: auto;
   writing-mode: vertical-rl;
+  font-family: var(--course-display-font, serif);
   font-size: 11px;
-  font-weight: 750;
-  letter-spacing: 0.16em;
-  color: var(--plush-muted, #726699);
-  padding: 8px 4px;
-  border-radius: 999px;
-  background: var(--plush-subtle, #f5f1ff);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--tg-muted, #565a57);
+  padding: 7px 4px;
+  border: 1px solid rgba(184, 139, 58, 0.34);
+  border-radius: 2px;
+  background: var(--tg-subtle, #efe8da);
 }
 
 :root[data-course-style="plush"] body[data-nav-dock="fixed"][data-nav-collapsed="true"] .course-directory .nav-panel-head {
@@ -594,7 +545,7 @@
 
 :root[data-course-style="plush"] body[data-nav-dock="fixed"][data-nav-collapsed="true"] .course-directory .dock-collapse-btn {
   width: 36px;
-  height: 36px;
+  height: 32px;
   padding: 0;
 }
 
@@ -602,7 +553,7 @@
   transform: rotate(180deg);
 }
 
-/* Expanded Plush Stitched Directory Tree */
+/* Expanded Curatorial Directory Tree */
 :root[data-course-style="plush"] .course-directory .nav-content {
   padding: 10px 12px 18px;
   max-height: none;
@@ -611,18 +562,20 @@
 
 :root[data-course-style="plush"] .course-directory .content-tree {
   display: grid;
-  gap: 7px;
+  gap: 5px;
 }
 
 :root[data-course-style="plush"] .course-directory .content-tree-cat-head {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 6px;
-  padding: 2px 4px;
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--plush-muted);
+  margin-top: 8px;
+  padding: 2px 3px;
+  font-family: var(--course-display-font);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--tg-muted);
 }
 
 :root[data-course-style="plush"] .course-directory .content-tree-cat-head:first-child {
@@ -632,12 +585,14 @@
 :root[data-course-style="plush"] .course-directory .content-tree-cat-count {
   margin-left: auto;
   font-style: normal;
+  font-family: ui-monospace, Consolas, monospace;
   font-size: 11px;
-  font-weight: 800;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--plush-subtle);
-  color: var(--plush-taro-ink);
+  font-weight: 700;
+  padding: 1px 6px;
+  border: 1px solid rgba(184, 139, 58, 0.34);
+  border-radius: 2px;
+  background: var(--tg-subtle);
+  color: var(--tg-ink);
 }
 
 :root[data-course-style="plush"] .course-directory .content-tree-group,
@@ -660,62 +615,57 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 38px;
-  border-radius: 14px !important;
-  padding: 7px 10px !important;
-  border: 1.5px dashed var(--plush-border) !important;
-  background: #fffdf9 !important;
-  color: var(--plush-ink) !important;
+  min-height: 36px;
+  border-radius: 2px !important;
+  padding: 6px 9px !important;
+  border: 1px solid var(--tg-border) !important;
+  background: #fffdf8 !important;
+  color: var(--tg-ink) !important;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 650;
   text-decoration: none !important;
-  box-shadow: 0 2px 0 var(--plush-shadow-edge) !important;
-  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.14s ease, box-shadow 0.14s ease;
+  box-shadow: none !important;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
 :root[data-course-style="plush"] .course-directory .content-tree :is(.content-tree-parent, .content-tree-child, .content-tree-branch):hover {
-  background: var(--plush-subtle) !important;
-  border-style: solid !important;
-  border-color: var(--plush-border-strong) !important;
-  transform: translateY(-1px);
-  box-shadow: 0 3px 0 #e0d8f5 !important;
+  background: var(--tg-subtle) !important;
+  border-color: var(--tg-gold) !important;
 }
 
 :root[data-course-style="plush"] .course-directory .content-tree .content-tree-parent.active,
 :root[data-course-style="plush"] .course-directory .content-tree .content-tree-child.active,
 :root[data-course-style="plush"] .course-directory .content-tree .content-tree-branch.active {
-  background: var(--plush-peach-soft) !important;
-  border: 1.5px solid #f2be98 !important;
-  box-shadow: 0 3px 0 #f6dcc7 !important;
-  color: #9a3412 !important;
-  font-weight: 800;
+  background: var(--tg-vermilion-soft) !important;
+  border-color: var(--tg-vermilion) !important;
+  color: var(--tg-vermilion) !important;
+  font-weight: 700;
 }
 
 :root[data-course-style="plush"] .course-directory .content-tree-number {
-  width: 24px;
-  height: 24px;
-  flex: 0 0 24px;
-  border-radius: 999px;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border-radius: 2px;
   display: grid;
   place-items: center;
-  background: var(--plush-subtle);
-  color: var(--plush-taro-ink);
-  font: 800 11px ui-monospace, Consolas, monospace;
+  background: var(--tg-subtle);
+  color: var(--tg-muted);
+  font: 700 11px ui-monospace, Consolas, monospace;
 }
 
 :root[data-course-style="plush"] .course-directory .content-tree .active .content-tree-number {
-  background: linear-gradient(180deg, var(--plush-peach-mid), var(--plush-peach));
-  color: #ffffff;
-  box-shadow: 0 1.5px 0 var(--plush-peach-edge);
+  background: var(--tg-vermilion);
+  color: #fffaf0;
 }
 
-/* ---------- DROPDOWN, SETTINGS, BOTTOM HINT & COMPACT PLUSH HUD ---------- */
+/* ---------- DROPDOWN, SETTINGS, HINT & DUAL-ACTION CURATORIAL HUD ---------- */
 :root[data-course-style="plush"] .space-switcher-menu,
 :root[data-course-style="plush"] #groundSettings {
   top: calc(var(--dock-topbar-h) + 8px);
-  border: 2px solid var(--plush-border);
-  border-radius: 20px;
-  background: linear-gradient(180deg, #fffdf9, #faf7ff);
+  border: 1px solid var(--tg-border-strong);
+  border-radius: 3px;
+  background: var(--tg-surface);
   box-shadow: var(--course-shadow-elevated);
 }
 
@@ -723,72 +673,98 @@
   left: 14px;
 }
 
-:root[data-course-style="plush"] .space-menu-row {
-  border-radius: 13px;
-}
-
 :root[data-course-style="plush"] .space-menu-row.is-active {
-  background: var(--plush-subtle);
-  border-color: var(--plush-taro-edge);
-}
-
-:root[data-course-style="plush"] .space-menu-seal,
-:root[data-course-style="plush"] .space-menu-current,
-:root[data-course-style="plush"] .space-overview-link {
-  border-radius: 999px;
+  background: var(--tg-vermilion-soft);
+  border-color: var(--tg-vermilion);
 }
 
 :root[data-course-style="plush"] .space-menu-row.is-active .space-menu-seal,
-:root[data-course-style="plush"] .space-menu-current {
-  background: var(--plush-taro-mid);
-  color: var(--plush-taro-ink);
-}
-
+:root[data-course-style="plush"] .space-menu-current,
 :root[data-course-style="plush"] .space-overview-link {
-  background: linear-gradient(180deg, var(--plush-peach-mid), var(--plush-peach));
-  box-shadow: 0 3px 0 var(--plush-peach-edge);
+  background: var(--tg-vermilion);
+  color: #fffaf0;
 }
 
 :root[data-course-style="plush"] .hint {
   left: calc(var(--dock-left-w) + (100vw - var(--dock-left-w)) / 2);
   bottom: 12px;
-  padding: 6px 16px;
-  border-radius: 999px;
-  border: 2px solid var(--plush-border);
-  background: linear-gradient(180deg, #fffdf9, #faf7ff);
-  color: var(--plush-muted);
-  box-shadow: 0 3px 0 var(--plush-shadow-edge), 0 8px 18px rgba(124, 103, 194, 0.10);
+  padding: 6px 15px;
+  border-radius: 2px;
+  border: 1px solid var(--tg-border-strong);
+  background: var(--tg-surface-glass);
+  color: var(--tg-muted);
+  box-shadow: var(--course-plaque-shadow);
   transition: left 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root[data-course-style="plush"] #templateGalleryHud:not([hidden]) {
   left: calc(var(--dock-left-w) + (100vw - var(--dock-left-w)) / 2);
   bottom: 12px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  border: 2px solid var(--plush-border);
-  background: linear-gradient(180deg, #fffdf9, #faf7ff);
-  color: var(--plush-ink);
-  box-shadow: var(--course-plaque-shadow);
+  padding: 8px 14px;
+  border-radius: 3px;
+  border: 1px solid var(--tg-border-strong);
+  background: var(--tg-cloud-bg), var(--tg-surface-glass);
+  background-repeat: repeat-x, no-repeat;
+  background-position: center bottom, center;
+  color: var(--tg-ink);
+  box-shadow: var(--course-shadow-elevated);
   transition: left 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+:root[data-course-style="plush"] #templateGalleryHud .template-gallery-caption strong {
+  font-family: var(--course-display-font);
+  letter-spacing: 0.03em;
+}
+
+.template-gallery-select {
+  height: 32px;
+  max-width: 230px;
+  padding: 0 8px;
+  border: 1px solid var(--course-border-strong, rgba(24, 26, 25, 0.46));
+  border-radius: 2px;
+  background: var(--course-control-bg, #fffdf8);
+  color: var(--course-ink, #181a19);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
 :root[data-course-style="plush"] #templateGalleryHud .tool-btn:not([hidden]) {
-  min-height: 31px;
+  min-height: 32px;
   padding: 4px 12px;
-  border-radius: 999px;
-  border: 1.5px dashed var(--plush-border);
-  background: #fffdf9;
-  color: var(--plush-ink);
-  font-weight: 750;
-  box-shadow: 0 2px 0 var(--plush-shadow-edge);
+  border-radius: 2px;
+  border: 1px solid var(--tg-border-strong);
+  background: #fffdf8;
+  color: var(--tg-ink);
+  font-family: var(--course-display-font);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+:root[data-course-style="plush"] #templateGalleryHud .tool-btn:not([hidden]):hover {
+  background: var(--tg-subtle);
+  border-color: var(--tg-gold);
 }
 
 :root[data-course-style="plush"] #templateGalleryHud #templateGalleryOpen {
-  border: 1.5px solid var(--plush-peach-edge);
-  background: linear-gradient(180deg, var(--plush-peach-mid), var(--plush-peach));
-  color: #ffffff;
-  box-shadow: 0 3px 0 var(--plush-peach-edge);
+  border-color: var(--tg-celadon);
+  background: var(--tg-celadon-soft);
+  color: var(--tg-celadon);
+}
+
+:root[data-course-style="plush"] #templateGalleryHud #templateGalleryOpen:hover {
+  background: rgba(29, 122, 110, 0.18);
+}
+
+:root[data-course-style="plush"] #templateGalleryHud #templateGalleryEnter {
+  border-color: var(--tg-vermilion);
+  background: var(--tg-vermilion);
+  color: #fffaf0;
+  box-shadow: inset 0 0 0 1px rgba(214, 178, 103, 0.48);
+}
+
+:root[data-course-style="plush"] #templateGalleryHud #templateGalleryEnter:hover {
+  background: var(--tg-vermilion-hover);
 }
 
 /* ---------- RESPONSIVE (980x740 & NARROW DESKTOP) ---------- */
@@ -818,7 +794,7 @@
     padding: 2px 8px 2px 4px !important;
   }
   :root[data-course-style="plush"] .space-switcher-btn .brand-name {
-    font-size: 12px;
+    font-size: 12.5px;
   }
   :root[data-course-style="plush"] .ui-ico {
     width: 13.5px;
@@ -835,9 +811,6 @@
 @media (max-width: 1020px) {
   :root[data-course-style="plush"] .topbar-right-cluster {
     gap: 5px;
-  }
-  :root[data-course-style="plush"] #courseToolbar .course-views .view-overview-btn .ui-ico {
-    margin-right: 0;
   }
   :root[data-course-style="plush"] .space-overview-switch a,
   :root[data-course-style="plush"] .space-overview-switch button {

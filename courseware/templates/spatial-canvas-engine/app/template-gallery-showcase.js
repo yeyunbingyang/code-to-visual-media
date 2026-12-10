@@ -38,26 +38,30 @@ function createTemplateGalleryShowcase(scene, stage, boards, layout, reducedMoti
   const deckY = 6.25;
   const deckZ = -6.0;
 
-  // 1) Cohesive soft-studio floor rings beneath the floating 3D Coverflow deck
+  // 1) Tiangong gilded astrolabe & celadon floor rings beneath the floating 3D Coverflow deck
   const haloGroup = new THREE.Group();
   haloGroup.position.set(0, 0.08, deckZ);
   holoRoot.add(haloGroup);
   const haloMats = [];
-  for (const [rIn, rOut, op] of [[5.0, 5.14, 0.28], [8.5, 8.62, 0.18], [12.2, 12.32, 0.11]]) {
-    const rMat = new THREE.MeshBasicMaterial({ color: 0x7c67e8, transparent: true, opacity: op, side: THREE.DoubleSide, toneMapped: false });
+  for (const [rIn, rOut, op, hex] of [
+    [5.0, 5.14, 0.34, 0xb88b3a],
+    [8.5, 8.62, 0.24, 0x1d7a6e],
+    [12.2, 12.32, 0.16, 0xb88b3a]
+  ]) {
+    const rMat = new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: op, side: THREE.DoubleSide, toneMapped: false });
     haloMats.push({ mat: rMat, base: op });
     const ring = new THREE.Mesh(new THREE.RingGeometry(rIn, rOut, 72), rMat);
     ring.rotation.x = -Math.PI / 2;
     haloGroup.add(ring);
   }
-  const floorGlowMat = new THREE.MeshBasicMaterial({ color: 0xd8d0f2, transparent: true, opacity: 0.28, toneMapped: false });
-  haloMats.push({ mat: floorGlowMat, base: 0.28 });
+  const floorGlowMat = new THREE.MeshBasicMaterial({ color: 0xe4dac4, transparent: true, opacity: 0.32, toneMapped: false });
+  haloMats.push({ mat: floorGlowMat, base: 0.32 });
   const floorGlow = new THREE.Mesh(new THREE.CircleGeometry(10.2, 48), floorGlowMat);
   floorGlow.rotation.x = -Math.PI / 2;
   floorGlow.position.y = -0.02;
   haloGroup.add(floorGlow);
 
-  // 2) Bottom floating 3D soft-violet arc rail (positioned cleanly above compact HUD)
+  // 2) Bottom floating 3D gilded cloud-arc rail
   const arcRailBaseY = 2.05;
   const arcRailGroup = new THREE.Group();
   arcRailGroup.position.set(0, arcRailBaseY, deckZ + 2.6);
@@ -69,15 +73,15 @@ function createTemplateGalleryShowcase(scene, stage, boards, layout, reducedMoti
     return new THREE.Vector3(Math.sin(a) * railRadius, -0.72, (1 - Math.cos(a)) * railRadius);
   });
   const railCurve = new THREE.CatmullRomCurve3(railPoints);
-  const railTubeMat = new THREE.MeshBasicMaterial({ color: 0x8f7df0, transparent: true, opacity: 0.62, toneMapped: false });
+  const railTubeMat = new THREE.MeshBasicMaterial({ color: 0xa67c37, transparent: true, opacity: 0.68, toneMapped: false });
   const railTube = new THREE.Mesh(
     new THREE.TubeGeometry(railCurve, 48, 0.032, 8, false),
     railTubeMat
   );
   arcRailGroup.add(railTube);
 
-  // Warm peach-orange anchor bead beneath the active arc-rail card
-  const activeAnchorMat = new THREE.MeshBasicMaterial({ color: 0xea661a, transparent: true, opacity: 0.95, toneMapped: false });
+  // Vermilion jade anchor bead beneath the active arc-rail card
+  const activeAnchorMat = new THREE.MeshBasicMaterial({ color: 0x9e2a22, transparent: true, opacity: 0.96, toneMapped: false });
   const activeAnchorDot = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 16), activeAnchorMat);
   arcRailGroup.add(activeAnchorDot);
 
@@ -314,7 +318,7 @@ function createTemplateGalleryShowcase(scene, stage, boards, layout, reducedMoti
       card.mat.opacity = cardOpacity;
       card.backMat.opacity = 0.96 * cardOpacity * chromeReveal;
       card.frameMat.opacity = (absD < 0.35 ? 0.92 : 0.42) * cardOpacity * chromeReveal;
-      card.frameMat.color.setHex(absD < 0.35 ? 0x6c4df6 : 0x9b95ad);
+      card.frameMat.color.setHex(absD < 0.35 ? 0x9e2a22 : 0x8a7d66);
     }
 
     for (const r of railCards) {
@@ -326,7 +330,7 @@ function createTemplateGalleryShowcase(scene, stage, boards, layout, reducedMoti
       r.group.scale.setScalar(nextS);
       r.mat.opacity = (isCurrent ? 1 : 0.84) * chromeReveal;
       r.edgeMat.opacity = (isCurrent ? 0.98 : 0.48) * chromeReveal;
-      r.edgeMat.color.setHex(isCurrent ? 0xea661a : 0x8f87a8);
+      r.edgeMat.color.setHex(isCurrent ? 0x9e2a22 : 0x8a7d66);
       if (isCurrent) {
         activeAnchorDot.position.set(r.group.position.x, -0.72, r.group.position.z);
       }

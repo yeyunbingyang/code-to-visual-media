@@ -224,7 +224,7 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
       <button class="tool-btn" popovertarget="groundSettings"><span class="ui-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="3" fill="#fbed9e" stroke="#1b1d26" stroke-width="1.4"/><path d="M9 2.4v2M9 13.6v2M2.4 9h2M13.6 9h2M4.3 4.3l1.4 1.4M12.3 12.3l1.4 1.4M13.7 4.3l-1.4 1.4M5.7 12.3l-1.4 1.4" stroke="#6c4df6" stroke-width="1.45" stroke-linecap="round"/></svg></span>设置</button>
       <fieldset popover id="groundSettings">
         <legend>场景设置</legend>
-        <label>界面风格<select id="courseStyle"><option value="plush" selected>轻墨软彩</option><option value="atelier">暖纸博物</option><option value="dark">展厅暗色</option><option value="neon">霓虹（兼容）</option></select></label>
+        <label>界面风格<select id="courseStyle"><option value="plush" selected>古建天宫（默认）</option><option value="atelier">暖纸博物</option><option value="dark">展厅暗色</option><option value="neon">霓虹（兼容）</option></select></label>
         <label>地面风格<select id="groundTheme"><option value="auto">跟随界面</option><option value="atelier">暖纸</option><option value="light">浅色</option><option value="dark">暗色</option></select></label>
         <label>显示网格<input id="groundVisible" type="checkbox" checked></label>
         <label>网格强度 <input id="groundStrength" type="range" min="0" max="100" value="72"></label>
@@ -247,17 +247,17 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
 
 <aside class="chapter-panel course-directory" id="chapterPanel" aria-label="交互网页目录侧栏">
   <div class="nav-panel-head">
-    <h2 id="courseSideTitle"><span class="ui-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="3" width="13" height="12" rx="3" fill="#f2edff" stroke="#7561c4" stroke-width="1.45"/><path d="M6.8 3v12" stroke="#ec7532" stroke-width="1.5"/></svg></span><span>交互网页目录</span></h2>
+    <h2 id="courseSideTitle"><span class="ui-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="3" width="13" height="12" fill="#efe8da" stroke="#181a19" stroke-width="1.4"/><path d="M6.8 3v12" stroke="#9e2a22" stroke-width="1.5"/></svg></span><span>玉阙目录</span></h2>
     <button type="button" class="dock-collapse-btn" id="dockCollapseBtn" aria-label="折叠或展开左侧目录" title="折叠 / 展开左侧目录">
       <svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11 4.5 6.5 9 11 13.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="dock-collapse-label">收起</span>
     </button>
   </div>
   <div class="dock-mini-rail" id="dockMiniRail" aria-label="快捷分区">
-    <button type="button" class="dock-mini-btn is-active" data-mini-row="0" title="01 · 空间画布"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2.3 15 5.6v6.8L9 15.7 3 12.4V5.6Z" fill="rgba(255,255,255,.26)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 2.3 15 5.6 9 8.9 3 5.6Z" fill="rgba(255,237,213,.38)" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/></svg></button>
-    <button type="button" class="dock-mini-btn" data-mini-row="1" title="02 · 3D沙盘"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="3.5" y="3.5" width="11" height="11" rx="3" fill="#f2edff" stroke="#7561c4" stroke-width="1.45"/><path d="M3.5 10.5 7.4 7l3 2.8 1.9-1.7 2.2 2.4" stroke="#ec7532" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <button type="button" class="dock-mini-btn" data-mini-row="2" title="03 · 2D"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="3" y="3" width="5" height="5" rx="1.4" fill="#ffe8d4" stroke="#ec7532" stroke-width="1.4"/><rect x="10" y="3" width="5" height="5" rx="1.4" fill="#f2edff" stroke="#846fd6" stroke-width="1.4"/><rect x="3" y="10" width="5" height="5" rx="1.4" fill="#dcfce7" stroke="#22a55b" stroke-width="1.4"/><rect x="10" y="10" width="5" height="5" rx="1.4" fill="#fef3c7" stroke="#d99b1a" stroke-width="1.4"/></svg></button>
-    <span class="dock-mini-label">目录已折叠</span>
+    <button type="button" class="dock-mini-btn is-active" data-mini-row="0" title="01 · 空间画布"><svg width="17" height="17" viewBox="0 0 18 18" fill="none"><path d="M9 2.3 15 5.6v6.8L9 15.7 3 12.4V5.6Z" fill="rgba(255,250,240,.22)" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/></svg></button>
+    <button type="button" class="dock-mini-btn" data-mini-row="1" title="02 · 3D沙盘"><svg width="17" height="17" viewBox="0 0 18 18" fill="none"><rect x="3.2" y="3.5" width="11.6" height="11" fill="#efe8da" stroke="#181a19" stroke-width="1.35"/><path d="M3.2 10.8 7.4 7.2l3 2.7 1.8-1.6 2.6 2.5" stroke="#1d7a6e" stroke-width="1.5"/></svg></button>
+    <button type="button" class="dock-mini-btn" data-mini-row="2" title="03 · 2D"><svg width="17" height="17" viewBox="0 0 18 18" fill="none"><rect x="3" y="3" width="5" height="5" fill="rgba(158,42,34,.18)" stroke="#9e2a22" stroke-width="1.35"/><rect x="10" y="3" width="5" height="5" fill="rgba(29,122,110,.18)" stroke="#1d7a6e" stroke-width="1.35"/><rect x="3" y="10" width="5" height="5" fill="#efe8da" stroke="#181a19" stroke-width="1.35"/><rect x="10" y="10" width="5" height="5" fill="rgba(184,139,58,.22)" stroke="#b88b3a" stroke-width="1.35"/></svg></button>
+    <span class="dock-mini-label">玉阙目录</span>
   </div>
   <nav class="nav-content" id="leftNavContent" aria-label="交互网页目录"></nav>
 </aside>
@@ -364,8 +364,10 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
   <div class="template-gallery-actions">
     <button class="tool-btn" type="button" id="templateGalleryPrevious" aria-label="上一个模板">上一张</button>
     <button class="tool-btn" type="button" id="templateGalleryNext" aria-label="下一个模板">下一张</button>
+    <select id="templateGalleryInstance" class="template-gallery-select" aria-label="切换模板实例"></select>
     <button class="tool-btn" type="button" id="templateGalleryLive3d" hidden>加载实时 3D</button>
     <button class="tool-btn" type="button" id="templateGalleryOpen">快速预览</button>
+    <button class="tool-btn primary-enter" type="button" id="templateGalleryEnter">进入 →</button>
     <button class="tool-btn" type="button" id="templateGalleryExit">退出聚焦</button>
   </div>
 </section>
@@ -638,12 +640,12 @@ function init(){
   scene.add(ground);
 
   const groundStyles={
-    plush:{sky:0xf5f3ee,floor:0xf1ede4,major:0x9b95a8,minor:0xd4d0de},
+    plush:{sky:0xf3eee2,floor:0xefe8d8,major:0x8a7d66,minor:0xc9bfa9},
     atelier:{sky:0xf3eee2,floor:0xefe8d8,major:0x8a7d66,minor:0xc9bfa9},
     light:{sky:0xeaf1ef,floor:0xf5f8f6,major:0x416a67,minor:0x77948d},
     dark:{sky:0x0f1419,floor:0x131a22,major:0x4e6478,minor:0x273544},
     neon:{sky:0x10071f,floor:0x150a29,major:0x456489,minor:0x42275f},
-    galleryFront:{sky:0xedeaf5,floor:0xf3f0ea,major:0x9c92bc,minor:0xd7d2e6},
+    galleryFront:{sky:0xeee8da,floor:0xf4efe3,major:0x8e7c5a,minor:0xd2c7b2},
     holographic:{sky:0x030a15,floor:0x061725,major:0x2e637e,minor:0x16374f}
   };
   const groundControls=document.getElementById('groundSettings');
@@ -1965,8 +1967,8 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const tree=document.createElement('div');
     tree.className='content-tree';
     let lastCat=null, catOrder=0;
-    const CAT_COLORS=['#846fd6','#ec7532','#22a55b'];
-    const CAT_FILLS=['#f2edff','#ffe8d4','#dcfce7'];
+    const CAT_COLORS=['#9e2a22','#1d7a6e','#b88b3a'];
+    const CAT_FILLS=['rgba(158,42,34,0.14)','rgba(29,122,110,0.14)','rgba(184,139,58,0.18)'];
     groups.forEach((parent,index)=>{
       if(isTemplateGallery&&parent.meta&&parent.meta!==lastCat){
         lastCat=parent.meta;
@@ -2651,8 +2653,31 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   const templateHint=document.getElementById('templateGalleryHint');
   const templatePrevious=document.getElementById('templateGalleryPrevious');
   const templateNext=document.getElementById('templateGalleryNext');
+  const templateInstanceSelect=document.getElementById('templateGalleryInstance');
   const templateOpen=document.getElementById('templateGalleryOpen');
+  const templateEnter=document.getElementById('templateGalleryEnter');
   const templateExit=document.getElementById('templateGalleryExit');
+  const selectedInstanceByTemplate=new Map();
+  function getSelectableInstances(id){
+    const raw=window.COURSEWARE_PORTAL?.listVisibleInstances?.(id)||[];
+    if(id==='spatial-canvas-engine'){
+      const filtered=raw.filter(item=>item.id!=='template-gallery');
+      if(filtered.length)return filtered;
+    }
+    return raw;
+  }
+  function getActiveTemplateInstance(id){
+    const list=getSelectableInstances(id);
+    const chosenId=selectedInstanceByTemplate.get(id);
+    return list.find(i=>i.id===chosenId)||list.find(i=>i.default)||list[0]||null;
+  }
+  function buildGalleryReturnUrl(){
+    const returnTo=new URL(window.location.href);
+    returnTo.searchParams.set('galleryView',cameraState.mode);
+    if(templateShowcaseReturn?.pose.mode==='bird')returnTo.searchParams.set('galleryOrigin','bird');
+    else returnTo.searchParams.delete('galleryOrigin');
+    return returnTo;
+  }
   function syncTemplateGalleryHud(){
     const front=cameraState.mode==='front';
     const visible=courseSection==='templates'&&(front||Boolean(templateFocus));
@@ -2664,8 +2689,15 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const position=STORY_CHAPTERS.findIndex(chapter=>chapter.focus===id)+1;
     const label=front?`${position} / ${STORY_CHAPTERS.length} · ${galleryBoards[id].title}`:galleryBoards[id].title;
     if(templateTitle.textContent!==label)templateTitle.textContent=label;
-    templateHint.textContent=front?'画布任意位置滚轮或拖动切卡 · 点击光轨或 Esc 退出':'点击「快速预览」或「加载实时 3D」 · 滚轮或 Esc 退出聚焦';
+    templateHint.textContent=front?'画布任意位置滚轮或拖动切卡 · 可切换实例「快速预览」或直接「进入」':'可切换实例后点「快速预览」或直接「进入」完整页 · Esc 退出';
     templateExit.textContent=front?'退出展示':'退出聚焦';
+    if(templateInstanceSelect){
+      const list=getSelectableInstances(id);
+      const current=getActiveTemplateInstance(id);
+      templateInstanceSelect.hidden=list.length===0;
+      templateInstanceSelect.dataset.templateId=id;
+      templateInstanceSelect.innerHTML=list.map(inst=>`<option value="${inst.id}"${inst.id===current?.id?' selected':''}>实例：${inst.label}</option>`).join('');
+    }
     const board=galleryBoards[id];
     const liveBtn=document.getElementById('templateGalleryLive3d');
     if(liveBtn){
@@ -2761,14 +2793,28 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       }
       syncTemplateGalleryHud();
     });
+    templateInstanceSelect?.addEventListener('change',()=>{
+      const id=templateInstanceSelect.dataset.templateId;
+      if(id)selectedInstanceByTemplate.set(id,templateInstanceSelect.value);
+    });
     templateOpen.addEventListener('click',()=>{
       const id=cameraState.mode==='front'?selectedId:templateFocus?.id;
       if(!id)return;
-      const returnTo=new URL(window.location.href);
-      returnTo.searchParams.set('galleryView',cameraState.mode);
-      if(templateShowcaseReturn?.pose.mode==='bird')returnTo.searchParams.set('galleryOrigin','bird');
-      else returnTo.searchParams.delete('galleryOrigin');
-      previewTemplate(id,{boardId:id,trigger:templateOpen,returnTo});
+      const inst=getActiveTemplateInstance(id);
+      previewTemplate(id,{boardId:id,instanceId:inst?.id,trigger:templateOpen,returnTo:buildGalleryReturnUrl()});
+    });
+    templateEnter?.addEventListener('click',()=>{
+      const id=cameraState.mode==='front'?selectedId:templateFocus?.id;
+      if(!id)return;
+      const inst=getActiveTemplateInstance(id);
+      const returnUrl=buildGalleryReturnUrl();
+      returnUrl.hash=id;
+      window.COURSEWARE_PORTAL?.openTemplatePortal(id,{
+        params:inst?.params||{},
+        returnTo:returnUrl.href,
+        returnLabel:'返回三维画布总览',
+        returnNode:id
+      });
     });
     canvas.addEventListener('keydown',event=>{
       if(event.key!=='Enter'||event.repeat||courseSection!=='templates')return;

@@ -110,6 +110,13 @@ function safeResolve(urlPath) {
 
 const server = http.createServer((req, res) => {
   const reqUrl = req.url || '/';
+  const [reqPath, reqQuery = ''] = reqUrl.split('?');
+  if (reqPath === '/' || reqPath === '') {
+    const dest = '/templates/spatial-canvas-engine/index.html' + (reqQuery ? '?' + reqQuery : '');
+    res.writeHead(302, { Location: dest, 'Cache-Control': 'no-store' });
+    res.end();
+    return;
+  }
   if (reqUrl.startsWith('/__live_reload')) {
     res.writeHead(200, {
       'Content-Type': 'text/event-stream; charset=utf-8',

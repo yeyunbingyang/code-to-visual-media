@@ -85,33 +85,38 @@
     function paint() {
       const visible = portal?.listVisibleInstances(board.id) || board.instances || [];
       const activeInst = visible.find(inst => inst.default) || visible[0];
-      const instTag = activeInst ? `${activeInst.label} · 共 ${visible.length} 实例` : `${visible.length} 个实例`;
+      const instTag = activeInst ? `${activeInst.label} · ${visible.length} 实例` : `${visible.length} 实例`;
 
-      ctx.fillStyle = '#fcf9f2';
+      const grad = ctx.createLinearGradient(0, 0, 0, 240);
+      grad.addColorStop(0, '#fffdf9');
+      grad.addColorStop(1, '#eee7d8');
+      ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1400, 240);
+
+      // Clean museum top hairline accent + full frame border
       ctx.fillStyle = accentHex;
-      ctx.fillRect(0, 0, 18, 240);
-      ctx.strokeStyle = 'rgba(24, 26, 25, 0.28)';
+      ctx.fillRect(0, 0, 1400, 10);
+      ctx.strokeStyle = 'rgba(24, 30, 32, 0.24)';
       ctx.lineWidth = 4;
       ctx.strokeRect(2, 2, 1396, 236);
 
       ctx.textBaseline = 'middle';
       ctx.fillStyle = accentHex;
-      ctx.font = '700 34px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.font = '700 32px "PingFang SC", "Microsoft YaHei", sans-serif';
       ctx.fillText(`${String(index + 1).padStart(2, '0')} · ${board.categoryLabel}`, 44, 58, 760);
 
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#3f5256';
+      ctx.fillStyle = '#47595d';
       ctx.font = '600 28px "PingFang SC", "Microsoft YaHei", sans-serif';
       ctx.fillText(instTag, 1356, 58, 540);
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#182426';
+      ctx.fillStyle = '#162224';
       ctx.font = '700 54px "PingFang SC", "Microsoft YaHei", sans-serif';
-      ctx.fillText(board.title, 44, 126, 1310);
+      ctx.fillText(board.title, 44, 128, 1310);
 
-      ctx.fillStyle = '#4f5e61';
-      ctx.font = '500 32px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillStyle = '#526266';
+      ctx.font = '500 31px "PingFang SC", "Microsoft YaHei", sans-serif';
       ctx.fillText(board.subtitle || '', 44, 192, 1310);
     }
 
@@ -127,16 +132,33 @@
       tex.needsUpdate = true;
     });
 
-    const plaqueW = board.width * 0.94;
+    const plaqueW = board.width * 0.92;
     const plaqueH = plaqueW * (240 / 1400);
+    const holder = new THREE.Group();
+    holder.position.set(0, 0.16, board.depth / 2 + plaqueH * 0.56);
+
+    // Solid museum wedge base supporting the 30 deg beveled nameplate
+    const wedgeBase = new THREE.Mesh(
+      new THREE.BoxGeometry(plaqueW + 0.14, 0.22, plaqueH * 0.88),
+      new THREE.MeshStandardMaterial({ color: 0xddd4c2, roughness: 0.88, metalness: 0.04 })
+    );
+    wedgeBase.position.set(0, 0.06, -0.04);
+    wedgeBase.castShadow = true;
+    wedgeBase.receiveShadow = true;
+    wedgeBase.userData.pick = { type: 'template-gallery', id: board.id, title: board.title };
+    holder.add(wedgeBase);
+
     const mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(plaqueW, plaqueH),
       new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })
     );
-    mesh.position.set(0, 0.28, board.depth / 2 + plaqueH * 0.56);
-    mesh.rotation.x = -Math.PI / 2 + 0.14;
+    mesh.position.set(0, 0.34, 0);
+    mesh.rotation.x = -Math.PI / 2 + THREE.MathUtils.degToRad(30);
     mesh.userData.pick = { type: 'template-gallery', id: board.id, title: board.title };
-    return mesh;
+    holder.add(mesh);
+
+    holder.userData.faceMesh = mesh;
+    return holder;
   }
 
   // Global staggered hydration queue (1 mount per frame to keep UI smooth)
@@ -171,24 +193,58 @@
     const group = new THREE.Group();
     group.name = `${board.id}-host`;
 
-    // Thin precision plinth border (no extra under-layer)
-    const rimMat = new THREE.MeshStandardMaterial({ color: accent.hex, roughness: 0.46, metalness: 0.2 });
-    const rw = board.width + 0.16;
-    const rd = board.depth + 0.16;
-    const addRimBar = (bw, bh, bd, x, y, z) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), rimMat);
-      m.position.set(x, y, z);
-      m.castShadow = true;
-      m.receiveShadow = true;
-      m.userData.pick = pickMeta;
-      group.add(m);
-    };
-    addRimBar(rw, 0.1, 0.12, 0, 0.22, rd / 2);
-    addRimBar(rw, 0.1, 0.12, 0, 0.22, -rd / 2);
-    addRimBar(0.12, 0.1, rd, -rw / 2, 0.22, 0);
-    addRimBar(0.12, 0.1, rd, rw / 2, 0.22, 0);
+    // Scheme A: Stepped Museum Relief Plinth + Ambient Contact Shadow + Hover Glow Strip
+    const shadowPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(board.width + 0.9, board.depth + 0.9),
+      new THREE.MeshBasicMaterial({ color: 0x182022, transparent: true, opacity: 0.12, depthWrite: false })
+    );
+    shadowPlane.rotation.x = -Math.PI / 2;
+    shadowPlane.position.y = 0.03;
+    group.add(shadowPlane);
 
-    // Front-edge ground text description nameplate
+    const floatGroup = new THREE.Group();
+    group.add(floatGroup);
+
+    // Lower stepped plinth riser
+    const lowerPlinth = new THREE.Mesh(
+      new THREE.BoxGeometry(board.width + 0.22, 0.14, board.depth + 0.22),
+      new THREE.MeshStandardMaterial({ color: 0xd8cfbe, roughness: 0.9, metalness: 0.03 })
+    );
+    lowerPlinth.position.set(0, 0.11, 0);
+    lowerPlinth.castShadow = true;
+    lowerPlinth.receiveShadow = true;
+    lowerPlinth.userData.pick = pickMeta;
+    floatGroup.add(lowerPlinth);
+
+    // Upper warm-ivory relief museum slab
+    const upperSlab = new THREE.Mesh(
+      new THREE.BoxGeometry(board.width + 0.06, 0.14, board.depth + 0.06),
+      new THREE.MeshStandardMaterial({ color: 0xfcf9f2, roughness: 0.82, metalness: 0.04 })
+    );
+    upperSlab.position.set(0, 0.25, 0);
+    upperSlab.castShadow = true;
+    upperSlab.receiveShadow = true;
+    upperSlab.userData.pick = pickMeta;
+    floatGroup.add(upperSlab);
+
+    // Precision style-colored hairline rim along upper slab
+    const rimEdge = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(board.width + 0.08, 0.15, board.depth + 0.08)),
+      new THREE.LineBasicMaterial({ color: accent.hex, transparent: true, opacity: 0.72 })
+    );
+    rimEdge.position.set(0, 0.255, 0);
+    floatGroup.add(rimEdge);
+
+    // Ambient base glow strip (illuminates on hover or focus)
+    const glowStripMat = new THREE.MeshBasicMaterial({ color: accent.hex, transparent: true, opacity: 0, toneMapped: false });
+    const glowStrip = new THREE.Mesh(
+      new THREE.BoxGeometry(board.width + 0.28, 0.05, board.depth + 0.28),
+      glowStripMat
+    );
+    glowStrip.position.set(0, 0.19, 0);
+    floatGroup.add(glowStrip);
+
+    // 30 deg Beveled Museum Nameplate along front edge
     const plaque = buildGroundPlaque(board, index, THREE, maxAnisotropy, accent.css);
     group.add(plaque);
 
@@ -291,6 +347,8 @@
       }
     });
 
+    let currentLift = 0;
+
     return {
       group,
       showcase3D,
@@ -299,25 +357,44 @@
         return mountForInstance(getActiveInstanceId(board.id));
       },
       unmountLive: unmountCurrent,
-      update(mode, isFocused, elapsed, reduced, screenMesh) {
+      update(mode, isFocused, elapsed, reduced, screenMesh, isHovered = false, isSelected = false) {
         const isFront = mode === 'front';
-        plaque.visible = !isFront && mode !== 'bird' && !isFocused;
+        plaque.visible = !isFront;
+
+        // Smoothly adjust plaque bevel angle: 30 deg toward 45 deg ground camera, flatter 8 deg in 88 deg Bird view
+        const faceMesh = plaque.userData?.faceMesh;
+        if (faceMesh) {
+          const targetAngle = mode === 'bird'
+            ? -Math.PI / 2 + THREE.MathUtils.degToRad(6)
+            : -Math.PI / 2 + THREE.MathUtils.degToRad(30);
+          faceMesh.rotation.x = reduced ? targetAngle : faceMesh.rotation.x + (targetAngle - faceMesh.rotation.x) * 0.16;
+        }
 
         if (isFront) {
           showcase3D.visible = false;
           return;
         }
 
+        // Scheme A gentle museum-plinth levitation & ambient base glow on hover / focus
+        const highlighted = isHovered || isFocused;
+        const targetLift = highlighted ? 0.24 : (isSelected ? 0.08 : 0);
+        currentLift = reduced ? targetLift : currentLift + (targetLift - currentLift) * 0.16;
+        floatGroup.position.y = currentLift;
+        glowStripMat.opacity = highlighted ? 0.85 : (isSelected ? 0.32 : 0);
+        shadowPlane.material.opacity = 0.12 + currentLift * 0.28;
+        shadowPlane.scale.setScalar(1 + currentLift * 0.08);
+
         // Only render heavy 3D scene if explicitly mounted on-demand for this board
         const show3D = liveActive && Boolean(activeHandle);
         showcase3D.visible = show3D;
+        showcase3D.position.y = 0.33 + currentLift;
         if (show3D && typeof activeHandle?.tick === 'function') {
           try { activeHandle.tick(0.016, elapsed, 'high'); } catch {}
         }
 
         if (screenMesh) {
           screenMesh.visible = !show3D;
-          screenMesh.position.set(0, 0.25, 0);
+          screenMesh.position.set(0, 0.335 + currentLift, 0);
           screenMesh.rotation.set(-Math.PI / 2, 0, 0);
           screenMesh.scale.setScalar(1);
           if (screenMesh.material) {

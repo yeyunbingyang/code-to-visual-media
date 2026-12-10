@@ -864,7 +864,7 @@ function init(){
       else focusTemplateBoard(id);
     }
   });
-  let templateFocus=null, templateShowcaseReturn=null;
+  let templateFocus=null, templateShowcaseReturn=null, hoveredTemplateId=null;
   let templateWheelTime=-Infinity, templateWheelExit=false, templateWheelStep=-Infinity;
   const colorNavConfig=SCENE_LAYOUT.colorNavigation;
   const colorNavigation=createColorNavigation({THREE,scene,board:colorNavBoard,config:colorNavConfig,addBox,addPick,makeGroundLabel,makeSprite});
@@ -2636,8 +2636,8 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   function focusPoseForBoard(id,mode){
     const board=galleryBoards[id];
     if(!board)return templateOverviewPose(mode);
-    const target=new THREE.Vector3(board.x,mode==='bird'?.26:.42,board.z);
-    const dist=mode==='bird'?Math.max(12.2,15.2/camera.aspect):Math.max(15.5,18.5/camera.aspect);
+    const target=new THREE.Vector3(board.x,mode==='bird'?.26:.42,board.z+(mode==='bird'?.95:.35));
+    const dist=mode==='bird'?Math.max(15.2,18.2/camera.aspect):Math.max(16.2,19.2/camera.aspect);
     return poseForView(target,dist,mode==='bird'?'bird':'ground');
   }
   function moveTemplateCamera(pose,duration,immediate){
@@ -2776,6 +2776,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   canvas.addEventListener('pointermove',e=>{
     if(!pointerState){
       const hovered=templateShowcase?.hit(e,camera,canvas)||pickAt(e.clientX,e.clientY);
+    hoveredTemplateId=hovered?.type==='template-gallery'?hovered.id:null;
       canvas.style.cursor=hovered?'pointer':'grab';
       return;
     }
@@ -3103,14 +3104,14 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const now=performance.now();
     animateCamera(now);
     if(courseSection!=='templates')return;
-    templateShowcase?.advance(dt,cameraState.mode,templateFocus?.id||null);
+    templateShowcase?.advance(dt,cameraState.mode,templateFocus?.id||null,hoveredTemplateId,selectedId);
     colorNavigation?.animate(now,cameraState.mode,reducedMotion.matches);
     const flowPhase=colorNavigation?.advanceSignal(now,cameraState.mode,reducedMotion.matches);
     if(flowPhase&&colorSignalStatus.textContent!==signalLabels[flowPhase])colorSignalStatus.textContent=signalLabels[flowPhase];
     animateCards(dt);
     animateConnections(performance.now());
     updateObjectBox(selectionHelper,sceneObjects[selectedId]);
-    if(templateShowcase&&cameraState.mode==='front')selectionHelper.visible=false;
+    if(templateShowcase)selectionHelper.visible=false;
     if(activeRelationEndpoints){
       const source=sceneObjects[activeRelationEndpoints.source],target=sceneObjects[activeRelationEndpoints.target];
       updateObjectBox(relationSourceHelper,source);

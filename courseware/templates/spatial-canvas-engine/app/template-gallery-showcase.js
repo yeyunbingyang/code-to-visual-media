@@ -86,6 +86,18 @@ function createTemplateGalleryShowcase(scene, stage, boards, layout, reducedMoti
   for (const [index, board] of entries.entries()) {
     tiles.set(board.id, index);
 
+    // 1) Pure unobstructed 1600x900 artwork texture for Ground/Bird museum plinth (zero duplicate text!)
+    const pureCanvas = document.createElement('canvas');
+    pureCanvas.width = 1600;
+    pureCanvas.height = 900;
+    const pureCtx = pureCanvas.getContext('2d');
+    const pureTex = new THREE.CanvasTexture(pureCanvas);
+    pureTex.colorSpace = THREE.SRGBColorSpace;
+    pureTex.anisotropy = maxAnisotropy;
+    pureTex.minFilter = THREE.LinearMipmapLinearFilter;
+    pureTex.magFilter = THREE.LinearFilter;
+
+    // 2) Holographic titled 1600x900 texture for Front 3D Coverflow & bottom 3D arc rail
     const cover = document.createElement('canvas');
     cover.width = 1600;
     cover.height = 900;
@@ -96,8 +108,8 @@ function createTemplateGalleryShowcase(scene, stage, boards, layout, reducedMoti
     tex.minFilter = THREE.LinearMipmapLinearFilter;
     tex.magFilter = THREE.LinearFilter;
 
-    // Bind same high-DPI texture to the ground 2D slide-out card
-    board.screen.material.map = tex;
+    // Bind PURE artwork texture to the ground museum plinth card
+    board.screen.material.map = pureTex;
     board.screen.material.needsUpdate = true;
 
     // Coverflow 3D floating card
@@ -150,10 +162,21 @@ function createTemplateGalleryShowcase(scene, stage, boards, layout, reducedMoti
     arcRailGroup.add(railGroup);
     railCards.push({ group: railGroup, mat: rMat, edgeMat: rEdgeMat, baseY: 0, index, id: board.id });
 
-    // Draw crisp 1600x900 artwork + typography
+    // Draw pure 1600x900 ground artwork + titled 1600x900 Front holographic texture
     const art = new Image();
     function draw() {
       const accent = ACCENT_HEX[board.category] || '#1d7a6e';
+
+      // Pure Ground/Bird Museum Artwork (100% clean, zero overlapping text)
+      pureCtx.fillStyle = '#f8f4ea';
+      pureCtx.fillRect(0, 0, 1600, 900);
+      drawThumbnail(pureCtx, art, 14, 14, 1572, 872);
+      pureCtx.strokeStyle = 'rgba(24, 32, 34, 0.18)';
+      pureCtx.lineWidth = 4;
+      pureCtx.strokeRect(14, 14, 1572, 872);
+      pureTex.needsUpdate = true;
+
+      // Front 3D Coverflow & Arc Rail Holographic Texture
       ctx.fillStyle = '#081b29';
       ctx.fillRect(0, 0, 1600, 900);
       drawThumbnail(ctx, art, 22, 22, 1556, 856);
@@ -320,7 +343,7 @@ function createTemplateGalleryShowcase(scene, stage, boards, layout, reducedMoti
       }
     },
     projectLabels() {},
-    advance(dt, mode = 'ground', focusedId = null) {
+    advance(dt, mode = 'ground', focusedId = null, hoveredId = null, activeSelectedId = null) {
       elapsed += dt;
       const target = showing ? 1 : 0;
       if (target !== progress) {
@@ -336,7 +359,15 @@ function createTemplateGalleryShowcase(scene, stage, boards, layout, reducedMoti
       for (const board of entries) {
         board.group.visible = !showing;
         board.screen.visible = !showing;
-        board.diorama?.update(showing ? 'front' : mode, board.id === focusedId, elapsed, reducedMotion.matches, !showing ? board.screen : null);
+        board.diorama?.update(
+          showing ? 'front' : mode,
+          board.id === focusedId,
+          elapsed,
+          reducedMotion.matches,
+          !showing ? board.screen : null,
+          board.id === hoveredId,
+          board.id === activeSelectedId
+        );
       }
     }
   };

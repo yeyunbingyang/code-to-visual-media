@@ -3,14 +3,30 @@
 
   const portal = global.COURSEWARE_PORTAL;
   const templates = Object.values(portal.templates);
-  const categories = [...new Set(templates.map(item => item.category))];
-  const rows = categories.map(category => templates.filter(item => item.category === category));
-  const rowZStep = 11.6;
+  const categoryOrder = ['canvas', 'sandbox-3d', '2d'];
+  const categories = categoryOrder.filter(cat => templates.some(item => item.category === cat));
+  for (const item of templates) {
+    if (!categories.includes(item.category)) categories.push(item.category);
+  }
+  const rowZStep = 11.2;
   const colXStep = 13.2;
+  const maxPerRow = 3;
 
-  const boards = rows.flatMap((row, rowIndex) => row.map((template, column) => {
-    const x = (column - (row.length - 1) / 2) * colXStep;
-    const z = (rowIndex - (rows.length - 1) / 2) * rowZStep;
+  // Split categories with >3 items into clean visual sub-rows while keeping 1 architectural guide per category
+  const visualRows = [];
+  const categoryRowMeta = new Map();
+  categories.forEach((category, catIdx) => {
+    const items = templates.filter(item => item.category === category);
+    const firstRowIdx = visualRows.length;
+    for (let i = 0; i < items.length; i += maxPerRow) {
+      visualRows.push({ category, catIdx, items: items.slice(i, i + maxPerRow) });
+    }
+    categoryRowMeta.set(category, { catIdx, firstRowIdx, count: items.length, label: items[0]?.categoryLabel || category });
+  });
+
+  const boards = visualRows.flatMap((vRow, rowIndex) => vRow.items.map((template, column) => {
+    const x = (column - (vRow.items.length - 1) / 2) * colXStep;
+    const z = (rowIndex - (visualRows.length - 1) / 2) * rowZStep;
     return {
       id: template.id,
       title: template.title,
@@ -29,22 +45,23 @@
   }));
 
   const ROW_ACCENTS = {
-    'spatial-canvas': '#6c4df6',
-    'paper-heritage': '#c87d4b',
-    'pixel-art': '#2ca2cc'
+    'canvas': '#846fd6',
+    'sandbox-3d': '#ec7532',
+    '2d': '#22a55b'
   };
 
-  const rowGuides = rows.map((row, rowIndex) => {
-    const z = (rowIndex - (rows.length - 1) / 2) * rowZStep;
-    const xs = row.map((_, column) => (column - (row.length - 1) / 2) * colXStep);
-    const first = row[0] || {};
+  const rowGuides = categories.map((category, catIdx) => {
+    const meta = categoryRowMeta.get(category);
+    const firstVisual = visualRows[meta.firstRowIdx];
+    const z = (meta.firstRowIdx - (visualRows.length - 1) / 2) * rowZStep;
+    const xs = firstVisual.items.map((_, column) => (column - (firstVisual.items.length - 1) / 2) * colXStep);
     return {
-      index: rowIndex,
-      code: String(rowIndex + 1).padStart(2, '0'),
-      category: first.category || `row-${rowIndex}`,
-      label: first.categoryLabel || `分区 ${rowIndex + 1}`,
-      accent: ROW_ACCENTS[first.category] || '#6c4df6',
-      count: row.length,
+      index: catIdx,
+      code: String(catIdx + 1).padStart(2, '0'),
+      category,
+      label: meta.label,
+      accent: ROW_ACCENTS[category] || '#846fd6',
+      count: meta.count,
       z,
       minX: Math.min(...xs) - 5.7,
       maxX: Math.max(...xs) + 5.7

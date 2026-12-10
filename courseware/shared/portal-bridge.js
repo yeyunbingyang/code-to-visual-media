@@ -13,7 +13,7 @@
       "title": "三维空间画布引擎",
       "subtitle": "多视角三维展厅 · 主线与分支讲解画布",
       "category": "canvas",
-      "categoryLabel": "空间画布与沙盘",
+      "categoryLabel": "空间画布",
       "tags": [
         "鸟瞰/地面/平视",
         "四面板展厅",
@@ -71,8 +71,8 @@
       "seal": "书",
       "title": "三维翻页立体书",
       "subtitle": "真实书脊折页 · 力学七章立体纸艺机关",
-      "category": "paper",
-      "categoryLabel": "纸艺与古建",
+      "category": "sandbox-3d",
+      "categoryLabel": "3D沙盘",
       "tags": [
         "书脊折页",
         "力学七章",
@@ -112,8 +112,8 @@
       "seal": "纸",
       "title": "立体纸艺微缩箱",
       "subtitle": "铰链折叠展开 · 移轴微距三维纸艺沙盘",
-      "category": "paper",
-      "categoryLabel": "纸艺与古建",
+      "category": "sandbox-3d",
+      "categoryLabel": "3D沙盘",
       "tags": [
         "折叠铰链",
         "移轴微距",
@@ -151,8 +151,8 @@
       "seal": "图",
       "title": "三维地图推演沙盘",
       "subtitle": "解放战争三维拼图沙盘 · 张骞出使西域路线",
-      "category": "canvas",
-      "categoryLabel": "空间画布与沙盘",
+      "category": "sandbox-3d",
+      "categoryLabel": "3D沙盘",
       "tags": [
         "真实地形",
         "时序推演",
@@ -201,8 +201,8 @@
       "seal": "卷",
       "title": "等轴测古建长卷",
       "subtitle": "正交等轴真三维宋风古建 · 宣平门与官署礼仪",
-      "category": "paper",
-      "categoryLabel": "纸艺与古建",
+      "category": "sandbox-3d",
+      "categoryLabel": "3D沙盘",
       "tags": [
         "等轴测真3D",
         "三时辰光影",
@@ -242,8 +242,8 @@
       "seal": "苑",
       "title": "工笔青绿沙盘 · Blender GLB",
       "subtitle": "工笔水彩三维沙盘 · 全园五景 / 上院精雕 / 江南水韵标注实例",
-      "category": "paper",
-      "categoryLabel": "纸艺与古建",
+      "category": "sandbox-3d",
+      "categoryLabel": "3D沙盘",
       "badge": "Blender GLB · 3D",
       "tags": [
         "工笔水彩三通道",
@@ -302,8 +302,8 @@
       "seal": "景",
       "title": "像素风 · 3D 微缩剧场",
       "subtitle": "真三维空间与像素贴图 · 暖灯剧场 / 博物实验室 / 夜幕沙盘",
-      "category": "pixel",
-      "categoryLabel": "像素风",
+      "category": "sandbox-3d",
+      "categoryLabel": "3D沙盘",
       "badge": "像素风 · 3D",
       "tags": [
         "3D 真三维",
@@ -362,8 +362,8 @@
       "seal": "光",
       "title": "像素风 · 2D 光照互动",
       "subtitle": "二维四通道实时光照教学 · 横版视差 / 竖井光影 / 实验舱",
-      "category": "pixel",
-      "categoryLabel": "像素风",
+      "category": "2d",
+      "categoryLabel": "2D",
       "badge": "像素风 · 2D",
       "tags": [
         "2D 光照",
@@ -423,21 +423,21 @@
   const STYLE_TAXONOMY = [
     {
       id: 'canvas',
-      label: '空间画布与沙盘',
-      accent: '#1d7a6e',
-      description: '三维坐标展厅、节点连线网络与历史/地理推演沙盘。'
+      label: '空间画布',
+      accent: '#846fd6',
+      description: '三维坐标展厅、多视角主线讲解画布与面板连线控制网络。'
     },
     {
-      id: 'paper',
-      label: '纸艺与古建',
-      accent: '#9e2a22',
-      description: '折页立体书、铰链微缩箱、等轴测长卷与工笔青绿建筑沙盘。'
+      id: 'sandbox-3d',
+      label: '3D沙盘',
+      accent: '#ec7532',
+      description: '三维地图推演、立体书、纸艺微缩箱、古建长卷、工笔青绿古建与 3D 像素微缩剧场。'
     },
     {
-      id: 'pixel',
-      label: '像素风',
-      accent: '#305a84',
-      description: 'HD-2D 微缩剧场与 2D 实时多通道光照像素互动。'
+      id: '2d',
+      label: '2D',
+      accent: '#22a55b',
+      description: '实时 2D 多通道光照像素互动实验舱与横版/竖井光影剖面。'
     }
   ];
 

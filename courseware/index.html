@@ -433,7 +433,75 @@
     }
     #secAll { scroll-margin-top: 110px; }
     .catalog-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-    .catalog-toolbar .space-overview-switch { flex: none; }
+    .hub-nav-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .hub-space-wrap {
+      position: relative;
+    }
+    .hub-space-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hub-space-trigger:hover,
+    .hub-space-trigger[aria-expanded="true"] {
+      border-color: var(--vermilion);
+      color: var(--vermilion);
+    }
+    .hub-space-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      z-index: 40;
+      width: 280px;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 4px;
+    }
+    .hub-space-menu[hidden] { display: none; }
+    .hub-space-menu a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 7px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .hub-space-menu a:hover {
+      background: var(--surface-alt);
+      color: var(--vermilion);
+    }
+    .hub-space-menu a small {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .hub-space-menu hr {
+      margin: 4px 0;
+      border: 0;
+      border-top: 1px solid var(--border);
+    }
   </style>
   <link rel="stylesheet" href="./shared/template-preview.css?v=1.1.0">
   <link rel="stylesheet" href="./shared/catalog-admin.css?v=1.0.0">
@@ -447,6 +515,36 @@
           <h1>可视化交互网页 · 统一总入口</h1>
           <p>单端口总览全部三维画布空间与 <span data-template-count></span> 大独立可视化交互网页模板，点击即达并支持一键返回</p>
         </div>
+      </div>
+      <div class="hub-nav-cluster">
+        <div class="hub-space-wrap">
+          <button id="hubSpaceTrigger" class="hub-space-trigger" type="button" aria-expanded="false" aria-controls="hubSpaceMenu">
+            <span>三维空间出入口</span>
+            <span aria-hidden="true">▾</span>
+          </button>
+          <div id="hubSpaceMenu" class="hub-space-menu" role="menu" aria-label="三维空间快捷出入口" hidden>
+            <a id="menu3dOverview" role="menuitem" href="./templates/spatial-canvas-engine/index.html?space=template-gallery&amp;arrival=2d">
+              <span>全模板三维画布总览</span><small>3D 默认</small>
+            </a>
+            <a id="menuSpatialHall" role="menuitem" href="./templates/spatial-canvas-engine/index.html?space=default">
+              <span>三维空间展厅（四面板）</span><small>核心展厅</small>
+            </a>
+            <a id="menuPanelNetwork" role="menuitem" href="./templates/spatial-canvas-engine/index.html?space=panel-network">
+              <span>三维面板连线控制模板</span><small>多模型连线</small>
+            </a>
+            <hr />
+            <a id="menu3dNewWin" role="menuitem" href="./templates/spatial-canvas-engine/index.html?space=template-gallery" target="_blank" rel="noopener">
+              <span>新窗口打开 3D 总览</span><small>↗</small>
+            </a>
+          </div>
+        </div>
+        <nav class="space-overview-switch" aria-label="模板总览与管理">
+          <a id="catalog3dView" href="./templates/spatial-canvas-engine/index.html?space=template-gallery&amp;arrival=2d">3D 总览</a>
+          <a href="#secAll" aria-current="page">2D 总览</a>
+          <button type="button" class="space-overview-tab" data-admin-tab="styles" aria-pressed="false">风格分类</button>
+          <button type="button" class="space-overview-tab" data-admin-tab="sets" aria-pressed="false">模板集</button>
+          <button type="button" class="space-overview-tab" data-admin-tab="instances" aria-pressed="false">实例管理</button>
+        </nav>
       </div>
       <div class="hub-controls">
         <input id="hubSearch" class="hub-search" type="search" placeholder="搜索模板名称或特性…" aria-label="搜索可视化交互网页模板" />
@@ -476,13 +574,6 @@
           <p>按空间交互形态分类，全部配备实景渲染预览图与规范中文命名</p>
         </div>
         <div class="catalog-toolbar">
-          <nav class="space-overview-switch" aria-label="模板总览与管理">
-            <a id="catalog3dView" href="./templates/spatial-canvas-engine/index.html?space=template-gallery&amp;arrival=2d">3D 总览</a>
-            <a href="#secAll" aria-current="page">2D 总览</a>
-            <button type="button" class="space-overview-tab" data-admin-tab="styles" aria-pressed="false">风格分类</button>
-            <button type="button" class="space-overview-tab" data-admin-tab="sets" aria-pressed="false">模板集</button>
-            <button type="button" class="space-overview-tab" data-admin-tab="instances" aria-pressed="false">实例管理</button>
-          </nav>
           <div id="filterBar" class="filter-bar" role="tablist" aria-label="模板分类"></div>
         </div>
       </div>
@@ -509,7 +600,7 @@
       const FEATURED_SPACES = [
         {
           id: 'spatial-canvas-engine',
-          params: {},
+          params: { space: 'default' },
           seal: '展',
           title: '三维空间展厅（四面板总览）',
           subtitle: '幻境肖像档案、卡片与面板动画、全息空间展示、力学立体书四大三维展板。',
@@ -534,7 +625,34 @@
       const catalogUrl = portal.resolveCatalogUrl();
       const catalog3dParams = { space: 'template-gallery', arrival: '2d' };
       if (new URL(catalogUrl).searchParams.has('exp')) catalog3dParams.exp = '1';
-      document.getElementById('catalog3dView').href = portal.resolveTemplateUrl('spatial-canvas-engine', catalog3dParams);
+      const url3d = portal.resolveTemplateUrl('spatial-canvas-engine', catalog3dParams);
+      document.getElementById('catalog3dView').href = url3d;
+      document.getElementById('menu3dOverview').href = url3d;
+      document.getElementById('menuSpatialHall').href = portal.resolveTemplateUrl('spatial-canvas-engine', { space: 'default' });
+      document.getElementById('menuPanelNetwork').href = portal.resolveTemplateUrl('spatial-canvas-engine', { space: 'panel-network' });
+      document.getElementById('menu3dNewWin').href = portal.resolveTemplateUrl('spatial-canvas-engine', { space: 'template-gallery' });
+
+      const spaceTrigger = document.getElementById('hubSpaceTrigger');
+      const spaceMenu = document.getElementById('hubSpaceMenu');
+      function setSpaceMenuOpen(open) {
+        spaceMenu.hidden = !open;
+        spaceTrigger.setAttribute('aria-expanded', String(open));
+      }
+      spaceTrigger.addEventListener('click', e => {
+        e.stopPropagation();
+        setSpaceMenuOpen(spaceMenu.hidden);
+      });
+      document.addEventListener('click', e => {
+        if (!spaceMenu.hidden && !spaceMenu.contains(e.target) && !spaceTrigger.contains(e.target)) {
+          setSpaceMenuOpen(false);
+        }
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !spaceMenu.hidden) {
+          setSpaceMenuOpen(false);
+          spaceTrigger.focus();
+        }
+      });
       const allTemplates = Object.values(portal.templates);
       document.querySelectorAll('[data-template-count]').forEach(node => {
         node.textContent = allTemplates.length;

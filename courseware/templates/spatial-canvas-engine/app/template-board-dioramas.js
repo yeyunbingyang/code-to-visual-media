@@ -42,34 +42,10 @@
     addBox(group, 0.12, 0.1, d, -w / 2, 0.22, 0, rimMat);
     addBox(group, 0.12, 0.1, d, w / 2, 0.22, 0, rimMat);
 
-    // Glass-Case + Full-Board 3D Internal Instance Container (lifts & fades out when clicked to 2D)
+    // Open-air Full-Board 3D Live Stage Container (Scheme 1: no glass cage, folds flat along Y when focused/bird)
     const showcase3D = new THREE.Group();
     showcase3D.position.set(0, 0.26, 0);
     group.add(showcase3D);
-
-    // Minimalist transparent glass display case wireframe + subtle glass walls
-    const caseH = 3.1;
-    const caseGeo = new THREE.BoxGeometry(board.width - 0.35, caseH, board.depth - 0.35);
-    const glassMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
-      transparent: true,
-      opacity: 0.08,
-      roughness: 0.12,
-      metalness: 0.05,
-      depthWrite: false
-    });
-    const glassBox = new THREE.Mesh(caseGeo, glassMat);
-    glassBox.position.set(0, caseH / 2, 0);
-    showcase3D.add(glassBox);
-
-    const caseEdgeMat = new THREE.LineBasicMaterial({
-      color: accent,
-      transparent: true,
-      opacity: 0.58
-    });
-    const caseEdges = new THREE.LineSegments(new THREE.EdgesGeometry(caseGeo), caseEdgeMat);
-    caseEdges.position.set(0, caseH / 2, 0);
-    showcase3D.add(caseEdges);
 
     // Full-Board 3D Internal Instance Geometry (fills the entire board interior!)
     const model = new THREE.Group();
@@ -269,46 +245,41 @@
       }
     }
 
-    // Slide-to-2D state: 0 = 3D Glass-Case Instance active; 1 = 3D lifted/faded out & 2D flat ground card slid in
-    let to2DProgress = 0;
+    // Scheme 1 Fold-Flat state: 0 = 3D Live Stage upright; 1 = folded flat along Y revealing crisp 2D ground plane
+    let foldProgress = 0;
 
     return {
       group,
       showcase3D,
       update(mode, isFocused, elapsed, reducedMotion, screenMesh) {
         const isFront = mode === 'front';
-        // In Bird view or when Focused on a board -> transition to 2D flat ground plane!
         const target2D = (mode === 'bird' || isFocused) ? 1 : 0;
-        if (reducedMotion) to2DProgress = target2D;
-        else to2DProgress += (target2D - to2DProgress) * 0.14;
+        if (reducedMotion) foldProgress = target2D;
+        else foldProgress += (target2D - foldProgress) * 0.16;
 
         if (isFront) {
           showcase3D.visible = false;
           return;
         }
 
-        // 1) Glass-case + 3D internal instance smoothly lifts upward and fades out when transitioning to 2D
-        const show3D = to2DProgress < 0.96;
+        // 1) Scheme 1: 3D live stage folds flat cleanly along Y axis onto the board surface
+        const show3D = foldProgress < 0.96;
         showcase3D.visible = show3D;
         if (show3D) {
-          const ease = to2DProgress * to2DProgress;
-          showcase3D.position.set(0, 0.26 + ease * 2.8, -ease * 1.4);
-          const s = THREE.MathUtils.lerp(1, 0.82, ease);
-          showcase3D.scale.set(s, Math.max(0.02, 1 - ease * 0.85), s);
-          glassMat.opacity = 0.08 * (1 - to2DProgress);
-          caseEdgeMat.opacity = 0.58 * (1 - to2DProgress);
+          const ease = 1 - Math.pow(1 - foldProgress, 3);
+          showcase3D.position.set(0, 0.26, 0);
+          showcase3D.scale.set(1, Math.max(0.008, 1 - ease), 1);
         }
 
-        // 2) Underlying 2D flat ground card smoothly slides in cleanly along Z when transitioning to 2D
+        // 2) Crisp 2D flat ground card reveals seamlessly in-place as 3D stage folds flat
         if (screenMesh) {
           screenMesh.visible = true;
-          const slide = 1 - to2DProgress;
-          screenMesh.position.set(0, 0.25, slide * 0.35);
+          screenMesh.position.set(0, 0.25, 0);
           screenMesh.rotation.set(-Math.PI / 2, 0, 0);
           screenMesh.scale.setScalar(1);
           if (screenMesh.material) {
             screenMesh.material.transparent = true;
-            screenMesh.material.opacity = THREE.MathUtils.lerp(0.28, 1.0, to2DProgress);
+            screenMesh.material.opacity = THREE.MathUtils.smoothstep(foldProgress, 0.15, 0.85);
           }
         }
       }

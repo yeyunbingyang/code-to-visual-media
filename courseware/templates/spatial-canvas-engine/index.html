@@ -171,7 +171,7 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
 </style>
 <link rel="stylesheet" href="./app/panel-motions.css">
 <link rel="stylesheet" href="./app/holographic-panel.css?v=1.0.2">
-<link rel="stylesheet" href="./app/template-gallery-showcase.css?v=2.0.0">
+<link rel="stylesheet" href="./app/template-gallery-showcase.css?v=3.0.0">
 <link rel="stylesheet" href="./app/component-details.css">
 <link rel="stylesheet" href="./app/panel-composition.css">
 <link rel="stylesheet" href="./app/course-navigation.css">
@@ -404,17 +404,17 @@ if(!window.THREE){
 <script src="./data/component-details-data.js?v=1.1.0"></script>
 <script src="../../shared/portal-bridge.js?v=1.4.0" data-context-return></script>
 <script src="../../shared/module-contract.js?v=1.0.0"></script>
-<script src="./data/template-gallery-space.js?v=2.0.0"></script>
+<script src="./data/template-gallery-space.js?v=3.0.0"></script>
 <script src="./app/space-registry.js?v=1.5.0"></script>
 <script src="../../shared/template-preview.js?v=1.0.0"></script>
 <script src="../../shared/catalog-admin.js?v=1.0.0"></script>
-<script src="./app/template-board-dioramas.js?v=2.0.0"></script>
+<script src="./app/template-board-dioramas.js?v=3.0.0"></script>
 <script src="./app/component-details.js?v=1.1.0"></script>
 <script src="./app/panel-motions.js"></script>
 <script src="./app/color-navigation.js"></script>
 <script src="./app/holographic-choreography.js?v=1.0.2"></script>
 <script src="./app/holographic-panel.js?v=1.1.0"></script>
-<script src="./app/template-gallery-showcase.js?v=2.0.0"></script>
+<script src="./app/template-gallery-showcase.js?v=3.0.0"></script>
 <script src="../popup-book/engine/popup-book-engine.js?v=1.3.0"></script>
 <script src="../map-sandbox/engine/map-sandbox-engine.js?v=1.1.0"></script>
 <script src="./app/panel-composition.js"></script>
@@ -803,14 +803,17 @@ function init(){
     const screen=new THREE.Mesh(new THREE.PlaneGeometry(10.6,5.96),new THREE.MeshBasicMaterial({
       side:THREE.DoubleSide,toneMapped:false
     }));
+    screen.userData.pick={type:'template-gallery',id:board.id,title:board.title};
     group.add(screen);
     const diorama=window.buildTemplateBoardDiorama?window.buildTemplateBoardDiorama(board,THREE):null;
-    if(diorama)group.add(diorama.group);
+    if(diorama){
+      diorama.group.traverse(child=>{
+        if(child.isMesh)child.userData.pick={type:'template-gallery',id:board.id,title:board.title};
+      });
+      group.add(diorama.group);
+    }
     return [board.id,{...board,group,screen,diorama,center:new THREE.Vector3(...board.center),type:'template-gallery'}];
   })):{};
-  if(isTemplateGallery&&SCENE_LAYOUT.zoneBands){
-    window.buildTemplateZoneBands?.(SCENE_LAYOUT.zoneBands,scene,THREE);
-  }
   const maxAnisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   const templateShowcaseLayout=SCENE_LAYOUT.templateShowcase;
   const templateShowcase=isTemplateGallery?createTemplateGalleryShowcase(
@@ -1871,7 +1874,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const child=findContentChild(parent,activeContentChild);
     const branch=findContentBranch(child,activeContentBranch);
     if(courseSection!=='templates'||parent!==galleryContent)galleryLesson?.stop();
-    const holographicActive=String(courseSection==='templates'&&parent===holographicParent);
+    const holographicActive=String(courseSection==='templates'&&(parent===holographicParent||(isTemplateGallery&&cameraState.mode==='front')));
     if(document.body.dataset.holographicActive!==holographicActive){
       document.body.dataset.holographicActive=holographicActive;
       updateGround();
@@ -2594,9 +2597,8 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   function templateOverviewPose(mode){
     if(mode==='ground')return poseForView(defaultTarget,Math.max(46,56/camera.aspect),'ground');
     if(mode==='bird')return poseForView(defaultTarget,Math.max(46,58/camera.aspect),'bird');
-    const {width,screenY,screenZ}=templateShowcaseLayout;
-    const distance=Math.max(19.5,width*.49/(Math.tan(THREE.MathUtils.degToRad(17.5))*camera.aspect));
-    const pose=poseFromOrbit(new THREE.Vector3(0,screenY-.15,screenZ),0,2.5,distance,35);
+    const distance=Math.max(17.6,23.5/camera.aspect);
+    const pose=poseFromOrbit(new THREE.Vector3(0,4.85,-5.8),0,2.2,distance,36);
     pose.mode='front';
     return pose;
   }
@@ -2628,6 +2630,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       moveTemplateCamera(templateOverviewPose(mode),800,immediate);
     }
     templateShowcase.setActive(mode==='front',selectedId,immediate);
+    updateGround();
     syncCourseChrome();
     syncTemplateGalleryHud();
   }
@@ -2648,6 +2651,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     templateShowcaseReturn=null;
     if(templateFocus)selectObject(templateFocus.id);
     templateShowcase.setActive(false);
+    updateGround();
     moveTemplateCamera(restore.pose,680,false);
     syncCourseChrome();
     syncTemplateGalleryHud();
@@ -3053,7 +3057,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const now=performance.now();
     animateCamera(now);
     if(courseSection!=='templates')return;
-    templateShowcase?.advance(dt,cameraState.mode,templateFocus?.id||selectedId);
+    templateShowcase?.advance(dt,cameraState.mode,templateFocus?.id||null);
     colorNavigation?.animate(now,cameraState.mode,reducedMotion.matches);
     const flowPhase=colorNavigation?.advanceSignal(now,cameraState.mode,reducedMotion.matches);
     if(flowPhase&&colorSignalStatus.textContent!==signalLabels[flowPhase])colorSignalStatus.textContent=signalLabels[flowPhase];

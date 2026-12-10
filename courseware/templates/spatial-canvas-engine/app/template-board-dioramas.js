@@ -1,41 +1,22 @@
-/* Spatial Canvas Engine · Architectural 3D Exhibition Booths & Zone Plinths */
+/* Spatial Canvas Engine · Glass-Case Full-Board 3D Internal Instances + Slide-to-2D Animation */
 (function (global) {
   'use strict';
 
-  const ZONE_PALETTE = {
-    canvas: { deck: 0xeae5d8, border: 0x1d7a6e, line: 0x1d7a6e },
-    paper: { deck: 0xeee6d8, border: 0x9e2a22, line: 0x9e2a22 },
-    pixel: { deck: 0xdce3e8, border: 0x225a7a, line: 0x225a7a }
-  };
-
-  function buildTemplateZoneBands(zoneBands, scene, THREE) {
-    if (!Array.isArray(zoneBands) || !zoneBands.length) return null;
-    const root = new THREE.Group();
-    root.name = '风格分区展台';
-    for (const band of zoneBands) {
-      const colors = ZONE_PALETTE[band.category] || ZONE_PALETTE.canvas;
-      const deck = new THREE.Mesh(
-        new THREE.BoxGeometry(band.width, 0.08, band.depth),
-        new THREE.MeshStandardMaterial({ color: colors.deck, roughness: 0.92, metalness: 0.02 })
-      );
-      deck.position.set(band.x, 0.04, band.z);
-      deck.receiveShadow = true;
-      root.add(deck);
-
-      const edges = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.BoxGeometry(band.width + 0.06, 0.09, band.depth + 0.06)),
-        new THREE.LineBasicMaterial({ color: colors.border, transparent: true, opacity: 0.45 })
-      );
-      edges.position.set(band.x, 0.05, band.z);
-      root.add(edges);
-    }
-    scene.add(root);
-    return root;
-  }
-
   function buildTemplateBoardDiorama(board, THREE) {
     const group = new THREE.Group();
-    group.name = `${board.id}-booth`;
+    group.name = `${board.id}-glass-case`;
+
+    const accentByBoard = {
+      'spatial-canvas-engine': 0x1d7a6e,
+      'popup-book': 0x9e2a22,
+      'papercraft-diorama': 0xc87d4b,
+      'map-sandbox': 0x8d673c,
+      'isometric-scroll': 0x3b695d,
+      'gongbi-glb-sandbox': 0x1f7668,
+      'hd2d-pixel-courseware': 0xc47a3e,
+      'pixel2d-lit-courseware': 0x2ca2cc
+    };
+    const accent = accentByBoard[board.id] || 0x1d7a6e;
 
     const std = (color, roughness = 0.68, metalness = 0.08, extra = {}) =>
       new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
@@ -52,196 +33,287 @@
       return mesh;
     }
 
-    const accentByBoard = {
-      'spatial-canvas-engine': 0x1d7a6e,
-      'popup-book': 0x9e2a22,
-      'papercraft-diorama': 0xc87d4b,
-      'map-sandbox': 0x8d673c,
-      'isometric-scroll': 0x3b695d,
-      'gongbi-glb-sandbox': 0x1f7668,
-      'hd2d-pixel-courseware': 0xb56b35,
-      'pixel2d-lit-courseware': 0x2689b2
-    };
-    const accent = accentByBoard[board.id] || 0x1d7a6e;
+    // Thin precision plinth trim (no extra zone deck underneath)
+    const rimMat = std(accent, 0.45, 0.2);
+    const w = board.width + 0.16;
+    const d = board.depth + 0.16;
+    addBox(group, w, 0.1, 0.12, 0, 0.22, d / 2, rimMat);
+    addBox(group, w, 0.1, 0.12, 0, 0.22, -d / 2, rimMat);
+    addBox(group, 0.12, 0.1, d, -w / 2, 0.22, 0, rimMat);
+    addBox(group, 0.12, 0.1, d, w / 2, 0.22, 0, rimMat);
 
-    // Architectural double-stepped pedestal rim
-    const rimMat = std(accent, 0.48, 0.22);
-    const w = board.width + 0.24;
-    const d = board.depth + 0.24;
-    addBox(group, w, 0.14, 0.18, 0, 0.23, d / 2, rimMat);
-    addBox(group, w, 0.14, 0.18, 0, 0.23, -d / 2, rimMat);
-    addBox(group, 0.18, 0.14, d, -w / 2, 0.23, 0, rimMat);
-    addBox(group, 0.18, 0.14, d, w / 2, 0.23, 0, rimMat);
+    // Glass-Case + Full-Board 3D Internal Instance Container (lifts & fades out when clicked to 2D)
+    const showcase3D = new THREE.Group();
+    showcase3D.position.set(0, 0.26, 0);
+    group.add(showcase3D);
 
-    // Focus glow perimeter
-    const focusRingMat = basic(accent, { transparent: true, opacity: 0.0 });
-    const focusRing = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.34, 0.18, d + 0.34)),
-      new THREE.LineBasicMaterial({ color: accent, transparent: true, opacity: 0.0 })
-    );
-    focusRing.position.set(0, 0.25, 0);
-    group.add(focusRing);
+    // Minimalist transparent glass display case wireframe + subtle glass walls
+    const caseH = 3.1;
+    const caseGeo = new THREE.BoxGeometry(board.width - 0.35, caseH, board.depth - 0.35);
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.08,
+      roughness: 0.12,
+      metalness: 0.05,
+      depthWrite: false
+    });
+    const glassBox = new THREE.Mesh(caseGeo, glassMat);
+    glassBox.position.set(0, caseH / 2, 0);
+    showcase3D.add(glassBox);
 
-    // Foreground 3D style-matched architectural diorama (sits on front-right pedestal apron)
-    const diorama = new THREE.Group();
-    diorama.position.set(board.width * 0.34, 0.28, -board.depth * 0.28);
-    group.add(diorama);
+    const caseEdgeMat = new THREE.LineBasicMaterial({
+      color: accent,
+      transparent: true,
+      opacity: 0.58
+    });
+    const caseEdges = new THREE.LineSegments(new THREE.EdgesGeometry(caseGeo), caseEdgeMat);
+    caseEdges.position.set(0, caseH / 2, 0);
+    showcase3D.add(caseEdges);
+
+    // Full-Board 3D Internal Instance Geometry (fills the entire board interior!)
+    const model = new THREE.Group();
+    showcase3D.add(model);
 
     switch (board.id) {
       case 'spatial-canvas-engine': {
-        addBox(diorama, 2.5, 0.14, 1.55, 0, 0.07, 0, std(0xfaf6ec, 0.85));
-        addBox(diorama, 0.56, 1.05, 0.08, -0.68, 0.68, 0.14, std(0x1d7a6e, 0.4), 0, 0.24, 0);
-        addBox(diorama, 0.62, 1.32, 0.08, 0, 0.82, -0.1, std(0x9e2a22, 0.4), 0, 0, 0);
-        addBox(diorama, 0.56, 0.92, 0.08, 0.68, 0.62, 0.16, std(0x26444b, 0.4), 0, -0.24, 0);
-        addBox(diorama, 2.0, 0.05, 0.05, 0, 0.22, 0.52, std(0xb9965b, 0.35, 0.55));
+        // 4-panel exhibition hall miniature inside the glass case
+        addBox(model, 9.6, 0.12, 5.4, 0, 0.06, 0, std(0xf6f1e4, 0.9));
+        // Timeline axis line
+        addBox(model, 8.6, 0.06, 0.08, 0, 0.16, -1.7, basic(0x1d7a6e));
+        // 4 mini exhibit stations: portrait cards, motion grid, holo arc, popup book
+        addBox(model, 1.8, 0.16, 2.4, -3.2, 0.2, 0.2, std(0xd7cbe2, 0.8));
+        addBox(model, 0.1, 1.35, 0.95, -3.5, 0.95, 0.2, std(0x9e2a22, 0.45), 0, 0.25, 0);
+        addBox(model, 0.1, 1.55, 0.95, -2.9, 1.05, 0.2, std(0x1d7a6e, 0.45), 0, -0.15, 0);
+
+        addBox(model, 2.0, 0.16, 2.4, -1.0, 0.2, 0.2, std(0xfaf8f2, 0.85));
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 3; c++) {
+            addBox(model, 0.48, 0.12 + (r + c) * 0.06, 0.62, -1.55 + c * 0.55, 0.36 + r * 0.08, -0.2 + r * 0.85, std(0x2d8b7d, 0.55));
+          }
+        }
+        // Mini curved holo screen
+        addBox(model, 2.2, 0.16, 2.4, 1.35, 0.2, 0.2, std(0x0b1f2e, 0.7));
+        addBox(model, 1.9, 1.25, 0.1, 1.35, 1.05, -0.15, std(0x134a69, 0.35), 0, 0, 0);
+        addBox(model, 1.94, 0.06, 0.14, 1.35, 1.68, -0.15, basic(0x66e3ff));
+        // Mini book
+        addBox(model, 1.7, 0.14, 2.0, 3.6, 0.2, 0.2, std(0xfaf3e3, 0.88));
+        const bCone = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.95, 4), std(0xdc6245, 0.6));
+        bCone.position.set(3.6, 0.74, 0.2);
+        bCone.rotation.y = Math.PI / 4;
+        model.add(bCone);
         break;
       }
       case 'popup-book': {
-        addBox(diorama, 1.28, 0.08, 1.55, -0.66, 0.1, 0, std(0xfffaf0, 0.88), 0, 0, 0.16);
-        addBox(diorama, 1.28, 0.08, 1.55, 0.66, 0.1, 0, std(0xf2e9d6, 0.88), 0, 0, -0.16);
-        const peak = new THREE.Mesh(new THREE.ConeGeometry(0.58, 1.18, 4), std(0xdc6245, 0.62));
-        peak.position.set(0, 0.66, -0.05);
-        peak.rotation.y = Math.PI / 4;
-        peak.castShadow = true;
-        diorama.add(peak);
-        const sidePeak = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.72, 4), std(0x2d7b6f, 0.65));
-        sidePeak.position.set(-0.48, 0.44, 0.18);
-        sidePeak.rotation.y = Math.PI / 5;
-        sidePeak.castShadow = true;
-        diorama.add(sidePeak);
-        addBox(diorama, 0.14, 0.04, 0.72, 0, 0.06, 0.78, std(0x9e2a22, 0.6));
+        // Full-board open 3D hardcover book with popped-up mechanics origami
+        addBox(model, 4.4, 0.22, 5.2, -2.28, 0.18, 0, std(0xfffaf0, 0.88), 0, 0, 0.09);
+        addBox(model, 4.4, 0.22, 5.2, 2.28, 0.18, 0, std(0xf2e9d6, 0.88), 0, 0, -0.09);
+        addBox(model, 0.35, 0.16, 5.35, 0, 0.1, 0, std(0x7c3b2c, 0.75));
+        // Left page dial & levers
+        const dial = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.12, 24), std(0xece4d3, 0.85));
+        dial.position.set(-2.2, 0.42, 0);
+        model.add(dial);
+        addBox(model, 0.12, 0.08, 1.0, -2.2, 0.52, -0.2, std(0x9e2a22, 0.5), 0, 0.5, 0);
+        // Right page popped-up geometric structures
+        const mainPeak = new THREE.Mesh(new THREE.ConeGeometry(1.45, 2.35, 4), std(0xdc6245, 0.6));
+        mainPeak.position.set(1.6, 1.48, -0.35);
+        mainPeak.rotation.y = Math.PI / 4;
+        mainPeak.castShadow = true;
+        model.add(mainPeak);
+        const subPeak = new THREE.Mesh(new THREE.ConeGeometry(0.9, 1.5, 4), std(0x2b7e70, 0.62));
+        subPeak.position.set(3.0, 1.05, 0.85);
+        subPeak.rotation.y = Math.PI / 5;
+        subPeak.castShadow = true;
+        model.add(subPeak);
+        // Red bookmark ribbon
+        addBox(model, 0.32, 0.04, 1.4, 0, 0.14, 2.7, std(0x9e2a22, 0.65));
         break;
       }
       case 'papercraft-diorama': {
-        addBox(diorama, 2.5, 0.18, 1.6, 0, 0.09, 0, std(0xeae0cf, 0.88));
-        addBox(diorama, 1.75, 0.16, 1.15, -0.18, 0.26, -0.05, std(0xd9ccb7, 0.88));
-        addBox(diorama, 0.82, 0.56, 0.68, -0.22, 0.62, -0.05, std(0xfdf8ef, 0.85));
-        const roof = new THREE.Mesh(new THREE.ConeGeometry(0.66, 0.52, 4), std(0xe27748, 0.64));
-        roof.position.set(-0.22, 1.16, -0.05);
-        roof.rotation.y = Math.PI / 4;
-        roof.castShadow = true;
-        diorama.add(roof);
-        for (const [tx, tz, h] of [[0.72, 0.15, 0.88], [0.98, -0.22, 0.66]]) {
-          const pine = new THREE.Mesh(new THREE.ConeGeometry(0.28, h, 5), std(0x4a8966, 0.72));
-          pine.position.set(tx, 0.18 + h / 2, tz);
+        // Multi-tiered cardstock diorama filling the board
+        addBox(model, 9.2, 0.26, 5.4, 0, 0.13, 0, std(0xede3d2, 0.88));
+        addBox(model, 6.2, 0.28, 3.8, -0.8, 0.4, -0.3, std(0xdfd2bc, 0.88));
+        addBox(model, 3.4, 0.3, 2.5, -1.6, 0.68, -0.6, std(0xd2c2a8, 0.88));
+        // Cardstock cottages & hinged trees
+        addBox(model, 1.8, 1.25, 1.45, -1.6, 1.45, -0.6, std(0xfdf8ef, 0.85));
+        const r1 = new THREE.Mesh(new THREE.ConeGeometry(1.45, 1.05, 4), std(0xe27748, 0.62));
+        r1.position.set(-1.6, 2.58, -0.6);
+        r1.rotation.y = Math.PI / 4;
+        r1.castShadow = true;
+        model.add(r1);
+        addBox(model, 1.35, 0.92, 1.15, 1.2, 1.0, 0.3, std(0xfaf4e8, 0.85));
+        const r2 = new THREE.Mesh(new THREE.ConeGeometry(1.08, 0.82, 4), std(0xc9633c, 0.62));
+        r2.position.set(1.2, 1.85, 0.3);
+        r2.rotation.y = Math.PI / 4;
+        r2.castShadow = true;
+        model.add(r2);
+        for (const [tx, tz, h] of [[3.2, -1.1, 1.75], [3.6, 0.6, 1.4], [2.5, 1.5, 1.2], [-3.5, 1.2, 1.5]]) {
+          const pine = new THREE.Mesh(new THREE.ConeGeometry(0.55, h, 5), std(0x4b8b68, 0.72));
+          pine.position.set(tx, 0.26 + h / 2, tz);
           pine.castShadow = true;
-          diorama.add(pine);
+          model.add(pine);
         }
         break;
       }
       case 'map-sandbox': {
-        addBox(diorama, 2.55, 0.18, 1.65, 0, 0.09, 0, std(0xd7c8a9, 0.88));
-        addBox(diorama, 1.5, 0.22, 0.98, -0.32, 0.29, -0.12, std(0xbcae8a, 0.85));
-        addBox(diorama, 0.82, 0.28, 0.62, -0.45, 0.54, -0.18, std(0xa1906c, 0.85));
-        addBox(diorama, 0.06, 0.96, 0.06, 0.72, 0.64, 0.24, std(0x3a2e22, 0.55));
-        addBox(diorama, 0.38, 0.24, 0.05, 0.88, 0.96, 0.24, std(0x9e2a22, 0.5));
-        const arcCurve = new THREE.QuadraticBezierCurve3(
-          new THREE.Vector3(-0.45, 0.72, -0.18),
-          new THREE.Vector3(0.15, 1.38, 0.05),
-          new THREE.Vector3(0.72, 0.85, 0.24)
+        // Full topographic contour relief + campaign trajectories
+        addBox(model, 9.4, 0.24, 5.5, 0, 0.12, 0, std(0xd9caa9, 0.88));
+        addBox(model, 5.8, 0.34, 3.6, -1.4, 0.41, -0.5, std(0xc4b38d, 0.86));
+        addBox(model, 3.4, 0.42, 2.3, -2.1, 0.78, -0.8, std(0xae9c74, 0.86));
+        addBox(model, 1.8, 0.48, 1.3, -2.5, 1.2, -0.9, std(0x96835c, 0.86));
+        addBox(model, 3.0, 0.32, 2.6, 2.6, 0.4, 0.7, std(0xc2b18c, 0.86));
+        // River ribbon
+        addBox(model, 0.75, 0.08, 5.2, 0.6, 0.26, 0, std(0x4f93a8, 0.35), 0, 0.28, 0);
+        // 3D campaign trajectory arc + flags
+        const arc1 = new THREE.QuadraticBezierCurve3(
+          new THREE.Vector3(-2.5, 1.5, -0.9),
+          new THREE.Vector3(0.2, 2.65, -0.1),
+          new THREE.Vector3(2.8, 0.9, 0.8)
         );
-        const route = new THREE.Mesh(
-          new THREE.TubeGeometry(arcCurve, 18, 0.035, 6, false),
-          basic(0xc63c2c)
-        );
-        diorama.add(route);
+        model.add(new THREE.Mesh(new THREE.TubeGeometry(arc1, 24, 0.08, 8, false), basic(0xc93b2b)));
+        for (const [fx, fy, fz, col] of [[-2.5, 1.45, -0.9, 0x9e2a22], [2.8, 0.56, 0.8, 0x1d7a6e]]) {
+          addBox(model, 0.08, 1.25, 0.08, fx, fy + 0.62, fz, std(0x3a2e22, 0.6));
+          addBox(model, 0.55, 0.34, 0.06, fx + 0.28, fy + 1.05, fz, std(col, 0.5));
+        }
         break;
       }
       case 'isometric-scroll': {
-        const rollerMat = std(0x5a3922, 0.52, 0.18);
+        // Full-width scroll rollers + classical city roof cluster
+        const rollerMat = std(0x5b3a22, 0.52, 0.16);
         for (const sx of [-1, 1]) {
-          const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, board.depth * 0.94, 14), rollerMat);
+          const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, board.depth - 0.5, 16), rollerMat);
           roller.rotation.x = Math.PI / 2;
-          roller.position.set(sx * (board.width / 2 + 0.22), 0.24, 0);
+          roller.position.set(sx * 4.85, 0.26, 0);
           roller.castShadow = true;
-          group.add(roller);
+          model.add(roller);
         }
-        addBox(diorama, 2.2, 0.14, 1.48, 0, 0.07, 0, std(0xd8e1d1, 0.86));
-        addBox(diorama, 0.88, 0.58, 0.88, 0, 0.43, 0, std(0xf8f3e6, 0.82));
-        const lowerRoof = new THREE.Mesh(new THREE.ConeGeometry(0.84, 0.42, 4), std(0x2d5e57, 0.62));
-        lowerRoof.position.set(0, 0.92, 0);
-        lowerRoof.rotation.y = Math.PI / 4;
-        lowerRoof.castShadow = true;
-        diorama.add(lowerRoof);
-        const topRoof = new THREE.Mesh(new THREE.ConeGeometry(0.52, 0.36, 4), std(0x234c46, 0.6));
-        topRoof.position.set(0, 1.24, 0);
-        topRoof.rotation.y = Math.PI / 4;
-        topRoof.castShadow = true;
-        diorama.add(topRoof);
+        addBox(model, 9.2, 0.16, 5.2, 0, 0.08, 0, std(0xdfe5d5, 0.88));
+        // Canal
+        addBox(model, 9.0, 0.06, 1.15, 0, 0.18, 1.45, std(0x6da69e, 0.35));
+        // Classical buildings along the street
+        for (const [bx, bz, bw, bh, bd] of [[-2.6, -0.6, 2.1, 1.05, 1.6], [0.2, -0.8, 2.4, 1.35, 1.8], [2.9, -0.4, 1.9, 0.95, 1.5]]) {
+          addBox(model, bw, bh, bd, bx, 0.16 + bh / 2, bz, std(0xf8f3e6, 0.84));
+          const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(bw, bd) * 0.78, 0.85, 4), std(0x2d5e57, 0.62));
+          roof.position.set(bx, 0.16 + bh + 0.42, bz);
+          roof.rotation.y = Math.PI / 4;
+          roof.castShadow = true;
+          model.add(roof);
+        }
         break;
       }
       case 'gongbi-glb-sandbox': {
-        addBox(diorama, 2.45, 0.14, 1.6, 0, 0.07, 0, std(0xebe5d4, 0.84));
-        const pond = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.08, 24), std(0x479688, 0.26, 0.12));
-        pond.position.set(-0.34, 0.15, 0.12);
-        diorama.add(pond);
-        addBox(diorama, 0.72, 0.54, 0.72, 0.54, 0.41, -0.14, std(0xfbf6ea, 0.82));
-        const roof = new THREE.Mesh(new THREE.ConeGeometry(0.68, 0.46, 4), std(0x1c695d, 0.58));
-        roof.position.set(0.54, 0.9, -0.14);
-        roof.rotation.y = Math.PI / 4;
-        roof.castShadow = true;
-        diorama.add(roof);
-        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), std(0x7c8e86, 0.86));
-        rock.position.set(-0.82, 0.34, -0.32);
+        // Jiangnan garden 5-zone 3D miniature filling the board
+        addBox(model, 9.3, 0.18, 5.4, 0, 0.09, 0, std(0xebe6d6, 0.85));
+        // Lotus pond
+        const pond = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 0.1, 28), std(0x4a9b8d, 0.25, 0.1));
+        pond.position.set(-1.3, 0.18, 0.55);
+        model.add(pond);
+        // Zigzag bridge
+        addBox(model, 2.4, 0.12, 0.42, -1.3, 0.28, 0.55, std(0xdccdb3, 0.8), 0, 0.22, 0);
+        // Main pavilion & gatehouse
+        addBox(model, 2.1, 1.15, 1.8, 2.1, 0.75, -0.7, std(0xfbf6ea, 0.82));
+        const pRoof = new THREE.Mesh(new THREE.ConeGeometry(1.85, 0.95, 4), std(0x1c695d, 0.58));
+        pRoof.position.set(2.1, 1.8, -0.7);
+        pRoof.rotation.y = Math.PI / 4;
+        pRoof.castShadow = true;
+        model.add(pRoof);
+        // Courtyard wall
+        addBox(model, 8.2, 0.75, 0.18, 0, 0.55, -2.3, std(0xf4efe2, 0.85));
+        // Ancient tree + rockery
+        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.68, 0), std(0x7c8e86, 0.86));
+        rock.position.set(-3.4, 0.72, -1.2);
         rock.castShadow = true;
-        diorama.add(rock);
+        model.add(rock);
+        const foliage = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 1), std(0x4b9468, 0.75));
+        foliage.position.set(3.5, 1.75, 0.9);
+        foliage.castShadow = true;
+        model.add(foliage);
+        addBox(model, 0.28, 1.2, 0.28, 3.5, 0.75, 0.9, std(0x6b4b35, 0.85));
         break;
       }
       case 'hd2d-pixel-courseware': {
-        addBox(diorama, 2.4, 0.18, 1.56, 0, 0.09, 0, std(0x241c19, 0.84));
-        addBox(diorama, 0.46, 0.98, 0.46, -0.68, 0.66, 0.12, std(0x744d36, 0.78));
-        addBox(diorama, 0.46, 1.32, 0.46, 0, 0.83, -0.14, std(0x3a6d70, 0.72));
-        addBox(diorama, 0.46, 0.78, 0.46, 0.68, 0.56, 0.16, std(0xa14a38, 0.78));
-        addBox(diorama, 0.28, 0.28, 0.28, 0, 1.62, -0.14, basic(0xffcf6e));
-        addBox(diorama, 0.18, 0.18, 0.18, -0.68, 1.24, 0.12, basic(0xff9f5a));
+        // Full-board HD-2D warm-lit voxel miniature theater
+        addBox(model, 9.3, 0.26, 5.4, 0, 0.13, 0, std(0x221b18, 0.85));
+        // Raised voxel stage & watchtower
+        addBox(model, 2.2, 2.3, 2.0, 2.2, 1.4, -0.7, std(0x6e5443, 0.78));
+        const tRoof = new THREE.Mesh(new THREE.ConeGeometry(1.75, 0.95, 4), std(0x8e4232, 0.72));
+        tRoof.position.set(2.2, 3.0, -0.7);
+        tRoof.rotation.y = Math.PI / 4;
+        model.add(tRoof);
+        addBox(model, 0.65, 0.55, 0.65, 2.2, 2.1, 0.35, basic(0xffd275));
+        // Left cottage
+        addBox(model, 2.3, 1.25, 1.9, -2.2, 0.88, -0.3, std(0x574439, 0.8));
+        const cRoof = new THREE.Mesh(new THREE.ConeGeometry(1.75, 0.85, 4), std(0x7c3e2e, 0.72));
+        cRoof.position.set(-2.2, 1.92, -0.3);
+        cRoof.rotation.y = Math.PI / 4;
+        model.add(cRoof);
+        // Pixel characters & lantern posts
+        addBox(model, 0.42, 0.95, 0.32, -0.3, 0.74, 0.9, std(0x52b6cc, 0.55));
+        addBox(model, 0.42, 0.95, 0.32, 0.8, 0.74, 1.1, std(0xd99b52, 0.55));
+        addBox(model, 0.28, 0.28, 0.28, -3.6, 1.4, 1.2, basic(0xffb84d));
+        addBox(model, 0.14, 1.1, 0.14, -3.6, 0.8, 1.2, std(0x46352c, 0.8));
         break;
       }
       default: {
-        addBox(diorama, 2.4, 0.16, 1.52, 0, 0.08, 0, std(0x0b1f2e, 0.75));
-        addBox(diorama, 1.85, 0.98, 0.1, 0, 0.64, -0.32, std(0x143850, 0.5));
-        addBox(diorama, 1.25, 0.72, 0.1, -0.18, 0.52, 0.04, std(0x1f5f7e, 0.45));
-        addBox(diorama, 0.72, 0.46, 0.1, 0.36, 0.39, 0.34, std(0x287ca0, 0.4));
-        addBox(diorama, 0.24, 0.24, 0.24, 0.62, 0.86, 0.28, basic(0x66e3ff));
-        addBox(diorama, 0.2, 0.2, 0.2, -0.62, 0.76, 0.3, basic(0xffb84d));
+        // pixel2d-lit-courseware: multi-layer 2D parallax lit diorama
+        addBox(model, 9.3, 0.22, 5.4, 0, 0.11, 0, std(0x0b1c29, 0.8));
+        // 3 depth parallax pixel planes
+        addBox(model, 8.6, 2.2, 0.14, 0, 1.32, -1.7, std(0x14334a, 0.55));
+        addBox(model, 7.2, 1.65, 0.14, -0.4, 1.04, -0.2, std(0x1d4e6e, 0.48));
+        addBox(model, 5.6, 1.15, 0.14, 0.5, 0.78, 1.25, std(0x286b91, 0.42));
+        // Glowing pixel light sources
+        addBox(model, 0.46, 0.46, 0.46, -2.2, 1.85, 0.35, basic(0x66e3ff));
+        addBox(model, 0.46, 0.46, 0.46, 2.1, 1.55, 0.95, basic(0xffc966));
+        addBox(model, 0.36, 0.85, 0.28, 0, 0.65, 1.85, std(0xe8f8ff, 0.4));
         break;
       }
     }
 
-    const baseDioramaY = diorama.position.y;
+    // Slide-to-2D state: 0 = 3D Glass-Case Instance active; 1 = 3D lifted/faded out & 2D flat ground card slid in
+    let to2DProgress = 0;
 
     return {
       group,
-      diorama,
+      showcase3D,
       update(mode, isFocused, elapsed, reducedMotion, screenMesh) {
         const isFront = mode === 'front';
+        // In Bird view or when Focused on a board -> transition to 2D flat ground plane!
+        const target2D = (mode === 'bird' || isFocused) ? 1 : 0;
+        if (reducedMotion) to2DProgress = target2D;
+        else to2DProgress += (target2D - to2DProgress) * 0.14;
 
-        if (screenMesh && !isFront) {
-          // Ground & Bird: boards stay cleanly anchored flat on their ground plinths (no billboard occlusion)
-          screenMesh.position.set(0, 0.27, 0);
-          screenMesh.rotation.set(-Math.PI / 2, 0, 0);
-          screenMesh.scale.setScalar(1);
+        if (isFront) {
+          showcase3D.visible = false;
+          return;
         }
 
-        diorama.visible = !isFront;
-        focusRing.material.opacity = isFront ? 0 : (isFocused ? 0.92 : 0);
-        if (isFront) return;
+        // 1) Glass-case + 3D internal instance smoothly lifts upward and fades out when transitioning to 2D
+        const show3D = to2DProgress < 0.96;
+        showcase3D.visible = show3D;
+        if (show3D) {
+          const ease = to2DProgress * to2DProgress;
+          showcase3D.position.set(0, 0.26 + ease * 2.8, -ease * 1.4);
+          const s = THREE.MathUtils.lerp(1, 0.82, ease);
+          showcase3D.scale.set(s, Math.max(0.02, 1 - ease * 0.85), s);
+          glassMat.opacity = 0.08 * (1 - to2DProgress);
+          caseEdgeMat.opacity = 0.58 * (1 - to2DProgress);
+        }
 
-        const lift = isFocused ? 0.3 : 0;
-        const bob = !reducedMotion && isFocused ? Math.sin(elapsed * 2.2) * 0.04 : 0;
-        const targetY = baseDioramaY + lift + bob;
-        diorama.position.y += (targetY - diorama.position.y) * 0.16;
-        const targetScale = isFocused ? 1.12 : (mode === 'bird' ? 0.95 : 1.0);
-        const nextScale = diorama.scale.x + (targetScale - diorama.scale.x) * 0.16;
-        diorama.scale.setScalar(nextScale);
-        if (!reducedMotion && isFocused) {
-          diorama.rotation.y = Math.sin(elapsed * 0.9) * 0.15;
-        } else {
-          diorama.rotation.y += (0 - diorama.rotation.y) * 0.14;
+        // 2) Underlying 2D flat ground card smoothly slides in cleanly along Z when transitioning to 2D
+        if (screenMesh) {
+          screenMesh.visible = true;
+          const slide = 1 - to2DProgress;
+          screenMesh.position.set(0, 0.25, slide * 0.35);
+          screenMesh.rotation.set(-Math.PI / 2, 0, 0);
+          screenMesh.scale.setScalar(1);
+          if (screenMesh.material) {
+            screenMesh.material.transparent = true;
+            screenMesh.material.opacity = THREE.MathUtils.lerp(0.28, 1.0, to2DProgress);
+          }
         }
       }
     };
   }
 
-  global.buildTemplateZoneBands = buildTemplateZoneBands;
   global.buildTemplateBoardDiorama = buildTemplateBoardDiorama;
 })(window);

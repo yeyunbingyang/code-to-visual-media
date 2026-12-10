@@ -5,22 +5,8 @@
   const templates = Object.values(portal.templates);
   const categories = [...new Set(templates.map(item => item.category))];
   const rows = categories.map(category => templates.filter(item => item.category === category));
-  const rowZStep = 11.4;
-  const colXStep = 13.4;
-
-  const zoneBands = rows.map((row, rowIndex) => {
-    const z = (rowIndex - (rows.length - 1) / 2) * rowZStep;
-    const width = Math.max(1, row.length) * colXStep + 2.4;
-    const first = row[0];
-    return {
-      category: first.category,
-      label: first.categoryLabel,
-      x: 0,
-      z,
-      width,
-      depth: 9.2
-    };
-  });
+  const rowZStep = 10.6;
+  const colXStep = 13.2;
 
   const boards = rows.flatMap((row, rowIndex) => row.map((template, column) => {
     const x = (column - (row.length - 1) / 2) * colXStep;
@@ -85,7 +71,6 @@
     },
     layout: {
       templateShowcase: { width: 28, height: 8.6, radius: 20, screenY: 5.5, screenZ: -7 },
-      zoneBands,
       panels: Object.fromEntries(boards.map(board => [board.id, board])),
       chapterAxis: {
         id: 'chapterAxis', hidden: true, startX: -24, endX: 24, z: -18,

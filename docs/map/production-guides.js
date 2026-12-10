@@ -105,7 +105,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       {
         stage: "03 · 交互与编排",
         title: "视角与讲解模式",
-        items: ["总览(0) / 平视(1) / 地面(2) / 鸟瞰(3)", "浏览 / 讲解 / 沉浸三模式切换", "模板卡片从贴地到全息入屏，屏内滚动切换", "暖纸 / 暗色主题与减少动态效果"]
+        items: ["总览(0) / 平视(1) / 地面(2) / 鸟瞰(3)", "启动时展开左侧图片目录，点选预览卡片聚焦展板", "浏览 / 讲解 / 沉浸三模式切换", "模板卡片从贴地到全息入屏，屏内滚动切换", "暖纸 / 暗色主题与减少动态效果"]
       },
       {
         stage: "04 · 空间验收",
@@ -118,6 +118,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       { path: "courseware/index.html", role: "全模板2D画布总览与实例目录", tag: "入口" },
       { path: "courseware/shared/template-preview.js", role: "2D 目录与 3D 展板共用的实时预览", tag: "引擎" },
       { path: "courseware/templates/spatial-canvas-engine/app/template-gallery-showcase.js", role: "模板卡片空间变换与全息弧屏浏览", tag: "引擎" },
+      { path: "courseware/templates/spatial-canvas-engine/app/template-gallery-showcase.css", role: "左侧图片卡片、三维总览底栏与焦点样式", tag: "样式" },
       { path: "courseware/templates/spatial-canvas-engine/spatial-canvas-engine-制作说明与技术地图.html", role: "独立离线制作说明与技术地图", tag: "说明" },
       { path: "courseware/templates/spatial-canvas-engine/data/courseware-data.js", role: "章节、面板三维坐标与内容配置", tag: "数据" },
       { path: "courseware/templates/spatial-canvas-engine/data/panel-network-data.js", role: "三维面板连线空间配置数据", tag: "数据" },
@@ -136,6 +137,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
     acceptance: [
       "面板名称与正文在屏幕上的实际字号 ≥ 13 CSS 像素，对比度 ≥ 4.5:1。",
       "鸟瞰/地面/平视三视角下对象前后遮挡关系准确，与底部控件互不重叠。",
+      "3D 总览左侧目录默认展开，可滚动浏览实景缩略图。图片卡片可以用键盘聚焦展板，用户可以手动收起目录。",
       "开启系统 prefers-reduced-motion 后动效平滑降级，键盘操作完整可用。",
       "2D 入场、地面卡片聚焦与全息入屏均可验证。实时预览保持单个 iframe，关闭后恢复焦点，全屏返回恢复源展板和视角。"
     ]

@@ -180,7 +180,7 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
 </style>
 <link rel="stylesheet" href="./app/panel-motions.css">
 <link rel="stylesheet" href="./app/holographic-panel.css?v=1.0.2">
-<link rel="stylesheet" href="./app/template-gallery-showcase.css?v=3.0.0">
+<link rel="stylesheet" href="./app/template-gallery-showcase.css?v=3.1.0">
 <link rel="stylesheet" href="./app/component-details.css">
 <link rel="stylesheet" href="./app/panel-composition.css">
 <link rel="stylesheet" href="./app/course-navigation.css">
@@ -248,7 +248,7 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
 <aside class="chapter-panel course-directory" id="chapterPanel" aria-label="交互网页目录侧栏">
   <div class="nav-panel-head">
     <h2 id="courseSideTitle"><span class="ui-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="3" width="13" height="12" fill="#efe8da" stroke="#181a19" stroke-width="1.4"/><path d="M6.8 3v12" stroke="#9e2a22" stroke-width="1.5"/></svg></span><span>玉阙目录</span></h2>
-    <button type="button" class="dock-collapse-btn" id="dockCollapseBtn" aria-label="折叠或展开左侧目录" title="折叠 / 展开左侧目录">
+    <button type="button" class="dock-collapse-btn" id="dockCollapseBtn" aria-label="折叠或展开左侧目录" aria-controls="leftNavContent" title="折叠 / 展开左侧目录">
       <svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11 4.5 6.5 9 11 13.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="dock-collapse-label">收起</span>
     </button>
@@ -1635,7 +1635,7 @@ function init(){
     let activeChapter=Number.isInteger(INITIAL_STATE.activeChapter)?Math.max(0,Math.min(STORY_CHAPTERS.length-1,INITIAL_STATE.activeChapter)):0;
   let courseMode='browse', previousCourseMode='browse';
   let courseSection='templates';
-  let directoryOpen=!isTemplateGallery, immersiveDockOpen=false;
+  let directoryOpen=true, immersiveDockOpen=false;
   const chapterPanel=document.getElementById('chapterPanel');
   const directoryContent=document.getElementById('leftNavContent');
   const componentDetails=createComponentDetails();
@@ -1987,7 +1987,20 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       const row=document.createElement('div');
       row.className='content-tree-parent-row';
       const select=navButton(parent.label,'contentParent',parent.id,'content-tree-parent');
-      if(isTemplateGallery||index<mainline.length){
+      const galleryBoard=galleryBoards[parent.id];
+      if(galleryBoard?.thumb){
+        const thumbnail=document.createElement('img');
+        thumbnail.src=galleryBoard.thumb;
+        thumbnail.alt='';
+        thumbnail.loading='lazy';
+        thumbnail.decoding='async';
+        thumbnail.width=160;
+        thumbnail.height=90;
+        const label=document.createElement('span');
+        label.textContent=parent.label;
+        select.classList.add('content-tree-preview-card');
+        select.replaceChildren(thumbnail,label);
+      }else if(index<mainline.length){
         const number=document.createElement('span');
         number.className='content-tree-number';
         number.textContent=String(index+1).padStart(2,'0');
@@ -2439,16 +2452,16 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const showTemplates=courseSection==='templates';
     const immersive=showTemplates&&courseMode==='immersive';
     const browse=showTemplates&&courseMode==='browse';
+    const templateFront=isTemplateGallery&&cameraState.mode==='front';
     const parent=findContentParent(activeContentParent);
     document.body.dataset.courseMode=courseMode;
     document.body.dataset.courseSection=courseSection;
-    document.body.dataset.directoryOpen=String(browse&&directoryOpen);
+    document.body.dataset.directoryOpen=String(browse&&directoryOpen&&!templateFront);
     document.getElementById('courseToolbar').hidden=immersive;
     objectSystemPlaceholder.hidden=showTemplates;
-    const templateFront=isTemplateGallery&&cameraState.mode==='front';
     const fixedDock=courseStyle.value==='plush'&&showTemplates&&!immersive;
     document.body.dataset.navDock=fixedDock?'fixed':'floating';
-    document.body.dataset.navCollapsed=String(!directoryOpen);
+    document.body.dataset.navCollapsed=String(!directoryOpen||templateFront);
     const viewToolsEl=document.getElementById('courseViewTools');
     const rightClusterEl=document.getElementById('topbarRightCluster');
     if(viewToolsEl&&rightClusterEl){
@@ -2465,6 +2478,9 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     if(dirLabel)dirLabel.textContent=(directoryOpen?'收起':'展开')+'目录';
     else directoryToggle.textContent=(directoryOpen?'收起':'展开')+'目录';
     directoryToggle.setAttribute('aria-expanded',String(directoryOpen));
+    const dockCollapseButton=document.getElementById('dockCollapseBtn');
+    dockCollapseButton.hidden=templateFront;
+    dockCollapseButton.setAttribute('aria-expanded',String(directoryOpen&&!templateFront));
     document.getElementById('courseDockMain').hidden=browse;
     subnav.hidden=parent.children.length===0;
     const hasBookDock=showTemplates&&parent===mechanicsBookParent&&cameraState.mode!=='bird';
@@ -2512,11 +2528,15 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   }
 
   function toggleDirectory(){
+    if(isTemplateGallery&&cameraState.mode==='front')return;
     const focusedInside=document.getElementById('chapterPanel').contains(document.activeElement);
     directoryOpen=!directoryOpen;
     syncCourseChrome();
     scrollDirectoryToCurrent();
-    if(focusedInside&&!directoryOpen)directoryToggle.focus({preventScroll:true});
+    if(focusedInside&&!directoryOpen){
+      const trigger=document.body.dataset.navDock==='fixed'?document.getElementById('dockCollapseBtn'):directoryToggle;
+      trigger.focus({preventScroll:true});
+    }
   }
 
   function setImmersiveDock(open){
@@ -2730,7 +2750,6 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   function setTemplateView(mode,immediate=false){
     if(mode==='front'&&cameraState.mode==='front')return;
     if(mode==='front'){
-      directoryOpen=false;
       templateShowcaseReturn={pose:transition?.to||capturePose(),focus:templateFocus};
       templateFocus=null;
       moveTemplateCamera(templateOverviewPose('front'),680,immediate);
@@ -2749,7 +2768,6 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   }
   function focusTemplateBoard(id,immediate=false){
     if(cameraState.mode==='front'){templateShowcase.select(id);return;}
-    directoryOpen=false;
     const pose=templateFocus?.pose||transition?.to||capturePose();
     templateFocus={id,pose};
     selectObject(id);

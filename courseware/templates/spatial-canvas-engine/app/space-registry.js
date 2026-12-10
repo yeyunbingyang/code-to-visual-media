@@ -142,7 +142,17 @@ function mountSpaceRail() {
   const brandEl = document.querySelector('#courseToolbar .brand');
   if (!brandEl) return;
 
-  // Upgrade the top-left brand into a clean curatorial dropdown trigger
+  // Rich multi-color cute plush inline SVG icon set (Light Pastel Taro / Peach / Butter / Mint)
+  const NAV_SVGS = {
+    brand: '<svg viewBox="0 0 20 20" fill="none"><rect x="3" y="4.5" width="14" height="11.5" rx="4.5" fill="#f2edff" stroke="#846fd6" stroke-width="1.55"/><circle cx="7.4" cy="10.2" r="1.15" fill="#5e4b9e"/><circle cx="12.6" cy="10.2" r="1.15" fill="#5e4b9e"/><circle cx="5.6" cy="11.8" r="1.15" fill="#f7a06d"/><circle cx="14.4" cy="11.8" r="1.15" fill="#f7a06d"/><path d="M8.6 12.2c.8.8 2 .8 2.8 0" stroke="#5e4b9e" stroke-width="1.4" stroke-linecap="round"/><circle cx="6.2" cy="4.2" r="2" fill="#ffe8d4" stroke="#ec7532" stroke-width="1.35"/><circle cx="13.8" cy="4.2" r="2" fill="#ffe8d4" stroke="#ec7532" stroke-width="1.35"/></svg>',
+    overview3d: '<svg viewBox="0 0 18 18" fill="none"><path d="M9 2.2 15 5.5v6.8L9 15.8 3 12.3V5.5Z" fill="#f2edff" stroke="#7561c4" stroke-width="1.45" stroke-linejoin="round"/><path d="M9 2.2 15 5.5 9 8.8 3 5.5Z" fill="#ffe8d4" stroke="#7561c4" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 8.8v7" stroke="#7561c4" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="5.5" r="1.15" fill="#ec7532"/></svg>',
+    overview2d: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="2.5" width="5.5" height="5.5" rx="1.7" fill="#f2edff" stroke="#846fd6" stroke-width="1.4"/><rect x="10" y="2.5" width="5.5" height="5.5" rx="1.7" fill="#ffe8d4" stroke="#ec7532" stroke-width="1.4"/><rect x="2.5" y="10" width="5.5" height="5.5" rx="1.7" fill="#dcfce7" stroke="#22a55b" stroke-width="1.4"/><rect x="10" y="10" width="5.5" height="5.5" rx="1.7" fill="#fef3c7" stroke="#d99b1a" stroke-width="1.4"/></svg>',
+    styles: '<svg viewBox="0 0 18 18" fill="none"><path d="M9 2.4c3.8 0 6.7 2.6 6.7 5.8 0 2-1.4 3.2-3 3.2h-1.1c-.8 0-1.3.6-1.3 1.3 0 .4.1.8.3 1.1.3.5-.1 1.6-1.6 1.6-3.8 0-6.7-2.9-6.7-6.5S5.2 2.4 9 2.4Z" fill="#fff7ed" stroke="#5e4b9e" stroke-width="1.4" stroke-linejoin="round"/><circle cx="6.2" cy="7.5" r="1.3" fill="#ec7532"/><circle cx="9.4" cy="5.8" r="1.25" fill="#846fd6"/><circle cx="12.3" cy="7.7" r="1.25" fill="#22a55b"/><circle cx="7.4" cy="10.9" r="1.15" fill="#eab308"/></svg>',
+    sets: '<svg viewBox="0 0 18 18" fill="none"><rect x="3.8" y="3" width="10.4" height="4.2" rx="1.7" fill="#ffe8d4" stroke="#ec7532" stroke-width="1.35"/><rect x="2.4" y="6.4" width="13.2" height="8.4" rx="2.5" fill="#f2edff" stroke="#846fd6" stroke-width="1.45"/><path d="M6.6 10.6h4.8" stroke="#ec7532" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    instances: '<svg viewBox="0 0 18 18" fill="none"><path d="M3 5.4h12M3 9h12M3 12.6h12" stroke="#7561c4" stroke-width="1.4" stroke-linecap="round"/><circle cx="6.4" cy="5.4" r="2.1" fill="#ffe8d4" stroke="#ec7532" stroke-width="1.4"/><circle cx="11.6" cy="9" r="2.1" fill="#f2edff" stroke="#846fd6" stroke-width="1.4"/><circle cx="7.6" cy="12.6" r="2.1" fill="#dcfce7" stroke="#22a55b" stroke-width="1.4"/></svg>'
+  };
+
+  // Upgrade the top-left brand into a clean curatorial / plush dropdown trigger
   const trigger = document.createElement('button');
   trigger.id = 'spaceSwitcherBtn';
   trigger.type = 'button';
@@ -151,10 +161,10 @@ function mountSpaceRail() {
   trigger.setAttribute('aria-controls', 'spaceSwitcherMenu');
   trigger.setAttribute('title', '切换独立三维空间（Alt+S）');
   trigger.innerHTML = `
-    <span class="brand-mark">${activeSpace.seal}</span>
+    <span class="brand-mark" aria-hidden="true">${NAV_SVGS.brand}</span>
     <span class="brand-name">${activeSpace.shortTitle}</span>
     <span class="space-switcher-caret" aria-hidden="true">
-      <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 5.25 7 8.75l3.5-3.5"/></svg>
+      <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.25 7 8.75l3.5-3.5"/></svg>
     </span>
   `;
   brandEl.replaceWith(trigger);
@@ -162,13 +172,13 @@ function mountSpaceRail() {
   overviewSwitch.className = 'space-overview-switch';
   overviewSwitch.setAttribute('aria-label', '模板总览与管理');
   const catalogUrl = global.COURSEWARE_PORTAL.resolveCatalogUrl();
-  for (const [label, href, isCurrent] of [
-    ['3D 总览', buildSpaceUrl('template-gallery'), activeId === 'template-gallery'],
-    ['2D 总览', catalogUrl, false]
+  for (const [label, href, isCurrent, iconKey] of [
+    ['3D 总览', buildSpaceUrl('template-gallery'), activeId === 'template-gallery', 'overview3d'],
+    ['2D 总览', catalogUrl, false, 'overview2d']
   ]) {
     const link = document.createElement('a');
     link.href = href;
-    link.textContent = label;
+    link.innerHTML = `<span class="ui-ico" aria-hidden="true">${NAV_SVGS[iconKey]}</span><span>${label}</span>`;
     if (isCurrent) link.setAttribute('aria-current', 'page');
     overviewSwitch.appendChild(link);
   }
@@ -182,7 +192,7 @@ function mountSpaceRail() {
     btn.className = 'space-overview-tab';
     btn.dataset.adminTab = tabId;
     btn.setAttribute('aria-pressed', 'false');
-    btn.textContent = label;
+    btn.innerHTML = `<span class="ui-ico" aria-hidden="true">${NAV_SVGS[tabId]}</span><span>${label}</span>`;
     btn.addEventListener('click', () => {
       if (global.COURSEWARE_ADMIN?.open) {
         global.COURSEWARE_ADMIN.open(tabId, btn);

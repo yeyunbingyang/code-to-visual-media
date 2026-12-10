@@ -1,0 +1,443 @@
+/* Courseware Shared · Soft Pastel Milk-Taro Plush Design System (2D 总览 + 后台管理弹窗 + 3D 总览全站统一) */
+:root {
+  --pt-bg: #f8f6fc;
+  --pt-surface: #fffdf9;
+  --pt-surface-soft: #faf7ff;
+  --pt-subtle: #f5f1ff;
+  --pt-peach-soft: #fff3e8;
+  --pt-border: #dcd4f2;
+  --pt-border-strong: #c8bce8;
+  --pt-stitch: #e6dff7;
+  --pt-edge: #eae4f8;
+
+  --pt-taro-top: #eae4ff;
+  --pt-taro-mid: #d9cefd;
+  --pt-taro-edge: #b09ee8;
+  --pt-taro-ink: #3c2a72;
+  --pt-taro-accent: #846fd6;
+
+  --pt-peach: #d95d1a;
+  --pt-peach-mid: #ec7532;
+  --pt-peach-edge: #b5450e;
+
+  --pt-ink: #3f3364;
+  --pt-muted: #726699;
+  --pt-font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+  --pt-shadow-pill: inset 0 2px 0 rgba(255, 255, 255, 0.96), 0 4px 0 var(--pt-edge), 0 10px 22px rgba(124, 103, 194, 0.10);
+  --pt-shadow-card: inset 0 2px 0 rgba(255, 255, 255, 0.96), 0 5px 0 var(--pt-edge), 0 12px 26px rgba(124, 103, 194, 0.11);
+}
+
+/* ==================== 2D HUB UNIFIED PLUSH THEME ==================== */
+html:not([data-theme="dark"]) body.hub-plush-body {
+  background: radial-gradient(circle at 20% 0%, #fcfaff 0%, #f8f6fc 55%, #f4f0fa 100%);
+  color: var(--pt-ink);
+  font-family: var(--pt-font);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .hub-header {
+  background: rgba(248, 246, 252, 0.86);
+  backdrop-filter: blur(12px);
+  border-bottom: 0;
+  padding: 12px 18px 6px;
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .hub-header-inner {
+  position: relative;
+  max-width: 1340px;
+  padding: 10px 16px;
+  border-radius: 26px;
+  border: 2px solid var(--pt-border);
+  background: linear-gradient(180deg, #fffdf9, #faf7ff);
+  box-shadow: var(--pt-shadow-pill);
+  gap: 10px 14px;
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .hub-header-inner::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 21px;
+  border: 1.5px dashed var(--pt-stitch);
+  pointer-events: none;
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .hub-header-inner > * {
+  position: relative;
+  z-index: 1;
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .hub-seal {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid var(--pt-taro-edge);
+  background: linear-gradient(180deg, var(--pt-taro-top), var(--pt-taro-mid));
+  box-shadow: 0 3px 0 var(--pt-taro-edge), inset 0 1.5px 0 rgba(255, 255, 255, 0.7);
+  display: grid;
+  place-items: center;
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .hub-seal svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .hub-brand h1 {
+  font-family: var(--pt-font);
+  font-size: 16.5px;
+  font-weight: 850;
+  letter-spacing: 0.01em;
+  color: var(--pt-ink);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .hub-brand p {
+  font-size: 12.5px;
+  color: var(--pt-muted);
+}
+
+/* Unified 3D/2D/Admin Primary Nav Pills */
+html:not([data-theme="dark"]) body.hub-plush-body .hub-space-trigger {
+  min-height: 33px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1.5px solid var(--pt-taro-edge);
+  background: linear-gradient(180deg, var(--pt-taro-top), var(--pt-taro-mid));
+  color: var(--pt-taro-ink);
+  font-weight: 800;
+  box-shadow: 0 3px 0 var(--pt-taro-edge), inset 0 1.5px 0 rgba(255, 255, 255, 0.7);
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .hub-space-trigger:hover {
+  transform: translateY(-1px);
+  color: var(--pt-taro-ink);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .hub-space-menu {
+  border: 2px solid var(--pt-border);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fffdf9, #faf7ff);
+  box-shadow: var(--pt-shadow-card);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .hub-space-menu a {
+  border-radius: 12px;
+  color: var(--pt-ink);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .hub-space-menu a:hover {
+  background: var(--pt-subtle);
+  color: var(--pt-taro-ink);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .space-overview-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .space-overview-switch a,
+html:not([data-theme="dark"]) body.hub-plush-body .space-overview-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px dashed var(--pt-border);
+  background: #fffdf9;
+  color: var(--pt-ink);
+  font-family: var(--pt-font);
+  font-size: 13px;
+  font-weight: 750;
+  text-decoration: none;
+  box-shadow: 0 2px 0 var(--pt-edge);
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.14s ease;
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .space-overview-switch a:hover,
+html:not([data-theme="dark"]) body.hub-plush-body .space-overview-switch button:hover {
+  background: var(--pt-subtle);
+  border-style: solid;
+  border-color: var(--pt-border-strong);
+  transform: translateY(-1px);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .space-overview-switch a[aria-current="page"],
+html:not([data-theme="dark"]) body.hub-plush-body .space-overview-switch button[aria-pressed="true"] {
+  border: 1.5px solid var(--pt-taro-edge);
+  background: linear-gradient(180deg, var(--pt-taro-top), var(--pt-taro-mid));
+  color: var(--pt-taro-ink);
+  box-shadow: 0 3px 0 var(--pt-taro-edge), inset 0 1.5px 0 rgba(255, 255, 255, 0.7);
+}
+
+.hub-ico {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hub-ico svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .hub-search {
+  border-radius: 999px;
+  border: 1.5px solid var(--pt-border);
+  background: #fffdf9;
+  color: var(--pt-ink);
+  padding: 7px 14px;
+  box-shadow: inset 0 2px 4px rgba(124, 103, 194, 0.06);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .hub-search:focus {
+  outline: 2px solid var(--pt-taro-accent);
+  border-color: var(--pt-taro-edge);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .hub-btn {
+  border-radius: 999px;
+  border: 1.5px dashed var(--pt-border);
+  background: #fffdf9;
+  color: var(--pt-ink);
+  font-weight: 750;
+  padding: 7px 14px;
+  box-shadow: 0 2px 0 var(--pt-edge);
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .hub-btn:hover {
+  background: var(--pt-subtle);
+  border-style: solid;
+  border-color: var(--pt-border-strong);
+  color: var(--pt-taro-ink);
+  transform: translateY(-1px);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body #openTemplateGallery {
+  border: 1.5px solid var(--pt-peach-edge);
+  background: linear-gradient(180deg, var(--pt-peach-mid), var(--pt-peach));
+  color: #ffffff;
+  box-shadow: 0 3px 0 var(--pt-peach-edge), inset 0 1.5px 0 rgba(255, 255, 255, 0.32);
+}
+
+/* Section headings & Filter Pills */
+html:not([data-theme="dark"]) body.hub-plush-body .section-head h2 {
+  font-family: var(--pt-font);
+  font-size: 18px;
+  font-weight: 850;
+  color: var(--pt-ink);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .section-head p {
+  color: var(--pt-muted);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .filter-pill {
+  border-radius: 999px;
+  border: 1.5px dashed var(--pt-border);
+  background: #fffdf9;
+  color: var(--pt-ink);
+  font-weight: 750;
+  box-shadow: 0 2px 0 var(--pt-edge);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .filter-pill:hover {
+  background: var(--pt-subtle);
+  border-style: solid;
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .filter-pill.is-active {
+  border: 1.5px solid var(--pt-peach-edge);
+  background: linear-gradient(180deg, var(--pt-peach-mid), var(--pt-peach));
+  color: #ffffff;
+  box-shadow: 0 3px 0 var(--pt-peach-edge);
+}
+
+/* Plush Stitched Cards */
+html:not([data-theme="dark"]) body.hub-plush-body .card {
+  position: relative;
+  background: linear-gradient(180deg, #fffdf9, #faf7ff);
+  border: 2px solid var(--pt-border);
+  border-radius: 22px;
+  box-shadow: var(--pt-shadow-card);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.16s ease;
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .card:hover {
+  transform: translateY(-3px);
+  border-color: var(--pt-taro-edge);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .card-thumb {
+  background: var(--pt-subtle);
+  border-bottom: 1.5px dashed var(--pt-stitch);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .card-badge {
+  background: rgba(60, 42, 114, 0.84);
+  color: #fffdf9;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .card-seal {
+  border-radius: 999px;
+  background: var(--pt-taro-mid);
+  color: var(--pt-taro-ink);
+  font-family: var(--pt-font);
+  font-weight: 850;
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .card.is-featured .card-seal {
+  background: linear-gradient(180deg, var(--pt-peach-mid), var(--pt-peach));
+  color: #ffffff;
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .card-title-row h3 {
+  font-family: var(--pt-font);
+  font-weight: 800;
+  color: var(--pt-ink);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .card-desc {
+  color: var(--pt-muted);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .card-tag {
+  border-radius: 999px;
+  background: var(--pt-subtle);
+  border: 1px solid var(--pt-stitch);
+  color: var(--pt-muted);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .instance-pill {
+  border: 1.5px dashed var(--pt-border);
+  background: #fffdf9;
+  color: var(--pt-ink);
+  font-weight: 650;
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .instance-pill:hover {
+  border-style: solid;
+  border-color: var(--pt-taro-edge);
+  background: var(--pt-subtle);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .instance-pill small {
+  color: var(--pt-peach);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .card-actions {
+  border-top: 1.5px dashed var(--pt-stitch);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .btn-enter {
+  border-radius: 999px;
+  border: 1.5px solid var(--pt-peach-edge);
+  background: linear-gradient(180deg, var(--pt-peach-mid), var(--pt-peach));
+  color: #ffffff;
+  font-weight: 800;
+  box-shadow: 0 3px 0 var(--pt-peach-edge), inset 0 1.5px 0 rgba(255, 255, 255, 0.3);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .btn-newwin,
+html:not([data-theme="dark"]) body.hub-plush-body .btn-preview {
+  border-radius: 999px;
+  border: 1.5px dashed var(--pt-border);
+  background: #fffdf9;
+  color: var(--pt-ink);
+  font-weight: 700;
+  box-shadow: 0 2px 0 var(--pt-edge);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body :is(.btn-newwin, .btn-preview):hover {
+  background: var(--pt-subtle);
+  border-style: solid;
+  border-color: var(--pt-taro-edge);
+  color: var(--pt-taro-ink);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .planned-section {
+  border-top: 2px dashed var(--pt-border);
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .planned-card {
+  border: 2px dashed var(--pt-border);
+  border-radius: 20px;
+  background: #fffdf9;
+}
+
+/* ==================== UNIFIED PLUSH ADMIN DIALOG (3D + 2D) ==================== */
+html:not([data-theme="dark"]):not([data-course-style="dark"]):not([data-course-style="neon"]) #coursewareAdminDialog {
+  --admin-bg: #fffdf9;
+  --admin-alt: #f8f5ff;
+  --admin-ink: var(--pt-ink);
+  --admin-muted: var(--pt-muted);
+  --admin-border: var(--pt-border);
+  --admin-border-strong: var(--pt-border-strong);
+  --admin-accent: var(--pt-peach);
+  --admin-teal: var(--pt-taro-accent);
+  border: 2px solid var(--pt-border);
+  border-radius: 26px;
+  box-shadow: 0 6px 0 var(--pt-edge), 0 24px 54px rgba(100, 80, 170, 0.22);
+  font-family: var(--pt-font);
+}
+
+html:not([data-theme="dark"]):not([data-course-style="dark"]):not([data-course-style="neon"]) #coursewareAdminDialog .cw-admin-head {
+  background: linear-gradient(180deg, #fffdf9, #f7f3ff);
+  border-bottom: 1.5px dashed var(--pt-stitch);
+}
+
+html:not([data-theme="dark"]):not([data-course-style="dark"]):not([data-course-style="neon"]) #coursewareAdminDialog .cw-admin-tabs {
+  border-radius: 999px;
+  border: 1.5px solid var(--pt-border);
+  padding: 4px;
+  gap: 5px;
+  background: #fffdf9;
+}
+
+html:not([data-theme="dark"]):not([data-course-style="dark"]):not([data-course-style="neon"]) #coursewareAdminDialog .cw-admin-tab {
+  border-radius: 999px;
+  font-weight: 750;
+}
+
+html:not([data-theme="dark"]):not([data-course-style="dark"]):not([data-course-style="neon"]) #coursewareAdminDialog .cw-admin-tab[aria-selected="true"] {
+  background: linear-gradient(180deg, var(--pt-taro-top), var(--pt-taro-mid));
+  color: var(--pt-taro-ink);
+  border: 1.5px solid var(--pt-taro-edge);
+  box-shadow: 0 2.5px 0 var(--pt-taro-edge);
+}
+
+html:not([data-theme="dark"]):not([data-course-style="dark"]):not([data-course-style="neon"]) #coursewareAdminDialog .cw-admin-btn {
+  border-radius: 999px;
+  border: 1.5px dashed var(--pt-border);
+  background: #fffdf9;
+  color: var(--pt-ink);
+  font-weight: 750;
+  box-shadow: 0 2px 0 var(--pt-edge);
+}
+
+html:not([data-theme="dark"]):not([data-course-style="dark"]):not([data-course-style="neon"]) #coursewareAdminDialog .cw-admin-btn.primary {
+  border: 1.5px solid var(--pt-peach-edge);
+  background: linear-gradient(180deg, var(--pt-peach-mid), var(--pt-peach));
+  color: #ffffff;
+  box-shadow: 0 3px 0 var(--pt-peach-edge);
+}
+
+html:not([data-theme="dark"]):not([data-course-style="dark"]):not([data-course-style="neon"]) #coursewareAdminDialog :is(.cw-style-card, .cw-set-card, .cw-set-form, .cw-inst-card) {
+  border: 2px solid var(--pt-border);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fffdf9, #faf7ff);
+  box-shadow: 0 4px 0 var(--pt-edge);
+}

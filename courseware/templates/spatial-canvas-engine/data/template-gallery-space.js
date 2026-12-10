@@ -28,6 +28,29 @@
     };
   }));
 
+  const ROW_ACCENTS = {
+    'spatial-canvas': '#6c4df6',
+    'paper-heritage': '#c87d4b',
+    'pixel-art': '#2ca2cc'
+  };
+
+  const rowGuides = rows.map((row, rowIndex) => {
+    const z = (rowIndex - (rows.length - 1) / 2) * rowZStep;
+    const xs = row.map((_, column) => (column - (row.length - 1) / 2) * colXStep);
+    const first = row[0] || {};
+    return {
+      index: rowIndex,
+      code: String(rowIndex + 1).padStart(2, '0'),
+      category: first.category || `row-${rowIndex}`,
+      label: first.categoryLabel || `分区 ${rowIndex + 1}`,
+      accent: ROW_ACCENTS[first.category] || '#6c4df6',
+      count: row.length,
+      z,
+      minX: Math.min(...xs) - 5.7,
+      maxX: Math.max(...xs) + 5.7
+    };
+  });
+
   const anchor = global.location.hash.slice(1);
   const anchorIndex = boards.findIndex(board => board.id === anchor);
   const initialBoard = boards[Math.max(0, anchorIndex)];
@@ -42,7 +65,7 @@
 
   global.TEMPLATE_GALLERY_COURSEWARE_CONFIG = {
     schemaVersion: 1,
-    configVersion: '2.0.0',
+    configVersion: '2.1.0',
     spaceType: 'template-gallery',
     meta: {
       id: 'template-gallery',
@@ -61,16 +84,17 @@
     },
     camera: {
       initial: {
-        target: [-2.0, 0, 0],
+        target: [0, 0, 0.4],
         azimuth: 0,
         elevation: 45,
-        distance: 48,
-        fov: 38,
+        distance: 56,
+        fov: 39,
         mode: 'ground'
       }
     },
     layout: {
-      templateShowcase: { width: 28, height: 8.6, radius: 20, screenY: 5.5, screenZ: -7 },
+      templateShowcase: { width: 28, height: 8.6, radius: 20, screenY: 6.95, screenZ: -6.0 },
+      rowGuides,
       panels: Object.fromEntries(boards.map(board => [board.id, board])),
       chapterAxis: {
         id: 'chapterAxis', hidden: true, startX: -24, endX: 24, z: -18,

@@ -244,6 +244,22 @@
     glowStrip.position.set(0, 0.19, 0);
     floatGroup.add(glowStrip);
 
+    // Subtle focus-dimming veil placed just above card art when another board is focused
+    const dimmerMat = new THREE.MeshBasicMaterial({
+      color: 0x161b24,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false
+    });
+    const dimmerMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(board.width + 0.04, board.depth + 0.04),
+      dimmerMat
+    );
+    dimmerMesh.rotation.x = -Math.PI / 2;
+    dimmerMesh.position.set(0, 0.355, 0);
+    dimmerMesh.visible = false;
+    floatGroup.add(dimmerMesh);
+
     // 30 deg Beveled Museum Nameplate along front edge
     const plaque = buildGroundPlaque(board, index, THREE, maxAnisotropy, accent.css);
     group.add(plaque);
@@ -348,6 +364,7 @@
     });
 
     let currentLift = 0;
+    let currentDim = 0;
 
     return {
       group,
@@ -357,32 +374,51 @@
         return mountForInstance(getActiveInstanceId(board.id));
       },
       unmountLive: unmountCurrent,
-      update(mode, isFocused, elapsed, reduced, screenMesh, isHovered = false, isSelected = false) {
-        const isFront = mode === 'front';
-        plaque.visible = !isFront;
+      update(mode, isFocused, elapsed, reduced, screenMesh, isHovered = false, isSelected = false, opts = {}) {
+        const relayProgress = Math.max(0, Math.min(1, opts.relayProgress ?? (mode === 'front' ? 1 : 0)));
+        const isDimmed = Boolean(opts.isDimmed) && !isFocused && relayProgress < 0.05;
+        const plinthAlpha = Math.max(0, 1 - relayProgress * 2.2);
 
-        // Smoothly adjust plaque bevel angle: 30 deg toward 45 deg ground camera, flatter 8 deg in 88 deg Bird view
+        // Hide plinth & plaque smoothly as relay animation launches cards into Front Coverflow
+        const plinthVisible = plinthAlpha > 0.02;
+        plaque.visible = plinthVisible;
+        floatGroup.visible = plinthVisible;
+        shadowPlane.visible = plinthVisible;
+
         const faceMesh = plaque.userData?.faceMesh;
         if (faceMesh) {
           const targetAngle = mode === 'bird'
             ? -Math.PI / 2 + THREE.MathUtils.degToRad(6)
             : -Math.PI / 2 + THREE.MathUtils.degToRad(30);
           faceMesh.rotation.x = reduced ? targetAngle : faceMesh.rotation.x + (targetAngle - faceMesh.rotation.x) * 0.16;
+          faceMesh.material.transparent = plinthAlpha < 0.99 || currentDim > 0.02;
+          faceMesh.material.opacity = plinthAlpha * (1 - currentDim * 0.55);
         }
 
-        if (isFront) {
+        if (relayProgress > 0.01) {
           showcase3D.visible = false;
+          dimmerMesh.visible = false;
+          if (screenMesh) {
+            // Relay flight takes ownership of screenMesh while relayProgress > 0.01
+            screenMesh.visible = false;
+          }
           return;
         }
 
+        // Smooth focus-dimming of the other 7 non-focused boards
+        const targetDim = isDimmed ? 0.52 : 0;
+        currentDim = reduced ? targetDim : currentDim + (targetDim - currentDim) * 0.16;
+        dimmerMat.opacity = currentDim;
+        dimmerMesh.visible = currentDim > 0.01;
+
         // Scheme A gentle museum-plinth levitation & ambient base glow on hover / focus
         const highlighted = isHovered || isFocused;
-        const targetLift = highlighted ? 0.24 : (isSelected ? 0.08 : 0);
+        const targetLift = isDimmed ? -0.05 : (highlighted ? 0.24 : (isSelected ? 0.08 : 0));
         currentLift = reduced ? targetLift : currentLift + (targetLift - currentLift) * 0.16;
         floatGroup.position.y = currentLift;
-        glowStripMat.opacity = highlighted ? 0.85 : (isSelected ? 0.32 : 0);
-        shadowPlane.material.opacity = 0.12 + currentLift * 0.28;
-        shadowPlane.scale.setScalar(1 + currentLift * 0.08);
+        glowStripMat.opacity = isDimmed ? 0 : (highlighted ? 0.85 : (isSelected ? 0.32 : 0));
+        shadowPlane.material.opacity = (isDimmed ? 0.06 : 0.12 + Math.max(0, currentLift) * 0.28) * plinthAlpha;
+        shadowPlane.scale.setScalar(1 + Math.max(0, currentLift) * 0.08);
 
         // Only render heavy 3D scene if explicitly mounted on-demand for this board
         const show3D = liveActive && Boolean(activeHandle);
@@ -407,8 +443,107 @@
     };
   }
 
+  function buildGalleryArchitecturalGuides(rowGuides, scene, THREE, maxAnisotropy = 8) {
+    const group = new THREE.Group();
+    group.name = 'galleryArchitecturalGuides';
+    if (!Array.isArray(rowGuides) || !rowGuides.length) {
+      return { group, setOpacity() {} };
+    }
+
+    const fadeMaterials = [];
+
+    rowGuides.forEach(row => {
+      const accentColor = new THREE.Color(row.accent || '#6c4df6');
+      const lineY = 0.036;
+      const backZ = row.z - 4.25;
+      const leftX = row.minX - 0.6;
+      const rightX = row.maxX + 0.6;
+
+      // Subtle architectural datum baseline behind each row
+      const lineMat = new THREE.LineBasicMaterial({
+        color: 0x8f8a82,
+        transparent: true,
+        opacity: 0.32
+      });
+      fadeMaterials.push({ mat: lineMat, base: 0.32 });
+      const datumPts = [
+        new THREE.Vector3(leftX, lineY, backZ),
+        new THREE.Vector3(rightX, lineY, backZ)
+      ];
+      group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(datumPts), lineMat));
+
+      // Small corner registration cross-ticks at left & right ends
+      const tickMat = new THREE.LineBasicMaterial({
+        color: accentColor,
+        transparent: true,
+        opacity: 0.72
+      });
+      fadeMaterials.push({ mat: tickMat, base: 0.72 });
+      const tickPts = [
+        new THREE.Vector3(leftX, lineY, backZ - 0.38), new THREE.Vector3(leftX, lineY, backZ + 0.38),
+        new THREE.Vector3(leftX - 0.38, lineY, backZ), new THREE.Vector3(leftX + 0.38, lineY, backZ),
+        new THREE.Vector3(rightX, lineY, backZ - 0.3), new THREE.Vector3(rightX, lineY, backZ + 0.3)
+      ];
+      group.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(tickPts), tickMat));
+
+      // Lightweight warm-paper row-header plaque on the left margin
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 144;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fffdf9';
+      ctx.fillRect(0, 0, 640, 144);
+      ctx.fillStyle = row.accent || '#6c4df6';
+      ctx.fillRect(0, 0, 14, 144);
+      ctx.strokeStyle = 'rgba(27, 29, 38, 0.22)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, 636, 140);
+
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = row.accent || '#6c4df6';
+      ctx.font = '800 32px ui-monospace, Consolas, sans-serif';
+      ctx.fillText(row.code || '01', 36, 48);
+
+      ctx.fillStyle = '#5d6577';
+      ctx.font = '600 26px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(`· ${row.count} 个模板`, 96, 48);
+
+      ctx.fillStyle = '#1b1d26';
+      ctx.font = '800 44px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(row.label, 36, 102, 576);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = maxAnisotropy;
+      const plaqueMat = new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        opacity: 0.94,
+        toneMapped: false
+      });
+      fadeMaterials.push({ mat: plaqueMat, base: 0.94 });
+      const plaqueMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.17), plaqueMat);
+      plaqueMesh.rotation.x = -Math.PI / 2;
+      plaqueMesh.position.set(leftX + 2.6, lineY + 0.015, backZ - 0.85);
+      group.add(plaqueMesh);
+    });
+
+    scene.add(group);
+    return {
+      group,
+      setOpacity(alpha) {
+        const clamped = Math.max(0, Math.min(1, alpha));
+        group.visible = clamped > 0.02;
+        fadeMaterials.forEach(item => {
+          item.mat.opacity = item.base * clamped;
+        });
+      }
+    };
+  }
+
   global.COURSEWARE_STAGE_HOST = {
     create: createInstanceStageHost,
+    buildGalleryArchitecturalGuides,
     normalizeStageToBounds,
     applyClippingAndPick,
     disposeObjectTree

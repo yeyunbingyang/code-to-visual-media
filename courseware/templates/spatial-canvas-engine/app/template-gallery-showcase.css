@@ -2,41 +2,52 @@
   position: fixed;
   z-index: 15;
   left: 50%;
-  bottom: 18px;
+  bottom: 12px;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
-  gap: 12px 20px;
+  gap: 8px 14px;
   width: max-content;
-  max-width: calc(100vw - 32px);
-  padding: 10px 14px;
+  max-width: calc(100vw - 24px);
+  padding: 7px 12px;
   transform: translateX(-50%);
   color: var(--course-ink);
   background: var(--course-surface);
   border: 1px solid var(--course-border-strong);
-  border-radius: 10px;
+  border-radius: 12px;
   box-shadow: 0 10px 28px rgb(15 24 27 / 20%);
 }
 
-body[data-holographic-active="true"] #templateGalleryHud:not([hidden]) {
+@media (max-width: 900px) {
+  #templateGalleryHud:not([hidden]) {
+    flex-wrap: wrap;
+    padding: 6px 10px;
+  }
+}
+
+:root[data-course-style="dark"] body[data-holographic-active="true"] #templateGalleryHud:not([hidden]),
+:root[data-course-style="neon"] body[data-holographic-active="true"] #templateGalleryHud:not([hidden]) {
   color: #e6f8ff;
   background: rgba(7, 24, 39, 0.9);
   border-color: rgba(114, 222, 249, 0.45);
   box-shadow: 0 10px 28px rgba(3, 12, 20, 0.45);
 }
 
-body[data-holographic-active="true"] #templateGalleryHud .template-gallery-caption span {
+:root[data-course-style="dark"] body[data-holographic-active="true"] #templateGalleryHud .template-gallery-caption span,
+:root[data-course-style="neon"] body[data-holographic-active="true"] #templateGalleryHud .template-gallery-caption span {
   color: #96cce0;
 }
 
-body[data-holographic-active="true"] #templateGalleryHud .tool-btn:not([hidden]) {
+:root[data-course-style="dark"] body[data-holographic-active="true"] #templateGalleryHud .tool-btn:not([hidden]),
+:root[data-course-style="neon"] body[data-holographic-active="true"] #templateGalleryHud .tool-btn:not([hidden]) {
   color: #e6f8ff;
   background: rgba(13, 44, 68, 0.9);
   border-color: rgba(114, 222, 249, 0.4);
 }
 
-body[data-holographic-active="true"] #templateGalleryHud #templateGalleryOpen {
+:root[data-course-style="dark"] body[data-holographic-active="true"] #templateGalleryHud #templateGalleryOpen,
+:root[data-course-style="neon"] body[data-holographic-active="true"] #templateGalleryHud #templateGalleryOpen {
   color: #051824;
   background: #5cd4f2;
   border-color: #94edff;

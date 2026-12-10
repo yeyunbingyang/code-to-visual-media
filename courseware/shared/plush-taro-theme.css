@@ -35,30 +35,58 @@ html:not([data-theme="dark"]) body.hub-plush-body {
 }
 
 html:not([data-theme="dark"]) body.hub-plush-body .hub-header {
-  background: rgba(248, 246, 252, 0.86);
-  backdrop-filter: blur(12px);
-  border-bottom: 0;
-  padding: 12px 18px 6px;
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  background: linear-gradient(180deg, #fffdf9, #faf7ff);
+  backdrop-filter: none;
+  border-bottom: 2px solid var(--pt-border);
+  box-shadow: 0 3px 0 rgba(234, 228, 248, 0.65);
+  padding: 0;
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .hub-header::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 3px;
+  border-bottom: 1.5px dashed var(--pt-stitch);
+  pointer-events: none;
 }
 
 html:not([data-theme="dark"]) body.hub-plush-body .hub-header-inner {
   position: relative;
-  max-width: 1340px;
-  padding: 10px 16px;
-  border-radius: 26px;
-  border: 2px solid var(--pt-border);
-  background: linear-gradient(180deg, #fffdf9, #faf7ff);
-  box-shadow: var(--pt-shadow-pill);
-  gap: 10px 14px;
+  max-width: none;
+  min-height: 54px;
+  padding: 8px 16px;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  gap: 8px 14px;
 }
 
 html:not([data-theme="dark"]) body.hub-plush-body .hub-header-inner::before {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  border-radius: 21px;
-  border: 1.5px dashed var(--pt-stitch);
-  pointer-events: none;
+  display: none;
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .hub-brand p {
+  display: none;
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .hub-seal {
+  width: 30px;
+  height: 30px;
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .hub-seal svg {
+  width: 19px;
+  height: 19px;
+}
+
+html:not([data-theme="dark"]) body.hub-plush-body .hub-brand h1 {
+  font-size: 15px;
 }
 
 html:not([data-theme="dark"]) body.hub-plush-body .hub-header-inner > * {

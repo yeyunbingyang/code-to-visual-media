@@ -33,7 +33,7 @@ const SPACES = [
     id: 'template-gallery',
     seal: '览',
     title: '全模板三维画布总览',
-    shortTitle: '全模板三维画布总览',
+    shortTitle: '三维空间',
     subtitle: '按分类浏览展板、实时预览与实例直达',
     tag: '模板总览',
     accent: '#1d7a6e',

@@ -101,10 +101,10 @@
     },
     camera: {
       initial: {
-        target: [0, 0, 0.4],
+        target: [0, 0, 3.6],
         azimuth: 0,
-        elevation: 45,
-        distance: 56,
+        elevation: 46,
+        distance: 62,
         fov: 39,
         mode: 'ground'
       }

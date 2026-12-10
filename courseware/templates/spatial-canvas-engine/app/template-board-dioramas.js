@@ -1,22 +1,87 @@
-/* Spatial Canvas Engine · Glass-Case Full-Board 3D Internal Instances + Slide-to-2D Animation */
+/* Spatial Canvas Engine · Scheme 1 Open-Air Real Internal 3D Instances + Ground Nameplates + Fold-Flat 2D */
 (function (global) {
   'use strict';
 
-  function buildTemplateBoardDiorama(board, THREE) {
+  function buildGroundPlaque(board, index, THREE, maxAnisotropy, accentHex) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1400;
+    canvas.height = 240;
+    const ctx = canvas.getContext('2d');
+    const portal = global.COURSEWARE_PORTAL;
+
+    function paint() {
+      const instCount = portal?.listVisibleInstances(board.id).length || board.instances?.length || 1;
+      ctx.fillStyle = '#fcf9f2';
+      ctx.fillRect(0, 0, 1400, 240);
+      ctx.fillStyle = accentHex;
+      ctx.fillRect(0, 0, 18, 240);
+      ctx.strokeStyle = 'rgba(24, 26, 25, 0.28)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, 1396, 236);
+
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = accentHex;
+      ctx.font = '700 34px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(`${String(index + 1).padStart(2, '0')} · ${board.categoryLabel}`, 44, 58, 920);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#4e5d60';
+      ctx.font = '700 32px ui-monospace, Consolas, monospace';
+      ctx.fillText(`${instCount} 个实例`, 1356, 58, 320);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#182426';
+      ctx.font = '700 54px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(board.title, 44, 126, 1310);
+
+      ctx.fillStyle = '#4f5e61';
+      ctx.font = '500 32px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(board.subtitle || '', 44, 192, 1310);
+    }
+
+    paint();
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = maxAnisotropy;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+
+    portal?.subscribeAdminChange?.(() => {
+      paint();
+      tex.needsUpdate = true;
+    });
+
+    const plaqueW = board.width * 0.94;
+    const plaqueH = plaqueW * (240 / 1400);
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(plaqueW, plaqueH),
+      new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })
+    );
+    mesh.position.set(0, 0.28, board.depth / 2 + plaqueH * 0.56);
+    mesh.rotation.x = -Math.PI / 2 + 0.14;
+    mesh.userData.pick = { type: 'template-gallery', id: board.id, title: board.title };
+    return mesh;
+  }
+
+  function buildTemplateBoardDiorama(board, THREE, opts = {}) {
+    const index = opts.index ?? 0;
+    const maxAnisotropy = opts.maxAnisotropy ?? 8;
+    const reducedMotion = opts.reducedMotion || { matches: false };
+
     const group = new THREE.Group();
-    group.name = `${board.id}-glass-case`;
+    group.name = `${board.id}-live-stage`;
 
     const accentByBoard = {
-      'spatial-canvas-engine': 0x1d7a6e,
-      'popup-book': 0x9e2a22,
-      'papercraft-diorama': 0xc87d4b,
-      'map-sandbox': 0x8d673c,
-      'isometric-scroll': 0x3b695d,
-      'gongbi-glb-sandbox': 0x1f7668,
-      'hd2d-pixel-courseware': 0xc47a3e,
-      'pixel2d-lit-courseware': 0x2ca2cc
+      'spatial-canvas-engine': { hex: 0x1d7a6e, css: '#1d7a6e' },
+      'popup-book': { hex: 0x9e2a22, css: '#9e2a22' },
+      'papercraft-diorama': { hex: 0xc87d4b, css: '#b06434' },
+      'map-sandbox': { hex: 0x8d673c, css: '#7c5930' },
+      'isometric-scroll': { hex: 0x3b695d, css: '#2e5c50' },
+      'gongbi-glb-sandbox': { hex: 0x1f7668, css: '#1a6b5e' },
+      'hd2d-pixel-courseware': { hex: 0xc47a3e, css: '#a45d24' },
+      'pixel2d-lit-courseware': { hex: 0x2ca2cc, css: '#1e7899' }
     };
-    const accent = accentByBoard[board.id] || 0x1d7a6e;
+    const accent = accentByBoard[board.id] || { hex: 0x1d7a6e, css: '#1d7a6e' };
 
     const std = (color, roughness = 0.68, metalness = 0.08, extra = {}) =>
       new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
@@ -33,8 +98,22 @@
       return mesh;
     }
 
-    // Thin precision plinth trim (no extra zone deck underneath)
-    const rimMat = std(accent, 0.45, 0.2);
+    function addTexturedFloor(parent, w, d) {
+      const loader = new THREE.TextureLoader();
+      const map = loader.load(board.thumb);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = maxAnisotropy;
+      const mat = new THREE.MeshStandardMaterial({ map, roughness: 0.85, metalness: 0.04 });
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = 0.08;
+      floor.receiveShadow = true;
+      parent.add(floor);
+      return floor;
+    }
+
+    // Thin precision plinth trim (no extra under-layer)
+    const rimMat = std(accent.hex, 0.45, 0.2);
     const w = board.width + 0.16;
     const d = board.depth + 0.16;
     addBox(group, w, 0.1, 0.12, 0, 0.22, d / 2, rimMat);
@@ -42,205 +121,208 @@
     addBox(group, 0.12, 0.1, d, -w / 2, 0.22, 0, rimMat);
     addBox(group, 0.12, 0.1, d, w / 2, 0.22, 0, rimMat);
 
-    // Open-air Full-Board 3D Live Stage Container (Scheme 1: no glass cage, folds flat along Y when focused/bird)
+    // Front-edge ground text description nameplate (visible in Ground 45 deg view!)
+    const plaque = buildGroundPlaque(board, index, THREE, maxAnisotropy, accent.css);
+    group.add(plaque);
+
+    // Open-air Full-Board 3D Live Stage Container (Scheme 1: folds flat along Y when focused/bird)
     const showcase3D = new THREE.Group();
     showcase3D.position.set(0, 0.26, 0);
     group.add(showcase3D);
 
-    // Full-Board 3D Internal Instance Geometry (fills the entire board interior!)
     const model = new THREE.Group();
     showcase3D.add(model);
 
-    switch (board.id) {
-      case 'spatial-canvas-engine': {
-        // 4-panel exhibition hall miniature inside the glass case
-        addBox(model, 9.6, 0.12, 5.4, 0, 0.06, 0, std(0xf6f1e4, 0.9));
-        // Timeline axis line
-        addBox(model, 8.6, 0.06, 0.08, 0, 0.16, -1.7, basic(0x1d7a6e));
-        // 4 mini exhibit stations: portrait cards, motion grid, holo arc, popup book
-        addBox(model, 1.8, 0.16, 2.4, -3.2, 0.2, 0.2, std(0xd7cbe2, 0.8));
-        addBox(model, 0.1, 1.35, 0.95, -3.5, 0.95, 0.2, std(0x9e2a22, 0.45), 0, 0.25, 0);
-        addBox(model, 0.1, 1.55, 0.95, -2.9, 1.05, 0.2, std(0x1d7a6e, 0.45), 0, -0.15, 0);
+    let liveBookInstance = null;
 
-        addBox(model, 2.0, 0.16, 2.4, -1.0, 0.2, 0.2, std(0xfaf8f2, 0.85));
-        for (let r = 0; r < 2; r++) {
-          for (let c = 0; c < 3; c++) {
-            addBox(model, 0.48, 0.12 + (r + c) * 0.06, 0.62, -1.55 + c * 0.55, 0.36 + r * 0.08, -0.2 + r * 0.85, std(0x2d8b7d, 0.55));
+    switch (board.id) {
+      case 'popup-book': {
+        // REAL INTERNAL INSTANCE: mount actual createMechanicsBookPanel 3D popup book!
+        if (typeof global.createMechanicsBookPanel === 'function') {
+          const bookHolder = new THREE.Group();
+          bookHolder.scale.setScalar(0.76);
+          model.add(bookHolder);
+          try {
+            liveBookInstance = global.createMechanicsBookPanel({
+              THREE,
+              layout: { id: 'miniPopupBook', x: 0, z: 0, width: 11, depth: 7, center: [0, 1, 0] },
+              boardGroup: bookHolder,
+              reducedMotion,
+              onChapterChange() {},
+              onOrbitStep() {},
+              onOrbitReset() {}
+            });
+            liveBookInstance?.setActive?.(false, 'ground');
+          } catch {
+            addTexturedFloor(model, 9.8, 5.6);
           }
+        } else {
+          addTexturedFloor(model, 9.8, 5.6);
         }
-        // Mini curved holo screen
-        addBox(model, 2.2, 0.16, 2.4, 1.35, 0.2, 0.2, std(0x0b1f2e, 0.7));
-        addBox(model, 1.9, 1.25, 0.1, 1.35, 1.05, -0.15, std(0x134a69, 0.35), 0, 0, 0);
-        addBox(model, 1.94, 0.06, 0.14, 1.35, 1.68, -0.15, basic(0x66e3ff));
-        // Mini book
-        addBox(model, 1.7, 0.14, 2.0, 3.6, 0.2, 0.2, std(0xfaf3e3, 0.88));
-        const bCone = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.95, 4), std(0xdc6245, 0.6));
-        bCone.position.set(3.6, 0.74, 0.2);
-        bCone.rotation.y = Math.PI / 4;
-        model.add(bCone);
         break;
       }
-      case 'popup-book': {
-        // Full-board open 3D hardcover book with popped-up mechanics origami
-        addBox(model, 4.4, 0.22, 5.2, -2.28, 0.18, 0, std(0xfffaf0, 0.88), 0, 0, 0.09);
-        addBox(model, 4.4, 0.22, 5.2, 2.28, 0.18, 0, std(0xf2e9d6, 0.88), 0, 0, -0.09);
-        addBox(model, 0.35, 0.16, 5.35, 0, 0.1, 0, std(0x7c3b2c, 0.75));
-        // Left page dial & levers
-        const dial = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.12, 24), std(0xece4d3, 0.85));
-        dial.position.set(-2.2, 0.42, 0);
-        model.add(dial);
-        addBox(model, 0.12, 0.08, 1.0, -2.2, 0.52, -0.2, std(0x9e2a22, 0.5), 0, 0.5, 0);
-        // Right page popped-up geometric structures
-        const mainPeak = new THREE.Mesh(new THREE.ConeGeometry(1.45, 2.35, 4), std(0xdc6245, 0.6));
-        mainPeak.position.set(1.6, 1.48, -0.35);
-        mainPeak.rotation.y = Math.PI / 4;
-        mainPeak.castShadow = true;
-        model.add(mainPeak);
-        const subPeak = new THREE.Mesh(new THREE.ConeGeometry(0.9, 1.5, 4), std(0x2b7e70, 0.62));
-        subPeak.position.set(3.0, 1.05, 0.85);
-        subPeak.rotation.y = Math.PI / 5;
-        subPeak.castShadow = true;
-        model.add(subPeak);
-        // Red bookmark ribbon
-        addBox(model, 0.32, 0.04, 1.4, 0, 0.14, 2.7, std(0x9e2a22, 0.65));
+      case 'gongbi-glb-sandbox': {
+        // REAL INTERNAL INSTANCE: load actual Blender 5.2 garden_mvp.glb via ES module GLTFLoader!
+        addTexturedFloor(model, 9.8, 5.6);
+        function mountGardenGlb(loader) {
+          if (!loader || model.userData.glbMounted) return;
+          model.userData.glbMounted = true;
+          loader.load(
+            '../gongbi-glb-sandbox/assets/garden_mvp.glb',
+            gltf => {
+              const sourceRoot = gltf.scene;
+              sourceRoot.updateMatrixWorld(true);
+              const holder = new THREE.Group();
+              sourceRoot.traverse(node => {
+                if (!node.isMesh || !node.geometry) return;
+                const srcGeo = node.geometry;
+                const geo = new THREE.BufferGeometry();
+                const pos = srcGeo.attributes?.position;
+                if (!pos) return;
+                geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos.array), pos.itemSize));
+                if (srcGeo.attributes.normal) {
+                  geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(srcGeo.attributes.normal.array), srcGeo.attributes.normal.itemSize));
+                }
+                if (srcGeo.attributes.uv) {
+                  geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(srcGeo.attributes.uv.array), srcGeo.attributes.uv.itemSize));
+                }
+                if (srcGeo.index) {
+                  geo.setIndex(new THREE.BufferAttribute(srcGeo.index.array.slice(), 1));
+                }
+                if (!srcGeo.attributes.normal) geo.computeVertexNormals();
+                const srcMat = Array.isArray(node.material) ? node.material[0] : node.material;
+                const matParams = {
+                  color: srcMat?.color ? srcMat.color.getHex() : 0xc8d8cc,
+                  roughness: srcMat?.roughness ?? 0.78,
+                  metalness: srcMat?.metalness ?? 0.05,
+                  side: THREE.DoubleSide
+                };
+                if (srcMat?.map?.image) {
+                  const tex = new THREE.Texture(srcMat.map.image);
+                  tex.colorSpace = THREE.SRGBColorSpace;
+                  tex.flipY = false;
+                  tex.needsUpdate = true;
+                  matParams.map = tex;
+                }
+                const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial(matParams));
+                mesh.applyMatrix4(new THREE.Matrix4().fromArray(node.matrixWorld.elements));
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                mesh.userData.pick = { type: 'template-gallery', id: board.id, title: board.title };
+                holder.add(mesh);
+              });
+              const box = new THREE.Box3().setFromObject(holder);
+              if (!box.isEmpty()) {
+                const size = box.getSize(new THREE.Vector3());
+                const center = box.getCenter(new THREE.Vector3());
+                const maxSpan = Math.max(size.x, size.z, 0.001);
+                const scale = 8.4 / maxSpan;
+                holder.scale.setScalar(scale);
+                holder.position.set(-center.x * scale, -box.min.y * scale + 0.1, -center.z * scale);
+                model.add(holder);
+              }
+            },
+            undefined,
+            () => {}
+          );
+        }
+        if (global.COURSEWARE_GLTF_LOADER) mountGardenGlb(global.COURSEWARE_GLTF_LOADER);
+        else global.addEventListener('courseware-gltf-ready', () => mountGardenGlb(global.COURSEWARE_GLTF_LOADER), { once: true });
+        break;
+      }
+      case 'spatial-canvas-engine': {
+        // Real internal spatial hall miniature with real createHolographicArc!
+        addTexturedFloor(model, 9.8, 5.6);
+        addBox(model, 8.8, 0.06, 0.08, 0, 0.16, -1.8, basic(0x1d7a6e));
+        addBox(model, 0.1, 1.45, 1.0, -3.4, 0.9, 0.2, std(0x9e2a22, 0.45), 0, 0.22, 0);
+        addBox(model, 0.1, 1.65, 1.0, -2.7, 1.0, 0.2, std(0x1d7a6e, 0.45), 0, -0.14, 0);
+        if (typeof global.createHolographicArc === 'function') {
+          const miniTex = new THREE.TextureLoader().load(board.thumb);
+          miniTex.colorSpace = THREE.SRGBColorSpace;
+          const arcHolder = new THREE.Group();
+          arcHolder.position.set(1.2, 0.1, 0.2);
+          arcHolder.scale.setScalar(0.14);
+          global.createHolographicArc({ width: 24, height: 7.5, radius: 18, screenY: 6.5, screenZ: 0 }, arcHolder, miniTex);
+          model.add(arcHolder);
+        }
+        break;
+      }
+      case 'map-sandbox': {
+        // Real map artwork baseplate + 3D relief & campaign trajectory
+        addTexturedFloor(model, 9.8, 5.6);
+        addBox(model, 3.6, 0.32, 2.4, -2.0, 0.24, -0.6, std(0xc4b38d, 0.86));
+        addBox(model, 2.0, 0.42, 1.4, -2.3, 0.58, -0.8, std(0xa6936c, 0.86));
+        const arc1 = new THREE.QuadraticBezierCurve3(
+          new THREE.Vector3(-2.3, 0.85, -0.8),
+          new THREE.Vector3(0.3, 2.35, -0.1),
+          new THREE.Vector3(2.8, 0.45, 0.8)
+        );
+        model.add(new THREE.Mesh(new THREE.TubeGeometry(arc1, 24, 0.08, 8, false), basic(0xc93b2b)));
+        for (const [fx, fy, fz, col] of [[-2.3, 0.8, -0.8, 0x9e2a22], [2.8, 0.12, 0.8, 0x1d7a6e]]) {
+          addBox(model, 0.08, 1.2, 0.08, fx, fy + 0.6, fz, std(0x3a2e22, 0.6));
+          addBox(model, 0.56, 0.34, 0.06, fx + 0.28, fy + 1.0, fz, std(col, 0.5));
+        }
         break;
       }
       case 'papercraft-diorama': {
-        // Multi-tiered cardstock diorama filling the board
-        addBox(model, 9.2, 0.26, 5.4, 0, 0.13, 0, std(0xede3d2, 0.88));
-        addBox(model, 6.2, 0.28, 3.8, -0.8, 0.4, -0.3, std(0xdfd2bc, 0.88));
-        addBox(model, 3.4, 0.3, 2.5, -1.6, 0.68, -0.6, std(0xd2c2a8, 0.88));
-        // Cardstock cottages & hinged trees
-        addBox(model, 1.8, 1.25, 1.45, -1.6, 1.45, -0.6, std(0xfdf8ef, 0.85));
-        const r1 = new THREE.Mesh(new THREE.ConeGeometry(1.45, 1.05, 4), std(0xe27748, 0.62));
-        r1.position.set(-1.6, 2.58, -0.6);
+        addTexturedFloor(model, 9.8, 5.6);
+        addBox(model, 1.85, 1.25, 1.45, -1.5, 0.72, -0.5, std(0xfdf8ef, 0.85));
+        const r1 = new THREE.Mesh(new THREE.ConeGeometry(1.48, 1.02, 4), std(0xe27748, 0.62));
+        r1.position.set(-1.5, 1.82, -0.5);
         r1.rotation.y = Math.PI / 4;
         r1.castShadow = true;
         model.add(r1);
-        addBox(model, 1.35, 0.92, 1.15, 1.2, 1.0, 0.3, std(0xfaf4e8, 0.85));
-        const r2 = new THREE.Mesh(new THREE.ConeGeometry(1.08, 0.82, 4), std(0xc9633c, 0.62));
-        r2.position.set(1.2, 1.85, 0.3);
-        r2.rotation.y = Math.PI / 4;
-        r2.castShadow = true;
-        model.add(r2);
-        for (const [tx, tz, h] of [[3.2, -1.1, 1.75], [3.6, 0.6, 1.4], [2.5, 1.5, 1.2], [-3.5, 1.2, 1.5]]) {
-          const pine = new THREE.Mesh(new THREE.ConeGeometry(0.55, h, 5), std(0x4b8b68, 0.72));
-          pine.position.set(tx, 0.26 + h / 2, tz);
+        for (const [tx, tz, h] of [[2.6, -0.9, 1.65], [3.2, 0.6, 1.35], [-3.2, 1.0, 1.4]]) {
+          const pine = new THREE.Mesh(new THREE.ConeGeometry(0.54, h, 5), std(0x4b8b68, 0.72));
+          pine.position.set(tx, 0.1 + h / 2, tz);
           pine.castShadow = true;
           model.add(pine);
         }
         break;
       }
-      case 'map-sandbox': {
-        // Full topographic contour relief + campaign trajectories
-        addBox(model, 9.4, 0.24, 5.5, 0, 0.12, 0, std(0xd9caa9, 0.88));
-        addBox(model, 5.8, 0.34, 3.6, -1.4, 0.41, -0.5, std(0xc4b38d, 0.86));
-        addBox(model, 3.4, 0.42, 2.3, -2.1, 0.78, -0.8, std(0xae9c74, 0.86));
-        addBox(model, 1.8, 0.48, 1.3, -2.5, 1.2, -0.9, std(0x96835c, 0.86));
-        addBox(model, 3.0, 0.32, 2.6, 2.6, 0.4, 0.7, std(0xc2b18c, 0.86));
-        // River ribbon
-        addBox(model, 0.75, 0.08, 5.2, 0.6, 0.26, 0, std(0x4f93a8, 0.35), 0, 0.28, 0);
-        // 3D campaign trajectory arc + flags
-        const arc1 = new THREE.QuadraticBezierCurve3(
-          new THREE.Vector3(-2.5, 1.5, -0.9),
-          new THREE.Vector3(0.2, 2.65, -0.1),
-          new THREE.Vector3(2.8, 0.9, 0.8)
-        );
-        model.add(new THREE.Mesh(new THREE.TubeGeometry(arc1, 24, 0.08, 8, false), basic(0xc93b2b)));
-        for (const [fx, fy, fz, col] of [[-2.5, 1.45, -0.9, 0x9e2a22], [2.8, 0.56, 0.8, 0x1d7a6e]]) {
-          addBox(model, 0.08, 1.25, 0.08, fx, fy + 0.62, fz, std(0x3a2e22, 0.6));
-          addBox(model, 0.55, 0.34, 0.06, fx + 0.28, fy + 1.05, fz, std(col, 0.5));
-        }
-        break;
-      }
       case 'isometric-scroll': {
-        // Full-width scroll rollers + classical city roof cluster
+        addTexturedFloor(model, 9.8, 5.6);
         const rollerMat = std(0x5b3a22, 0.52, 0.16);
         for (const sx of [-1, 1]) {
           const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, board.depth - 0.5, 16), rollerMat);
           roller.rotation.x = Math.PI / 2;
-          roller.position.set(sx * 4.85, 0.26, 0);
+          roller.position.set(sx * 4.95, 0.26, 0);
           roller.castShadow = true;
           model.add(roller);
         }
-        addBox(model, 9.2, 0.16, 5.2, 0, 0.08, 0, std(0xdfe5d5, 0.88));
-        // Canal
-        addBox(model, 9.0, 0.06, 1.15, 0, 0.18, 1.45, std(0x6da69e, 0.35));
-        // Classical buildings along the street
-        for (const [bx, bz, bw, bh, bd] of [[-2.6, -0.6, 2.1, 1.05, 1.6], [0.2, -0.8, 2.4, 1.35, 1.8], [2.9, -0.4, 1.9, 0.95, 1.5]]) {
-          addBox(model, bw, bh, bd, bx, 0.16 + bh / 2, bz, std(0xf8f3e6, 0.84));
-          const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(bw, bd) * 0.78, 0.85, 4), std(0x2d5e57, 0.62));
-          roof.position.set(bx, 0.16 + bh + 0.42, bz);
+        for (const [bx, bz, bw, bh, bd] of [[-2.4, -0.5, 1.9, 1.0, 1.5], [0.4, -0.7, 2.2, 1.28, 1.65], [2.9, -0.3, 1.8, 0.92, 1.4]]) {
+          addBox(model, bw, bh, bd, bx, 0.1 + bh / 2, bz, std(0xf8f3e6, 0.84));
+          const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(bw, bd) * 0.78, 0.82, 4), std(0x2d5e57, 0.62));
+          roof.position.set(bx, 0.1 + bh + 0.4, bz);
           roof.rotation.y = Math.PI / 4;
           roof.castShadow = true;
           model.add(roof);
         }
         break;
       }
-      case 'gongbi-glb-sandbox': {
-        // Jiangnan garden 5-zone 3D miniature filling the board
-        addBox(model, 9.3, 0.18, 5.4, 0, 0.09, 0, std(0xebe6d6, 0.85));
-        // Lotus pond
-        const pond = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 0.1, 28), std(0x4a9b8d, 0.25, 0.1));
-        pond.position.set(-1.3, 0.18, 0.55);
-        model.add(pond);
-        // Zigzag bridge
-        addBox(model, 2.4, 0.12, 0.42, -1.3, 0.28, 0.55, std(0xdccdb3, 0.8), 0, 0.22, 0);
-        // Main pavilion & gatehouse
-        addBox(model, 2.1, 1.15, 1.8, 2.1, 0.75, -0.7, std(0xfbf6ea, 0.82));
-        const pRoof = new THREE.Mesh(new THREE.ConeGeometry(1.85, 0.95, 4), std(0x1c695d, 0.58));
-        pRoof.position.set(2.1, 1.8, -0.7);
-        pRoof.rotation.y = Math.PI / 4;
-        pRoof.castShadow = true;
-        model.add(pRoof);
-        // Courtyard wall
-        addBox(model, 8.2, 0.75, 0.18, 0, 0.55, -2.3, std(0xf4efe2, 0.85));
-        // Ancient tree + rockery
-        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.68, 0), std(0x7c8e86, 0.86));
-        rock.position.set(-3.4, 0.72, -1.2);
-        rock.castShadow = true;
-        model.add(rock);
-        const foliage = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 1), std(0x4b9468, 0.75));
-        foliage.position.set(3.5, 1.75, 0.9);
-        foliage.castShadow = true;
-        model.add(foliage);
-        addBox(model, 0.28, 1.2, 0.28, 3.5, 0.75, 0.9, std(0x6b4b35, 0.85));
-        break;
-      }
       case 'hd2d-pixel-courseware': {
-        // Full-board HD-2D warm-lit voxel miniature theater
-        addBox(model, 9.3, 0.26, 5.4, 0, 0.13, 0, std(0x221b18, 0.85));
-        // Raised voxel stage & watchtower
-        addBox(model, 2.2, 2.3, 2.0, 2.2, 1.4, -0.7, std(0x6e5443, 0.78));
-        const tRoof = new THREE.Mesh(new THREE.ConeGeometry(1.75, 0.95, 4), std(0x8e4232, 0.72));
-        tRoof.position.set(2.2, 3.0, -0.7);
+        addTexturedFloor(model, 9.8, 5.6);
+        addBox(model, 2.1, 2.25, 1.9, 2.1, 1.22, -0.6, std(0x6e5443, 0.78));
+        const tRoof = new THREE.Mesh(new THREE.ConeGeometry(1.7, 0.92, 4), std(0x8e4232, 0.72));
+        tRoof.position.set(2.1, 2.78, -0.6);
         tRoof.rotation.y = Math.PI / 4;
         model.add(tRoof);
-        addBox(model, 0.65, 0.55, 0.65, 2.2, 2.1, 0.35, basic(0xffd275));
-        // Left cottage
-        addBox(model, 2.3, 1.25, 1.9, -2.2, 0.88, -0.3, std(0x574439, 0.8));
-        const cRoof = new THREE.Mesh(new THREE.ConeGeometry(1.75, 0.85, 4), std(0x7c3e2e, 0.72));
-        cRoof.position.set(-2.2, 1.92, -0.3);
+        addBox(model, 0.62, 0.52, 0.62, 2.1, 1.92, 0.36, basic(0xffd275));
+        addBox(model, 2.2, 1.2, 1.8, -2.1, 0.7, -0.3, std(0x574439, 0.8));
+        const cRoof = new THREE.Mesh(new THREE.ConeGeometry(1.7, 0.82, 4), std(0x7c3e2e, 0.72));
+        cRoof.position.set(-2.1, 1.7, -0.3);
         cRoof.rotation.y = Math.PI / 4;
         model.add(cRoof);
-        // Pixel characters & lantern posts
-        addBox(model, 0.42, 0.95, 0.32, -0.3, 0.74, 0.9, std(0x52b6cc, 0.55));
-        addBox(model, 0.42, 0.95, 0.32, 0.8, 0.74, 1.1, std(0xd99b52, 0.55));
-        addBox(model, 0.28, 0.28, 0.28, -3.6, 1.4, 1.2, basic(0xffb84d));
-        addBox(model, 0.14, 1.1, 0.14, -3.6, 0.8, 1.2, std(0x46352c, 0.8));
+        addBox(model, 0.42, 0.95, 0.32, -0.2, 0.56, 0.9, std(0x52b6cc, 0.55));
+        addBox(model, 0.42, 0.95, 0.32, 0.9, 0.56, 1.05, std(0xd99b52, 0.55));
         break;
       }
       default: {
-        // pixel2d-lit-courseware: multi-layer 2D parallax lit diorama
-        addBox(model, 9.3, 0.22, 5.4, 0, 0.11, 0, std(0x0b1c29, 0.8));
-        // 3 depth parallax pixel planes
-        addBox(model, 8.6, 2.2, 0.14, 0, 1.32, -1.7, std(0x14334a, 0.55));
-        addBox(model, 7.2, 1.65, 0.14, -0.4, 1.04, -0.2, std(0x1d4e6e, 0.48));
-        addBox(model, 5.6, 1.15, 0.14, 0.5, 0.78, 1.25, std(0x286b91, 0.42));
-        // Glowing pixel light sources
-        addBox(model, 0.46, 0.46, 0.46, -2.2, 1.85, 0.35, basic(0x66e3ff));
-        addBox(model, 0.46, 0.46, 0.46, 2.1, 1.55, 0.95, basic(0xffc966));
-        addBox(model, 0.36, 0.85, 0.28, 0, 0.65, 1.85, std(0xe8f8ff, 0.4));
+        addTexturedFloor(model, 9.8, 5.6);
+        addBox(model, 8.2, 2.0, 0.14, 0, 1.1, -1.6, std(0x14334a, 0.55));
+        addBox(model, 6.6, 1.5, 0.14, -0.3, 0.86, -0.1, std(0x1d4e6e, 0.48));
+        addBox(model, 0.46, 0.46, 0.46, -2.1, 1.65, 0.35, basic(0x66e3ff));
+        addBox(model, 0.46, 0.46, 0.46, 2.0, 1.4, 0.95, basic(0xffc966));
         break;
       }
     }
@@ -257,12 +339,17 @@
         if (reducedMotion) foldProgress = target2D;
         else foldProgress += (target2D - foldProgress) * 0.16;
 
+        plaque.visible = !isFront && foldProgress < 0.5;
+
         if (isFront) {
           showcase3D.visible = false;
           return;
         }
 
-        // 1) Scheme 1: 3D live stage folds flat cleanly along Y axis onto the board surface
+        if (liveBookInstance?.advance) {
+          liveBookInstance.advance(performance.now(), 0.016);
+        }
+
         const show3D = foldProgress < 0.96;
         showcase3D.visible = show3D;
         if (show3D) {
@@ -271,7 +358,6 @@
           showcase3D.scale.set(1, Math.max(0.008, 1 - ease), 1);
         }
 
-        // 2) Crisp 2D flat ground card reveals seamlessly in-place as 3D stage folds flat
         if (screenMesh) {
           screenMesh.visible = true;
           screenMesh.position.set(0, 0.25, 0);

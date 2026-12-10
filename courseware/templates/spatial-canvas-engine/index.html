@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>三维空间画布引擎</title>
+<script type="importmap">
+{"imports":{"three":"../gongbi-glb-sandbox/vendor/three.module.js"}}
+</script>
+<script type="module">
+import { GLTFLoader } from '../gongbi-glb-sandbox/vendor/GLTFLoader.js';
+window.COURSEWARE_GLTF_LOADER = new GLTFLoader();
+window.dispatchEvent(new Event('courseware-gltf-ready'));
+</script>
 <script>
   try {
     const saved=localStorage.getItem('spatial-course-style');
@@ -408,7 +416,7 @@ if(!window.THREE){
 <script src="./app/space-registry.js?v=1.5.0"></script>
 <script src="../../shared/template-preview.js?v=1.0.0"></script>
 <script src="../../shared/catalog-admin.js?v=1.0.0"></script>
-<script src="./app/template-board-dioramas.js?v=3.0.0"></script>
+<script src="./app/template-board-dioramas.js?v=4.1.0"></script>
 <script src="./app/component-details.js?v=1.1.0"></script>
 <script src="./app/panel-motions.js"></script>
 <script src="./app/color-navigation.js"></script>
@@ -797,7 +805,8 @@ function init(){
     return [parent.focus,{parent,layout,group,center:new THREE.Vector3(...layout.center),type:'ground'}];
   }));
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-  const galleryBoards=isTemplateGallery?Object.fromEntries(Object.values(SCENE_LAYOUT.panels).map(board=>{
+  const maxAnisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  const galleryBoards=isTemplateGallery?Object.fromEntries(Object.values(SCENE_LAYOUT.panels).map((board,index)=>{
     const group=createGroundPanel(board.id,board.x,board.z,board.width,board.depth,board.title,false);
     group.name=board.title;
     const screen=new THREE.Mesh(new THREE.PlaneGeometry(10.6,5.96),new THREE.MeshBasicMaterial({
@@ -805,7 +814,7 @@ function init(){
     }));
     screen.userData.pick={type:'template-gallery',id:board.id,title:board.title};
     group.add(screen);
-    const diorama=window.buildTemplateBoardDiorama?window.buildTemplateBoardDiorama(board,THREE):null;
+    const diorama=window.buildTemplateBoardDiorama?window.buildTemplateBoardDiorama(board,THREE,{index,maxAnisotropy,reducedMotion}):null;
     if(diorama){
       diorama.group.traverse(child=>{
         if(child.isMesh)child.userData.pick={type:'template-gallery',id:board.id,title:board.title};
@@ -814,7 +823,6 @@ function init(){
     }
     return [board.id,{...board,group,screen,diorama,center:new THREE.Vector3(...board.center),type:'template-gallery'}];
   })):{};
-  const maxAnisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   const templateShowcaseLayout=SCENE_LAYOUT.templateShowcase;
   const templateShowcase=isTemplateGallery?createTemplateGalleryShowcase(
     scene,stage,galleryBoards,templateShowcaseLayout,reducedMotion,id=>{

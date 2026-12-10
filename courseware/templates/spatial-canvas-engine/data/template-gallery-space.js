@@ -5,7 +5,7 @@
   const templates = Object.values(portal.templates);
   const categories = [...new Set(templates.map(item => item.category))];
   const rows = categories.map(category => templates.filter(item => item.category === category));
-  const rowZStep = 10.6;
+  const rowZStep = 11.6;
   const colXStep = 13.2;
 
   const boards = rows.flatMap((row, rowIndex) => row.map((template, column) => {

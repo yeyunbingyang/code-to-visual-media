@@ -1,17 +1,16 @@
 # 项目地图（Project Map）
 
-本手册把 `code-to-visual-media` 仓库里的 **4 大视觉媒体方向（图片与图形 / 互动网页 / 代码视频场景 / 3D 模型与展厅）、14 套可运行模板与 9 项项目级 Agent 技能** 串成一条可快速反查的路径：**我想做什么效果 → 选哪个模板 → 它用了什么技术与能力 → 怎么打开体验 → 怎么调用对应技能创作新作品**。
+本手册把 `code-to-visual-media` 仓库里的 **4 大视觉媒体方向（图片与图形 / 互动网页 / 代码视频场景 / 3D 模型与展厅）、13 套可运行模板与 9 项项目级 Agent 技能** 串成一条可快速反查的路径：**我想做什么效果 → 选哪个模板 → 它用了什么技术与能力 → 怎么打开体验 → 怎么调用对应技能创作新作品**。
 
-> **全项目统一入口 UI（根目录）**：运行仓库根目录 [start.bat](../start.bat)（端口 `8770`）或双击 [index.html](../index.html)，即可在统一入口中查看 14 套模板实拍示例图、切换暖纸/暗色主题；**11 套静态模板可单端口即点即入**（互动网页支持一键返回项目总入口），3 套独立服务自动探测在线状态；切换到 **「制作说明与技术地图（1×14）」** 可查看每套制作的四阶段技术地图、文件清单、流程与验收红线，并一键导出独立离线 HTML，同时支持页内渲染任意 Markdown 文档。
+> **全项目统一入口 UI（根目录）**：运行仓库根目录 [start.bat](../start.bat)（端口 `8770`）或双击 [index.html](../index.html)，即可在统一入口中查看 13 套模板实拍示例图、切换暖纸/暗色主题；**10 套静态模板可单端口即点即入**（互动网页支持一键返回项目总入口），3 套独立服务自动探测在线状态；切换到 **「制作说明与技术地图（1×13）」** 可查看每套制作的四阶段技术地图、文件清单、流程与验收红线，并一键导出独立离线 HTML，同时支持页内渲染任意 Markdown 文档。
 
 ---
 
-## 1. 全站 14 套模板总览速查表
+## 1. 全站 13 套模板总览速查表
 
 | 模板名称 | 方向 | 入口模式 | 核心技术栈 | 主用技能 | 文档入口 |
 | --- | --- | --- | --- | --- | --- |
 | **代码绘画实验室** (`code-art-lab`) | 图片与图形 | 单端口即开 / `:8771` | 原生 HTML/JS · Canvas 2D + SVG | `impeccable` | [README](../images/templates/code-art-lab/README.md) |
-| **像素光照工作台** (`pixelcore-studio`) | 图片与图形 | 单端口即开 / `:8779` | 零依赖 WebGL2 + Web Audio（146 模块） | `pixelcore` | [README](../images/templates/pixelcore-studio/README.md) |
 | **三维空间画布引擎** (`spatial-canvas-engine`) | 互动网页 | 单端口即开（可一键返回） | Three.js · JS Schema · 多空间隔离 | `impeccable` | [README](../courseware/templates/spatial-canvas-engine/README.md) |
 | **三维翻页立体书** (`popup-book`) | 互动网页 | 单端口即开（可一键返回） | Three.js · 书脊铰链折页 · 多材质皮肤 | `papercraft` | [README](../courseware/templates/popup-book/README.md) |
 | **立体纸艺微缩世界** (`papercraft-diorama`) | 互动网页 | 单端口即开（可一键返回） | Three.js r187 · `papercraft` 库 · Playwright/FFmpeg | `papercraft` | [README](../courseware/templates/papercraft-diorama/README.md) |
@@ -28,17 +27,12 @@
 
 ## 2. 四大方向实拍示例与核心能力
 
-### 2.1 图片与图形（2 套）
+### 2.1 图片与图形（1 套）
 
 #### 代码绘画实验室（`code-art-lab`）
 ![代码绘画实验室实拍示例](map/previews/code-art-lab.jpg)
 - **技术与能力**：原生 HTML/JS + Canvas 2D / SVG 双渲染对照、固定随机种子手绘流程图、无损透明 PNG 与可编辑 SVG 导出。
 - **单端口直达**：`images/templates/code-art-lab/pixel.html` · `sketch.html`（独立启动端口 `8771`）。
-
-#### 像素光照工作台（`pixelcore-studio`）
-![像素光照工作台实拍示例](map/previews/pixelcore-studio.jpg)
-- **技术与能力**：零依赖 WebGL2 延迟 2D 光照引擎（146 个 ES 模块）+ Web Audio，支持 `final/albedo/normal/light` 四通道质检、`still/loop/film/game/character/ui` 六类脚手架与无缝循环 GIF/MP4 录制。
-- **主用技能**：[pixelcore](../.agents/skills/pixelcore/SKILL.md)。
 
 ---
 
@@ -104,7 +98,7 @@
 
 | 技能 | 角色定位 | 什么时候调用 | 关联模板 |
 | --- | --- | --- | --- |
-| [pixelcore](../.agents/skills/pixelcore/SKILL.md) | 像素艺术主攻技能 | 制作带 2D 延迟光照的像素静帧、海报、角色表、UI、无缝循环 GIF/MP4 | `pixelcore-studio` |
+| [pixelcore](../.agents/skills/pixelcore/SKILL.md) | 像素艺术主攻技能 | 制作带 2D 延迟光照的像素静帧、海报、角色表、UI、无缝循环 GIF/MP4 | — |
 | [papercraft](../.agents/skills/papercraft/SKILL.md) | 立体纸艺主攻技能 | 制作 Three.js 真实三维立体纸艺互动网页与立体书，或导出多画幅纸艺短视频 | `papercraft-diorama` · `popup-book` |
 | [hd2d-pixel-courseware](../.agents/skills/hd2d-pixel-courseware/SKILL.md) | HD-2D 真 3D 像素技能 | 制作或按需裁剪暖灯微缩剧场 / 像素博物实验室 / 夜幕战术沙盘互动网页 | `hd2d-pixel-courseware` |
 | [pixel2d-lit-courseware](../.agents/skills/pixel2d-lit-courseware/SKILL.md) | 2D 光照像素互动技能 | 明确指定二维像素形式时，制作或裁剪横版视差 / 竖井 / 实验舱 4 通道光照页 | `pixel2d-lit-courseware` |
@@ -118,7 +112,7 @@
 
 ## 4. 待建设风格规划（4 项）
 
-以下风格方向已在根目录统一总入口与互动网页专题页的独立「待建设风格」分区中登记，不影响现有 14 套已建成模板计数，后续按需沉淀为独立模板与 Agent 技能：
+以下风格方向已在根目录统一总入口与互动网页专题页的独立「待建设风格」分区中登记，不影响现有 13 套已建成模板计数，后续按需沉淀为独立模板与 Agent 技能：
 
 | 风格名称 | 状态 | 规划方向 | 核心视觉与技术方向 |
 | --- | --- | --- | --- |
@@ -134,4 +128,4 @@
 每当仓库新增模板、调整预览端口或沉淀新项目技能时，请同步更新以下三处，确保文档与根目录统一总入口一致：
 1. 本文件 `docs/PROJECT_MAP.md`。
 2. 统一入口元数据 [docs/map/map-data.js](map/map-data.js)（驱动根目录 `index.html` 的卡片、实拍图、直达链接与可复制提示词）。
-3. 制作说明与技术地图数据 [docs/map/production-guides.js](map/production-guides.js)（驱动 1×14 制作说明视图与独立 HTML 导出）。
+3. 制作说明与技术地图数据 [docs/map/production-guides.js](map/production-guides.js)（驱动 1×13 制作说明视图与独立 HTML 导出）。

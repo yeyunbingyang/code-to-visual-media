@@ -142,7 +142,7 @@ flowchart TD
 | :--- | :--- | :--- | :--- |
 | **真 3D 空间** (`real_3d`) | **优先复用仓库模板**：<br>• `spatial-canvas-engine`（`:8769`，多面板展厅与总导演台）<br>• `map-sandbox` 3D 引擎（`:8776`，地形/路线沙盘）<br>• `scene-blocking-studio`（`:8773`，多机位角色站位）<br>• 独立 Three.js / React Three Fiber (R3F) | • Three.js + 无头 WebGL 逐帧录制<br>• `lemo-opuscar`（`:8787`，99 种纯代码短片风格）<br>• `lemo-animi`（`:8777`，8 种手工定格短片）<br>• Blender Python (`bpy` / MCP for Blender) 离线渲染 | 立体几何、物理实验、机械/分子结构、建筑与地形沙盘、真实光影与多机位运镜。 |
 | **真 3D 承载的 2.5D** (`2.5d_in_real_3d`) | **优先复用仓库模板**：<br>• `gongbi-glb-sandbox`（`:18778`，Blender 5.2 GLB + 工笔水彩三通道，**2D 国风/插画等轴沙盘首选**）<br>• `papercraft-diorama`（`:8775`，立体纸艺微缩箱）<br>• `popup-book`（`:8777`，翻页立体书）<br>• `hd2d-pixel-courseware`（`:8781`，HD-2D 像素真 3D）<br>• Three.js 正交相机（`OrthographicCamera`） | • `papercraft` 固定时钟运镜 + `capture.py`<br>• Three.js 正交相机 + Playwright 逐帧录制<br>• `lemo-opuscar` 等距/纸艺/微缩风格 | 等距视角讲解、国风插画沙盘、图层解剖、微缩剧场、纸艺折页叙事；兼顾 2.5D 清晰构图与真实三维遮挡。 |
-| **显式授权 2D** (`explicit_2d`) | **仅在用户明确指定二维形式后启用**：<br>• `pixel2d-lit-courseware`（`:8783`，2D 光照像素）<br>• `map-sandbox` 2D 引擎（平面路线沙盘）<br>• `code-art-lab`（`:8771`） / HTML+SVG+GSAP / Canvas 2D | • `pixelcore`（`:8779`，2D 光照像素循环动画）<br>• HyperFrames / Remotion / Motion Canvas<br>• Manim（数学/几何/算法推导） | 纯平面公式推导、流程图/思维导图、明确指定二维像素或平面数据可视化的场景。 |
+| **显式授权 2D** (`explicit_2d`) | **仅在用户明确指定二维形式后启用**：<br>• `pixel2d-lit-courseware`（`:8783`，2D 光照像素）<br>• `map-sandbox` 2D 引擎（平面路线沙盘）<br>• `code-art-lab`（`:8771`） / HTML+SVG+GSAP / Canvas 2D | • `pixelcore`（2D 光照像素循环动画）<br>• HyperFrames / Remotion / Motion Canvas<br>• Manim（数学/几何/算法推导） | 纯平面公式推导、流程图/思维导图、明确指定二维像素或平面数据可视化的场景。 |
 
 ---
 

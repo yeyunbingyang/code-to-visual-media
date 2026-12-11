@@ -4,10 +4,10 @@
 
 ## 项目统一总入口（快速上手）
 
-想在 30 秒内总览全部 **14 套视觉媒体模板** 与 **9 项 Agent 技能**，直接从这里进入：
+想在 30 秒内总览全部 **13 套视觉媒体模板** 与 **9 项 Agent 技能**，直接从这里进入：
 
-- **全项目统一入口 UI（根目录）**：运行根目录 [start.bat](start.bat) 打开 `http://127.0.0.1:8770/`（或直接双击 [index.html](index.html)）。支持暖纸/暗色主题切换、14 套模板实拍示例图、**11 套静态模板单端口即点即入**（互动网页支持一键返回总入口）、3 套独立服务在线探测、1×14 模板精读标签、9 技能矩阵与页内 Markdown 渲染。
-- **文档版全景地图**：[docs/PROJECT_MAP.md](docs/PROJECT_MAP.md)（含全部 14 套模板实拍图、技术说明、采用能力、启动方式与可复制的 Agent 示例提示词）。
+- **全项目统一入口 UI（根目录）**：运行根目录 [start.bat](start.bat) 打开 `http://127.0.0.1:8770/`（或直接双击 [index.html](index.html)）。支持暖纸/暗色主题切换、13 套模板实拍示例图、**10 套静态模板单端口即点即入**（互动网页支持一键返回总入口）、3 套独立服务在线探测、1×13 模板精读标签、9 技能矩阵与页内 Markdown 渲染。
+- **文档版全景地图**：[docs/PROJECT_MAP.md](docs/PROJECT_MAP.md)（含全部 13 套模板实拍图、技术说明、采用能力、启动方式与可复制的 Agent 示例提示词）。
 
 ## 四大研究方向
 
@@ -15,7 +15,7 @@
 
 | 方向 | 入口 | 核心模板 / 内容 | 本地预览端口 |
 | --- | --- | --- | --- |
-| **图片与图形** | [images/README.md](images/README.md) | [代码绘画实验室](images/templates/code-art-lab/README.md)（Canvas/SVG 双渲染像素画、手绘流程图、AI 图表研究） · [像素光照工作台模板](images/templates/pixelcore-studio/README.md)（WebGL2 程序化分层光照像素画与动效起步模板） | `8771` / `8779` |
+| **图片与图形** | [images/README.md](images/README.md) | [代码绘画实验室](images/templates/code-art-lab/README.md)（Canvas/SVG 双渲染像素画、手绘流程图、AI 图表研究） | `8771` |
 | **互动网页**（原课件） | [courseware/README.md](courseware/README.md) · [专题入口](courseware/index.html) | [三维空间画布引擎](courseware/templates/spatial-canvas-engine/README.md) · [三维翻页立体书](courseware/templates/popup-book/README.md) · [立体纸艺微缩世界](courseware/templates/papercraft-diorama/README.md) · [三维地图推演沙盘](courseware/templates/map-sandbox/README.md) · [宋画等轴测古建长卷](courseware/templates/isometric-scroll/README.md) · [HD-2D 像素微缩剧场](courseware/templates/hd2d-pixel-courseware/README.md) · [2D 光照像素实验舱](courseware/templates/pixel2d-lit-courseware/README.md) | 统一单端口 `8770`（支持即点即入） |
 | **代码视频场景** | [video/README.md](video/README.md) | [定格动画视频工作台](video/templates/lemo-animi-studio/README.md)（8 种手工材质可视化预览与工程引导） · [代码电影风格工作台](video/templates/lemo-opuscar-studio/README.md)（15 大类 99 种纯代码短片风格检索与导演提示词引导） · [代码视频场景研究](video/docs/video-scenes.md)（HyperFrames、Remotion、Motion Canvas、FFmpeg、OpenDesign、OpenMontage、MCP for Blender） | `8777` / `8787` |
 | **3D 模型与展厅** | [models/README.md](models/README.md) | [MMD 模型预览器](models/templates/mmd-model-viewer/README.md)（PMX/VMD 三维展厅） · [3D 分镜站位工作台](models/templates/scene-blocking-studio/README.md)（多镜头站位、机位与角色姿势预演） | `8765` / `8773` |

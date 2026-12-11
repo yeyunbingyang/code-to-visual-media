@@ -44,51 +44,6 @@ window.PROJECT_PRODUCTION_GUIDES = {
     ]
   },
 
-  "pixelcore-studio": {
-    outputScope: "模板位于 images/templates/pixelcore-studio/；派生独立工程、截帧、GIF 与 MP4 须输出到仓库之外（如 D:\\pixel-works\\）。",
-    techMap: [
-      {
-        stage: "01 · 场景与脚手架",
-        title: "工程派生与意图",
-        items: ["still / loop / film / game / character / ui", "逻辑分辨率与调色板锁定", "DECISIONS.md 记录构图与光照"]
-      },
-      {
-        stage: "02 · WebGL2 引擎",
-        title: "延迟 2D 分层光照",
-        items: ["engine/gfx/ 深度平面与法线材质", "实时光源与阴影投射管线", "调色板量化与像素完美输出"]
-      },
-      {
-        stage: "03 · 动效与音频",
-        title: "固定步长与合成音",
-        items: ["engine/anim/ 确定性循环算子", "engine/audio/ Web Audio 像素音效", "final / albedo / normal / light 四通道"]
-      },
-      {
-        stage: "04 · 质检与录制",
-        title: "自动化截帧与成片",
-        items: ["selftest.mjs 零报错自检", "shot.mjs 输出四通道质检图", "record.mjs --check 校验首尾接缝"]
-      }
-    ],
-    files: [
-      { path: "images/templates/pixelcore-studio/index.html", role: "零依赖离线浏览器预览入口", tag: "入口" },
-      { path: "images/templates/pixelcore-studio/main.js", role: "主场景构图、光源与循环动画代码", tag: "场景" },
-      { path: "images/templates/pixelcore-studio/engine/", role: "146 个 ES 模块（WebGL2 光照、音频、物理、UI）", tag: "引擎" },
-      { path: "images/templates/pixelcore-studio/DECISIONS.md", role: "分辨率、色板与灯光设计决策记录", tag: "文档" },
-      { path: "images/templates/pixelcore-studio/scripts/start.bat", role: "Windows 本地 8779 预览启动脚本", tag: "脚本" },
-      { path: "<外部工程>/out/*.png · *.gif · *.mp4", role: "四通道截帧与无缝循环成片（仓库外）", tag: "产物" }
-    ],
-    steps: [
-      { title: "派生仓库外工程", detail: "按作品类型（still / loop / film / character / ui）在仓库外初始化独立目录。" },
-      { title: "编写分层像素场景", detail: "在 main.js 中定义深度平面、法线材质、点光源/环境光与固定步长动效。" },
-      { title: "四通道光照质检", detail: "浏览器或 shot.mjs 切换 final / albedo / normal / light 检查受光与投影合理性。" },
-      { title: "录制并校验循环", detail: "执行 selftest.mjs 与 record.mjs --check，确认无缝循环 GIF / MP4 首尾帧衔接。" }
-    ],
-    acceptance: [
-      "四通道（final / albedo / normal / light）均无黑块、法线翻转或漏光。",
-      "无缝循环作品通过首尾帧接缝校验，帧率与逻辑像素无拉伸。",
-      "所有派生工程、截帧与视频产物均存放在仓库之外。"
-    ]
-  },
-
   "spatial-canvas-engine": {
     outputScope: "模板与课件数据位于 courseware/templates/spatial-canvas-engine/；截图验收输出到仓库外。",
     techMap: [

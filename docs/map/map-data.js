@@ -10,7 +10,6 @@ window.PROJECT_MAP_DATA = {
   ],
   intents: [
     { label: "像素画 / 手绘流程图", templateId: "code-art-lab" },
-    { label: "2D 光照像素海报与循环动效", templateId: "pixelcore-studio" },
     { label: "三维空间画布与面板连线", templateId: "spatial-canvas-engine" },
     { label: "三维翻页立体书", templateId: "popup-book" },
     { label: "立体纸艺微缩世界", templateId: "papercraft-diorama" },
@@ -59,40 +58,6 @@ window.PROJECT_MAP_DATA = {
         "参照 images/templates/code-art-lab/workflow.json，把“代码到视觉媒体四阶段工作流”写成新的手绘流程图数据，并检查节点文字与连线无重叠。"
       ],
       prerequisites: "单端口直达即开；独立运行仅需 Python 3 与现代浏览器。"
-    },
-    {
-      id: "pixelcore-studio",
-      seal: "像",
-      name: "像素光照工作台",
-      shortName: "像素光照",
-      slug: "pixelcore-studio",
-      direction: "images",
-      directionLabel: "图片与图形",
-      launchMode: "direct",
-      port: 8779,
-      previewImage: "docs/map/previews/pixelcore-studio.jpg",
-      previewCaption: "WebGL2 延迟 2D 光照实拍：分层深度、砖墙法线与暖黄路灯投影",
-      summary: "零依赖 WebGL2 程序化分层光照像素艺术起步模板，主攻像素静帧、海报、角色设定表、像素 UI 与无缝循环动画。",
-      techStack: ["WebGL2", "Web Audio", "146 个 ES 模块", "Node ≥ 22 + FFmpeg"],
-      techSummary: "内置零依赖 WebGL2 延迟 2D 光照引擎，以“深度平面 + 形状/法线/材质表面 + 实时投影 + 调色板量化 + 固定步长运动算子”组合可复现像素帧。",
-      capabilities: [
-        "实时 2D 延迟光照、阴影投射与 final / albedo / normal / light 四通道质检",
-        "脚手架一键派生 still / loop / film / game / character / ui 六类独立工程",
-        "固定步长录制无缝循环 GIF / MP4，自动校验首尾帧接缝（record.mjs --check）",
-        "内置程序化 Web Audio 像素风合成音效，浏览器预览完全离线零 CDN"
-      ],
-      previewLinks: [
-        { label: "立即进入", url: "images/templates/pixelcore-studio/index.html" }
-      ],
-      startCommand: ".\\images\\templates\\pixelcore-studio\\scripts\\start.bat",
-      readmePath: "images/templates/pixelcore-studio/README.md",
-      primarySkill: "pixelcore",
-      companionSkills: ["impeccable", "check"],
-      prompts: [
-        "使用 pixelcore 技能，在 D:\\pixel-works\\dusk-station 创建一个 480×270 的雨夜车站无缝循环像素动画，带暖黄路灯投影与水面反光，输出四通道质检图与 4 秒循环 MP4。",
-        "用 pixelcore 技能做一个 270×480 的竖版复古灯塔像素海报（still），采用黄昏暖橙配深海青调色板，输出到仓库外目录。"
-      ],
-      prerequisites: "浏览器预览单端口零依赖即开；无头截帧与录制需 Node.js ≥ 22、本机 Chrome 与 FFmpeg，输出须放在仓库之外。"
     },
     {
       id: "spatial-canvas-engine",
@@ -527,7 +492,7 @@ window.PROJECT_MAP_DATA = {
       name: "pixelcore",
       role: "像素艺术主攻技能",
       whenToUse: "制作带 2D 延迟光照的像素静帧、海报、角色设定表、像素 UI、无缝循环 GIF/MP4 或 2D 像素场景。",
-      linkedTemplates: ["pixelcore-studio"],
+      linkedTemplates: [],
       path: ".agents/skills/pixelcore/SKILL.md"
     },
     {

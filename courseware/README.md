@@ -39,7 +39,7 @@ Windows 双击 [start.bat](start.bat) 启动单端口本地服务，打开 **`ht
 
 - 立体纸艺三维交互课件制作（主用方向）：[papercraft](../.agents/skills/papercraft/SKILL.md)
 - 课件手工材质与底纹纹理参考（黏土/纸艺/铁皮/羊毛毡/纸箱/木偶/钩织/拼布）：[lemo-animi](../.agents/skills/lemo-animi/SKILL.md)（索引见 [assets/README.md](assets/README.md)）
-- 明确指定采用二维像素形式时的交互小游戏与 2D 光照像素场景：[pixelcore](../.agents/skills/pixelcore/SKILL.md)（起步模板：[pixelcore-studio](../images/templates/pixelcore-studio/README.md)）
+- 明确指定采用二维像素形式时的交互小游戏与 2D 光照像素场景：[pixelcore](../.agents/skills/pixelcore/SKILL.md)
 - HD-2D 像素风真 3D 动画课件开发与按需选配/裁剪单方案：[hd2d-pixel-courseware](../.agents/skills/hd2d-pixel-courseware/SKILL.md)（对应模板：[hd2d-pixel-courseware](templates/hd2d-pixel-courseware/README.md)）
 - 2D 光照像素互动动画课件开发与按需选配/裁剪单方案：[pixel2d-lit-courseware](../.agents/skills/pixel2d-lit-courseware/SKILL.md)（对应模板：[pixel2d-lit-courseware](templates/pixel2d-lit-courseware/README.md)）
 - 空间界面、动效与多尺寸实测验收：[impeccable](../.agents/skills/impeccable/SKILL.md)

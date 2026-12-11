@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>交互网页复原 · 制作说明与技术地图</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.65 system-ui, sans-serif;
+      color: #202b2a;
+      background: #f6f5ef;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 880px; margin: auto; padding: 40px 24px 56px; }
+    h1, h2, h3 { line-height: 1.3; }
+    h1 { margin: 0 0 12px; font-size: clamp(1.7rem, 5vw, 2.65rem); }
+    h2 { margin: 36px 0 14px; font-size: 1.35rem; }
+    h3 { margin: 26px 0 10px; font-size: 1.1rem; }
+    p, dd { overflow-wrap: anywhere; }
+    .intro { margin: 0 0 22px; color: #46514e; }
+    dl { margin: 0; background: #fffef9; border: 1px solid #c9d2ca; }
+    dl > div { display: grid; grid-template-columns: minmax(8.5rem, 24%) minmax(0, 1fr); gap: 12px; padding: 11px 14px; }
+    dl > div + div { border-top: 1px solid #e1e5dc; }
+    dt { font-weight: 650; }
+    dd { margin: 0; color: #334441; }
+    a { color: #145e57; text-underline-offset: .2em; }
+    @media (max-width: 520px) {
+      main { padding: 24px 16px 36px; }
+      dl > div { grid-template-columns: 1fr; gap: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>[作品名称] 制作说明与技术地图</h1>
+      <p class="intro">将本页复制到作品目录，文件名用「模板或案例标识-制作说明与技术地图.html」。填写方括号中的内容，把截图位置写成可打开的链接。每轮复制一份「轮次记录」。</p>
+    </header>
+
+    <section aria-labelledby="project">
+      <h2 id="project">作品与模板</h2>
+      <dl>
+        <div><dt>复原目标</dt><dd>[输入素材和目标交互内容，采用 2D、2.5D 或真 3D]</dd></div>
+        <div><dt>原始参考</dt><dd>[原始图片、视频或旧网页的来源与存放位置。视频附时间戳，网页附交互状态。]</dd></div>
+        <div><dt>模板与版本</dt><dd>[模板标识、仓库路径、版本或提交号、作品实例]</dd></div>
+        <div><dt>技能与制作说明</dt><dd>[采用的技能、对应模板的离线制作说明位置]</dd></div>
+        <div><dt>复用与改动</dt><dd>[沿用的引擎或模块，本次新增或调整的文件和配置]</dd></div>
+        <div><dt>运行入口</dt><dd>[启动命令、预览地址或离线入口]</dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="pipeline">
+      <h2 id="pipeline">四阶段技术地图</h2>
+      <dl>
+        <div><dt>01 拆解参考</dt><dd>[记录构图锚点、空间关系、交互状态和待确认区域。关联素材或中间规格。]</dd></div>
+        <div><dt>02 搭出场景</dt><dd>[记录如何实现结构、材质、光照与遮挡，列出关键制作文件。]</dd></div>
+        <div><dt>03 接入交互</dt><dd>[记录状态切换、鼠标与键盘动作，以及动效和时间控制。]</dd></div>
+        <div><dt>04 验证与交付</dt><dd>[记录截图方法、验收指标、复核结果和交付文件。]</dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="baseline">
+      <h2 id="baseline">采样基线与验收标准</h2>
+      <dl>
+        <div><dt>固定采样条件</dt><dd>[画布或窗口尺寸、DPR、视角、裁片坐标、交互状态、时间和种子]</dd></div>
+        <div><dt>保留项</dt><dd>[每个受保护区域或状态、对应基线、逐像素一致或允许的误差]</dd></div>
+        <div><dt>空间核对</dt><dd>[3D／2.5D 记录主机位与其他检查视角，指定要验证的深度和遮挡。2D 填不适用。]</dd></div>
+        <div><dt>通过与停止条件</dt><dd>[视觉与交互的通过条件、轮次预算、达不到标准时的记录口径]</dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="rounds">
+      <h2 id="rounds">轮次记录</h2>
+      <article>
+        <h3>第 [01] 轮 · [本轮重点]</h3>
+        <dl>
+          <div><dt>取样状态</dt><dd>[本轮固定视角、尺寸、DPR、时间或操作结果。记录与采样基线不同的条件。]</dd></div>
+          <div><dt>原参考与本轮</dt><dd>[主视角并排图、对齐区域的差异热图和关键同坐标裁片。标明不能对齐的区域。]</dd></div>
+          <div><dt>上一轮与本轮</dt><dd>[前后并排图、发生变化的区域与回归证据。首轮记录起始截图。]</dd></div>
+          <div><dt>实际运行证据</dt><dd>[双桌面尺寸、关键交互和键盘结果。涉及三维时附其他视角。涉及动效时记录减少动态效果。]</dd></div>
+          <div><dt>主要差异与调整</dt><dd>[最多三个优先问题，逐项写明差异位置、涉及文件、改动和验证结果。]</dd></div>
+          <div><dt>保留项复核</dt><dd>[逐项记录基线、对照结果、通过／失败／未验证及原因。]</dd></div>
+          <div><dt>结论与下一步</dt><dd>[已收敛项、仍可见差异，以及下一轮的优先项或本轮收尾依据。]</dd></div>
+        </dl>
+      </article>
+    </section>
+
+    <section aria-labelledby="delivery">
+      <h2 id="delivery">交付与复查</h2>
+      <dl>
+        <div><dt>交付文件</dt><dd>[试玩入口、主代码与说明文件、最终对照、各轮截图索引]</dd></div>
+        <div><dt>最终验证</dt><dd>[记录实测运行条件、通过项、未验证项和仍可见的差异。]</dd></div>
+      </dl>
+    </section>
+  </main>
+</body>
+</html>

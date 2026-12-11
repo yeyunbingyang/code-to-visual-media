@@ -60,7 +60,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       {
         stage: "03 · 交互与编排",
         title: "视角与讲解模式",
-        items: ["总览(0) / 平视(1) / 地面(2) / 鸟瞰(3)", "启动时展开左侧图片目录，点选预览卡片聚焦展板", "浏览 / 讲解 / 沉浸三模式切换", "模板卡片从贴地到全息入屏，屏内滚动切换", "暖纸 / 暗色主题与减少动态效果"]
+        items: ["总览(0) / 平视(1) / 地面(2) / 鸟瞰(3)", "启动时展开左侧图片目录，点选预览卡片聚焦展板", "实时 3D 展台拾取柜台或编号，原地完成三次交换", "浏览 / 讲解 / 沉浸三模式切换", "模板卡片从贴地到全息入屏，屏内滚动切换", "暖纸 / 暗色主题与减少动态效果"]
       },
       {
         stage: "04 · 空间验收",
@@ -79,6 +79,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       { path: "courseware/templates/spatial-canvas-engine/data/panel-network-data.js", role: "三维面板连线空间配置数据", tag: "数据" },
       { path: "courseware/templates/spatial-canvas-engine/data/template-gallery-space.js", role: "读取门户目录并按分类生成三维展板", tag: "数据" },
       { path: "courseware/instances/archway-market-3d/stage-adapter.js", role: "拱桥市集接入总览实例舞台", tag: "实例" },
+      { path: "courseware/instances/archway-market-3d/trade.js", role: "展台与试玩页共用的三步交换规则", tag: "交互" },
       { path: "scripts/sync_templates.py", role: "同步模板清单与检查门户目录漂移", tag: "脚本" },
       { path: "courseware/templates/spatial-canvas-engine/app/", role: "共用渲染、空间注册、面板动效与样式", tag: "引擎" },
       { path: "courseware/templates/spatial-canvas-engine/docs/ANIMATION_STATUS.md", role: "动效状态表与验收追踪文档", tag: "文档" },

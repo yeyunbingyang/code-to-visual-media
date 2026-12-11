@@ -467,7 +467,17 @@ export function createMarketArtwork(T, stage = 'final', root = new T.Scene()) {
     for(const [x1,x2,y,z] of [[95,178,253,.26],[194,296,253,.27],[96,300,280,.55],[343,470,203,.82],[407,450,144,-.35],[407,450,158,-.35],[407,450,172,-.35],[416,491,354,.33],[411,477,377,.55],[115,175,390,.58],[215,270,386,.58],[343,392,407,.64]])shelf(geometry,x1,x2,y,z,x1+y);
     box(geometry,428,153,-.67,46,66,.21,beam);
     for(const x of [405,452])box(geometry,x,156,-.34,3.9,64,.19,wood);
-    for(const [x,y,z,w,h] of [[149,407,1.13,83,34],[244,405,.94,57,32],[383,418,1.14,73,28],[459,408,.98,45,39],[35,435,.84,38,26]])table(geometry,x,y,z,w,h);
+    const tables=[[149,407,1.13,83,34],[244,405,.94,57,32],[383,418,1.14,73,28],[459,408,.98,45,39],[35,435,.84,38,26]];
+    for(const [index,[x,y,z,w,h]] of tables.entries()){
+      const counter=new T.Group();
+      geometry.add(counter);
+      table(counter,x,y,z,w,h);
+      if(index<3){
+        counter.name='市集柜台 '+(index+1);
+        counter.userData.stallIndex=index;
+        counter.userData.signPosition=[X(x),Y(y)+.55,z+.52];
+      }
+    }
     for(const [x,y,z] of [[135,400,1.22],[168,398,1.17],[236,399,1.03],[384,410,1.2],[428,400,.96],[371,373,.89],[466,402,1.12]]){
       const basket=lathe(geometry,x,y,z,[[.10,0],[.19,.025],[.25,.085],[.22,.102],[.17,.078],[0,.056]],wood,10);
       basket.name='果篮';

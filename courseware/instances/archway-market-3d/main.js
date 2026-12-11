@@ -1,27 +1,23 @@
 import { startMarket } from './scene3d.js';
+import { createTrade, itemNames, stalls } from './trade.js';
 
 const items = [
-  { name: '铜叶', colors: ['#713d30', '#bd7847', '#f2b86c'], pixels: [
+  { colors: ['#713d30', '#bd7847', '#f2b86c'], pixels: [
     '..........', '......ddd.', '....ddhhd.', '...dhhhd..', '..dhhhd...', '.dhhhd....',
     '.dhhd.....', '..dd......', '.d........', '..........',
   ] },
-  { name: '空瓶', colors: ['#2c5960', '#69a8a3', '#d6f3d2'], pixels: [
+  { colors: ['#2c5960', '#69a8a3', '#d6f3d2'], pixels: [
     '..........', '...dddd...', '...dhhd...', '....hl....', '...dhld...', '..dhhldd..',
     '..dlhhhd..', '..dlhhhd..', '..dddddd..', '..........',
   ] },
-  { name: '月桂', colors: ['#3e5d49', '#77a858', '#b5c876'], pixels: [
+  { colors: ['#3e5d49', '#77a858', '#b5c876'], pixels: [
     '..........', '......ll..', '....dllh..', '..d.dlh...', '..hddh....', '..llhhd...',
     '...dhdhl..', '..d..lll..', '.d...hh...', '..........',
   ] },
-  { name: '琥珀果', colors: ['#8e4932', '#d98b40', '#ffdb89'], pixels: [
+  { colors: ['#8e4932', '#d98b40', '#ffdb89'], pixels: [
     '..........', '.....d....', '...dddhl..', '..dhhhdd..', '.dhllhhhd.', '.dhlhhhhd.',
     '.dhhhhhhd.', '..dhhhhd..', '...dddd...', '..........',
   ] },
-];
-const stalls = [
-  { name: '玻璃瓶铺', note: '「用铜叶换一个空瓶吧。隔壁药师正等着装露水。」' },
-  { name: '月桂草药铺', note: '「正缺一个空瓶。拿这枝月桂去红篷底下，果商会喜欢。」' },
-  { name: '红篷果摊', note: '「这是今年最后一枚琥珀果。用你的月桂来换吧。」' },
 ];
 
 const byId = (id) => document.getElementById(id);
@@ -29,7 +25,7 @@ const trade = byId('trade');
 const reset = byId('reset');
 const stallControls = document.querySelectorAll('[data-stall]');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let holding = 0;
+const barter = createTrade();
 let selected = 0;
 
 
@@ -47,6 +43,7 @@ function drawIcon(canvas, item) {
 }
 
 function update() {
+  const { holding } = barter;
   const stall = stalls[selected];
   const finished = holding === stalls.length;
   const available = holding === selected;
@@ -57,9 +54,9 @@ function update() {
   }
   byId('stall-name').textContent = stall.name;
   byId('stall-note').textContent = stall.note;
-  byId('wanted-name').textContent = wanted.name;
-  byId('offered-name').textContent = offered.name;
-  byId('held-name').textContent = items[holding].name;
+  byId('wanted-name').textContent = itemNames[selected];
+  byId('offered-name').textContent = itemNames[selected + 1];
+  byId('held-name').textContent = itemNames[holding];
   drawIcon(byId('wanted-icon'), wanted);
   drawIcon(byId('offered-icon'), offered);
   drawIcon(byId('held-icon'), items[holding]);
@@ -68,7 +65,7 @@ function update() {
   trade.textContent = available ? '交换' : holding > selected ? '已交换' : '缺少交换物';
   byId('trade-status').textContent = finished
     ? '已换到琥珀果，市集之旅完成。'
-    : available ? (holding ? '上一次交换完成，手里有' + wanted.name + '。' : '')
+    : available ? (holding ? '上一次交换完成，手里有' + itemNames[holding] + '。' : '')
       : holding > selected ? '这笔交换已经完成。' : '先去' + stalls[holding].name + '换取下一件物品。';
 }
 
@@ -84,13 +81,12 @@ document.addEventListener('keydown', (event) => {
   if (index !== -1) select(index);
 });
 trade.addEventListener('click', () => {
-  if (holding !== selected) return;
-  holding++;
-  select(Math.min(holding, stalls.length - 1));
+  if (!barter.exchange(selected)) return;
+  select(Math.min(barter.holding, stalls.length - 1));
   (trade.disabled ? reset : trade).focus();
 });
 reset.addEventListener('click', () => {
-  holding = 0;
+  barter.reset();
   select(0);
   trade.focus();
 });

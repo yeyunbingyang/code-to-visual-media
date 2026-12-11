@@ -181,7 +181,7 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
 </style>
 <link rel="stylesheet" href="./app/panel-motions.css">
 <link rel="stylesheet" href="./app/holographic-panel.css?v=1.0.2">
-<link rel="stylesheet" href="./app/template-gallery-showcase.css?v=3.1.0">
+<link rel="stylesheet" href="./app/template-gallery-showcase.css?v=3.2.0">
 <link rel="stylesheet" href="./app/component-details.css">
 <link rel="stylesheet" href="./app/panel-composition.css">
 <link rel="stylesheet" href="./app/course-navigation.css">
@@ -358,6 +358,13 @@ body[data-ground-theme=dark] :is(.topbar,#groundSettings){color-scheme:dark;back
 
 <div class="hint"><b>左键</b> 平移画布　·　<b>右键 / Alt</b> 环视旋转　·　<b>滚轮</b> 缩放远近　·　<b>双击</b> 聚焦对象</div>
 <section id="templateGalleryHud" aria-label="模板浏览控制" hidden>
+  <div id="templateStageActivity" class="template-stage-activity" hidden>
+    <p id="templateStageStatus" role="status"></p>
+    <div class="template-stage-actions">
+      <div id="templateStageActions" role="group" aria-label="摊位交换"></div>
+      <button class="tool-btn" type="button" id="templateStageReset">重新开始</button>
+    </div>
+  </div>
   <div class="template-gallery-caption">
     <strong id="templateGallerySelection" aria-live="polite"></strong>
     <span id="templateGalleryHint"></span>
@@ -435,7 +442,7 @@ if(!window.THREE){
 <script src="./app/space-registry.js?v=1.5.0"></script>
 <script src="../../shared/template-preview.js?v=1.0.0"></script>
 <script src="../../shared/catalog-admin.js?v=1.0.0"></script>
-<script src="./app/instance-stage-host.js?v=1.0.0"></script>
+<script src="./app/instance-stage-host.js?v=1.1.0"></script>
 <script src="../hd2d-pixel-courseware/data/courseware-config.js?v=1.0.0"></script>
 <script src="../hd2d-pixel-courseware/app/pixel-characters.js?v=1.0.0"></script>
 <script src="../hd2d-pixel-courseware/app/hd2d-engine.js?v=2.0.0"></script>
@@ -451,7 +458,7 @@ if(!window.THREE){
 <script src="../popup-book/engine/stage-adapter.js?v=1.0.0"></script>
 <script src="../gongbi-glb-sandbox/engine/stage-adapter.js?v=1.0.0"></script>
 <script src="./app/spatial-hall-stage-adapter.js?v=1.0.0"></script>
-<script src="../../instances/archway-market-3d/stage-adapter.js"></script>
+<script src="../../instances/archway-market-3d/stage-adapter.js?v=1.1.0"></script>
 <script src="./app/component-details.js?v=1.1.0"></script>
 <script src="./app/panel-motions.js"></script>
 <script src="./app/color-navigation.js"></script>
@@ -852,7 +859,9 @@ function init(){
     }));
     screen.userData.pick={type:'template-gallery',id:board.id,title:board.title};
     group.add(screen);
-    const diorama=window.buildTemplateBoardDiorama?window.buildTemplateBoardDiorama(board,THREE,{index,maxAnisotropy,reducedMotion}):null;
+    const diorama=window.buildTemplateBoardDiorama?.(board,THREE,{
+      index,maxAnisotropy,reducedMotion,onActivityChange:syncStageActivity
+    });
     if(diorama){
       diorama.group.traverse(child=>{
         if(child.isMesh)child.userData.pick={type:'template-gallery',id:board.id,title:board.title};
@@ -2678,6 +2687,42 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
   const templateInstanceSelect=document.getElementById('templateGalleryInstance');
   const templateOpen=document.getElementById('templateGalleryOpen');
   const templateEnter=document.getElementById('templateGalleryEnter');
+  const templateStageActivity=document.getElementById('templateStageActivity');
+  const templateStageStatus=document.getElementById('templateStageStatus');
+  const templateStageActions=document.getElementById('templateStageActions');
+  const templateStageReset=document.getElementById('templateStageReset');
+  let stageActivity;
+
+  function activateStageAction(id){
+    stageActivity?.activate(id);
+    syncStageActivity();
+  }
+
+  function syncStageActivity(){
+    const activity=courseSection==='templates'&&cameraState.mode!=='front'
+      ?galleryBoards[templateFocus?.id]?.diorama?.getActivity?.():null;
+    if(activity!==stageActivity){
+      stageActivity=activity;
+      templateStageActions.replaceChildren();
+      for(const action of activity?.actions||[]){
+        const button=document.createElement('button');
+        button.type='button';
+        button.className='tool-btn';
+        button.textContent=(action.id+1)+' '+action.label;
+        button.addEventListener('click',()=>activateStageAction(action.id));
+        templateStageActions.append(button);
+      }
+    }
+    templateStageActivity.hidden=!activity;
+    templateHint.textContent=activity?'点击柜台或场景编号交换 · Esc 退出'
+      :cameraState.mode==='front'?'画布任意位置滚轮或拖动切卡 · 可切换实例「快速预览」或直接「进入」'
+      :'可切换实例后点「快速预览」或直接「进入」完整页 · Esc 退出';
+    if(!activity)return;
+    if(templateStageStatus.textContent!==activity.status)templateStageStatus.textContent=activity.status;
+    [...templateStageActions.children].forEach((button,index)=>{
+      button.toggleAttribute('data-next-action',index===activity.nextAction);
+    });
+  }
   const templateExit=document.getElementById('templateGalleryExit');
   const selectedInstanceByTemplate=new Map();
   function getSelectableInstances(id){
@@ -2706,12 +2751,12 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     templateHud.hidden=!visible;
     document.body.dataset.templateGalleryFocus=String(visible);
     templatePrevious.hidden=templateNext.hidden=!front;
+    syncStageActivity();
     if(!visible)return;
     const id=front?selectedId:templateFocus.id;
     const position=STORY_CHAPTERS.findIndex(chapter=>chapter.focus===id)+1;
     const label=front?`${position} / ${STORY_CHAPTERS.length} · ${galleryBoards[id].title}`:galleryBoards[id].title;
     if(templateTitle.textContent!==label)templateTitle.textContent=label;
-    templateHint.textContent=front?'画布任意位置滚轮或拖动切卡 · 可切换实例「快速预览」或直接「进入」':'可切换实例后点「快速预览」或直接「进入」完整页 · Esc 退出';
     templateExit.textContent=front?'退出展示':'退出聚焦';
     if(templateInstanceSelect){
       const list=getSelectableInstances(id);
@@ -2781,8 +2826,11 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const restore=templateShowcaseReturn||templateFocus;
     if(!restore)return false;
     const triggerInside=templateHud.contains(document.activeElement);
-    for(const b of Object.values(galleryBoards))b.diorama?.unmountLive?.();
-    templateFocus=templateShowcaseReturn?.focus||null;
+    const returnFocus=templateShowcaseReturn?.focus||null;
+    for(const b of Object.values(galleryBoards)){
+      if(b.id!==returnFocus?.id||!b.diorama?.getActivity?.())b.diorama?.unmountLive?.();
+    }
+    templateFocus=returnFocus;
     templateShowcaseReturn=null;
     if(templateFocus)selectObject(templateFocus.id);
     templateShowcase.setActive(false);
@@ -2794,6 +2842,10 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     return true;
   }
   if(isTemplateGallery){
+    templateStageReset.addEventListener('click',()=>{
+      stageActivity?.reset();
+      syncStageActivity();
+    });
     document.querySelector('.hint').textContent='单击聚焦模板 · 拖动画布 · 滚轮缩放';
     canvas.setAttribute('aria-label','三维模板展板，按 Enter 聚焦所选模板');
     templatePrevious.addEventListener('click',()=>templateShowcase.step(-1));
@@ -2930,6 +2982,10 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     if(!state.moved){
       const picked=pickAt(e.clientX,e.clientY);
       if(picked){
+        if(picked.id===templateFocus?.id&&picked.stageAction!==undefined&&stageActivity){
+          activateStageAction(picked.stageAction);
+          return;
+        }
         if(galleryBoards[picked.id]){
           if(cameraState.mode!=='front')focusTemplateBoard(picked.id);
           return;

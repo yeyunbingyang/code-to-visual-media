@@ -46,8 +46,9 @@
   function applyClippingAndPick(root, clippingPlanes, pickMeta, THREE) {
     root.traverse(node => {
       if (!node.isMesh && !node.isLine && !node.isLineSegments && !node.isSprite) return;
-      if (node.isMesh) {
-        node.userData.pick = pickMeta;
+      const { stageAction } = node.userData;
+      if (node.isMesh || stageAction !== undefined) {
+        node.userData.pick = stageAction === undefined ? pickMeta : { ...pickMeta, stageAction };
       }
       const mats = Array.isArray(node.material) ? node.material : [node.material];
       mats.forEach(mat => {
@@ -289,6 +290,7 @@
     let liveActive = false;
 
     function unmountCurrent() {
+      const hadActivity = Boolean(activeHandle?.activity);
       mountToken += 1;
       liveActive = false;
       showcase3D.visible = false;
@@ -302,6 +304,7 @@
         mountContainer.remove(child);
         disposeObjectTree(child);
       }
+      if (hadActivity) opts.onActivityChange?.();
     }
 
     function mountForInstance(instanceId) {
@@ -314,8 +317,10 @@
       enqueueMount(async () => {
         if (token !== mountToken) return;
         if (activeHandle) {
+          const hadActivity = Boolean(activeHandle.activity);
           try { activeHandle.dispose?.(); } catch {}
           activeHandle = null;
+          if (hadActivity) opts.onActivityChange?.();
         }
         while (mountContainer.children.length) {
           const child = mountContainer.children[0];
@@ -347,6 +352,7 @@
           if (activeHandle?.root) {
             applyClippingAndPick(activeHandle.root, clippingPlanes, pickMeta, THREE);
           }
+          if (activeHandle?.activity) opts.onActivityChange?.();
         } catch (err) {
           console.warn(`[InstanceStageHost] Failed to mount ${board.id}/${instanceId}:`, err);
         }
@@ -370,6 +376,7 @@
       group,
       showcase3D,
       isLive: () => liveActive,
+      getActivity: () => liveActive ? activeHandle?.activity : null,
       mountLive() {
         return mountForInstance(getActiveInstanceId(board.id));
       },

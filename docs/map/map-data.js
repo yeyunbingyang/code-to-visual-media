@@ -87,6 +87,7 @@ window.PROJECT_MAP_DATA = {
         { label: "四面板展厅", url: "courseware/templates/spatial-canvas-engine/index.html" },
         { label: "面板连线系统", url: "courseware/templates/spatial-canvas-engine/index.html?space=panel-network" },
         { label: "全模板三维画布总览", url: "courseware/templates/spatial-canvas-engine/index.html?space=template-gallery" },
+        { label: "拱桥市集展台", url: "courseware/templates/spatial-canvas-engine/index.html?space=template-gallery#archway-market-3d" },
         { label: "全模板2D画布总览", url: "courseware/index.html#secAll" },
         { label: "离线制作说明", url: "courseware/templates/spatial-canvas-engine/spatial-canvas-engine-制作说明与技术地图.html" }
       ],

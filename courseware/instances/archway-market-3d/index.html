@@ -74,5 +74,13 @@
       </section>
     </div>
   </main>
+  <script>
+    if (new URLSearchParams(location.search).has('returnTo')) {
+      const bridge = document.createElement('script');
+      bridge.src = '../../shared/portal-bridge.js?v=1.5.0';
+      bridge.setAttribute('data-context-return', '');
+      document.body.append(bridge);
+    }
+  </script>
 </body>
 </html>

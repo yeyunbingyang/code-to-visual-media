@@ -55,7 +55,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       {
         stage: "02 · 三维画布引擎",
         title: "多空间隔离与渲染",
-        items: ["Three.js 真实 3D 场景与面板坐标", "app/space-registry.js 多空间路由", "app/panel-object-system/ 3D 连线与对象"]
+        items: ["Three.js 真实 3D 场景与面板坐标", "app/space-registry.js 多空间路由", "app/panel-object-system/ 3D 连线与对象", "实例舞台共享总览渲染器，拱桥市集复用试玩页几何"]
       },
       {
         stage: "03 · 交互与编排",
@@ -78,6 +78,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       { path: "courseware/templates/spatial-canvas-engine/data/courseware-data.js", role: "章节、面板三维坐标与内容配置", tag: "数据" },
       { path: "courseware/templates/spatial-canvas-engine/data/panel-network-data.js", role: "三维面板连线空间配置数据", tag: "数据" },
       { path: "courseware/templates/spatial-canvas-engine/data/template-gallery-space.js", role: "读取门户目录并按分类生成三维展板", tag: "数据" },
+      { path: "courseware/instances/archway-market-3d/stage-adapter.js", role: "拱桥市集接入总览实例舞台", tag: "实例" },
       { path: "scripts/sync_templates.py", role: "同步模板清单与检查门户目录漂移", tag: "脚本" },
       { path: "courseware/templates/spatial-canvas-engine/app/", role: "共用渲染、空间注册、面板动效与样式", tag: "引擎" },
       { path: "courseware/templates/spatial-canvas-engine/docs/ANIMATION_STATUS.md", role: "动效状态表与验收追踪文档", tag: "文档" },

@@ -355,6 +355,7 @@
           if (activeHandle?.activity) opts.onActivityChange?.();
         } catch (err) {
           console.warn(`[InstanceStageHost] Failed to mount ${board.id}/${instanceId}:`, err);
+          if (token === mountToken) opts.onMountError?.();
         }
       });
       return true;

@@ -442,7 +442,7 @@ if(!window.THREE){
 <script src="./app/space-registry.js?v=1.5.0"></script>
 <script src="../../shared/template-preview.js?v=1.0.0"></script>
 <script src="../../shared/catalog-admin.js?v=1.0.0"></script>
-<script src="./app/instance-stage-host.js?v=1.1.0"></script>
+<script src="./app/instance-stage-host.js?v=1.2.0"></script>
 <script src="../hd2d-pixel-courseware/data/courseware-config.js?v=1.0.0"></script>
 <script src="../hd2d-pixel-courseware/app/pixel-characters.js?v=1.0.0"></script>
 <script src="../hd2d-pixel-courseware/app/hd2d-engine.js?v=2.0.0"></script>
@@ -684,6 +684,7 @@ function init(){
   const isLiberationWarSpace=COURSEWARE_CONFIG.spaceType==='liberation-war';
   const isPanelNetworkSpace=COURSEWARE_CONFIG.spaceType==='panel-network';
   const isTemplateGallery=COURSEWARE_CONFIG.spaceType==='template-gallery';
+  const autoLiveBoardId='archway-market-3d';
   let liberationWarShowcase=null;
   let panelNetworkShowcase=null;
   function updateGround(){
@@ -860,7 +861,11 @@ function init(){
     screen.userData.pick={type:'template-gallery',id:board.id,title:board.title};
     group.add(screen);
     const diorama=window.buildTemplateBoardDiorama?.(board,THREE,{
-      index,maxAnisotropy,reducedMotion,onActivityChange:syncStageActivity
+      index,maxAnisotropy,reducedMotion,onActivityChange:syncStageActivity,
+      onMountError:board.id===autoLiveBoardId?()=>{
+        diorama.unmountLive();
+        syncTemplateGalleryHud();
+      }:undefined
     });
     if(diorama){
       diorama.group.traverse(child=>{
@@ -2714,9 +2719,14 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       }
     }
     templateStageActivity.hidden=!activity;
-    templateHint.textContent=activity?'点击柜台或场景编号交换 · Esc 退出'
-      :cameraState.mode==='front'?'画布任意位置滚轮或拖动切卡 · 可切换实例「快速预览」或直接「进入」'
-      :'可切换实例后点「快速预览」或直接「进入」完整页 · Esc 退出';
+    const front=cameraState.mode==='front';
+    const autoLive=!front&&templateFocus?.id===autoLiveBoardId;
+    if(activity)templateHint.textContent='点击柜台或场景编号交换 · Esc 退出';
+    else if(autoLive){
+      templateHint.textContent=galleryBoards[autoLiveBoardId].diorama?.isLive()
+        ?'正在加载市集…':'市集加载失败，可重试';
+    }else if(front)templateHint.textContent='画布任意位置滚轮或拖动切卡 · 可切换实例「快速预览」或直接「进入」';
+    else templateHint.textContent='可切换实例后点「快速预览」或直接「进入」完整页 · Esc 退出';
     if(!activity)return;
     if(templateStageStatus.textContent!==activity.status)templateStageStatus.textContent=activity.status;
     [...templateStageActions.children].forEach((button,index)=>{
@@ -2768,8 +2778,10 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     const board=galleryBoards[id];
     const liveBtn=document.getElementById('templateGalleryLive3d');
     if(liveBtn){
-      liveBtn.hidden=front||!board?.diorama?.mountLive;
-      liveBtn.textContent=board?.diorama?.isLive?.()?'关闭实时 3D':'加载实时 3D';
+      const live=board?.diorama?.isLive?.();
+      const autoLive=id===autoLiveBoardId;
+      liveBtn.hidden=front||!board?.diorama?.mountLive||(autoLive&&live);
+      liveBtn.textContent=autoLive?'重试加载市集':live?'关闭实时 3D':'加载实时 3D';
     }
   }
   function templateOverviewPose(mode){
@@ -2804,6 +2816,7 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
       templateShowcaseReturn=null;
       moveTemplateCamera(focusPoseForBoard(templateFocus.id,mode),720,immediate);
     }else{
+      if(templateShowcaseReturn?.focus?.id===autoLiveBoardId)galleryBoards[autoLiveBoardId].diorama?.unmountLive();
       templateShowcaseReturn=null;
       templateFocus=null;
       moveTemplateCamera(templateOverviewPose(mode),800,immediate);
@@ -2814,11 +2827,27 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     syncTemplateGalleryHud();
   }
   function focusTemplateBoard(id,immediate=false){
-    if(cameraState.mode==='front'){templateShowcase.select(id);return;}
-    const pose=templateFocus?.pose||transition?.to||capturePose();
+    const front=cameraState.mode==='front';
+    const autoLive=id===autoLiveBoardId;
+    if(front&&!autoLive){templateShowcase.select(id);return;}
+    const target=galleryBoards[id].diorama;
+    if(!front&&autoLive&&templateFocus?.id===id&&target?.isLive())return;
+    const pose=templateFocus?.pose||templateShowcaseReturn?.pose||transition?.to||capturePose();
+    if(!autoLive&&templateFocus?.id===autoLiveBoardId)galleryBoards[autoLiveBoardId].diorama?.unmountLive();
     templateFocus={id,pose};
     selectObject(id);
-    moveTemplateCamera(focusPoseForBoard(id,'bird'),720,immediate);
+    if(autoLive&&target&&!target.isLive()){
+      for(const board of Object.values(galleryBoards)){
+        if(board.id!==id)board.diorama?.unmountLive?.();
+      }
+      target.mountLive();
+    }
+    moveTemplateCamera(focusPoseForBoard(id,autoLive?'ground':'bird'),720,immediate);
+    if(front){
+      templateShowcaseReturn=null;
+      templateShowcase.setActive(false,id,immediate);
+      updateGround();
+    }
     syncCourseChrome();
     syncTemplateGalleryHud();
   }
@@ -2854,6 +2883,14 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     document.getElementById('templateGalleryLive3d')?.addEventListener('click',()=>{
       const id=templateFocus?.id;
       if(!id||!galleryBoards[id]?.diorama)return;
+      if(id===autoLiveBoardId){
+        const url=new URL(location.href);
+        url.hash=id;
+        url.searchParams.delete('galleryView');
+        history.replaceState(history.state,'',url);
+        location.reload();
+        return;
+      }
       const target=galleryBoards[id].diorama;
       const turningOn=!target.isLive();
       for(const b of Object.values(galleryBoards))b.diorama?.unmountLive?.();
@@ -2891,7 +2928,8 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     canvas.addEventListener('keydown',event=>{
       if(event.key!=='Enter'||event.repeat||courseSection!=='templates')return;
       event.preventDefault();
-      if(cameraState.mode==='front'||templateFocus?.id===selectedId)templateOpen.click();
+      if(selectedId===autoLiveBoardId)focusTemplateBoard(selectedId);
+      else if(cameraState.mode==='front'||templateFocus?.id===selectedId)templateOpen.click();
       else{
         focusTemplateBoard(selectedId);
         templateOpen.focus({preventScroll:true});
@@ -2971,7 +3009,11 @@ function findContentParent(id){return CONTENT_OBJECTS.find(item=>item.id===id)||
     if(!pointerState)return;
     const state=pointerState;pointerState=null;canvas.style.cursor='grab';
     if(state.screenHit||state.frontLocked){
-      if(!state.moved&&state.screenHit)templateShowcase.pick(state.screenHit);
+      if(!state.moved&&state.screenHit){
+        const {id,kind}=state.screenHit.object.userData.holoPick;
+        if(id===autoLiveBoardId&&kind==='coverflow')focusTemplateBoard(id);
+        else templateShowcase.pick(state.screenHit);
+      }
       return;
     }
     if(state.bookEdge&&(state.x-e.clientX)*state.bookEdge>28){

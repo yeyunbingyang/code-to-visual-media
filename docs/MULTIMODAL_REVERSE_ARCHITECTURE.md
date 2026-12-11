@@ -148,6 +148,8 @@ flowchart TD
 
 ## 第 4 章：闭环复原 Loop 设计与多视角/双窗口验收标准
 
+交互网页的逐轮复核已作为 [visual-verifier-loop](../.agents/skills/visual-verifier-loop/SKILL.md) 入库。可参看[拱桥市集真 3D 试跑手记](../courseware/instances/archway-market-3d/archway-market-3d-制作说明与技术地图.html)。
+
 ### 4.1 标准闭环执行流程
 
 1. **Build（构建）**：根据 `ir_spec.json` 与上一轮 Patch 指令生成或增量修改目标实例/场景代码。

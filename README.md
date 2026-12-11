@@ -4,7 +4,7 @@
 
 ## 项目统一总入口（快速上手）
 
-想在 30 秒内总览全部 **13 套视觉媒体模板** 与 **9 项 Agent 技能**，直接从这里进入：
+想在 30 秒内总览全部 **13 套视觉媒体模板** 与 **10 项 Agent 技能**，直接从这里进入：
 
 - **全项目统一入口 UI（根目录）**：运行根目录 [start.bat](start.bat) 打开 `http://127.0.0.1:8770/`（或直接双击 [index.html](index.html)）。支持暖纸/暗色主题切换、13 套模板实拍示例图、**10 套静态模板单端口即点即入**（互动网页支持一键返回总入口）、3 套独立服务在线探测、1×13 模板精读标签、9 技能矩阵与页内 Markdown 渲染。
 - **文档版全景地图**：[docs/PROJECT_MAP.md](docs/PROJECT_MAP.md)（含全部 13 套模板实拍图、技术说明、采用能力、启动方式与可复制的 Agent 示例提示词）。
@@ -39,6 +39,7 @@
 | [lemo-animi](.agents/skills/lemo-animi/SKILL.md) | 视频（主） / 课件材质（辅） | 8 种手工材质（黏土/纸艺/铁皮/羊毛毡/纸箱/木偶/钩织/拼布）定格动画短片生产，材质风格包与底纹可复用于课件材质（源自 `lemomo-ai/lemo-animi`，CC BY-NC 4.0） |
 | [lemo-opuscar](.agents/skills/lemo-opuscar/SKILL.md) | 视频（主） · 纯代码短片 | 15 大类 99 种纯代码驱动短片风格（Canvas / WebGL / Three.js + Python 音频 + FFmpeg），支持自建风格与档案剪辑纪实（源自 `lemomo-ai/lemo-opuscar`，文档 CC BY-NC 4.0 / 样片 CC BY 4.0 / 代码 MIT） |
 | [pixelcore](.agents/skills/pixelcore/SKILL.md) | 图片（主） / 视频循环与 2D 像素交互（辅） | 零依赖 WebGL2 延迟 2D 光照程序化像素艺术引擎，支持像素静帧、海报、角色设定表、像素 UI、无缝循环 GIF/MP4 与 2D 像素游戏场景（源自 `xikhar/pixelcore` v0.2.0，MIT） |
+| [visual-verifier-loop](.agents/skills/visual-verifier-loop/SKILL.md) | 互动网页复原验收 | 固定采样，两组逐轮对照，多视角与交互回归，证据归档与保真判定 |
 | [hd2d-pixel-courseware](.agents/skills/hd2d-pixel-courseware/SKILL.md) | 课件 / 动画 · HD-2D 像素真 3D | HD-2D 像素风真 3D 动画课件开发与按需选配/裁剪单方案指引（暖灯剧场 / 博物实验室 / 战术沙盘，含定格节奏与 24×32 像素角色） |
 | [pixel2d-lit-courseware](.agents/skills/pixel2d-lit-courseware/SKILL.md) | 课件 / 动画 · 2D 光照像素 | 明确指定二维像素形式时的 2D 光照互动课件开发与按需裁剪单方案指引（横版视差 / 竖井光影 / 室内实验舱，含 4 通道教学视图） |
 

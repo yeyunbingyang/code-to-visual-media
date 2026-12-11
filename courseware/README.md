@@ -40,6 +40,7 @@ Windows 双击 [start.bat](start.bat) 启动单端口本地服务，打开 **`ht
 - 立体纸艺三维交互课件制作（主用方向）：[papercraft](../.agents/skills/papercraft/SKILL.md)
 - 课件手工材质与底纹纹理参考（黏土/纸艺/铁皮/羊毛毡/纸箱/木偶/钩织/拼布）：[lemo-animi](../.agents/skills/lemo-animi/SKILL.md)（索引见 [assets/README.md](assets/README.md)）
 - 明确指定采用二维像素形式时的交互小游戏与 2D 光照像素场景：[pixelcore](../.agents/skills/pixelcore/SKILL.md)
+- 有参考的 2D／3D 互动网页复原验收：[visual-verifier-loop](../.agents/skills/visual-verifier-loop/SKILL.md) · [离线制作手记模板](../docs/templates/reconstruction-production-notes.html) · [拱桥市集真 3D 试跑手记](instances/archway-market-3d/archway-market-3d-制作说明与技术地图.html)
 - HD-2D 像素风真 3D 动画课件开发与按需选配/裁剪单方案：[hd2d-pixel-courseware](../.agents/skills/hd2d-pixel-courseware/SKILL.md)（对应模板：[hd2d-pixel-courseware](templates/hd2d-pixel-courseware/README.md)）
 - 2D 光照像素互动动画课件开发与按需选配/裁剪单方案：[pixel2d-lit-courseware](../.agents/skills/pixel2d-lit-courseware/SKILL.md)（对应模板：[pixel2d-lit-courseware](templates/pixel2d-lit-courseware/README.md)）
 - 空间界面、动效与多尺寸实测验收：[impeccable](../.agents/skills/impeccable/SKILL.md)

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>拱桥市集真三维试跑 · 制作说明与技术地图</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.65 system-ui, sans-serif;
+      color: #202b2a;
+      background: #f6f5ef;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 880px; margin: auto; padding: 40px 24px 56px; }
+    h1, h2, h3 { line-height: 1.3; }
+    h1 { margin: 0 0 12px; font-size: clamp(1.7rem, 5vw, 2.65rem); }
+    h2 { margin: 36px 0 14px; font-size: 1.35rem; }
+    h3 { margin: 26px 0 10px; font-size: 1.1rem; }
+    p, dd { overflow-wrap: anywhere; }
+    .intro { margin: 0 0 22px; color: #46514e; }
+    dl { margin: 0; background: #fffef9; border: 1px solid #c9d2ca; }
+    dl > div { display: grid; grid-template-columns: minmax(8.5rem, 24%) minmax(0, 1fr); gap: 12px; padding: 11px 14px; }
+    dl > div + div { border-top: 1px solid #e1e5dc; }
+    dt { font-weight: 650; }
+    dd { margin: 0; color: #334441; }
+    figure { margin: 20px 0; }
+    figure img { display: block; width: 100%; height: auto; border: 1px solid #c9d2ca; }
+    figcaption { margin-top: 6px; color: #46514e; }
+    a { color: #145e57; text-underline-offset: .2em; }
+    @media (max-width: 520px) {
+      main { padding: 24px 16px 36px; }
+      dl > div { grid-template-columns: 1fr; gap: 2px; }
+    }
+  </style>
+</head>
+<body>
+
+<main>
+<header><h1>拱桥市集真 3D · 制作说明与技术地图</h1><p class="intro">第 10 轮起采用用户确认的 Pixelcore 第 16 轮重建图。新基准下保真抽样从 87.98 提高到 90.07，四机位、双窗口和交互通过。</p><p><a href="./index.html">打开真 3D 市集</a> · <a href="#rounds">逐轮对照</a> · <a href="#delivery">验收结论</a></p></header>
+<section aria-labelledby="project"><h2 id="project">作品与模板</h2><dl>
+<div><dt>复原目标</dt><dd>从用户确认的 512 × 512 Pixelcore 画面复原可切换机位的真 3D 市集，保留铜叶、空瓶、月桂和琥珀果的交换路线。</dd></div>
+<div><dt>原始参考</dt><dd><a href="evidence/pixelcore-round-16-reference.png">第 16 轮 Pixelcore 独立截图</a>。和附件右上 512 × 512 裁片逐像素一致。<a href="evidence/reference.png">旧原始图</a>用于第 1 至 9 轮的历史对照，两个基准的评分各自记录。</dd></div>
+<div><dt>模板与版本</dt><dd>沿用仓库 <code>courseware/templates/hd2d-pixel-courseware/</code> 的暖灯微缩剧场方法，基线 <code>e020a00</code>。作品实例 <code>archway-market-3d</code>。</dd></div>
+<div><dt>技能与制作说明</dt><dd>采用 <code>hd2d-pixel-courseware</code>。本页为自包含离线手记，由项目的 <code>reconstruction-production-notes.html</code> 填写。</dd></div>
+<div><dt>复用与改动</dt><dd>复用模板随附的 Three.js、本地许可、低分辨率渲染与最近邻纹理；复用 2D 市集的手账布局、物品和键盘逻辑。新场景源码为 <a href="scene3d.js">scene3d.js</a>。</dd></div>
+<div><dt>运行入口</dt><dd>作品目录下运行 <code>python -m http.server 8794 --bind 127.0.0.1</code>，然后打开 <a href="http://127.0.0.1:8794/">本地预览</a>。</dd></div>
+</dl></section>
+<section aria-labelledby="pipeline"><h2 id="pipeline">四阶段技术地图</h2><dl>
+<div><dt>01 拆解参考</dt><dd>先标注双拱、右上拱窗、红篷、塔楼、双层瓶架、旅人和石路。首轮记录单拱与台基叠影、灰模和中性光形态。</dd></div>
+<div><dt>02 搭出场景</dt><dd>沿曲线挤出带厚度的墙体和券石，瓶罐旋转成型，红篷从后梁向街面挑出。天空云团与石材色阶由代码生成，场景对象保留独立的世界坐标和实体厚度。</dd></div>
+<div><dt>03 接入交互</dt><dd>热点通过三维坐标投影到画布。鼠标选择和数字键 1／2／3 可切换摊位，Enter／Space 操作交换按钮。机位可通过四枚按钮切换。灯火每秒取样 8 次。</dd></div>
+<div><dt>04 验证与交付</dt><dd>用 Chrome 拍取主机位与原参考的三联图，保留上一轮到本轮的变化。检查多机位、双桌面尺寸、运行时错误和减少动态效果，最终复核保真指标。</dd></div>
+</dl></section>
+<section aria-labelledby="baseline"><h2 id="baseline">采样基线与验收标准</h2><dl>
+<div><dt>固定采样条件</dt><dd>主画布 512 × 512，DPR 1，t=0，首个摊位，隐藏热点。第 2 轮调整主机位后，第 2 至 4 轮固定主机位坐标 (0, 7.05, 19)，正交半视幅 6.4。第 1 至 2 轮对比含校准机位的变化，仅作调试依据。</dd></div>
+<div><dt>保留项</dt><dd>各轮运行相同三步交换、越序限制、重置和键盘焦点检查。场景元素继续保留实体深度。</dd></div>
+<div><dt>空间核对</dt><dd>主视角、鸟瞰、地面、平视。核对世界相机矩阵、热点的空间投影和实体厚度，并从画面复核拱洞、货架与地面遮挡。</dd></div>
+<div><dt>通过与停止条件</dt><dd>Chrome 两窗实测无运行时错误，正文至少 13 px、对比度至少 4.5:1。边缘细节比 ≥0.45，局部纹理比 ≥0.50。正式复原保真门槛 ≥90%，本次复修按四轮检查，结束时记录差距。</dd></div>
+</dl></section>
+<section aria-labelledby="rounds"><h2 id="rounds">轮次记录</h2>
+<article><h3>第 1 轮 · 建立基线</h3><dl>
+<div><dt>取样状态</dt><dd>512 × 512，DPR 1，t=0，首个摊位，隐藏热点。主机位校准前。</dd></div>
+<div><dt>原参考与本轮</dt><dd><a href="evidence/iter-01/reference-comparison.png">原参考／本轮／差异热图</a> · <a href="evidence/iter-01/detail-1.png">上拱</a> · <a href="evidence/iter-01/detail-2.png">双拱</a> · <a href="evidence/iter-01/detail-3.png">红篷</a> · <a href="evidence/iter-01/detail-4.png">旅人</a></dd></div>
+<div><dt>上一轮与本轮</dt><dd><a href="evidence/iter-01/primary.png">起始截图</a></dd></div>
+<div><dt>实际运行证据</dt><dd><a href="evidence/iter-01/viewpoints.png">四机位</a> · <a href="evidence/iter-01/desktop-1440x900.png">1440 × 900</a> · <a href="evidence/iter-01/desktop-1024x768.png">1024 × 768</a> · <a href="evidence/iter-01/report.json">测试输出</a> · <a href="evidence/iter-01/calibration-overlay.png">主机位叠影</a> · <a href="evidence/iter-01/gray.png">灰模</a> · <a href="evidence/iter-01/form.png">中性光形态</a></dd></div>
+<div><dt>主要差异与调整</dt><dd>双拱洞透出天空，侧视远塔缺少支撑，低机位有底盘遮挡。建立带深度的拱圈、实体柜台、铺面与四个可切换的机位。</dd></div>
+<div><dt>保留项复核</dt><dd>边缘细节比 0.504，局部纹理比 0.740。Chrome 双窗交换、键盘、越序和重置均通过。</dd></div>
+<div><dt>结论与下一步</dt><dd>补双拱后墙与塔座，调整低机位。</dd></div>
+</dl></article>
+<article><h3>第 2 轮 · 修正实体遮挡</h3><dl>
+<div><dt>取样状态</dt><dd>512 × 512，DPR 1，t=0，首个摊位，隐藏热点。使用第 2 轮锁定的主机位。</dd></div>
+<div><dt>原参考与本轮</dt><dd><a href="evidence/iter-02/reference-comparison.png">原参考／本轮／差异热图</a> · <a href="evidence/iter-02/detail-1.png">上拱</a> · <a href="evidence/iter-02/detail-2.png">双拱</a> · <a href="evidence/iter-02/detail-3.png">红篷</a> · <a href="evidence/iter-02/detail-4.png">旅人</a></dd></div>
+<div><dt>上一轮与本轮</dt><dd><a href="evidence/iter-02/round-comparison.png">上一轮／本轮</a>。主机位一并调整，差值包含机位变化。</dd></div>
+<div><dt>实际运行证据</dt><dd><a href="evidence/iter-02/viewpoints.png">四机位</a> · <a href="evidence/iter-02/desktop-1440x900.png">1440 × 900</a> · <a href="evidence/iter-02/desktop-1024x768.png">1024 × 768</a> · <a href="evidence/iter-02/report.json">测试输出</a></dd></div>
+<div><dt>主要差异与调整</dt><dd>后墙遮住天空，塔楼接到后侧台地。主视角中檐线和铺面亮暗仍偏离原图。加后墙和塔座，延伸主底盘，抬高地面机位并校准主视角。</dd></div>
+<div><dt>保留项复核</dt><dd>边缘细节比 0.505，局部纹理比 0.635。Chrome 双窗交换、键盘、越序和重置均通过。</dd></div>
+<div><dt>结论与下一步</dt><dd>用有高差的瓦檐、柜面和悬挂用品改善层次。</dd></div>
+</dl></article>
+<article><h3>第 3 轮 · 调整瓦檐和铺面</h3><dl>
+<div><dt>取样状态</dt><dd>512 × 512，DPR 1，t=0，首个摊位，隐藏热点。使用第 2 轮锁定的主机位。</dd></div>
+<div><dt>原参考与本轮</dt><dd><a href="evidence/iter-03/reference-comparison.png">原参考／本轮／差异热图</a> · <a href="evidence/iter-03/detail-1.png">上拱</a> · <a href="evidence/iter-03/detail-2.png">双拱</a> · <a href="evidence/iter-03/detail-3.png">红篷</a> · <a href="evidence/iter-03/detail-4.png">旅人</a></dd></div>
+<div><dt>上一轮与本轮</dt><dd><a href="evidence/iter-03/round-comparison.png">上一轮／本轮</a></dd></div>
+<div><dt>实际运行证据</dt><dd><a href="evidence/iter-03/viewpoints.png">四机位</a> · <a href="evidence/iter-03/desktop-1440x900.png">1440 × 900</a> · <a href="evidence/iter-03/desktop-1024x768.png">1024 × 768</a> · <a href="evidence/iter-03/report.json">测试输出</a></dd></div>
+<div><dt>主要差异与调整</dt><dd>右上檐口起伏可见，桌前新增陈设。地面侧视的右拱顶仍漏出天空，靠前石路纹理过密。改右侧瓦檐轮廓，补柜门与吊饰，抬升店铺环境光。</dd></div>
+<div><dt>保留项复核</dt><dd>边缘细节比 0.519，局部纹理比 0.646。Chrome 双窗交换、键盘、越序和重置均通过。</dd></div>
+<div><dt>结论与下一步</dt><dd>加高拱后墙、加宽铺地，微调地面机位。</dd></div>
+</dl></article>
+<article><h3>第 4 轮 · 复核材质和照明</h3><dl>
+<div><dt>取样状态</dt><dd>512 × 512，DPR 1，t=0，首个摊位，隐藏热点。使用第 2 轮锁定的主机位。</dd></div>
+<div><dt>原参考与本轮</dt><dd><a href="evidence/iter-04/reference-comparison.png">原参考／本轮／差异热图</a> · <a href="evidence/iter-04/detail-1.png">上拱</a> · <a href="evidence/iter-04/detail-2.png">双拱</a> · <a href="evidence/iter-04/detail-3.png">红篷</a> · <a href="evidence/iter-04/detail-4.png">旅人</a></dd></div>
+<div><dt>上一轮与本轮</dt><dd><a href="evidence/iter-04/round-comparison.png">上一轮／本轮</a></dd></div>
+<div><dt>实际运行证据</dt><dd><a href="evidence/iter-04/viewpoints.png">四机位</a> · <a href="evidence/iter-04/desktop-1440x900.png">1440 × 900</a> · <a href="evidence/iter-04/desktop-1024x768.png">1024 × 768</a> · <a href="evidence/iter-04/report.json">测试输出</a></dd></div>
+<div><dt>主要差异与调整</dt><dd>右拱后墙封住漏光。原图旅人姿态、铺面层叠和屋瓦层次仍更复杂。调整石路铺砖和暖区，增强局部灯光，在脚边和柜旁补实体容器。</dd></div>
+<div><dt>保留项复核</dt><dd>边缘细节比 0.539，局部纹理比 0.669。Chrome 双窗交换、键盘、越序和重置均通过。</dd></div>
+<div><dt>结论与下一步</dt><dd>可交付试跑证据。保真分低于门槛，剩余差异为精雕和布光任务。</dd></div>
+</dl></article>
+
+<article><h3>第 5 轮 · 重画曲檐与排瓦</h3><dl>
+<div><dt>取样状态</dt><dd>延续第 4 轮主机位 (0, 7.05, 19)，512 × 512，DPR 1，t=0，首个摊位。对照时隐藏热点。</dd></div>
+<div><dt>原参考与本轮</dt><dd><a href="evidence/iter-05/reference-comparison.png">原参考／本轮／差异热图</a> · <a href="evidence/iter-05/detail-1.png">屋檐与上拱</a> · <a href="evidence/iter-05/detail-2.png">双拱</a> · <a href="evidence/iter-05/detail-3.png">红篷铺面</a> · <a href="evidence/iter-05/detail-4.png">旅人</a></dd></div>
+<div><dt>上一轮与本轮</dt><dd><a href="evidence/iter-05/round-comparison.png">同机位前后并排</a></dd></div>
+<div><dt>实际运行证据</dt><dd><a href="evidence/iter-05/viewpoints.png">四机位</a> · <a href="evidence/iter-05/desktop-1440x900.png">1440 × 900</a> · <a href="evidence/iter-05/desktop-1024x768.png">1024 × 768</a> · <a href="evidence/iter-05/report.json">运行输出</a></dd></div>
+<div><dt>主要差异与调整</dt><dd>旧版屋檐的左右转折太硬，筒瓦行距过宽。以连续曲面计算瓦件落位，缩短每排瓦距，增加错列瓦端与薄檐板。</dd></div>
+<div><dt>保留项复核</dt><dd>固定机位、相机矩阵差异与世界点投影复核通过。Chrome 双窗零控制台错误，交换、越序限制、键盘与重置通过。边缘细节比 0.509，局部纹理比 0.660。</dd></div>
+<div><dt>结论与下一步</dt><dd>曲线更连贯。右檐往下折的幅度仍大，店铺与前景仍偏暗。</dd></div></dl></article>
+<article><h3>第 6 轮 · 重做旅人姿态和柜架深度</h3><dl>
+<div><dt>取样状态</dt><dd>延续第 4 轮主机位 (0, 7.05, 19)，512 × 512，DPR 1，t=0，首个摊位。对照时隐藏热点。</dd></div>
+<div><dt>原参考与本轮</dt><dd><a href="evidence/iter-06/reference-comparison.png">原参考／本轮／差异热图</a> · <a href="evidence/iter-06/detail-1.png">屋檐与上拱</a> · <a href="evidence/iter-06/detail-2.png">双拱</a> · <a href="evidence/iter-06/detail-3.png">红篷铺面</a> · <a href="evidence/iter-06/detail-4.png">旅人</a></dd></div>
+<div><dt>上一轮与本轮</dt><dd><a href="evidence/iter-06/round-comparison.png">同机位前后并排</a></dd></div>
+<div><dt>实际运行证据</dt><dd><a href="evidence/iter-06/viewpoints.png">四机位</a> · <a href="evidence/iter-06/desktop-1440x900.png">1440 × 900</a> · <a href="evidence/iter-06/desktop-1024x768.png">1024 × 768</a> · <a href="evidence/iter-06/report.json">运行输出</a></dd></div>
+<div><dt>主要差异与调整</dt><dd>对照原图，旅人双腿直立，柜台和背架缺少间隔。用独立三维关节摆出侧身、错步和向草药柜伸手，增加兜帽、衣褶和挎袋。后墙添低亮货架，前方加入挑出柜板和布帘。</dd></div>
+<div><dt>保留项复核</dt><dd>固定机位、相机矩阵差异与世界点投影复核通过。Chrome 双窗零控制台错误，交换、越序限制、键盘与重置通过。边缘细节比 0.520，局部纹理比 0.673。</dd></div>
+<div><dt>结论与下一步</dt><dd>侧视能分辨胳膊、身体及前后架，主视角的暗部仍压住部分细节。</dd></div></dl></article>
+<article><h3>第 7 轮 · 校准曲檐和局部照明</h3><dl>
+<div><dt>取样状态</dt><dd>延续第 4 轮主机位 (0, 7.05, 19)，512 × 512，DPR 1，t=0，首个摊位。对照时隐藏热点。</dd></div>
+<div><dt>原参考与本轮</dt><dd><a href="evidence/iter-07/reference-comparison.png">原参考／本轮／差异热图</a> · <a href="evidence/iter-07/detail-1.png">屋檐与上拱</a> · <a href="evidence/iter-07/detail-2.png">双拱</a> · <a href="evidence/iter-07/detail-3.png">红篷铺面</a> · <a href="evidence/iter-07/detail-4.png">旅人</a></dd></div>
+<div><dt>上一轮与本轮</dt><dd><a href="evidence/iter-07/round-comparison.png">同机位前后并排</a></dd></div>
+<div><dt>实际运行证据</dt><dd><a href="evidence/iter-07/viewpoints.png">四机位</a> · <a href="evidence/iter-07/desktop-1440x900.png">1440 × 900</a> · <a href="evidence/iter-07/desktop-1024x768.png">1024 × 768</a> · <a href="evidence/iter-07/report.json">运行输出</a></dd></div>
+<div><dt>主要差异与调整</dt><dd>右檐折角压住拱肩，柜架、石路的平均 RGB 值低于原参考。抬起右檐转折，给瓦端加离散亮边，补两处摊位光和一处街面光，提亮石路色带。</dd></div>
+<div><dt>保留项复核</dt><dd>固定机位、相机矩阵差异与世界点投影复核通过。Chrome 双窗零控制台错误，交换、越序限制、键盘与重置通过。边缘细节比 0.534，局部纹理比 0.683。</dd></div>
+<div><dt>结论与下一步</dt><dd>暖光和冷灰石路可区分。右边铺面还缺少原图显著的近处亮框和柜内分层。</dd></div></dl></article>
+<article><h3>第 8 轮 · 补玻璃柜并回归复核</h3><dl>
+<div><dt>取样状态</dt><dd>延续第 4 轮主机位 (0, 7.05, 19)，512 × 512，DPR 1，t=0，首个摊位。对照时隐藏热点。</dd></div>
+<div><dt>原参考与本轮</dt><dd><a href="evidence/iter-08/reference-comparison.png">原参考／本轮／差异热图</a> · <a href="evidence/iter-08/detail-1.png">屋檐与上拱</a> · <a href="evidence/iter-08/detail-2.png">双拱</a> · <a href="evidence/iter-08/detail-3.png">红篷铺面</a> · <a href="evidence/iter-08/detail-4.png">旅人</a></dd></div>
+<div><dt>上一轮与本轮</dt><dd><a href="evidence/iter-08/round-comparison.png">同机位前后并排</a></dd></div>
+<div><dt>实际运行证据</dt><dd><a href="evidence/iter-08/viewpoints.png">四机位</a> · <a href="evidence/iter-08/desktop-1440x900.png">1440 × 900</a> · <a href="evidence/iter-08/desktop-1024x768.png">1024 × 768</a> · <a href="evidence/iter-08/report.json">运行输出</a></dd></div>
+<div><dt>主要差异与调整</dt><dd>原图右前方有带玻璃与隔板的柜体，程序版侧面缺少这一层。建立有背板、框、五层板与玻璃的独立柜体，补玻璃高光与瓶身反光，并把右上树叶调回原图的红色。</dd></div>
+<div><dt>保留项复核</dt><dd>固定机位、相机矩阵差异与世界点投影复核通过。Chrome 双窗零控制台错误，交换、越序限制、键盘与重置通过。边缘细节比 0.549，局部纹理比 0.695。</dd></div>
+<div><dt>结论与下一步</dt><dd>多机位和交互复跑通过，综合保真抽样 87.08。右上瓦面与前墙交接在鸟瞰时仍有灰色硬边，摊位和人物还有细节差异。</dd></div></dl></article>
+
+<article><h3>第 9 轮 · 修合屋瓦与前墙</h3><dl>
+<div><dt>取样</dt><dd>512 × 512，DPR 1，t=0，固定主视角 (0, 7.05, 19) 与鸟瞰机位，首个摊位。旧原始参考。</dd></div>
+<div><dt>基准与本轮</dt><dd><a href="evidence/iter-09/reference-comparison.png">基准／本轮／差异热图</a> · <a href="evidence/iter-09/detail-1.png">屋瓦与上拱</a> · <a href="evidence/iter-09/detail-4.png">旅人局部</a></dd></div>
+<div><dt>上一轮与本轮</dt><dd><a href="evidence/iter-09/round-comparison.png">主视角并排</a> · <a href="evidence/iter-09/aerial-round-comparison.png">鸟瞰并排</a></dd></div>
+<div><dt>实际运行</dt><dd><a href="evidence/iter-09/viewpoints.png">四机位</a> · <a href="evidence/iter-09/report.json">双窗口、交换、键盘及运行时检查</a></dd></div>
+<div><dt>差异与调整</dt><dd>第 8 轮鸟瞰时前墙的水平墙帽从瓦面穿出。让墙帽沿同一屋顶曲面取高，补内退木压条和托头。</dd></div>
+<div><dt>保留项复核</dt><dd>边缘细节比 0.549，纹理比 0.694。旧基准下的构建记录。</dd></div>
+<div><dt>结论</dt><dd>灰墙露出面积缩小。此轮先按旧参考存档。</dd></div></dl></article>
+<article><h3>第 10 轮 · 复核新基准</h3><dl>
+<div><dt>取样</dt><dd>512 × 512，DPR 1，t=0，固定主视角 (0, 7.05, 19) 与鸟瞰机位，首个摊位。Pixelcore 第 16 轮作为验收图。</dd></div>
+<div><dt>基准与本轮</dt><dd><a href="evidence/iter-10/reference-comparison.png">基准／本轮／差异热图</a> · <a href="evidence/iter-10/detail-1.png">屋瓦与上拱</a> · <a href="evidence/iter-10/detail-4.png">旅人局部</a></dd></div>
+<div><dt>上一轮与本轮</dt><dd><a href="evidence/iter-10/round-comparison.png">主视角并排</a> · <a href="evidence/iter-10/aerial-round-comparison.png">鸟瞰并排</a></dd></div>
+<div><dt>实际运行</dt><dd><a href="evidence/iter-10/viewpoints.png">四机位</a> · <a href="evidence/iter-10/report.json">双窗口、交换、键盘及运行时检查</a></dd></div>
+<div><dt>差异与调整</dt><dd>附件右上与 Pixelcore 第 16 轮独立截图逐像素一致。镜头和作品代码延续第 9 轮。用右上图替换本轮对照源，重新截取主视角和四机位，并重算保真起点。</dd></div>
+<div><dt>保留项复核</dt><dd>边缘细节比 0.717，纹理比 0.772。保真抽样 87.98。<a href="evidence/iter-10/fidelity-review.json">分项与公式</a></dd></div>
+<div><dt>结论</dt><dd>仍有局部券石露在瓦面上，摊位和旅人轮廓需要继续修。</dd></div></dl></article>
+<article><h3>第 11 轮 · 收紧檐口与石缝</h3><dl>
+<div><dt>取样</dt><dd>512 × 512，DPR 1，t=0，固定主视角 (0, 7.05, 19) 与鸟瞰机位，首个摊位。Pixelcore 第 16 轮作为验收图。</dd></div>
+<div><dt>基准与本轮</dt><dd><a href="evidence/iter-11/reference-comparison.png">基准／本轮／差异热图</a> · <a href="evidence/iter-11/detail-1.png">屋瓦与上拱</a> · <a href="evidence/iter-11/detail-4.png">旅人局部</a></dd></div>
+<div><dt>上一轮与本轮</dt><dd><a href="evidence/iter-11/round-comparison.png">主视角并排</a> · <a href="evidence/iter-11/aerial-round-comparison.png">鸟瞰并排</a></dd></div>
+<div><dt>实际运行</dt><dd><a href="evidence/iter-11/viewpoints.png">四机位</a> · <a href="evidence/iter-11/report.json">双窗口、交换、键盘及运行时检查</a></dd></div>
+<div><dt>差异与调整</dt><dd>第 10 轮鸟瞰右上瓦面还有零星灰色露点，街石偏绿且缝不清楚。在券石最前截面按屋瓦高度限位，抬高檐顶并补分段瓦端。调整石路色带与石块接缝。</dd></div>
+<div><dt>保留项复核</dt><dd>边缘细节比 0.713，纹理比 0.774。保真抽样 88.77。<a href="evidence/iter-11/fidelity-review.json">分项与公式</a></dd></div>
+<div><dt>结论</dt><dd>四机位中未见上一轮的灰色墙帽和券石尖角露到瓦顶，前层陈设仍偏少。</dd></div></dl></article>
+<article><h3>第 12 轮 · 添置前排陈设</h3><dl>
+<div><dt>取样</dt><dd>512 × 512，DPR 1，t=0，固定主视角 (0, 7.05, 19) 与鸟瞰机位，首个摊位。Pixelcore 第 16 轮作为验收图。</dd></div>
+<div><dt>基准与本轮</dt><dd><a href="evidence/iter-12/reference-comparison.png">基准／本轮／差异热图</a> · <a href="evidence/iter-12/detail-1.png">屋瓦与上拱</a> · <a href="evidence/iter-12/detail-4.png">旅人局部</a></dd></div>
+<div><dt>上一轮与本轮</dt><dd><a href="evidence/iter-12/round-comparison.png">主视角并排</a> · <a href="evidence/iter-12/aerial-round-comparison.png">鸟瞰并排</a></dd></div>
+<div><dt>实际运行</dt><dd><a href="evidence/iter-12/viewpoints.png">四机位</a> · <a href="evidence/iter-12/report.json">双窗口、交换、键盘及运行时检查</a></dd></div>
+<div><dt>差异与调整</dt><dd>双层架比基准低，红篷下缺少布标、近处箱柜和冷色小灯。将两层瓶架上移，按三种摊位分区加厚箱箧、药罐、彩布与冷灯。</dd></div>
+<div><dt>保留项复核</dt><dd>边缘细节比 0.725，纹理比 0.787。保真抽样 89.65。<a href="evidence/iter-12/fidelity-review.json">分项与公式</a></dd></div>
+<div><dt>结论</dt><dd>多视角能分辨陈设与背板的距离，兜帽侧脸仍过圆。</dd></div></dl></article>
+<article><h3>第 13 轮 · 细化侧身兜帽</h3><dl>
+<div><dt>取样</dt><dd>512 × 512，DPR 1，t=0，固定主视角 (0, 7.05, 19) 与鸟瞰机位，首个摊位。Pixelcore 第 16 轮作为验收图。</dd></div>
+<div><dt>基准与本轮</dt><dd><a href="evidence/iter-13/reference-comparison.png">基准／本轮／差异热图</a> · <a href="evidence/iter-13/detail-1.png">屋瓦与上拱</a> · <a href="evidence/iter-13/detail-4.png">旅人局部</a></dd></div>
+<div><dt>上一轮与本轮</dt><dd><a href="evidence/iter-13/round-comparison.png">主视角并排</a> · <a href="evidence/iter-13/aerial-round-comparison.png">鸟瞰并排</a></dd></div>
+<div><dt>实际运行</dt><dd><a href="evidence/iter-13/viewpoints.png">四机位</a> · <a href="evidence/iter-13/report.json">双窗口、交换、键盘及运行时检查</a></dd></div>
+<div><dt>差异与调整</dt><dd>第 12 轮侧脸比较平，帽口和肩部没有过渡。增加帽顶、内口暗面、亮缘、肩布和接缝，保留腿部、手势和挎袋位置。</dd></div>
+<div><dt>保留项复核</dt><dd>边缘细节比 0.726，纹理比 0.787。保真抽样 90.07。<a href="evidence/iter-13/fidelity-review.json">分项与公式</a></dd></div>
+<div><dt>结论</dt><dd>新基准抽样达到 90.07/100。四机位与交换复跑通过。塔楼底色和草药铺的小陈设仍与基准有差距。</dd></div></dl></article>
+</section>
+<section aria-labelledby="pilot2d"><h2 id="pilot2d">2D 对照试跑</h2><dl>
+<div><dt>版本</dt><dd>沿用 Pixelcore 第 15 与 16 轮，使用同一份原图及相同固定帧。</dd></div>
+<div><dt>原参考与本轮</dt><dd><a href="evidence/pilot-2d/round-15-final-comparison.png">第 15 轮</a> · <a href="evidence/pilot-2d/round-16-final-comparison.png">第 16 轮</a></dd></div>
+<div><dt>上一轮与本轮</dt><dd><a href="evidence/pilot-2d/round-15-16.png">第 15／16 轮并排</a></dd></div>
+<div><dt>调整与保护项</dt><dd>第 16 轮调低右柱外露石墙亮度。两轮红篷下 (330,294) 至 (508,449) 和双层货架 (93,237) 至 (304,290) 截图裁片逐像素一致。</dd></div>
+<div><dt>实际运行证据</dt><dd><a href="evidence/pilot-2d/desktop-1440x900.png">1440 × 900</a> · <a href="evidence/pilot-2d/desktop-1024x768.png">1024 × 768</a>。两种窗口实测完成交换、越序限制、键盘操作与重置。</dd></div>
+</dl></section>
+<section aria-labelledby="delivery"><h2 id="delivery">交付与复查</h2><dl>
+<div><dt>交付文件</dt><dd><a href="./index.html">试玩入口</a> · <a href="evidence/iter-13/reference-comparison.png">最终三联对照</a> · <a href="evidence/iter-13/viewpoints.png">最终四机位</a></dd></div>
+<div><dt>实测运行</dt><dd>Chrome 隔离测试使用软件 WebGL。1440 × 900 和 1024 × 768 两窗零控制台错误，正文 14 CSS px，对比度 9.59:1。第 2 轮验证普通模式播放、切换减少动态效果后停帧。第 4 轮修正普通模式切到减少动态效果时的停帧，并实测回到首帧后保持稳定。固定时钟下两张实拍截图一致。</dd></div>
+<div><dt>世界坐标证据</dt><dd>上拱厚度 0.98、红篷在 Z 轴铺开 1.34、旅人厚度 0.66、玻璃瓶厚度 0.19，单位为 Three.js 场景单位。三种辅助机位的相机矩阵和投影与主机位不同，同一热点的世界坐标保持一致。</dd></div>
+<div><dt>保真判断</dt><dd>新基准下第 10 轮 87.98，第 11 轮 88.77，第 12 轮 89.65，第 13 轮 90.07。第 13 轮边缘细节比 .726、局部纹理比 .787。评分沿用原先权重，包含四组裁片人工判断，刚超过 90%。<a href="evidence/iter-13/fidelity-review.json">最终评分依据</a></dd></div>
+<div><dt>多视角与交互</dt><dd>用 Chrome 软件 WebGL 实跑主视角、鸟瞰、地面和平视。机位矩阵确有变化，热点世界坐标保持一致。复核右上檐口、前后陈设、旅人帽缘和深度。双窗口零控制台错误，交换、键盘、重置和减少动态效果实测通过。</dd></div>
+<div><dt>技能入库</dt><dd>本案例与 Pixelcore 2D 试跑用于验证逐轮截图流程。技能登记在 <code>.agents/skills/visual-verifier-loop/SKILL.md</code>。参考图和大尺寸截图位于本地 <code>evidence/</code>，复制或离线归档作品时一并携带。</dd></div>
+</dl></section>
+</main></body></html>

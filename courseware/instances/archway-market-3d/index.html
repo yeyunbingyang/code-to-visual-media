@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121719">
+  <title>拱桥市集 · 三维试跑</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./market.css">
+  <link rel="stylesheet" href="./market-3d.css">
+  <script src="./vendor/three.min.js"></script>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <div>
+        <h1>拱桥市集</h1>
+        <p>从一片铜叶开始，沿街换到琥珀果。</p>
+      </div>
+      <a class="process" href="./archway-market-3d-制作说明与技术地图.html">制作手记 <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <div class="market">
+      <section class="scene" aria-label="市集场景">
+        <div class="view">
+          <canvas id="view" width="512" height="512" role="img" aria-label="青蓝天空下的尖塔、藤蔓双拱、红篷摊位与石板路"></canvas>
+          <p class="load" id="load" role="status">正在点亮市集…</p>
+          <button type="button" class="pin" style="--x:28%; --y:67.2%" data-stall="0" aria-label="查看玻璃瓶铺" aria-pressed="true"><span>瓶铺</span></button>
+          <button type="button" class="pin" style="--x:47.4%; --y:72.2%" data-stall="1" aria-label="查看月桂草药铺" aria-pressed="false"><span>草药铺</span></button>
+          <button type="button" class="pin" style="--x:83.2%; --y:73.5%" data-stall="2" aria-label="查看红篷果摊" aria-pressed="false"><span>果摊</span></button>
+        </div>
+        <div class="scene-foot">
+          <nav class="views" aria-label="市集相机">
+            <button type="button" data-view="primary" aria-pressed="true">主视角</button>
+            <button type="button" data-view="aerial" aria-pressed="false">鸟瞰</button>
+            <button type="button" data-view="ground" aria-pressed="false">地面</button>
+            <button type="button" data-view="eye" aria-pressed="false">平视</button>
+          </nav>
+          <p class="scene-note">点击摊位，或按 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>。</p>
+        </div>
+      </section>
+
+      <section class="ledger" aria-label="交换手账">
+        <nav class="stalls" aria-label="摊位">
+          <button type="button" data-stall="0" aria-pressed="true">瓶铺</button>
+          <button type="button" data-stall="1" aria-pressed="false">草药铺</button>
+          <button type="button" data-stall="2" aria-pressed="false">果摊</button>
+        </nav>
+        <div class="offer">
+          <h2 id="stall-name">玻璃瓶铺</h2>
+          <p id="stall-note">「用铜叶换一个空瓶吧。隔壁药师正等着装露水。」</p>
+          <div class="deal">
+            <div>
+              <canvas id="wanted-icon" width="16" height="16" aria-hidden="true"></canvas>
+              <span class="deal-label">交出</span>
+              <strong id="wanted-name">铜叶</strong>
+            </div>
+            <span class="deal-arrow" aria-hidden="true">→</span>
+            <div>
+              <canvas id="offered-icon" width="16" height="16" aria-hidden="true"></canvas>
+              <span class="deal-label">换得</span>
+              <strong id="offered-name">空瓶</strong>
+            </div>
+          </div>
+          <button type="button" id="trade">交换</button>
+          <p id="trade-status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="inventory">
+          <canvas id="held-icon" width="16" height="16" aria-hidden="true"></canvas>
+          <p>随身物品<strong id="held-name">铜叶</strong></p>
+          <button type="button" id="reset" disabled>重新开始</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

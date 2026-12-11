@@ -1,0 +1,6 @@
+.views { display: flex; flex-wrap: wrap; gap: 4px; }
+.views button { padding: 6px 9px; font: inherit; font-size: .82rem; border: 1px solid #6b5a46; color: #ead5b6; background: #28211c; }
+.views button[aria-pressed="true"] { background: #dfb773; color: #292016; border-color: #dfb773; }
+.views button:focus-visible { outline: 2px solid #ffdc99; outline-offset: 2px; }
+.pin[hidden] { display: none; }
+@media (max-width: 800px) { .scene-foot { align-items: flex-start; } }

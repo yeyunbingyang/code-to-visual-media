@@ -36,15 +36,22 @@
   .chapter { border-top: 1px solid var(--rule); }
   .chapter > p { margin-bottom: .8rem; }
   .file { border-top: 1px solid var(--rule); scroll-margin-top: 1rem; }
-  .file > summary, .original > summary { padding: .62rem .45rem; cursor: pointer; color: var(--ink); overflow-wrap: anywhere; }
+  .file > summary, .original > summary, .translation > summary { padding: .62rem .45rem; cursor: pointer; color: var(--ink); overflow-wrap: anywhere; }
   .file > summary > code { color: var(--accent); font-weight: 700; margin-right: .65rem; }
   .file > summary > span { display: inline-block; }
   .file[open] > summary, .file > summary:hover { background: var(--panel); }
   .file-body { padding: .45rem .75rem .85rem; }
   .file-body p { max-width: 72ch; }
-  .original { border: 1px solid var(--rule); margin-top: .65rem; }
-  .original > summary { padding-left: .65rem; }
-  .original > summary span { margin-left: .4rem; }
+  .original, .translation { border: 1px solid var(--rule); margin-top: .65rem; }
+  .translation, .original { min-width: 0; }
+  .original > summary, .translation > summary { padding-left: .65rem; }
+  .original > summary span, .translation > summary span { margin-left: .4rem; }
+  .version-pair > details { scroll-margin-top: 1rem; }
+  .version-pair pre { white-space: pre-wrap; }
+  .version-pair pre code { overflow-wrap: anywhere; }
+  @media (min-width: 76rem) {
+    .version-pair:has(> .translation[open]):has(> .original[open]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  }
   pre { margin: 0; padding: .8rem; max-height: 64vh; overflow: auto; background: var(--code-paper); color: var(--code-ink); }
   pre code { overflow-wrap: normal; }
   footer { border-top: 1px solid var(--rule); padding: 1rem 0 2rem; }
@@ -109,15 +116,574 @@
 <li><strong>跟踪一束光</strong><div class="route-links"><a href="#f-assets-engine-gfx-passes-gbuffer-js"><code>gbuffer.js</code></a> · <a href="#f-assets-engine-gfx-passes-extract-js"><code>extract.js</code></a> · <a href="#f-assets-engine-gfx-passes-gi-js"><code>gi.js</code></a> · <a href="#f-assets-engine-gfx-passes-composite-js"><code>composite.js</code></a> · <a href="#f-assets-engine-gfx-passes-lut-js"><code>lut.js</code></a></div><p>在同一场景比较基础色、光、调色前和最终四张图。确认颜色异常首先发生在哪一张。</p></li>
 <li><strong>让角色和布景一起动</strong><div class="route-links"><a href="#f-assets-engine-core-loop-js"><code>loop.js</code></a> · <a href="#f-assets-engine-anim-states-js"><code>states.js</code></a> · <a href="#f-assets-engine-live-life-js"><code>life.js</code></a> · <a href="#f-assets-engine-live-field-js"><code>field.js</code></a> · <a href="#f-assets-engine-live-bridge-js"><code>bridge.js</code></a></div><p>找到一次转向怎样改变人物状态并产生风扰动。再解释帘子和角色为什么可以产生不同的响应。</p></li>
 <li><strong>复现、截图和录制</strong><div class="route-links"><a href="#f-scripts-new-project-mjs"><code>new-project.mjs</code></a> · <a href="#f-scripts-serve-mjs"><code>serve.mjs</code></a> · <a href="#f-assets-engine-app-debug-js"><code>debug.js</code></a> · <a href="#f-scripts-shot-mjs"><code>shot.mjs</code></a> · <a href="#f-scripts-record-mjs"><code>record.mjs</code></a></div><p>用相同参数截取同一个固定时刻两次，再记录一段循环，检查接缝是否闭合。</p></li></ol>
-      <p class="small">中文讲稿按文件解释职责和机制，标识符沿用代码中的英文。展开条目后可读原文件的完整内容。图像和视频提供原素材入口。</p>
+      <p class="small">展开文件条目可看中文讲解与完整原文。<a href="#g-assets-starter">通用起步示例</a>另有完整中文稿，可按原行序对照。图像和视频提供原素材入口。</p>
     </section>
 <section class="chapter" id="g-overview"><h2>技能总纲、许可与溯源</h2><p class="small"><code>pixelcore/</code> · 4 个文件</p><details class="file" id="f-changelog-md" data-path="CHANGELOG.md"><summary><code>CHANGELOG.md</code><span>版本更新历史</span></summary><div class="file-body"><p>说明引擎、素材和工具随发布版本怎样变化。读到旧教程与现有接口不一致时，由版本和变化点确认适用性。</p><p class="small"><a href="../../.agents/skills/pixelcore/CHANGELOG.md">打开仓库原文件</a> <code>CHANGELOG.md</code></p><details class="original" data-original="CHANGELOG.md" hidden><summary>展开完整原文 <span class="small">264 行</span></summary><pre tabindex="0" aria-label="CHANGELOG.md 原文"><code></code></pre></details></div></details>
 <details class="file" id="f-license" data-path="LICENSE"><summary><code>LICENSE</code><span>MIT 许可文本</span></summary><div class="file-body"><p>记录使用、复制、修改与分发时的许可条件及原有版权声明。分发代码或重要部分时保留原始版权与许可文字。</p><p class="small"><a href="../../.agents/skills/pixelcore/LICENSE">打开仓库原文件</a> <code>LICENSE</code></p><details class="original" data-original="LICENSE" hidden><summary>展开完整原文 <span class="small">21 行</span></summary><pre tabindex="0" aria-label="LICENSE 原文"><code></code></pre></details></div></details>
 <details class="file" id="f-skill-md" data-path="SKILL.md"><summary><code>SKILL.md</code><span>Pixelcore 技能总纲</span></summary><div class="file-body"><p>从六类构件出发，将规格、方案、第一帧、光照诊断、动效和交付串成一条路线。初学先用同一只箱子写出层、形状、形体、材质、光照、运动六项，再打开起步项目对照。</p><p class="small"><a href="../../.agents/skills/pixelcore/SKILL.md">打开仓库原文件</a> <code>SKILL.md</code></p><details class="original" data-original="SKILL.md" hidden><summary>展开完整原文 <span class="small">238 行</span></summary><pre tabindex="0" aria-label="SKILL.md 原文"><code></code></pre></details></div></details>
 <details class="file" id="f-source-txt" data-path="SOURCE.txt"><summary><code>SOURCE.txt</code><span>本仓库的上游溯源</span></summary><div class="file-body"><p>记录同步版本、提交、日期、许可和目录维护边界。准备升级时先确认这里写明的提交与目录内容。</p><p class="small"><a href="../../.agents/skills/pixelcore/SOURCE.txt">打开仓库原文件</a> <code>SOURCE.txt</code></p><details class="original" data-original="SOURCE.txt" hidden><summary>展开完整原文 <span class="small">14 行</span></summary><pre tabindex="0" aria-label="SOURCE.txt 原文"><code></code></pre></details></div></details></section>
-<section class="chapter" id="g-assets-starter"><h2>通用起步示例</h2><p class="small"><code>assets/starter</code> · 3 个文件</p><details class="file" id="f-assets-starter-decisions-md" data-path="assets/starter/DECISIONS.md"><summary><code>DECISIONS.md</code><span>作品规格记录模板</span></summary><div class="file-body"><p>记录用途、参考、尺寸、分层、形状、材质、灯、动作和验收区域。先补最小可读尺寸与岸线等硬约束，便于后续检查对应规格。</p><p class="small"><a href="../../.agents/skills/pixelcore/assets/starter/DECISIONS.md">打开仓库原文件</a> <code>assets/starter/DECISIONS.md</code></p><details class="original" data-original="assets/starter/DECISIONS.md" hidden><summary>展开完整原文 <span class="small">43 行</span></summary><pre tabindex="0" aria-label="DECISIONS.md 原文"><code></code></pre></details></div></details>
-<details class="file" id="f-assets-starter-index-html" data-path="assets/starter/index.html"><summary><code>index.html</code><span>通用示例 HTML 入口</span></summary><div class="file-body"><p>建立全屏画布，报告启动阶段错误，并加载 ES 模块 main.js。检查视图画布、错误区和 module 脚本之间的关系。</p><p class="small"><a href="../../.agents/skills/pixelcore/assets/starter/index.html">打开仓库原文件</a> <code>assets/starter/index.html</code></p><details class="original" data-original="assets/starter/index.html" hidden><summary>展开完整原文 <span class="small">28 行</span></summary><pre tabindex="0" aria-label="index.html 原文"><code></code></pre></details></div></details>
-<details class="file" id="f-assets-starter-main-js" data-path="assets/starter/main.js"><summary><code>main.js</code><span>通用侧视场景的完整源码</span></summary><div class="file-body"><p>按画幅和颜色、布局与层栈、静态绘制、照明、动态世界及场景生命周期排列。先跟 makeLayout、bake、createWorld、createSim、demoScene 和 createApp，再对照主文里每一步的诊断实验。</p><p class="small"><a href="../../.agents/skills/pixelcore/assets/starter/main.js">打开仓库原文件</a> <code>assets/starter/main.js</code></p><details class="original" data-original="assets/starter/main.js" hidden><summary>展开完整原文 <span class="small">480 行</span></summary><pre tabindex="0" aria-label="main.js 原文"><code></code></pre></details></div></details></section>
+<section class="chapter" id="g-assets-starter"><h2>通用起步示例</h2><p class="small"><code>assets/starter</code> · 3 个文件</p>
+<p>展开中文稿和英文原文即可对照。宽屏并排，窄屏上下排列。源码的标识符、字符串与逻辑保留，中文稿按原行序翻译注释。制作规格全文翻译，保留工具使用的英文字段名和取值。</p>
+<p class="small"><a href="#zh-starter-main"><code>main.js</code> 中文稿</a> · <a href="#zh-starter-index"><code>index.html</code> 中文稿</a> · <a href="#zh-starter-decisions"><code>DECISIONS.md</code> 中文稿</a></p><details class="file" id="f-assets-starter-decisions-md" data-path="assets/starter/DECISIONS.md"><summary><code>DECISIONS.md</code><span>作品规格记录模板</span></summary><div class="file-body"><p>记录用途、参考、尺寸、分层、形状、材质、灯、动作和验收区域。先补最小可读尺寸与岸线等硬约束，便于后续检查对应规格。</p><p class="small"><a href="../../.agents/skills/pixelcore/assets/starter/DECISIONS.md">打开仓库原文件</a> <code>assets/starter/DECISIONS.md</code></p><div class="version-pair"><details class="translation" id="zh-starter-decisions">
+<summary>展开完整中文稿 <span class="small">43 行</span></summary>
+<pre tabindex="0" aria-label="DECISIONS.md 完整中文稿"><code># 制作规格
+
+动手编写代码之前，用一页纸填好 SKILL.md 所述的画幅规格，并把数字写清楚。后续制作以这页为准。
+替换各行的提示，删去不适用的项。把用户的原始需求单独保存，这一页记录你对需求的理解。
+位置用其占画幅的比例表示，尺寸用其占短边的比例表示。也可写像素数，同时注明对应画幅。
+
+- **Deliverable:** 交付项。先用一个英文词指定类型。可选 still、loop、film、game、character、ui，
+  海报归入 still，角色设定表归入 character，脚本会读取该词。然后补充格式（游戏、静帧、海报、
+  循环、影片、界面或角色）、时长和需要交付的文件。
+- **Budget:** 制作预算。采用用户给定的时限，或按静帧和界面 45 分钟，循环、影片和小游戏 90 分钟安排。
+  总时限用到约 35–45% 时拿出首个可运行版本，并持续分轮看图检查，直到用到 80%（process.md §1）。
+- **Frame:** 画幅与理由。记下宽 × 高、画面中最小的可读物件所需的像素及其占短边的比例、输出倍率，
+  以及相机是固定还是滚动、如何移动、采用什么视角。
+- **Opening view:** 开场画面。游戏或任一大于视口的场景应注明首屏内容（包括主角与需求点名的所有对象），
+  并记录计划的 `start`。只有一帧的场景可删除这一项。
+- **Input:** 输入。记录用户提供的是文字、图片、草图、截图还是无参考，明确以每项参考为准的内容，
+  再记录可舍弃的偶然细节。用一句话写出主题。
+- **Planes:** 图层。逐层记录内容、明度范围、雾化程度和细节密度，并指出哪层包含最暗部，
+  哪层包含最亮部。
+- **Shapes:** 形状。用方框或外轮廓表示 6–20 个大体块，按画幅比例记录，注明边缘处理和重复对象。
+  将重复对象抽成可复用配方。
+- **Forms:** 形体。逐个体块确定平面、斜面（俯仰、偏航、地平线）、圆面或浮雕，再决定要不要加凸脊或切面。
+- **Materials:** 材质。逐个体块记录色阶、重复纹样单元、单元占短边的比例和铺设方向。
+  写明如何响应光照（受光强度、光泽、透光、反射或不受光），以及是否产生投影和投向哪里。
+- **Light:** 光照。确定主光的方位角、仰角、是否在场景后方及其颜色，再记录近处与远处的补光、
+  每盏灯及其照到的表面、空气效果、反射和接触阴影。注明发光处和暗部。
+- **Motion:** 运动。静帧填写 `none: still`。其他类型记录哪儿会动、循环长度或模拟步长规则。
+  每层至少有一个可动物件，按「物件 → 算子 → 驱动 → 周期和幅度」记录，并写明角色如何进场和离场。
+- **Palette:** 调色板。记录从暗到亮的色阶及各自用途、光照所需的混合色阶和总色数（≤ 256），
+  再注明强调色及其使用频率。
+- **Sound:** 声音。记录程序合成占位音或音频文件，以及各自的触发时机。
+- **Anchor:** 对照基准。参数首先填写 `none`、样片名称（用 `round.mjs --anchors` 查看）或图片路径。
+  使用 `none` 时，每轮按当前规格和计划评价画面。用户图片，或者用图片或需求生成的计划（`refkit.mjs plan`），
+  是制作目标。只有需要从另一张图参照某一特征时，才写上第二张图，并只注明这一特征。
+  将其用盒式重采样缩放到内部画幅尺寸。
+- **角色或角色设定表**用以下四行代替 Planes 至 Light 的内容。其他情况删除这四行。
+  **Views:** 视角的顺序和每个视角应看见的内容，例如正面可见双眼、双腿和双脚，背面无脸部。
+  **Cells:** 列数 × 行数、人物的像素高度，以及每一行放什么。
+  **Parts:** 身体结构和每个部件，包括以同一基准单位衡量的大小、色阶，以及前后遮挡顺序。
+  **Loops:** 逐个写明循环的帧数、步幅或拍数，以及各部件移动多少像素。
+- **Regions to check:** 验收区域。为画面中 3–8 个区域命名，注明各处要读得出的材质、边缘方向
+  和阴影所占比例。
+- **Out of scope:** 范围边界。列出这一版本排除的制作内容和仿制内容。
+</code></pre></details><details class="original" data-original="assets/starter/DECISIONS.md" hidden><summary>展开英文原文 <span class="small">43 行</span></summary><pre tabindex="0" aria-label="DECISIONS.md 原文"><code></code></pre></details></div></div></details>
+<details class="file" id="f-assets-starter-index-html" data-path="assets/starter/index.html"><summary><code>index.html</code><span>通用示例 HTML 入口</span></summary><div class="file-body"><p>建立全屏画布，报告启动阶段错误，并加载 ES 模块 main.js。检查视图画布、错误区和 module 脚本之间的关系。</p><p class="small"><a href="../../.agents/skills/pixelcore/assets/starter/index.html">打开仓库原文件</a> <code>assets/starter/index.html</code></p><div class="version-pair"><details class="translation" id="zh-starter-index">
+<summary>展开完整中文稿 <span class="small">28 行</span></summary>
+<pre tabindex="0" aria-label="index.html 完整中文稿"><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;pixelcore starter&lt;/title&gt;
+&lt;style&gt;
+  /* 渲染器按设备像素分辨率绘制，以画布容得下的最大整数倍率放大低分辨率画面，剩余区域留边。
+     画布只需铺满窗口，此页无需加载字体或外部资源。 */
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas {
+    display: block; width: 100vw; height: 100vh; outline: none;
+    image-rendering: pixelated; image-rendering: crisp-edges;
+  }
+  #err { position: fixed; left: 8px; bottom: 8px; color: #e66; font: 12px/1.4 monospace; white-space: pre-wrap; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;canvas id="view" tabindex="0" aria-label="pixelcore view"&gt;&lt;/canvas&gt;
+&lt;pre id="err"&gt;&lt;/pre&gt;
+&lt;script&gt;
+  // 如果浏览器不支持 WebGL2 或启动报错，在页面上显示原因，避免只出现黑屏。
+  addEventListener('error', (e) =&gt; { document.getElementById('err').textContent = String(e.message || e); });
+  addEventListener('unhandledrejection', (e) =&gt; { document.getElementById('err').textContent = String(e.reason &amp;&amp; e.reason.stack || e.reason); });
+&lt;/script&gt;
+&lt;script type="module" src="main.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre></details><details class="original" data-original="assets/starter/index.html" hidden><summary>展开英文原文 <span class="small">28 行</span></summary><pre tabindex="0" aria-label="index.html 原文"><code></code></pre></details></div></div></details>
+<details class="file" id="f-assets-starter-main-js" data-path="assets/starter/main.js"><summary><code>main.js</code><span>通用侧视场景的完整源码</span></summary><div class="file-body"><p>按画幅和颜色、布局与层栈、静态绘制、照明、动态世界及场景生命周期排列。先跟 makeLayout、bake、createWorld、createSim、demoScene 和 createApp，再对照主文里每一步的诊断实验。</p><p class="small"><a href="../../.agents/skills/pixelcore/assets/starter/main.js">打开仓库原文件</a> <code>assets/starter/main.js</code></p><div class="version-pair"><details class="translation" id="zh-starter-main">
+<summary>展开完整中文稿 <span class="small">480 行</span></summary>
+<pre tabindex="0" aria-label="main.js 完整中文稿"><code>// @ts-check
+// Pixelcore 通用起步示例。场景特意做得朴素，由引擎通用的基础构件组合而成。
+//
+// 标有「请替换」的都是占位内容，特意采用中性风格，方便按自己的项目重新设计。
+// 从需求和参考里确定主题、调色板、构图与光照，再删去用不到的部分。
+// 这里的构件可以反复组合，用来表现不同题材、不同图层和不同画幅。
+//
+// 下面按代码顺序展示七部分内容。
+//     1. 调色板由多组色阶构成，渲染器负责将颜色映射到调色板并加抖动。
+//     2. 图层栈由 layerStack 建立，包括两个背景层、游玩层和近景框景，各层有相应的雾化级别。
+//     3. 表面通过 paintSurface 由形状、形体和材质组成，实现在 paint/form-*.js。示例包括斜面，
+//           其纹样随 formPlane 的投影发生透视缩短，法线决定主光如何照亮它。还有分色阶的圆弧面、
+//           正对镜头的墙面和带反射材质的嵌条。接触阴影由 bakeOcclusion 根据形体自身的深度生成。
+//           albedo 只保存材质的基础颜色，光与影由引擎计算。
+//     4. 光照由 keyLight 一次配置主光方向、塑形和阴影长度。标记为 OCC_CAST 的形体参与投影，
+//           场景还有补光、分层雾、移动的云影、泛光和大体块的边缘受光面。
+//     5. 先用 createField 建立一个共享风场。后层带枢轴的可动部件及其悬挂物由 createPart 创建，
+//           布料用 createWarp 逐行挪动，固定一边，角色经过时可以将它推开。
+//           createReflection 生成实时反射，反射随波纹场改变。
+//     6. createHero 创建有动作状态和围巾的小角色。life.md 介绍了统一管理的动态部件，包括
+//           会让开的草丛、角色接近才点亮的吊灯（溢光照向背景层）、常亮灯柱、亮处浮尘、
+//           ?weather=rain|snow 和远层云团。事件映射表通过 bridgeLife 将游戏事件转成
+//           扬尘、粒子爆发和推挤。用 __px.life 查看计数。
+//     7. 应用框架使用固定的 1/60 秒更新步长、场景对象和可确定性截取静帧或短片的 time(t)。
+// createApp() 读取页面契约的 URL 参数 seed、paused、t、cam、view、nohud、q、nopasses、nofx、noair、mute、
+// scale 和 env。env 是经 URL 编码的 JSON LightEnv 补丁，会深度合并到下方光照环境。它还安装 window.__px，
+// 供 shot、record、rigid、look 等脚本调用。自定义 URL 参数可以用 app.param('demo', false) 读取。
+// 拍摄固定镜头的影片、循环或静帧时，让每个循环包含整数个运动周期（core/period.js），并在光照环境、
+// createLife 和 createWind 中设置 loop: &lt;秒数&gt;，让风场、部件、变形和随时间变化的灯光一同重复。
+
+import {
+  createApp, STEP, withUrlEnv, mergeEnv, setFrame,
+  bakeScene, parseGrid, layerStack, Z, OCC_CAST,
+  rampFrom, buildPalette, registerPalette, hexToLinear, mixRamps,
+  valueNoise, hash1, clamp, dampTo, createSprite,
+  shapeRect, shapePoly, shapeEllipse, shapeOp, shapeEdge, shapeFill, shapeFn, shapeMask, formFlat, formPlane, formRound, formBevel, formRidged, formRelief,
+  patternOf, paintSurface, bakeOcclusion, keyLight,
+  createParticles, createTilemap, createCamera, createHero, createWind, createLife, bridgeLife, createCollider,
+  defineEmitters, createBlades, createHanger, createLamp, createAmbience, createWeather, createCloudDrift,
+  createField, createPart, createWarp, createReflection,
+  createUiTheme, panel, uiText, FACE_MIN_H,
+} from './engine/pixelcore.js';
+
+// 画幅可以是任意尺寸和宽高比。下方的像素数都以 640 × 360 为编写基准，通过 px() 得到整数像素，
+// 或者通过 S.len() 换算速度和连续长度。core/scale.js 使用短边 / 360 作为比例。线宽、抖动和
+// 最小标记（1–2 像素）使用固定数值，瓦片仍为 8 像素。直接传给引擎的数值使用当前画幅的像素单位。
+const FRAME = { width: 640, height: 360, // px:size  （new-project --size 会改写此行）
+};
+const S = setFrame(FRAME.width, FRAME.height), px = S.px;
+
+// ---- 1. 调色板 · 请替换。根据用户参考从暗到亮建立色阶，逐步变化色相，并加入受光需要的中间色。
+//         渲染器将受光颜色映射到调色板，抖动固定在所在图层上。
+const STONE = rampFrom([0x0a0c11, 0x2b313c, 0x5f6878, 0xa9b3c2, 0xe6ebf2], 20);   // 蓝灰色阶，用于实体表面。
+const WARM = rampFrom([0x8a5530, 0xe0a060, 0xffd9a6, 0xfff6e8], 5);                // 为灯光准备的暖色色阶。
+const LAMP_COLOR = hexToLinear(0xffb36b), LAMP_POWER = 1.6, LAMP_EMIS = 110;   // 暖色点灯（线性 RGB）、灯柱的照明强度和灯芯像素的自发光值。自发光适合取 90–130，再高容易使小灯泛光成浅色圆团。
+// 准备暖光照亮石材的混合色阶，覆盖到光斑的最大强度（颜色 × 强度 × lights.k 取 3 × 约 0.5）。
+// 如果色阶覆盖不足，光斑最亮处会映射到最近的强调色色阶，形成色环（light.md §14）。
+const STONE_LIT = mixRamps([STONE.slice(4, 16)], [0.3, 0.65, 1].map((u) =&gt; LAMP_COLOR.map((c) =&gt; c * u * LAMP_POWER * 1.5)), { fill: [0.15, 0.16, 0.19], steps: 8 });
+registerPalette('starter', buildPalette({ ramps: [STONE, WARM, ...STONE_LIT] }));
+
+// ---- 2. 布局与图层栈 · 请替换。烘焙器从 8 像素的碰撞格取得地表字段。位置按画幅比例确定，
+//         尺寸通过 px() 换算，同一场景即可适配不同尺寸和宽高比。
+
+/** 根据视图尺寸计算场景布局，使 new-project --size 支持任意宽高比。 @param {number} W @param {number} H */
+function makeLayout(W, H) {
+  const cols = Math.ceil((W * 1.5) / 8), rows = Math.ceil(H / 8);
+  const ground = rows - Math.max(4, Math.round(rows * 0.16));          // 地面的第一行实体格。这里地面带占画幅 16%，超过 12% 时剖面应画出层理，下方绘制代码有示例。
+  const stepX = Math.round(cols * 0.66), stepW = Math.min(px(16), cols - stepX), stepH = px(4);   // 瓦片数量也随画幅比例变化。
+  const ledgeX = Math.round(cols * 0.22), ledgeN = px(9), ledgeY = ground - ledgeN;
+  const grid = [];
+  for (let y = 0; y &lt; rows; y++) {
+    let s = '';
+    for (let x = 0; x &lt; cols; x++) {
+      if (y &gt;= ground) s += '#';
+      else if (x &gt;= stepX &amp;&amp; x &lt; stepX + stepW &amp;&amp; y &gt;= ground - stepH) s += '#';   // 抬高的台阶。
+      else if (y === ledgeY &amp;&amp; x &gt;= ledgeX &amp;&amp; x &lt; ledgeX + ledgeN) s += '-';           // 薄的单向平台。
+      else s += '.';
+    }
+    grid.push(s);
+  }
+  const mid = Math.round(cols * 0.42) * 8, floorY = ground * 8;         // 灯柱所在的列与地面上沿，单位为世界像素。
+  return {
+    grid: parseGrid(grid), worldW: cols * 8, worldH: rows * 8, floorY,
+    // 角色的巡逻区间应避开角落的近景剪影，人物被遮住就会影响成片的人物可读性检查。
+    walkMin: Math.max(px(40), Math.round(W * 0.3)), walkMax: stepX * 8 - px(14),
+    lamp: { x: mid + px(3), y: floorY },
+    ledge: { x: ledgeX * 8, y: ledgeY * 8, w: ledgeN * 8 },             // 单向平台，下方可悬挂物件。
+    inlay: { x: mid - px(20), w: px(120), depth: px(10) },              // 灯下地面的抛光嵌条。
+    wellX: Math.round((W + (cols * 8 - W) * 0.25) * 0.68),              // 天空光柱或采光井的横坐标，单位为远景层像素。
+    wall: { x: mid - px(112), y: floorY - px(84), w: px(180), h: px(84) },   // 灯后的背景墙。
+    door: { x: mid - px(76), y: floorY - px(40), w: px(20) },           // 墙上的暗色开口，单位为世界像素。
+    box: { x: mid - px(50), w: px(20), h: px(22) },                     // 靠墙摆放的箱子。
+    // 中景中的大箱子和立柱，坐标使用中景像素。它们放在背景墙右侧、游玩层留出的空当。
+    mass: { x: Math.round(W * 0.72), y: H - Math.round(H * 0.27) },
+  };
+}
+
+// 一次调用即可得到由远到近的 LayerDefs（z 至少间隔 0.05）、渲染器的深度模型，
+// 以及每个背景层的雾化级别（env.fog 与 fog.layers）。可加入更多层，见 scenes.md §2。
+const STACK = layerStack({
+  planes: [{ name: 'mid', z: 0.8 }, { name: 'far', z: 0.92 }],   // 视差随 z 确定，分别为 0.5 和 0.25。
+  near: 1,                                                        // 一个近景框景层 fore，z 为 0.14，视差系数为 1.1。
+  haze: { color: [0.12, 0.135, 0.17], near: [0.06, 0.07, 0.095], to: 0.62 },
+});
+
+// ---- 3. 表面 · 请替换。每件物体由一组表面组成，每个表面包含形状（覆盖哪些像素）、
+//         形体（朝向及其自身的 u、v）和材质（色阶、沿 u、v 排列的纹样、磨损、投影和受光特性）。
+
+/** 从场景色阶定义一种材质。body 为色阶级数，kind 和 cell 指定表面像素中的纹样（form-material.js）。
+ * @param {number} body @param {string} kind @param {number[]} cell @param {number} seed @param {Record&lt;string, any&gt;} [more] */
+const stuff = (body, kind, cell, seed, more) =&gt; ({ ramp: STONE, body, pattern: patternOf(kind, { cell, seed }), wear: 0.3, seed, ...more });
+
+/**
+ * 一个箱子由三个面组成。正面面对镜头，顶面和侧面是斜面，由两条投影后的轴定义。
+ * 也可以用 pitch、yaw、horizon 这些角度参数指定。表面纹样会随投影缩短，每个面按自身朝向受光。
+ * 同一函数可将箱子画在游玩层或后方图层。
+ * @param {any} pb 图层或精灵缓冲 @param {number} x @param {number} y @param {number} w @param {number} h
+ * @param {number | undefined} z 深度。省略时使用缓冲自身的深度 @param {(body: number) =&gt; any} mat
+ */
+function paintBox(pb, x, y, w, h, z, mat) {
+  const ex = Math.round(w * 0.34), ey = Math.round(w * 0.24), front = shapeRect(x, y, w, h);   // 计算箱子向内延伸那一段在屏幕上的投影。
+  paintSurface(pb, front, formBevel(front, { width: 1 }), mat(5), { z });
+  paintSurface(pb, shapePoly([x, y, x + w, y, x + w + ex, y - ey, x + ex, y - ey]),
+    formPlane({ origin: [x, y], axes: [1, 0, -ex / w, ey / w], normal: [0, -0.8] }), mat(7), { z });        // 顶面朝上。
+  paintSurface(pb, shapePoly([x + w, y, x + w + ex, y - ey, x + w + ex, y + h - ey, x + w, y + h]),
+    formPlane({ origin: [x + w, y], axes: [ex / w, -ey / w, 0, 1], normal: [0.7, 0] }), mat(4), { z });     // 侧面朝右。
+}
+
+/** @param {ReturnType&lt;typeof makeLayout&gt;} L @param {number} seed @param {[number, number]} view */
+function bake(L, seed, view) {
+  const baked = bakeScene({
+    seed, view, grid: L.grid,
+    layers: STACK.layers,                                         // 远景、中景、游玩表面和近景。
+    stages: [
+      {
+        // 远处剪影使用远景层自身的像素坐标。游玩层后面的内容按各层自身的像素位置计算，
+        // 这样相机移动时，背景的照明仍然固定在对应物体上。
+        name: 'far', paint(ctx) {
+          const F = ctx.layers.far, top = new Int16Array(F.w);
+          for (let x = 0; x &lt; F.w; x++) {
+            const h = 0.42 + 0.22 * valueNoise((x * 0.011) / S.k, 0, seed) + 0.05 * valueNoise((x * 0.05) / S.k, 3, seed);
+            top[x] = Math.round(F.h * (1 - h));
+          }
+          // 远处的大体块也有表面。用轮廓定形状，以浮雕形体接收主光，材质用 detail 降低细节。
+          const ridge = shapeFn(0, 0, F.w, F.h, (x, y) =&gt; (y &gt;= top[x] ? 1 : 0));
+          paintSurface(F, ridge, formRelief({ shape: ridge, round: px(36), bumps: [[0.012 / S.k, S.len(24)], [0.04 / S.k, S.len(10)]], seed }),
+            { ramp: STONE, body: 8, pattern: patternOf('grain', { cell: [px(56), px(5)], small: 0, seed: seed + 5 }), detail: STACK.planes[1].detail, seed });
+        },
+      },
+      {
+        name: 'mid', paint(ctx) {                                  // 圆柱、大箱子和立柱。请替换。
+          const M = ctx.layers.mid, detail = STACK.planes[0].detail;   // 远层材质按其 detail 减少细节。
+          for (let i = 0, x = px(12); x &lt; M.w; i++) {                  // 按图层占比确定尺寸，让柱子高且密。游玩层后方的一层应至少占画幅的 8%。
+            const w = Math.round(M.w * (0.018 + 0.018 * hash1(i, seed))), h = Math.round(M.h * (0.36 + 0.3 * hash1(i + 50, seed)));
+            if (x &lt; L.walkMin + px(18) &amp;&amp; x + w &gt; L.walkMin - px(18)) x = L.walkMin + px(18);   // 让角色起点后方保持平静，便于人物轮廓与背景分离。
+            const top = M.h - h, cap = hash1(i + 99, seed) &lt; 0.5;   // 约一半圆柱使用半圆形柱顶。
+            const shape = cap ? shapeOp(shapeRect(x, top + w / 2, w, h), shapeEllipse(x + w / 2, top + w / 2, w / 2, w / 2), 'or') : shapeRect(x, top, w, h);
+            // 圆柱形体让纹样绕柱身排列，受光按色阶变化。借 tilt 分出清晰的受光侧和背光侧。
+            paintSurface(M, shape, formRound({ of: 'cylinder', box: [x, top, w, h], tilt: [0.9, -0.8] }), stuff(5, 'courses', [px(12), px(6)], seed + i, { detail }));
+            x += w + Math.round(M.w * (0.018 + 0.028 * hash1(i + 7, seed)));
+          }
+          const { x: mx, y: my } = L.mass;                          // 沿用游玩层的箱子画法，放大尺寸。
+          paintBox(M, mx - px(8), my, px(96), M.h - my, undefined, (b) =&gt; stuff(b, 'courses', [px(16), px(7)], seed + 40 + b, { detail }));
+          const post = [mx + px(66), my - px(70), px(3), px(64)];    // 可动部件绕这根立柱旋转，见第 5 节。
+          paintSurface(M, shapeRect(post[0], post[1], post[2], post[3]), formRound({ of: 'cylinder', box: post }), stuff(4, 'none', [8, 8], seed));
+        },
+      },
+      {
+        // 遮挡字节 occ 决定哪些像素阻挡点灯。视差系数为 1 的图层默认以 occ 255 绘制，
+        // 画刷或材质的 occ 可覆盖默认值。实体阻光时适用这个默认值，其他情况按下列规则设置。
+        //     occ 255 用于光不能穿透的物体，例如地面、楼板、实心岩体、镜头看到剖面的厚墙，
+        //                      以及位于光源前方并形成投影的柱子。
+        //     occ 0 用于接收灯光的表面，例如房间后墙、正对镜头的建筑立面、贴墙架子、家具、
+        //                    固定装置、框架、栏杆、人物和薄部件。位于实体上时沿用该实体的 occ。
+        //     OCC_CAST 表示有各自法线且保留自身受光的投影体。此类物体使用共同的投影长度（light.md §22）。
+        // 如果后墙保持 occ 255，前方每盏灯都会变成一颗边缘生硬的亮点，照不到墙上（light.md §15）。
+        // 用 --view occluder 检查，白色表示阻光。通常地面和确实阻光的实体才应显示白色。
+        name: 'surface', paint(ctx) {                              // 由格子的地表字段绘制游玩表面。
+          const P = ctx.layers.surface, s = /** @type {NonNullable&lt;typeof ctx.surface&gt;} */ (ctx.surface);
+          // 根据格子的地表字段画浮雕式地面（起伏不足约 0.02 时仍会显得平），顶部两个像素是朝上的面，occ 为 255。
+          // 下方剖面因自遮挡显得深暗，至多占画幅 12%，再大就要画层理。这里前景土坡挡住了剖面。
+          const body = shapeMask(s.solid, s.w, s.h), crust = shapeFn(0, 0, s.w, s.h, (x, y) =&gt; (s.solid[y * s.w + x] &amp;&amp; s.up[y * s.w + x] &lt;= 2 ? 1 : 0));
+          paintSurface(P, body, formRelief({ surface: s, round: px(8), bumps: [[0.02 / S.k, S.len(9)], [0.06 / S.k, S.len(4)]], seed }),
+            { ramp: STONE, body: 6, pattern: patternOf('courses', { cell: [px(46), px(7)], seed: seed + 1 }), wear: 0.35, occ: 255, seed: seed + 1 }, { z: Z.SURFACE });
+          paintSurface(P, crust, formPlane({ pitch: 60 }), { ramp: STONE, body: 9, occ: 255 }, { z: Z.SURFACE, ztest: false });   // 覆盖到主体上。浮雕中部会比表面标称位置近几个深度字节。
+          // 反射是材质属性，由 light 指定该像素如何响应光，见 gfx/material.js。
+          // reflect 允许倒影落在该处。receive 小于 1 可在灯下保留材质自身色阶。gloss 让朝向灯的表面显出灯的颜色。
+          // 第 5 节用 onMat 将实时倒影限制在这些像素上。
+          const I = L.inlay;
+          paintSurface(P, shapeRect(I.x, L.floorY, I.w, I.depth), formFlat(), { ramp: STONE, body: 3, occ: 255, light: { reflect: 0.7, receive: 0.5, gloss: 0.4 } }, { z: Z.SURFACE, ztest: false });
+          // 墙体深度处的几根后柱，无碰撞且 occ 为 0。圆弧面由主光塑形。
+          for (let x = px(70); x &lt; s.w - px(40); x += px(150) + Math.round(ctx.rng() * px(80))) {
+            const box = [x, L.floorY - px(120), px(14), px(120)];
+            paintSurface(P, shapeRect(box[0], box[1], box[2], box[3]), formRound({ of: 'cylinder', box }), stuff(6, 'none', [8, 8], seed), { z: Z.WALL });
+          }
+          // 灯后的背景墙可代表房间后墙或建筑立面。设为 occ 0，灯光才会落在墙上。
+          // 正向墙面使用砌块纹样，上缘做缺口，再从遮罩中切出暗色开口。请替换。
+          const { x: wx, y: wy, w: ww, h: wh } = L.wall, D = L.door;
+          const wall = shapeOp(shapeEdge(shapeRect(wx, wy, ww, wh), { kind: 'chip', sides: 'top', seed }), shapeRect(D.x, D.y, D.w, wy + wh - D.y), 'sub');
+          paintSurface(P, wall, formFlat({ origin: [wx, wy] }), stuff(6, 'courses', [px(18), px(7)], seed + 21, { occ: 0 }), { z: Z.WALL });
+          P.brush({ z: Z.WALL + 0.02, occ: 0 }); P.rect(D.x, D.y, D.w, wy + wh - D.y, STONE[2]);
+          // 靠墙的箱子是投影体，主光和灯会把它的影子投到后面的墙上。
+          paintBox(P, L.box.x, L.floorY - L.box.h, L.box.w, L.box.h, Z.PROP, (b) =&gt; stuff(b, 'boards', [px(40), px(5)], seed + 60 + b, { occ: OCC_CAST }));
+          P.brush({ z: Z.SURFACE, occ: 255 });
+        },
+      },
+      {
+        name: 'lamp', paint(ctx) {                                 // 灯柱。请替换，也可使用其他发光体。
+          const P = ctx.layers.surface, { x, y } = L.lamp;
+          P.brush({ z: Z.PROP, occ: 0 });                          // 固定装置用 occ 0，避免灯柱投出黑色楔形影子。
+          P.rect(x - 1, y - px(44), 2, px(44), STONE[4]);            // 灯柱宽度固定为 2 像素，作为线宽处理。
+          P.rect(x - 3, y - px(50), 6, 2, STONE[4]);
+          P.rect(L.ledge.x, L.ledge.y, L.ledge.w, 3, STONE[6]);    // 平台以一根架在两根后柱上的横梁表现。
+          P.brush({ z: Z.WALL, occ: 0 });
+          for (const q of [L.ledge.x + 3, L.ledge.x + L.ledge.w - 5]) P.rect(q, L.ledge.y + 3, 2, y - L.ledge.y - 3, STONE[5]);
+          P.brush({ z: Z.PROP, occ: 0, emis: LAMP_EMIS });         // 灯芯像素自发光，并且不阻光。
+          P.rect(x - 2, y - px(50) + 2, 4, 4, WARM[3]);
+          P.brush({ z: Z.SURFACE, occ: 255, emis: 0 });
+          // 接触阴影按各形体本身的深度字节烘焙一次。紧靠较近形体的像素（如墙脚、箱子和柱子周围）
+          // 以及开口里的像素按离散色阶变暗。适用于各个图层和形体。
+          bakeOcclusion(P); bakeOcclusion(ctx.layers.mid);
+        },
+      },
+      {
+        // 前景暗色剪影压在所有内容前面。它在画面底部形成低坡，向场景两端升高。
+        //      位置低于角色活动带，上缘呈台阶状，见 scenes.md §8.10。请替换。
+        //      框景的近层占画面约 10–20%，用两到三种暗色。此处三条色带不受光，基础色就是最终颜色，也可改成 z 为 0.2–0.26 的受光形体。
+        name: 'fore', paint(ctx) {
+          const N = ctx.layers.fore, end = N.w * 0.17;
+          const rise = (/** @type {number} */ x) =&gt; N.h * (0.135 + 0.2 * Math.max(0, 1 - Math.min(x, N.w - x) / end));   // 越靠两端，土坡越高。
+          N.brush({ mat: { unlit: true } });
+          for (const [k, tone, sd] of [[1, STONE[4], 0], [0.7, STONE[2], 3], [0.4, STONE[1], 7]])
+            shapeFill(N, shapeEdge(shapeFn(0, 0, N.w, N.h, (x, y) =&gt; (y &gt;= N.h - rise(x) * k ? 1 : 0)), { kind: 'step', sides: 'top', amp: px(6), cell: px(11), seed: seed + sd }), tone);
+        },
+      },
+    ],
+  });
+  // 可动部件也用 paintSurface 各自画成一个精灵，只需绘制一次。live/painted.js 再将它们在所属的
+  // 烘焙图层内移动，见第 5 节。这里包括摆臂、吊牌和布帘。
+  const zM = STACK.planes[0].z, arm = createSprite(px(40), px(5), { z: zM }), tag = createSprite(px(9), px(13), { z: zM });
+  paintSurface(arm, shapeRect(0, 0, arm.w, arm.h), formRound({ of: 'cylinderX', box: [0, 0, arm.w, arm.h] }), stuff(6, 'boards', [px(14), px(3)], seed));
+  const tagS = shapeRect(0, 0, tag.w, tag.h);
+  paintSurface(tag, tagS, formBevel(tagS, { width: 1 }), stuff(5, 'none', [8, 8], seed));
+  const drape = createSprite(px(40), px(46), { z: Z.WALL - 0.02 });
+  const cloth = shapeEdge(shapeRect(0, 0, drape.w, drape.h), { kind: 'scallop', sides: 'bottom', amp: px(5), cell: px(10), seed });
+  paintSurface(drape, cloth, formRidged(formFlat(), { along: 'v', period: px(8), profile: 'round' }), stuff(4, 'streaks', [px(3), px(20)], seed + 80));
+  return { baked, art: { arm, tag, drape } };
+}
+
+// ---- 4. 光照 · 请替换。颜色使用线性 RGB。keyLight 把主光位置的两个角度转成彼此匹配的环境字段，
+//         包括 sun.dir、正对镜头的像素能收到多少光、阴影长度、投影距离，以及背光时的轮廓边缘光。
+//         其余还有补光、按层级设置的雾、游玩层后方预计算的薄雾、暖灯的泛光、
+//         在游玩层上移动的云影。见 LIGHT_ENV_FIELDS。
+// ENV 是模块级常量。withUrlEnv 将 URL 的 env=&lt;json&gt; 补丁并入其中。需要从环境取灯光颜色的调色板
+// 在此之后建立。setEnvironment 接收同一个对象，再补上采光井。
+const KEY = keyLight({ azimuth: 103, elevation: 60 });           // 主光从左上方来，影子向右。
+const ENV = withUrlEnv(STACK.apply(mergeEnv({
+  palette: 'starter',
+  sky: { top: [0.02, 0.025, 0.04], bottom: [0.08, 0.09, 0.12] },
+  ambient: { near: [0.15, 0.16, 0.19], far: [0.28, 0.31, 0.36] },
+  // 用移动的云影表现主光被遮挡。云影大而平，按整数像素平移。此处只施加于游玩层。
+  //      后方各层使用 cookie.far，并在各自的图层像素坐标中计算，见 light.md §4。
+  sun: { color: [0.74, 0.84, 1.0], intensity: 1.0, cast: { floor: 0.22, floorFar: 0.5 },
+    cookie: { kind: 'cloud', contrast: 0.3, scale: 240, speed: 6 } },
+  gi: { sky: [0.09, 0.11, 0.15], skyBelow: 0.15, emissiveGain: 2 },
+  rim: { plane: true, width: 2, color: [0.62, 0.72, 0.9], gain: 1.1 },  // 大体块朝向主光的边缘有 2 像素宽的受光面。细部件和外框不加此效果。
+  areas: [],                                                     // life.areas(env) 把灯的溢光写到这里。
+  shafts: { mode: 'parallel', dir: [0.12, 1], color: [0.7, 0.8, 1.0], intensity: 0.3, levels: 3, streak: { contrast: 0.2 },
+    source: { x: 0.7, y: 0, radius: 0.14, radiusY: 0.8, power: 2 } },
+  bloom: { threshold: 0.9, intensity: 1.4, radius: S.len(8), halo: 0, quant: 0.05, glow: { gain: 1.2, radius: S.len(7), window: S.len(9) } },   // halo 设为 0，避免小灯晕成一大片。
+  lights: { wobble: 0.2, dither: 0.02 },
+  grade: { dither: 0.04, ditherFar: 0 },
+  toe: [0.02, 0.022, 0.03, 5], actorLight: [0.13, 0.14, 0.17],
+  litClamp: 0.65, emissiveGain: 0.5,
+}, KEY)));
+Object.assign(ENV.sun.cookie, { scale: S.len(ENV.sun.cookie.scale), speed: S.len(ENV.sun.cookie.speed) });   // 环境中的像素尺寸也要按画幅缩放。
+/** @param {number} wellX 采光井的位置固定在远层像素坐标。沿用同一个环境对象，以便 life.areas 写入。 */
+const makeEnv = (wellX) =&gt; Object.assign(ENV, { well: { x: wellX, parallax: STACK.depth.PARALLAX.FAR } });
+
+// ---- 5. 运动与动态布景 · 请替换。所有可动物件由同一个 life 管理器管理，见 life.md。
+//         它们共享风场，角色经过时会避让，也能响应事件。所有模拟都由 step(dt) 执行，
+//         因此 time(t) 可以按相同过程重放。
+// createHero 一次创建双足人物、游戏动作状态和布尾，见 characters.md §3.1。
+// 它每个 tick 读取动画记录 { x, y, vx, vy, facing, grounded }，可以直接接收 createPlatformer 的 hero.anim。
+// 请替换。按需求调整身高、比例、色阶和部件，见 characters.md §0。即使是占位角色也要规划明度关系。
+// 这里是暗色头发和腿、浅色上衣和肤色、最深色轮廓，以及能和背后颜色区分开的围巾。
+const AH = px(26), ACTOR_H = AH &gt;= 20 &amp;&amp; AH &lt; FACE_MIN_H ? FACE_MIN_H : AH;   // 若接近可读脸部的最低身高，就补到该高度。远小于门槛时，省略脸部细节。
+const ACTOR = createHero({ H: ACTOR_H, skin: STONE.slice(13, 19), top: STONE.slice(11, 17), legs: STONE.slice(1, 6),
+  hair: STONE.slice(1, 5), brow: STONE[1], outline: STONE[0], head: 0.32, z: Z.ACTOR, name: 'actor',   // name 供角色框和成片人物检查使用，见 __px.figures。
+  face: true, states: { runSpeed: S.len(60) }, cloth: { joint: 'neck', ramp: WARM, n: 7 },      // 冷色石地前的一条暖色围巾。
+  ground: () =&gt; FLOOR_Y });                                       // 短跳时接触阴影仍留在地面。
+let FLOOR_Y = 0;                                                 // createSim 将其设为布局里的地面线。
+const HEAD = new Float64Array(2);                                // 临时数组记录头顶相对于根关节的像素坐标。
+
+// 在 bridgeLife 的映射表里配置布景如何回应游戏事件，模拟只负责发送这些事件。
+const BRIDGE = {
+  turn: { puff: [px(26), S.len(60), 0.3], burst: ['dust', 6, -90] },        // 角色转向时朝新方向产生一阵风，同时扬起灰尘。
+  step: { disturb: [px(8), S.len(60)] },                                 // 落脚时让草叶与布帘产生偏移。
+  'lamp:lit': { burst: ['sparks', 5, -90] },                       // 吊灯点燃时迸出火花。
+  'lamp:out': { puff: [px(30), S.len(40), 0.5] },                          // 吊灯熄灭时产生一股气流。
+};
+
+/**
+ * 场景里所有会动的内容都在每次重置时重新创建，相同的种子可重现同样的运动。
+ * @param {ReturnType&lt;typeof makeLayout&gt;} L @param {ReturnType&lt;typeof bake&gt;} B 烘焙结果及可动精灵
+ * @param {number} seed @param {number} W @param {number} H @param {any} events 应用的事件总线
+ * @param {string} weather 天气类型：''、rain、snow、leaves 等。
+ */
+function createWorld(L, B, seed, W, H, events, weather) {
+  const wind = createWind({ x: S.len(10), gust: S.len(16), seed });            // 所有动态部件、粒子和天气共用一个风场。
+  const ps = createParticles({ capacity: 384, seed });
+  const emit = defineEmitters(ps, { dust: { colors: [STONE[11], STONE[8]] }, sparks: { colors: [WARM[3], WARM[2], WARM[1]] } });
+  // 粒子和天气共用碰撞查询。walls: false 令格子上方开放，否则天气会停在默认顶板上。
+  const col = createCollider({ tilemap: createTilemap(L.grid, { walls: false }), rects: [[L.wall.x, L.wall.y, L.wall.w, 3]] });
+  const life = createLife({ wind, particles: ps, events, collider: col, emit, view: [W, H], seed });
+  const mid = B.baked.buffers.mid, play = B.baked.buffers.surface, under = L.ledge.y + 3;   // 平台下沿。
+  // 位移场描述某个位置此刻被推开多少。多个物件读取同一场，运动就会像受同一股气流推动。
+  const air = life.add(createField('wind', { amp: px(3) }));                  // 整场景的风位移，以像素计。
+  const pond = life.add(createField('ripple', { x: L.inlay.x, w: L.inlay.w, y: L.floorY, swell: 1 }));   // 由一排弹簧构成的波纹场。
+  // 可动部件是带转轴的预绘像素。摆臂按场景时间绕立柱扫过，吊牌挂在摆臂末端，
+  // 有自己的角度，会受到风场和摆臂突然转动的影响。两者都留在中景层自身的像素坐标，
+  // 随该层滚动、雾化与受光（plane），因此背景光可保持稳定。
+  const M = L.mass, arm = life.add(createPart({ layer: mid, name: 'mid', art: B.art.arm, x: M.x + px(67), y: M.y - px(68),
+    pivot: [px(5), B.art.arm.h &gt;&gt; 1], angles: 24, plane: STACK.planes[0] }));
+  arm.follow((/** @type {number} */ t) =&gt; 16 * Math.sin(t * 0.7) - 6, { f: 0.8, z: 0.5 });
+  const tag = life.add(createPart({ layer: mid, name: 'mid', art: B.art.tag, parent: arm, at: [px(32), 1], pivot: [B.art.tag.w &gt;&gt; 1, 0], angles: 16, inherit: false }));
+  tag.follow(air, { f: 0.9, z: 0.15, gain: 5, drag: 0.3 });
+  // 布帘按风场逐行移过整数像素，顶边固定在平台下沿。角色经过会推开它，弹簧再使它恢复（react）。
+  // 逐次更新只上传一块矩形，保留原烘焙内容。
+  const drape = life.add(createWarp({ layer: play, name: 'surface', art: B.art.drape, x: L.ledge.x + px(4), y: under,
+    field: air, pin: 'top', amp: px(4), gain: 1.4, react: { reach: px(16) } }));
+  // 实时倒影以地面线为镜面，只出现在标记为反射材质的嵌条上（onMat）。
+  // 各行随波纹场移位。后方图层的反射可使用 bakeReflection(layer, layer, { line }) 一次烘焙。
+  const I = L.inlay, mirror = life.add(createReflection({ line: L.floorY, x: I.x, y: L.floorY, w: I.w, h: I.depth, onMat: true, field: pond, alpha: 0.8, fade: 0.4, seed }));
+  life.add(createBlades({ x: L.wall.x + px(6), y: L.floorY, w: px(80), colors: STONE.slice(6, 11), preset: 'grass', seed }));
+  // 链条上的吊灯在物体中心进入 px(52) 的范围后点亮，物体离开 2.5 秒后熄灭。灯光跟随吊灯晃动，
+  // 投到后方图层的溢光固定在吊灯静止时的位置，只改变强弱，从而保持背景照明稳定。
+  const lantern = life.add(createHanger({ x: L.ledge.x + L.ledge.w - px(10), y: under, len: px(14), preset: 'lantern', colors: [STONE[2], STONE[4], STONE[6], WARM[2]],
+    light: { color: LAMP_COLOR, radius: px(76), model: 'flame', lit: false, proximity: { radius: px(52), hold: 2.5 },
+      spill: { w: px(130), h: px(90), gain: 0.55, falloff: 0.7, onMaterial: 0.6 } } }));
+  // 灯柱照明保持恒定，自发光像素已烘焙。闪动仅用于火焰像素。
+  const post = life.add(createLamp({ x: L.lamp.x, y: L.lamp.y - px(50) + 4, color: LAMP_COLOR, intensity: LAMP_POWER, radius: px(130),
+    model: 'steady', important: true, name: 'lamp' }));
+  // 浮尘只出现在受光位置，包括天井光柱和灯光里。光柱位于远层，相机移动时用 parallax 跟住它，
+  // 再由 amb.styles 做遮罩。
+  const amb = life.add(createAmbience(ps, [
+    { source: 'shaft', x: L.wellX, w: px(100), y0: px(20), y1: L.floorY, parallax: STACK.depth.PARALLAX.FAR, emit: 'motes', colors: [STONE[15]], rate: 8 },
+    { source: 'light', lamp: post, emit: 'motes', colors: [WARM[3], WARM[2]], rate: 3 },
+    { source: 'light', lamp: lantern.lamp, emit: 'motes', colors: [WARM[3], WARM[2]], rate: 3 }], { seed }));
+  if (weather) life.add(createWeather(ps, { kind: weather, view: [W, H], colors: [STONE[17], STONE[13]], seed }));
+  // 画面上方也有运动。在远景层像素坐标中绘制薄雾般的云丝。round.mjs 的 motion cover 可定位静止的画面三分区。
+  life.add(createCloudDrift({ x: 0, y: Math.round(H * 0.07), w: W * 2, h: Math.round(H * 0.22), count: 14, speed: S.len(7), kind: 'mix', size: [px(22), px(56)],
+    colors: [STONE[5], STONE[6], STONE[7]], plane: STACK.planes[1], seed }));
+  const bridge = bridgeLife(events, life, BRIDGE);
+  /** 将可动部件还原到刚烘焙的状态，清理旧图层以便重建动态世界。 */
+  const dispose = () =&gt; { bridge.dispose(); tag.remove(); arm.remove(); drape.remove(); };
+  return { wind, ps, col, life, amb, pond, mirror, post, dispose };
+}
+
+/** @param {ReturnType&lt;typeof makeLayout&gt;} L @param {ReturnType&lt;typeof bake&gt;} B @param {any} app */
+function createSim(L, B, app) {
+  const W = app.width, H = app.height, seed = app.seed, weather = String(app.param('weather', '')); FLOOR_Y = L.floorY;
+  const EV = { x: 0, y: 0, dir: 1 };                              // 复用同一个事件数据对象，每个 tick 无需新建。
+  const sim = {
+    x: 0, y: 0, vx: 0, vy: 0, dir: 1, phase: 0, foot: 0,         // y 表示相对地面的竖直位置。短跳时小于或等于 0。
+    anim: { x: 0, y: 0, vx: 0, vy: 0, facing: 1, grounded: true },  // 角色动作状态读取这份复用的记录。
+    world: /** @type {ReturnType&lt;typeof createWorld&gt;} */ (/** @type {any} */ (null)),
+    // 跟随相机有死区、前瞻和边界限制，focus 是相机跟踪的矩形。
+    cam: createCamera({ viewW: W, viewH: H, seed }),
+    focus: { x: 0, y: 0, w: px(8), h: ACTOR_H + 2, vx: 0, onGround: true },
+    /** 让跟踪框保持在人物身上，并复用该对象。 */
+    aim() { sim.focus.x = sim.x - sim.focus.w / 2; sim.focus.y = L.floorY - sim.focus.h; sim.focus.vx = sim.vx; return sim.focus; },
+    reset() {
+      sim.x = L.walkMin; sim.y = sim.vx = sim.vy = 0; sim.dir = 1; sim.phase = 0; sim.foot = 0;
+      ACTOR.reset(sim.x, L.floorY, 1); sim.pose(0);
+      if (sim.world) sim.world.dispose();
+      ENV.areas.length = 0;                                         // 清掉旧管理器产生的溢光记录。
+      sim.world = createWorld(L, B, seed, W, H, app.events, weather);   // 用新部件、风和位移场重建，可得到与初次相同的运动序列。
+      sim.cam.setScene({ pxW: L.worldW, pxH: L.worldH });
+      sim.cam.snap(sim.aim());
+    },
+    /** 在人物脚边发送一次游戏事件。 @param {string} type */
+    fact(type) { EV.x = sim.x; EV.y = L.floorY - 1; EV.dir = sim.dir; app.events.emit(type, EV); },
+    /** 执行一次固定步长更新。 @param {number} dt @param {any} input 重放时为 null @param {any} [audio] */
+    step(dt, input, audio) {
+      const { life, ps, col, wind, pond } = sim.world;
+      const steer = input ? input.axisX() : 0;
+      let want = steer !== 0 ? steer : sim.dir;
+      if (!steer &amp;&amp; (sim.x &lt;= L.walkMin || sim.x &gt;= L.walkMax)) want = sim.x &lt;= L.walkMin ? 1 : -1;
+      if (want !== sim.dir) {                                       // 转向时短跳，给反应表发出事件，并播放轻声。
+        sim.dir = want; if (sim.y === 0) sim.vy = S.len(-150);
+        sim.fact('turn');
+        if (audio) audio.play('step', { x: sim.x, y: L.floorY, gain: 0.4 });
+      }
+      sim.vx = dampTo(sim.vx, sim.dir * S.len(46), 8, dt);
+      sim.x = clamp(sim.x + sim.vx * dt, L.walkMin, L.walkMax);
+      if (sim.vy !== 0 || sim.y &lt; 0) { sim.vy += S.len(720) * dt; sim.y = Math.min(0, sim.y + sim.vy * dt); if (sim.y === 0) sim.vy = 0; }
+      sim.phase += (Math.abs(sim.vx) * dt * 0.22) / S.k;
+      const foot = Math.floor(sim.phase * 0.5 / Math.PI);           // 每半个步幅记录一次落脚。
+      if (foot !== sim.foot) { sim.foot = foot; sim.fact('step'); pond.splash(sim.x, S.len(90)); }   // 脚踩在嵌条外时不会激起波纹。
+      sim.pose(dt, wind.sample);                                    // 人物动画读取模拟数据，位置由模拟逻辑更新。
+      life.actor(sim.aim(), sim.vx, 0);                             // 本次更新中，角色会拨开或撞动场景物件。
+      life.update(dt, sim.cam);                                     // 更新时间、风、场和视图附近的部件。
+      ps.update(dt, col, wind.sample);                              // 粒子使用同一个风场和碰撞查询。
+      sim.cam.update(dt, sim.aim());
+    },
+    /** 把本次更新的动画记录交给角色。状态机选择姿势，围巾随场景的风摆动。
+     * @param {number} dt @param {any} [windFn] */
+    pose(dt, windFn) {
+      const A = sim.anim, R = ACTOR.R;
+      A.x = sim.x; A.y = L.floorY + sim.y; A.vx = sim.vx; A.vy = sim.vy; A.facing = sim.dir; A.grounded = sim.y === 0 &amp;&amp; sim.vy === 0;
+      if (dt &gt; 0) ACTOR.update(dt, A, windFn);
+      R.at(R.J.headU, R.J.headV + R.J.headR, HEAD);                  // 将静止姿态中的点转换为相对于根关节的像素坐标。
+    },
+    headY() { return L.floorY + sim.y + HEAD[1]; },
+    /** @param {any} r 渲染器 */
+    draw(r) {
+      const { life, ps, amb, mirror, post } = sim.world;
+      life.draw(r.batch, 0, r.camera);                              // 画角色身后的部件。相机数据让不同背景层上的部件保持在各自图层内。
+      ACTOR.draw(r);                                                // 画围巾、人物、眼睛和接触阴影，姿势已在 step 中计算。
+      life.draw(r.batch, 1);                                        // 画角色前方的部件，如前景草叶。
+      ps.drawInto(r.batch, r.fx, amb.styles);                       // 画粒子，环境浮尘只显示在受光处。
+      mirror.light(post.x, post.y, 0xffb36b, px(130));              // 在反光嵌条里画出灯本身颜色的一道反光。
+      life.drawFx(r.fx);                                            // 绘制天气和反射。
+      life.lights(r);                                               // 提交灯光，每帧最多十盏点亮。移动或变形部件同步上传更新区域。
+      life.areas(ENV);                                              // 将灯的溢光提交给后层，最多八处，光照固定在对应图层。
+    },
+  };
+  sim.reset();
+  return sim;
+}
+
+// ---- 6. 场景（enter / update / render / drawUi / time）与应用 --------------------------------------
+const theme = createUiTheme();                                    // 中性色主题。请换成自己的界面配色。
+/** 运行中的动态部件统计。round.mjs 从 __px.life 读屏幕内套件、反应和灯的数量，从 __px.lights 的灯柱记录读灯芯发光值。 */
+let lifeStats = () =&gt; /** @type {any} */ (null);
+
+/** @param {any} app */
+function demoScene(app) {
+  const W = app.width, H = app.height, L = makeLayout(W, H);
+  const B = bake(L, app.seed, [W, H]);                            // 先烘焙再建立动态部件，移动和扭曲的精灵都放在烘焙器生成的层里。
+  const sim = createSim(L, B, app);
+  lifeStats = () =&gt; sim.world.life.stats;
+  return {
+    camera: sim.cam,
+    enter() {
+      app.renderer?.setEnvironment(makeEnv(L.wellX));
+      app.renderer?.preloadPalette('starter');
+      app.setLayers(B.baked);   // 上传完整烘焙结果。__px.layers() 可看图层。各阶段耗时见 ?baketime=1、__px.bake() 或 node-run.mjs。
+    },
+    update(/** @type {number} */ dt) { sim.step(dt, app.input, app.audio); },
+    time(/** @type {number} */ t) {                               // 影片和静帧需要的场景时刻 t。
+      sim.reset();
+      for (let i = 0, n = Math.round(t / STEP); i &lt; n; i++) sim.step(STEP, null);
+    },
+    render(/** @type {any} */ r) { sim.draw(r); },
+    drawUi(/** @type {any} */ ui) {
+      panel(ui, 6, 6, 88, 15, theme.panels.tag);
+      uiText(ui, 'STARTER SCENE', 11, 9, theme);
+    },
+    // 调试时，__px.state() 合并 inspect() 的结果。__px.boxes() 和 shot.mjs --box actor 读取 boxes() 中的世界像素框。
+    // 游戏主角的条目会带 role: 'hero'（供成片的面部可读性检查）以及动作状态（按状态验收），见 characters.md §0.6。
+    inspect() { return { x: sim.x, y: sim.y, vx: sim.vx, dir: sim.dir, pose: ACTOR.states.state, particles: sim.world.ps.count, life: { ...sim.world.life.stats } }; },
+    boxes() { const f = sim.aim(); return [{ name: 'actor', role: 'hero', state: ACTOR.states.state, x: f.x - 2, y: sim.headY() - 4, w: f.w + 4, h: L.floorY - sim.headY() + 4 }]; },
+  };
+}
+// 场景各成员均可选。静帧可以省略 update、time 和 drawUi。影片应保留 time() {}，即使函数为空，跳转也只求目标时刻。
+const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('view'));
+const app = await createApp({
+  canvas, ...FRAME, seed: 1,
+  scenes: { demo: demoScene },
+  initial: 'demo',
+  input: { preset: 'platformer' },
+  rendererOptions: { depth: STACK.depth },                        // 将图层栈定义的深度带传给各着色器。
+  // 当前未设音频清单，每种声音都用程序合成配方生成。见 sound.md 的 audio/manifest.json 和 manifestUrl。可用 ?mute=1 静音。
+  audio: { manifest: {}, storageKey: 'starter.audio' },
+});
+{ const dbg = /** @type {any} */ (globalThis).__px, fl = dbg &amp;&amp; dbg.lights; if (dbg) Object.assign(dbg, { life: () =&gt; lifeStats(), lights: () =&gt; fl().map((/** @type {any} */ l) =&gt; (l.name === 'lamp' ? { ...l, emis: LAMP_EMIS } : l)) }); }
+app.start();
+canvas.focus();
+</code></pre></details><details class="original" data-original="assets/starter/main.js" hidden><summary>展开英文原文 <span class="small">480 行</span></summary><pre tabindex="0" aria-label="main.js 原文"><code></code></pre></details></div></div></details></section>
 <section class="chapter" id="g-assets-pages"><h2>按交付形式生成的入口</h2><p class="small"><code>assets/pages</code> · 5 个文件</p><details class="file" id="f-assets-pages-character-js" data-path="assets/pages/character.js"><summary><code>character.js</code><span>人物多向设定和动画起始页</span></summary><div class="file-body"><p>组织人物的可编辑体型、面向、输出格子和姿态。用相同的身体比例生成多个朝向，检查识别特征是否一致。</p><p class="small"><a href="../../.agents/skills/pixelcore/assets/pages/character.js">打开仓库原文件</a> <code>assets/pages/character.js</code></p><details class="original" data-original="assets/pages/character.js" hidden><summary>展开完整原文 <span class="small">84 行</span></summary><pre tabindex="0" aria-label="character.js 原文"><code></code></pre></details></div></details>
 <details class="file" id="f-assets-pages-game-js" data-path="assets/pages/game.js"><summary><code>game.js</code><span>可操作横版游戏起始页</span></summary><div class="file-body"><p>从计划构造游戏地形和环境，接入角色控制、碰撞及相机。比较它和通用示例的走法与跳跃处理。</p><p class="small"><a href="../../.agents/skills/pixelcore/assets/pages/game.js">打开仓库原文件</a> <code>assets/pages/game.js</code></p><details class="original" data-original="assets/pages/game.js" hidden><summary>展开完整原文 <span class="small">200 行</span></summary><pre tabindex="0" aria-label="game.js 原文"><code></code></pre></details></div></details>
 <details class="file" id="f-assets-pages-loop-js" data-path="assets/pages/loop.js"><summary><code>loop.js</code><span>短片与循环的起始页</span></summary><div class="file-body"><p>用场景计划搭建层与光，从循环时钟安排可导出的运动。围绕同一周期组织场景、相机与光，逐帧复核接缝。</p><p class="small"><a href="../../.agents/skills/pixelcore/assets/pages/loop.js">打开仓库原文件</a> <code>assets/pages/loop.js</code></p><details class="original" data-original="assets/pages/loop.js" hidden><summary>展开完整原文 <span class="small">107 行</span></summary><pre tabindex="0" aria-label="loop.js 原文"><code></code></pre></details></div></details>
@@ -402,7 +968,12 @@
       filterFiles();
       target.scrollIntoView();
     }
-    if (target.classList.contains('file')) target.open = true;
+    const entry = target.closest('.file');
+    if (entry) entry.open = true;
+    if (target.classList.contains('translation')) {
+      target.open = true;
+      target.scrollIntoView();
+    }
   }
   needle.addEventListener('input', filterFiles);
   window.addEventListener('hashchange', revealAnchor);

@@ -23,7 +23,7 @@
 ## 3. 各方向方法论入口
 
 - **图片与图形**：[images/docs/README.md](../images/docs/README.md)
-- **可视化交互课件**：[courseware/docs/README.md](../courseware/docs/README.md) · [空间内容展示通用语言](../courseware/docs/CONTEXT.md)
+- **可视化交互课件**：[interactive-web/docs/README.md](../interactive-web/docs/README.md) · [空间内容展示通用语言](../interactive-web/docs/CONTEXT.md)
 - **代码视频场景**：[video/docs/video-scenes.md](../video/docs/video-scenes.md)
 - **3D 模型与展厅**：[models/docs/README.md](../models/docs/README.md)
 

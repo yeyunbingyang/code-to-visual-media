@@ -16,7 +16,7 @@
 | 方向 | 入口 | 核心模板 / 内容 | 本地预览端口 |
 | --- | --- | --- | --- |
 | **图片与图形** | [images/README.md](images/README.md) | [代码绘画实验室](images/templates/code-art-lab/README.md)（Canvas/SVG 双渲染像素画、手绘流程图、AI 图表研究） | `8771` |
-| **互动网页**（原课件） | [courseware/README.md](courseware/README.md) · [专题入口](courseware/index.html) | [三维空间画布引擎](courseware/templates/spatial-canvas-engine/README.md) · [三维翻页立体书](courseware/templates/popup-book/README.md) · [立体纸艺微缩世界](courseware/templates/papercraft-diorama/README.md) · [三维地图推演沙盘](courseware/templates/map-sandbox/README.md) · [宋画等轴测古建长卷](courseware/templates/isometric-scroll/README.md) · [HD-2D 像素微缩剧场](courseware/templates/hd2d-pixel-courseware/README.md) · [2D 光照像素实验舱](courseware/templates/pixel2d-lit-courseware/README.md) | 统一单端口 `8770`（支持即点即入） |
+| **互动网页**（原课件） | [interactive-web/README.md](interactive-web/README.md) · [专题入口](interactive-web/index.html) | [三维空间画布引擎](interactive-web/templates/Hybrid%20Spatial%20Canvas/spatial-canvas-engine/README.md) · [三维翻页立体书](interactive-web/templates/popup-book/README.md) · [立体纸艺微缩世界](interactive-web/templates/papercraft-diorama/README.md) · [三维地图推演沙盘](interactive-web/templates/map-sandbox/README.md) · [宋画等轴测古建长卷](interactive-web/templates/isometric-scroll/README.md) · [HD-2D 像素微缩剧场](interactive-web/templates/Pixel%20Art/hd2d-pixel-courseware/README.md) · [2D 光照像素实验舱](interactive-web/templates/Pixel%20Art/pixel2d-lit-courseware/README.md) | 统一单端口 `8770`（支持即点即入） |
 | **代码视频场景** | [video/README.md](video/README.md) | [定格动画视频工作台](video/templates/lemo-animi-studio/README.md)（8 种手工材质可视化预览与工程引导） · [代码电影风格工作台](video/templates/lemo-opuscar-studio/README.md)（15 大类 99 种纯代码短片风格检索与导演提示词引导） · [代码视频场景研究](video/docs/video-scenes.md)（HyperFrames、Remotion、Motion Canvas、FFmpeg、OpenDesign、OpenMontage、MCP for Blender） | `8777` / `8787` |
 | **3D 模型与展厅** | [models/README.md](models/README.md) | [MMD 模型预览器](models/templates/mmd-model-viewer/README.md)（PMX/VMD 三维展厅） · [3D 分镜站位工作台](models/templates/scene-blocking-studio/README.md)（多镜头站位、机位与角色姿势预演） | `8765` / `8773` |
 
@@ -54,7 +54,7 @@ code-to-visual-media/
 ├── .agents/skills/     # 项目维护的 Agent 技能
 ├── docs/               # 跨方向方法论、文档版地图（PROJECT_MAP.md）与入口资源（map/）
 ├── images/             # 方向 1：图片与图形（docs / templates / assets）
-├── courseware/         # 方向 2：互动网页（含专题入口 index.html 与 8 大模板）
+├── interactive-web/         # 方向 2：互动网页（含专题入口 index.html 与 8 大模板）
 ├── video/              # 方向 3：代码视频场景（docs / templates / assets）
 └── models/             # 方向 4：3D 模型与角色展示（docs / templates / assets）
 ```

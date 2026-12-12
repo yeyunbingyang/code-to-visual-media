@@ -45,7 +45,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
   },
 
   "spatial-canvas-engine": {
-    outputScope: "模板与课件数据位于 courseware/templates/spatial-canvas-engine/；截图验收输出到仓库外。",
+    outputScope: "模板与课件数据位于 interactive-web/templates/Hybrid Spatial Canvas/spatial-canvas-engine/；截图验收输出到仓库外。",
     techMap: [
       {
         stage: "01 · 数据契约",
@@ -69,21 +69,21 @@ window.PROJECT_PRODUCTION_GUIDES = {
       }
     ],
     files: [
-      { path: "courseware/templates/spatial-canvas-engine/index.html", role: "三维空间画布主入口（支持 ?space= 切换）", tag: "入口" },
-      { path: "courseware/index.html", role: "全模板2D画布总览与实例目录", tag: "入口" },
-      { path: "courseware/shared/template-preview.js", role: "2D 目录与 3D 展板共用的实时预览", tag: "引擎" },
-      { path: "courseware/templates/spatial-canvas-engine/app/template-gallery-showcase.js", role: "模板卡片空间变换与全息弧屏浏览", tag: "引擎" },
-      { path: "courseware/templates/spatial-canvas-engine/app/template-gallery-showcase.css", role: "左侧图片卡片、三维总览底栏与焦点样式", tag: "样式" },
-      { path: "courseware/templates/spatial-canvas-engine/spatial-canvas-engine-制作说明与技术地图.html", role: "独立离线制作说明与技术地图", tag: "说明" },
-      { path: "courseware/templates/spatial-canvas-engine/data/courseware-data.js", role: "章节、面板三维坐标与内容配置", tag: "数据" },
-      { path: "courseware/templates/spatial-canvas-engine/data/panel-network-data.js", role: "三维面板连线空间配置数据", tag: "数据" },
-      { path: "courseware/templates/spatial-canvas-engine/data/template-gallery-space.js", role: "读取门户目录并按分类生成三维展板", tag: "数据" },
-      { path: "courseware/instances/archway-market-3d/stage-adapter.js", role: "拱桥市集接入总览实例舞台", tag: "实例" },
-      { path: "courseware/instances/archway-market-3d/trade.js", role: "展台与试玩页共用的三步交换规则", tag: "交互" },
+      { path: "interactive-web/templates/Hybrid Spatial Canvas/spatial-canvas-engine/index.html", role: "三维空间画布主入口（支持 ?space= 切换）", tag: "入口" },
+      { path: "interactive-web/index.html", role: "全模板2D画布总览与实例目录", tag: "入口" },
+      { path: "interactive-web/shared/template-preview.js", role: "2D 目录与 3D 展板共用的实时预览", tag: "引擎" },
+      { path: "interactive-web/templates/Hybrid Spatial Canvas/spatial-canvas-engine/app/template-gallery-showcase.js", role: "模板卡片空间变换与全息弧屏浏览", tag: "引擎" },
+      { path: "interactive-web/templates/Hybrid Spatial Canvas/spatial-canvas-engine/app/template-gallery-showcase.css", role: "左侧图片卡片、三维总览底栏与焦点样式", tag: "样式" },
+      { path: "interactive-web/templates/Hybrid Spatial Canvas/spatial-canvas-engine/spatial-canvas-engine-制作说明与技术地图.html", role: "独立离线制作说明与技术地图", tag: "说明" },
+      { path: "interactive-web/templates/Hybrid Spatial Canvas/spatial-canvas-engine/data/courseware-data.js", role: "章节、面板三维坐标与内容配置", tag: "数据" },
+      { path: "interactive-web/templates/Hybrid Spatial Canvas/spatial-canvas-engine/data/panel-network-data.js", role: "三维面板连线空间配置数据", tag: "数据" },
+      { path: "interactive-web/templates/Hybrid Spatial Canvas/spatial-canvas-engine/data/template-gallery-space.js", role: "读取门户目录并按分类生成三维展板", tag: "数据" },
+      { path: "interactive-web/instances/archway-market-3d/stage-adapter.js", role: "拱桥市集接入总览实例舞台", tag: "实例" },
+      { path: "interactive-web/instances/archway-market-3d/trade.js", role: "展台与试玩页共用的三步交换规则", tag: "交互" },
       { path: "scripts/sync_templates.py", role: "同步模板清单与检查门户目录漂移", tag: "脚本" },
-      { path: "courseware/templates/spatial-canvas-engine/app/", role: "共用渲染、空间注册、面板动效与样式", tag: "引擎" },
-      { path: "courseware/templates/spatial-canvas-engine/docs/ANIMATION_STATUS.md", role: "动效状态表与验收追踪文档", tag: "文档" },
-      { path: "courseware/templates/spatial-canvas-engine/scripts/start.bat", role: "Windows 本地 8769 启动脚本", tag: "脚本" }
+      { path: "interactive-web/templates/Hybrid Spatial Canvas/spatial-canvas-engine/app/", role: "共用渲染、空间注册、面板动效与样式", tag: "引擎" },
+      { path: "interactive-web/templates/Hybrid Spatial Canvas/spatial-canvas-engine/docs/ANIMATION_STATUS.md", role: "动效状态表与验收追踪文档", tag: "文档" },
+      { path: "interactive-web/templates/Hybrid Spatial Canvas/spatial-canvas-engine/scripts/start.bat", role: "Windows 本地 8769 启动脚本", tag: "脚本" }
     ],
     steps: [
       { title: "规划三维空间与数据", detail: "参照 docs/COURSEWARE_SCHEMA.md 在 data/ 中定义面板三维坐标、分支步骤与对象。" },
@@ -101,7 +101,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
   },
 
   "popup-book": {
-    outputScope: "模板位于 courseware/templates/popup-book/；新立体书章节新增至 instances/ 并注册到 instances/registry.js。",
+    outputScope: "模板位于 interactive-web/templates/popup-book/；新立体书章节新增至 instances/ 并注册到 instances/registry.js。",
     techMap: [
       {
         stage: "01 · 章节与材质",
@@ -125,11 +125,11 @@ window.PROJECT_PRODUCTION_GUIDES = {
       }
     ],
     files: [
-      { path: "courseware/templates/popup-book/index.html", role: "三维翻页立体书运行入口", tag: "入口" },
-      { path: "courseware/templates/popup-book/instances/registry.js", role: "立体书实例与章节注册表", tag: "数据" },
-      { path: "courseware/templates/popup-book/instances/mechanics/", role: "力学七章立体纸艺机关定义", tag: "场景" },
-      { path: "courseware/templates/popup-book/engine/popup-book-engine.js", role: "书脊翻页与铰链弹出三维引擎", tag: "引擎" },
-      { path: "courseware/templates/popup-book/engine/popup-book.css", role: "外壳控制条、主题与响应式样式", tag: "界面" }
+      { path: "interactive-web/templates/popup-book/index.html", role: "三维翻页立体书运行入口", tag: "入口" },
+      { path: "interactive-web/templates/popup-book/instances/registry.js", role: "立体书实例与章节注册表", tag: "数据" },
+      { path: "interactive-web/templates/popup-book/instances/mechanics/", role: "力学七章立体纸艺机关定义", tag: "场景" },
+      { path: "interactive-web/templates/popup-book/engine/popup-book-engine.js", role: "书脊翻页与铰链弹出三维引擎", tag: "引擎" },
+      { path: "interactive-web/templates/popup-book/engine/popup-book.css", role: "外壳控制条、主题与响应式样式", tag: "界面" }
     ],
     steps: [
       { title: "设计书页折痕与弹起机制", detail: "明确每页立起部件的铰链轴位置、折叠角与展开后的三维高度。" },
@@ -145,7 +145,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
   },
 
   "papercraft-diorama": {
-    outputScope: "互动场景位于 courseware/templates/papercraft-diorama/；capture.py 导出的高清截帧与多画幅视频须输出到仓库外。",
+    outputScope: "互动场景位于 interactive-web/templates/papercraft-diorama/；capture.py 导出的高清截帧与多画幅视频须输出到仓库外。",
     techMap: [
       {
         stage: "01 · 场景与灯光",
@@ -169,11 +169,11 @@ window.PROJECT_PRODUCTION_GUIDES = {
       }
     ],
     files: [
-      { path: "courseware/templates/papercraft-diorama/index.html", role: "立体纸艺微缩世界主交互页", tag: "入口" },
-      { path: "courseware/templates/papercraft-diorama/structures.html", role: "参数化纸艺结构族参考展板", tag: "参考" },
-      { path: "courseware/templates/papercraft-diorama/scene.js", role: "定制新主题时主要编写的场景脚本", tag: "场景" },
-      { path: "courseware/templates/papercraft-diorama/lights.json", role: "多时段光照与环境色温预设", tag: "数据" },
-      { path: "courseware/templates/papercraft-diorama/harness.js · lib/", role: "固定底座、纸艺几何、弹簧动效与音效库", tag: "引擎" },
+      { path: "interactive-web/templates/papercraft-diorama/index.html", role: "立体纸艺微缩世界主交互页", tag: "入口" },
+      { path: "interactive-web/templates/papercraft-diorama/structures.html", role: "参数化纸艺结构族参考展板", tag: "参考" },
+      { path: "interactive-web/templates/papercraft-diorama/scene.js", role: "定制新主题时主要编写的场景脚本", tag: "场景" },
+      { path: "interactive-web/templates/papercraft-diorama/lights.json", role: "多时段光照与环境色温预设", tag: "数据" },
+      { path: "interactive-web/templates/papercraft-diorama/harness.js · lib/", role: "固定底座、纸艺几何、弹簧动效与音效库", tag: "引擎" },
       { path: "<仓库外>/out/*.png · *.mp4", role: "capture.py 导出的多画幅视频与截帧", tag: "产物" }
     ],
     steps: [
@@ -190,7 +190,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
   },
 
   "map-sandbox": {
-    outputScope: "模板与历史沙盘实例位于 courseware/templates/map-sandbox/；新主题新增至 instances/<topic>/ 并在 registry.js 注册。",
+    outputScope: "模板与历史沙盘实例位于 interactive-web/templates/map-sandbox/；新主题新增至 instances/<topic>/ 并在 registry.js 注册。",
     techMap: [
       {
         stage: "01 · 地理与编年数据",
@@ -214,12 +214,12 @@ window.PROJECT_PRODUCTION_GUIDES = {
       }
     ],
     files: [
-      { path: "courseware/templates/map-sandbox/index.html", role: "三维地图推演沙盘主入口", tag: "入口" },
-      { path: "courseware/templates/map-sandbox/instances/registry.js", role: "多历史/地理沙盘实例注册表", tag: "数据" },
-      { path: "courseware/templates/map-sandbox/instances/liberation-war/", role: "解放战争 36 节点编年推演实例", tag: "场景" },
-      { path: "courseware/templates/map-sandbox/instances/zhang-qian-westward/", role: "张骞出使西域丝路推演实例", tag: "场景" },
-      { path: "courseware/templates/map-sandbox/engine/map-sandbox-engine.js", role: "DEM 地形板、立牌与相机编排引擎", tag: "引擎" },
-      { path: "courseware/templates/map-sandbox/vendor/three.min.js", role: "离线内置 Three.js 运行时", tag: "依赖" }
+      { path: "interactive-web/templates/map-sandbox/index.html", role: "三维地图推演沙盘主入口", tag: "入口" },
+      { path: "interactive-web/templates/map-sandbox/instances/registry.js", role: "多历史/地理沙盘实例注册表", tag: "数据" },
+      { path: "interactive-web/templates/map-sandbox/instances/liberation-war/", role: "解放战争 36 节点编年推演实例", tag: "场景" },
+      { path: "interactive-web/templates/map-sandbox/instances/zhang-qian-westward/", role: "张骞出使西域丝路推演实例", tag: "场景" },
+      { path: "interactive-web/templates/map-sandbox/engine/map-sandbox-engine.js", role: "DEM 地形板、立牌与相机编排引擎", tag: "引擎" },
+      { path: "interactive-web/templates/map-sandbox/vendor/three.min.js", role: "离线内置 Three.js 运行时", tag: "依赖" }
     ],
     steps: [
       { title: "整理时序节点与地理坐标", detail: "按时间顺序梳理关键事件坐标、路线折点、立牌角色与讲解文案。" },
@@ -235,7 +235,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
   },
 
   "isometric-scroll": {
-    outputScope: "模板位于 courseware/templates/isometric-scroll/；新增古建或长卷段落放入 instances/ 并注册到 registry.js。",
+    outputScope: "模板位于 interactive-web/templates/isometric-scroll/；新增古建或长卷段落放入 instances/ 并注册到 registry.js。",
     techMap: [
       {
         stage: "01 · 长卷建筑数据",
@@ -259,11 +259,11 @@ window.PROJECT_PRODUCTION_GUIDES = {
       }
     ],
     files: [
-      { path: "courseware/templates/isometric-scroll/index.html", role: "宋画等轴测古建长卷主入口", tag: "入口" },
-      { path: "courseware/templates/isometric-scroll/character-lab.html", role: "HD-2D 切片与 3D 工笔人物对照实验室", tag: "参考" },
-      { path: "courseware/templates/isometric-scroll/projection-lab.html", role: "2.5D 相机投影深度位移活画实验室", tag: "参考" },
-      { path: "courseware/templates/isometric-scroll/instances/song-city/", role: "宋风古建长卷场景与点位注解数据", tag: "场景" },
-      { path: "courseware/templates/isometric-scroll/engine/", role: "等轴测引擎、四方向工笔精灵与 3D 人物脚本", tag: "引擎" }
+      { path: "interactive-web/templates/isometric-scroll/index.html", role: "宋画等轴测古建长卷主入口", tag: "入口" },
+      { path: "interactive-web/templates/isometric-scroll/character-lab.html", role: "HD-2D 切片与 3D 工笔人物对照实验室", tag: "参考" },
+      { path: "interactive-web/templates/isometric-scroll/projection-lab.html", role: "2.5D 相机投影深度位移活画实验室", tag: "参考" },
+      { path: "interactive-web/templates/isometric-scroll/instances/song-city/", role: "宋风古建长卷场景与点位注解数据", tag: "场景" },
+      { path: "interactive-web/templates/isometric-scroll/engine/", role: "等轴测引擎、四方向工笔精灵与 3D 人物脚本", tag: "引擎" }
     ],
     steps: [
       { title: "规划长卷段落与建筑群", detail: "确定等轴网格尺度、主建筑群前后遮挡层次与可点击礼仪/市井点位。" },
@@ -279,7 +279,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
   },
 
   "hd2d-pixel-courseware": {
-    outputScope: "模板位于 courseware/templates/hd2d-pixel-courseware/；支持按需只裁剪保留 3 套方案中的 1 套或组合使用。",
+    outputScope: "模板位于 interactive-web/templates/Pixel Art/hd2d-pixel-courseware/；支持按需只裁剪保留 3 套方案中的 1 套或组合使用。",
     techMap: [
       {
         stage: "01 · 方案与脚本配置",
@@ -303,11 +303,11 @@ window.PROJECT_PRODUCTION_GUIDES = {
       }
     ],
     files: [
-      { path: "courseware/templates/hd2d-pixel-courseware/index.html", role: "HD-2D 像素微缩剧场运行入口", tag: "入口" },
-      { path: "courseware/templates/hd2d-pixel-courseware/data/courseware-config.js", role: "三套方案场景、热点与讲解数据", tag: "数据" },
-      { path: "courseware/templates/hd2d-pixel-courseware/app/hd2d-engine.js", role: "Three.js 真三维像素光影与定格步进引擎", tag: "引擎" },
-      { path: "courseware/templates/hd2d-pixel-courseware/app/pixel-characters.js", role: "24×32 精细像素人物绘制与动作帧", tag: "角色" },
-      { path: "courseware/templates/hd2d-pixel-courseware/vendor/three.min.js", role: "离线内置 Three.js 运行时", tag: "依赖" }
+      { path: "interactive-web/templates/Pixel Art/hd2d-pixel-courseware/index.html", role: "HD-2D 像素微缩剧场运行入口", tag: "入口" },
+      { path: "interactive-web/templates/Pixel Art/hd2d-pixel-courseware/data/courseware-config.js", role: "三套方案场景、热点与讲解数据", tag: "数据" },
+      { path: "interactive-web/templates/Pixel Art/hd2d-pixel-courseware/app/hd2d-engine.js", role: "Three.js 真三维像素光影与定格步进引擎", tag: "引擎" },
+      { path: "interactive-web/templates/Pixel Art/hd2d-pixel-courseware/app/pixel-characters.js", role: "24×32 精细像素人物绘制与动作帧", tag: "角色" },
+      { path: "interactive-web/templates/Pixel Art/hd2d-pixel-courseware/vendor/three.min.js", role: "离线内置 Three.js 运行时", tag: "依赖" }
     ],
     steps: [
       { title: "选定或裁剪方案", detail: "根据题材从暖灯剧场 / 博物实验室 / 战术沙盘中选定 1 套或多套组合。" },
@@ -323,7 +323,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
   },
 
   "pixel-story-courseware": {
-    outputScope: "零依赖纯前端模板，位于 courseware/templates/pixel-story-courseware/；新故事章节编辑 data/story-config.js 即可。",
+    outputScope: "零依赖纯前端模板，位于 interactive-web/templates/pixel-story-courseware/；新故事章节编辑 data/story-config.js 即可。",
     techMap: [
       {
         stage: "01 · 故事脚本数据",
@@ -347,11 +347,11 @@ window.PROJECT_PRODUCTION_GUIDES = {
       }
     ],
     files: [
-      { path: "courseware/templates/pixel-story-courseware/index.html", role: "像素互动故事世界运行入口", tag: "入口" },
-      { path: "courseware/templates/pixel-story-courseware/data/story-config.js", role: "多场景地图、NPC 与分支对话脚本", tag: "数据" },
-      { path: "courseware/templates/pixel-story-courseware/app/story-engine.js", role: "960×540 整数像素渲染与漫游碰撞引擎", tag: "引擎" },
-      { path: "courseware/templates/pixel-story-courseware/app/pixel-characters.js", role: "36×38 四方向逐像素角色点阵数据", tag: "角色" },
-      { path: "courseware/templates/pixel-story-courseware/app/style.css", role: "纯故事对话框与外壳响应式样式", tag: "界面" }
+      { path: "interactive-web/templates/pixel-story-courseware/index.html", role: "像素互动故事世界运行入口", tag: "入口" },
+      { path: "interactive-web/templates/pixel-story-courseware/data/story-config.js", role: "多场景地图、NPC 与分支对话脚本", tag: "数据" },
+      { path: "interactive-web/templates/pixel-story-courseware/app/story-engine.js", role: "960×540 整数像素渲染与漫游碰撞引擎", tag: "引擎" },
+      { path: "interactive-web/templates/pixel-story-courseware/app/pixel-characters.js", role: "36×38 四方向逐像素角色点阵数据", tag: "角色" },
+      { path: "interactive-web/templates/pixel-story-courseware/app/style.css", role: "纯故事对话框与外壳响应式样式", tag: "界面" }
     ],
     steps: [
       { title: "编写场景与对话树", detail: "在 data/story-config.js 中设计场景区块、障碍物碰撞盒、NPC 与多段剧情对话。" },
@@ -367,7 +367,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
   },
 
   "pixel2d-lit-courseware": {
-    outputScope: "仅在明确指定二维像素形式时使用；位于 courseware/templates/pixel2d-lit-courseware/，支持按需裁剪单方案。",
+    outputScope: "仅在明确指定二维像素形式时使用；位于 interactive-web/templates/Pixel Art/pixel2d-lit-courseware/，支持按需裁剪单方案。",
     techMap: [
       {
         stage: "01 · 场景方案选配",
@@ -391,11 +391,11 @@ window.PROJECT_PRODUCTION_GUIDES = {
       }
     ],
     files: [
-      { path: "courseware/templates/pixel2d-lit-courseware/index.html", role: "2D 光照像素实验舱主入口", tag: "入口" },
-      { path: "courseware/templates/pixel2d-lit-courseware/app/pixel2d-engine.js", role: "2D 实时光照、4 通道视图与三方案引擎", tag: "引擎" },
-      { path: "courseware/templates/pixel2d-lit-courseware/app/pixel-characters.js", role: "24×32 定格像素角色与法线贴图生成", tag: "角色" },
-      { path: "courseware/templates/pixel2d-lit-courseware/app/style.css", role: "通道切换条与实验舱响应式样式", tag: "界面" },
-      { path: "courseware/templates/pixel2d-lit-courseware/scripts/start.bat", role: "Windows 本地 8783 启动脚本", tag: "脚本" }
+      { path: "interactive-web/templates/Pixel Art/pixel2d-lit-courseware/index.html", role: "2D 光照像素实验舱主入口", tag: "入口" },
+      { path: "interactive-web/templates/Pixel Art/pixel2d-lit-courseware/app/pixel2d-engine.js", role: "2D 实时光照、4 通道视图与三方案引擎", tag: "引擎" },
+      { path: "interactive-web/templates/Pixel Art/pixel2d-lit-courseware/app/pixel-characters.js", role: "24×32 定格像素角色与法线贴图生成", tag: "角色" },
+      { path: "interactive-web/templates/Pixel Art/pixel2d-lit-courseware/app/style.css", role: "通道切换条与实验舱响应式样式", tag: "界面" },
+      { path: "interactive-web/templates/Pixel Art/pixel2d-lit-courseware/scripts/start.bat", role: "Windows 本地 8783 启动脚本", tag: "脚本" }
     ],
     steps: [
       { title: "确认二维形式并选方案", detail: "在明确采用 2D 像素形式前提下，从横版视差 / 竖井剖面 / 室内实验舱中选型。" },
@@ -545,7 +545,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
   },
 
   "gongbi-glb-sandbox": {
-    outputScope: "模板位于 courseware/templates/gongbi-glb-sandbox/（:18778）。江南水韵标注实例复用仓库内的等轴测引擎。大体积 .blend 工程、全景/2× 微距对照图与 Chrome 实测截图均存放在仓库之外。",
+    outputScope: "模板位于 interactive-web/templates/3D Diorama/gongbi-glb-sandbox/（:18778）。江南水韵标注实例复用仓库内的等轴测引擎。大体积 .blend 工程、全景/2× 微距对照图与 Chrome 实测截图均存放在仓库之外。",
     techMap: [
       {
         stage: "01 · 单图空间解构",
@@ -569,17 +569,17 @@ window.PROJECT_PRODUCTION_GUIDES = {
       }
     ],
     files: [
-      { path: "courseware/templates/gongbi-glb-sandbox/index.html", role: "工笔青绿沙盘三实例主入口", tag: "入口" },
-      { path: "courseware/templates/gongbi-glb-sandbox/jiangnan-garden.html", role: "江南水韵标注实例的独立三维预览", tag: "入口" },
-      { path: "courseware/templates/gongbi-glb-sandbox/instances/jiangnan-garden/scene.js", role: "标注实例的程序化三维庭院", tag: "场景" },
-      { path: "courseware/templates/gongbi-glb-sandbox/instances/jiangnan-garden/data.js", role: "四幕导览数据与六个三维标注锚点", tag: "场景" },
-      { path: "courseware/templates/gongbi-glb-sandbox/instances/jiangnan-garden/production-guide.html", role: "江南水韵标注实例离线制作说明与验收红线", tag: "说明" },
-      { path: "courseware/templates/gongbi-glb-sandbox/gongbi-glb-sandbox-制作说明与技术地图.html", role: "独立离线制作说明与技术地图 HTML", tag: "说明" },
-      { path: "courseware/templates/gongbi-glb-sandbox/blender/build_garden_full.py", role: "Blender 5.2 全园五景无头建模与 GLB 原子导出脚本", tag: "建模" },
-      { path: "courseware/templates/gongbi-glb-sandbox/blender/build_garden_mvp.py", role: "核心上院切片精雕脚本（用于微距迭代实验）", tag: "切片" },
-      { path: "courseware/templates/gongbi-glb-sandbox/assets/garden_full.glb", role: "全园五景纹理自包含 glTF 2.0 模型（785 网格 / 78.5k 面）", tag: "资产" },
-      { path: "courseware/templates/gongbi-glb-sandbox/vendor/three.module.js · GLTFLoader.js", role: "离线本地化 Three.js ESM 与修补版 GLTFLoader", tag: "引擎" },
-      { path: "courseware/templates/gongbi-glb-sandbox/blender/run_blender.bat · scripts/start.bat", role: "Windows 一键重建 GLB 与 18778 预览启动脚本", tag: "脚本" }
+      { path: "interactive-web/templates/3D Diorama/gongbi-glb-sandbox/index.html", role: "工笔青绿沙盘三实例主入口", tag: "入口" },
+      { path: "interactive-web/templates/3D Diorama/gongbi-glb-sandbox/jiangnan-garden.html", role: "江南水韵标注实例的独立三维预览", tag: "入口" },
+      { path: "interactive-web/templates/3D Diorama/gongbi-glb-sandbox/instances/jiangnan-garden/scene.js", role: "标注实例的程序化三维庭院", tag: "场景" },
+      { path: "interactive-web/templates/3D Diorama/gongbi-glb-sandbox/instances/jiangnan-garden/data.js", role: "四幕导览数据与六个三维标注锚点", tag: "场景" },
+      { path: "interactive-web/templates/3D Diorama/gongbi-glb-sandbox/instances/jiangnan-garden/production-guide.html", role: "江南水韵标注实例离线制作说明与验收红线", tag: "说明" },
+      { path: "interactive-web/templates/3D Diorama/gongbi-glb-sandbox/gongbi-glb-sandbox-制作说明与技术地图.html", role: "独立离线制作说明与技术地图 HTML", tag: "说明" },
+      { path: "interactive-web/templates/3D Diorama/gongbi-glb-sandbox/blender/build_garden_full.py", role: "Blender 5.2 全园五景无头建模与 GLB 原子导出脚本", tag: "建模" },
+      { path: "interactive-web/templates/3D Diorama/gongbi-glb-sandbox/blender/build_garden_mvp.py", role: "核心上院切片精雕脚本（用于微距迭代实验）", tag: "切片" },
+      { path: "interactive-web/templates/3D Diorama/gongbi-glb-sandbox/assets/garden_full.glb", role: "全园五景纹理自包含 glTF 2.0 模型（785 网格 / 78.5k 面）", tag: "资产" },
+      { path: "interactive-web/templates/3D Diorama/gongbi-glb-sandbox/vendor/three.module.js · GLTFLoader.js", role: "离线本地化 Three.js ESM 与修补版 GLTFLoader", tag: "引擎" },
+      { path: "interactive-web/templates/3D Diorama/gongbi-glb-sandbox/blender/run_blender.bat · scripts/start.bat", role: "Windows 一键重建 GLB 与 18778 预览启动脚本", tag: "脚本" }
     ],
     steps: [
       { title: "空间解构与 MVP 切片定界", detail: "按高程分层梳理原图建筑、水体、植被与道具的相对坐标，先锁定 1 个核心切片验证画风。" },

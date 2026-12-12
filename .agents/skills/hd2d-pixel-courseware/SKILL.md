@@ -1,11 +1,11 @@
 ---
 name: hd2d-pixel-courseware
-description: 基于 courseware/templates/hd2d-pixel-courseware 制作或改造 HD-2D 像素风真 3D 动画课件时使用。支持按需只选用其中 1 套或组合部分方案（暖灯微缩剧场 / 像素博物实验室 / 夜幕战术沙盘），并内置 Three.js 真实三维空间、8-12fps 定格动画节奏与 24×32 精细像素人物引擎。
+description: 基于 interactive-web/templates/Pixel Art/hd2d-pixel-courseware 制作或改造 HD-2D 像素风真 3D 动画课件时使用。支持按需只选用其中 1 套或组合部分方案（暖灯微缩剧场 / 像素博物实验室 / 夜幕战术沙盘），并内置 Three.js 真实三维空间、8-12fps 定格动画节奏与 24×32 精细像素人物引擎。
 ---
 
 # HD-2D 像素风真 3D 动画课件开发与按需选配指引
 
-本技能以离线自包含模板 `courseware/templates/hd2d-pixel-courseware/`（端口 `8781`）为蓝本，用于构建 **真实 Three.js 三维空间 + 像素纹理与定格动画美学** 的交互式课件或动画演示。
+本技能以离线自包含模板 `interactive-web/templates/Pixel Art/hd2d-pixel-courseware/`（端口 `8781`）为蓝本，用于构建 **真实 Three.js 三维空间 + 像素纹理与定格动画美学** 的交互式课件或动画演示。
 
 ## 按需选配与裁剪（只使用部分方案时）
 
@@ -37,7 +37,7 @@ description: 基于 courseware/templates/hd2d-pixel-courseware 制作或改造 H
 
 ```powershell
 # 启动本地预览（默认端口 8781）
-py -m http.server 8781 --bind 127.0.0.1 -d courseware/templates/hd2d-pixel-courseware
+py -m http.server 8781 --bind 127.0.0.1 -d "interactive-web/templates/Pixel Art/hd2d-pixel-courseware"
 ```
 
 - 用 Google Chrome 在 **常规桌面（1440×900）** 与 **较窄桌面（1024×768）** 检查 0 控制台报错、UI 零遮挡、正文 ≥ 13px 且对比度 ≥ 4.5:1。

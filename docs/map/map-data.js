@@ -4,7 +4,7 @@ window.PROJECT_MAP_DATA = {
   directions: [
     { id: "all", label: "全部模板", desc: "四大视觉媒体方向全景" },
     { id: "images", label: "图片与图形", readme: "images/README.md", desc: "像素画、手绘流程图与 WebGL2 光照像素艺术" },
-    { id: "courseware", label: "互动网页", readme: "courseware/README.md", hubUrl: "courseware/index.html", desc: "实时可交互、可漫游的 2D/3D 场景、立体书、宋画长卷、地图沙盘与交互课件" },
+    { id: "courseware", label: "互动网页", readme: "interactive-web/README.md", hubUrl: "interactive-web/index.html", desc: "实时可交互、可漫游的 2D/3D 场景、立体书、宋画长卷、地图沙盘与交互课件" },
     { id: "video", label: "代码视频场景", readme: "video/README.md", desc: "手工材质定格动画与 99 种纯代码驱动短片风格" },
     { id: "models", label: "3D 模型与展厅", readme: "models/README.md", desc: "PMX/VMD 3D 角色展厅与视频前期多镜头分镜站位" }
   ],
@@ -70,7 +70,7 @@ window.PROJECT_MAP_DATA = {
       launchMode: "direct",
       supportsPortalReturn: true,
       port: 8769,
-      previewImage: "courseware/shared/thumbnails/spatial-hall.jpg",
+      previewImage: "interactive-web/shared/thumbnails/spatial-hall.jpg",
       previewCaption: "三维空间展厅实拍：四面板展厅、鸟瞰/地面/平视视角岛与面板连线系统",
       summary: "在真实三维空间中组织知识展板、讲解主线、面板内分支步骤与三维实验模型，内置四面板展厅、面板连线控制与全模板三维总览。",
       techStack: ["Three.js (CDN)", "原生 HTML / ES JS", "JS Schema 数据驱动", "暖纸/暗色双主题"],
@@ -84,15 +84,15 @@ window.PROJECT_MAP_DATA = {
         "接入统一返回桥，从项目总入口进入可一键返回"
       ],
       previewLinks: [
-        { label: "四面板展厅", url: "courseware/templates/spatial-canvas-engine/index.html" },
-        { label: "面板连线系统", url: "courseware/templates/spatial-canvas-engine/index.html?space=panel-network" },
-        { label: "全模板三维画布总览", url: "courseware/templates/spatial-canvas-engine/index.html?space=template-gallery" },
-        { label: "拱桥市集展台", url: "courseware/templates/spatial-canvas-engine/index.html?space=template-gallery#archway-market-3d" },
-        { label: "全模板2D画布总览", url: "courseware/index.html#secAll" },
-        { label: "离线制作说明", url: "courseware/templates/spatial-canvas-engine/spatial-canvas-engine-制作说明与技术地图.html" }
+        { label: "四面板展厅", url: "interactive-web/templates/Hybrid Spatial Canvas/spatial-canvas-engine/index.html" },
+        { label: "面板连线系统", url: "interactive-web/templates/Hybrid Spatial Canvas/spatial-canvas-engine/index.html?space=panel-network" },
+        { label: "全模板三维画布总览", url: "interactive-web/templates/Hybrid Spatial Canvas/spatial-canvas-engine/index.html?space=template-gallery" },
+        { label: "拱桥市集展台", url: "interactive-web/templates/Hybrid Spatial Canvas/spatial-canvas-engine/index.html?space=template-gallery#archway-market-3d" },
+        { label: "全模板2D画布总览", url: "interactive-web/index.html#secAll" },
+        { label: "离线制作说明", url: "interactive-web/templates/Hybrid Spatial Canvas/spatial-canvas-engine/spatial-canvas-engine-制作说明与技术地图.html" }
       ],
-      startCommand: ".\\courseware\\templates\\spatial-canvas-engine\\scripts\\start.bat",
-      readmePath: "courseware/templates/spatial-canvas-engine/README.md",
+      startCommand: ".\\interactive-web\\templates\\spatial-canvas-engine\\scripts\\start.bat",
+      readmePath: "interactive-web/templates/Hybrid Spatial Canvas/spatial-canvas-engine/README.md",
       primarySkill: "impeccable",
       companionSkills: ["check"],
       prompts: [
@@ -112,7 +112,7 @@ window.PROJECT_MAP_DATA = {
       launchMode: "direct",
       supportsPortalReturn: true,
       port: 8777,
-      previewImage: "courseware/shared/thumbnails/popup-book.jpg",
+      previewImage: "interactive-web/shared/thumbnails/popup-book.jpg",
       previewCaption: "三维翻页立体书实拍：真实书脊折页与力学七章立体纸艺机关",
       summary: "带真实书脊折页与开合联动的三维互动立体书，内置力学七章纸艺机关与多套手工材质皮肤切换。",
       techStack: ["Three.js", "铰链折页几何", "多材质皮肤", "东方策展外壳"],
@@ -124,14 +124,14 @@ window.PROJECT_MAP_DATA = {
         "单端口直达即开，自带一键返回项目总入口"
       ],
       previewLinks: [
-        { label: "立即进入", url: "courseware/templates/popup-book/index.html" }
+        { label: "立即进入", url: "interactive-web/templates/popup-book/index.html" }
       ],
       startCommand: "py -m http.server 8770 --bind 127.0.0.1",
-      readmePath: "courseware/templates/popup-book/README.md",
+      readmePath: "interactive-web/templates/popup-book/README.md",
       primarySkill: "papercraft",
       companionSkills: ["impeccable", "check"],
       prompts: [
-        "基于 courseware/templates/popup-book 新增一页“杠杆与滑轮”三维立体书章节，翻页时杠杆支点与砝码从书脊自然弹起，并在三种视角下验收遮挡关系。",
+        "基于 interactive-web/templates/popup-book 新增一页“杠杆与滑轮”三维立体书章节，翻页时杠杆支点与砝码从书脊自然弹起，并在三种视角下验收遮挡关系。",
         "为三维翻页立体书增加一套“宣纸墨线”材质预设，检查暖纸与暗色主题下的对比度与可读性。"
       ],
       prerequisites: "支持 WebGL 的现代浏览器，单端口直达即开。"
@@ -147,7 +147,7 @@ window.PROJECT_MAP_DATA = {
       launchMode: "direct",
       supportsPortalReturn: true,
       port: 8775,
-      previewImage: "courseware/shared/thumbnails/papercraft-diorama.jpg",
+      previewImage: "interactive-web/shared/thumbnails/papercraft-diorama.jpg",
       previewCaption: "立体纸艺微缩世界实拍：有厚度卡纸折痕铰链、彩色软阴影与移轴微距镜头",
       summary: "基于 Three.js 构建印刷卡纸厚度、折痕铰链、世界色温软阴影与移轴微距镜头的立体书微缩世界，可交互漫游亦可导出视频。",
       techStack: ["Three.js r187", "papercraft 核心库", "Playwright + Chrome", "FFmpeg"],
@@ -159,15 +159,15 @@ window.PROJECT_MAP_DATA = {
         "配合 capture.py 按固定时钟渲染 16:9 / 9:16 竖屏高清静帧与带音效 MP4"
       ],
       previewLinks: [
-        { label: "主交互场景", url: "courseware/templates/papercraft-diorama/index.html" },
-        { label: "纸艺结构样例", url: "courseware/templates/papercraft-diorama/structures.html" }
+        { label: "主交互场景", url: "interactive-web/templates/papercraft-diorama/index.html" },
+        { label: "纸艺结构样例", url: "interactive-web/templates/papercraft-diorama/structures.html" }
       ],
-      startCommand: ".\\courseware\\templates\\papercraft-diorama\\scripts\\start.bat",
-      readmePath: "courseware/templates/papercraft-diorama/README.md",
+      startCommand: ".\\interactive-web\\templates\\papercraft-diorama\\scripts\\start.bat",
+      readmePath: "interactive-web/templates/papercraft-diorama/README.md",
       primarySkill: "papercraft",
       companionSkills: ["impeccable", "check"],
       prompts: [
-        "使用 papercraft 技能，基于 courseware/templates/papercraft-diorama 制作一个“古代水运仪象台”立体纸艺互动网页，包含可点击展开的分层纸卡，并支持黄昏光照切换。",
+        "使用 papercraft 技能，基于 interactive-web/templates/papercraft-diorama 制作一个“古代水运仪象台”立体纸艺互动网页，包含可点击展开的分层纸卡，并支持黄昏光照切换。",
         "使用 papercraft 技能把当前纸艺微缩场景按 9:16 竖屏、8 秒时间轴渲染为带纸艺音效的演示短视频，输出到 D:\\papercraft-out\\。"
       ],
       prerequisites: "浏览器预览需联网加载 Three.js CDN；capture.py 导出需 Python、Chrome 与 FFmpeg，输出目录须在仓库外。"
@@ -183,7 +183,7 @@ window.PROJECT_MAP_DATA = {
       launchMode: "direct",
       supportsPortalReturn: true,
       port: 8776,
-      previewImage: "courseware/shared/thumbnails/map-sandbox.jpg",
+      previewImage: "interactive-web/shared/thumbnails/map-sandbox.jpg",
       previewCaption: "三维地图推演沙盘实拍：真实地形、36 节点时序推演与双实例切换",
       summary: "融合真实高程地形、立体立牌、路线推演与时序镜头编排的三维地图沙盘，内置解放战争 36 节点编年与张骞出使西域双实例。",
       techStack: ["Three.js", "高程 DEM 地形", "3D 立牌与战局动画", "双实例切换"],
@@ -195,14 +195,14 @@ window.PROJECT_MAP_DATA = {
         "单端口直达即开，支持一键返回项目总入口"
       ],
       previewLinks: [
-        { label: "立即进入", url: "courseware/templates/map-sandbox/index.html" }
+        { label: "立即进入", url: "interactive-web/templates/map-sandbox/index.html" }
       ],
       startCommand: "py -m http.server 8770 --bind 127.0.0.1",
-      readmePath: "courseware/templates/map-sandbox/README.md",
+      readmePath: "interactive-web/templates/map-sandbox/README.md",
       primarySkill: "impeccable",
       companionSkills: ["check"],
       prompts: [
-        "基于 courseware/templates/map-sandbox 新增一个“郑和下西洋航线”三维地图推演实例，配置 8 个关键港口节点、立体船队立牌与时序镜头切换。",
+        "基于 interactive-web/templates/map-sandbox 新增一个“郑和下西洋航线”三维地图推演实例，配置 8 个关键港口节点、立体船队立牌与时序镜头切换。",
         "用 impeccable 技能检查三维地图推演沙盘在 1024px 窄屏下的时间轴底栏与信息卡片间距，并验证三种视角。"
       ],
       prerequisites: "支持 WebGL 的现代浏览器，单端口直达即开。"
@@ -218,7 +218,7 @@ window.PROJECT_MAP_DATA = {
       launchMode: "direct",
       supportsPortalReturn: true,
       port: 8778,
-      previewImage: "courseware/shared/thumbnails/isometric-scroll.jpg",
+      previewImage: "interactive-web/shared/thumbnails/isometric-scroll.jpg",
       previewCaption: "等轴测古建长卷实拍：正交等轴真三维宋风古建、工笔描边与 2.5D 活画实验",
       summary: "正交等轴测真三维宋风古建长卷与活画实验室，涵盖宣平门官署礼仪、三时辰光影、2.5D 相机投影活画与工笔人物对比。",
       techStack: ["Three.js 正交相机", "GLSL 反壳描边", "法线贴图动态打光", "2.5D 相机投影"],
@@ -230,14 +230,14 @@ window.PROJECT_MAP_DATA = {
         "单端口直达即开，支持一键返回项目总入口"
       ],
       previewLinks: [
-        { label: "立即进入", url: "courseware/templates/isometric-scroll/index.html" }
+        { label: "立即进入", url: "interactive-web/templates/isometric-scroll/index.html" }
       ],
       startCommand: "py -m http.server 8770 --bind 127.0.0.1",
-      readmePath: "courseware/templates/isometric-scroll/README.md",
+      readmePath: "interactive-web/templates/isometric-scroll/README.md",
       primarySkill: "impeccable",
       companionSkills: ["check"],
       prompts: [
-        "基于 courseware/templates/isometric-scroll 新增一段“宋代茶坊市集”等轴测古建场景，配备晨/午/暮三时辰光影与可点击的市井人物注解。",
+        "基于 interactive-web/templates/isometric-scroll 新增一段“宋代茶坊市集”等轴测古建场景，配备晨/午/暮三时辰光影与可点击的市井人物注解。",
         "调整宋画等轴测长卷的工笔描边粗细与水面反光效果，并在暖纸与暗色主题下验收视觉对比度。"
       ],
       prerequisites: "支持 WebGL 的现代浏览器，单端口直达即开。"
@@ -266,12 +266,12 @@ window.PROJECT_MAP_DATA = {
         "零外部 CDN 离线运行，配套通用模板技能 gongbi-glb-sandbox 与实例技能 jiangnan-garden-glb"
       ],
       previewLinks: [
-        { label: "进入全园五景", url: "courseware/templates/gongbi-glb-sandbox/index.html" },
-        { label: "进入江南水韵标注实例", url: "courseware/templates/gongbi-glb-sandbox/index.html?instance=jiangnan-garden" },
-        { label: "离线制作说明", url: "courseware/templates/gongbi-glb-sandbox/gongbi-glb-sandbox-制作说明与技术地图.html" }
+        { label: "进入全园五景", url: "interactive-web/templates/3D Diorama/gongbi-glb-sandbox/index.html" },
+        { label: "进入江南水韵标注实例", url: "interactive-web/templates/3D Diorama/gongbi-glb-sandbox/index.html?instance=jiangnan-garden" },
+        { label: "离线制作说明", url: "interactive-web/templates/3D Diorama/gongbi-glb-sandbox/gongbi-glb-sandbox-制作说明与技术地图.html" }
       ],
-      startCommand: ".\\courseware\\templates\\gongbi-glb-sandbox\\scripts\\start.bat",
-      readmePath: "courseware/templates/gongbi-glb-sandbox/README.md",
+      startCommand: ".\\interactive-web\\templates\\gongbi-glb-sandbox\\scripts\\start.bat",
+      readmePath: "interactive-web/templates/3D Diorama/gongbi-glb-sandbox/README.md",
       primarySkill: "gongbi-glb-sandbox",
       companionSkills: ["jiangnan-garden-glb", "impeccable", "check"],
       prompts: [
@@ -291,7 +291,7 @@ window.PROJECT_MAP_DATA = {
       launchMode: "direct",
       supportsPortalReturn: true,
       port: 8781,
-      previewImage: "courseware/shared/thumbnails/hd2d-pixel-courseware.jpg",
+      previewImage: "interactive-web/shared/thumbnails/hd2d-pixel-courseware.jpg",
       previewCaption: "HD-2D 像素微缩剧场实拍：真 3D 体积光影、8–12fps 定格节奏与 24×32 像素角色",
       summary: "HD-2D 像素风真三维互动微缩剧场，内置「暖灯微缩剧场 / 像素博物实验室 / 夜幕战术沙盘」三套可按需裁剪方案。",
       techStack: ["Three.js 真 3D", "HD-2D 体积光影", "8–12fps 定格节奏", "24×32 像素人物引擎"],
@@ -303,10 +303,10 @@ window.PROJECT_MAP_DATA = {
         "配套专用项目技能 hd2d-pixel-courseware 快速定制新主题"
       ],
       previewLinks: [
-        { label: "立即进入", url: "courseware/templates/hd2d-pixel-courseware/index.html" }
+        { label: "立即进入", url: "interactive-web/templates/Pixel Art/hd2d-pixel-courseware/index.html" }
       ],
-      startCommand: ".\\courseware\\templates\\hd2d-pixel-courseware\\scripts\\start.bat",
-      readmePath: "courseware/templates/hd2d-pixel-courseware/README.md",
+      startCommand: ".\\interactive-web\\templates\\hd2d-pixel-courseware\\scripts\\start.bat",
+      readmePath: "interactive-web/templates/Pixel Art/hd2d-pixel-courseware/README.md",
       primarySkill: "hd2d-pixel-courseware",
       companionSkills: ["impeccable", "check"],
       prompts: [
@@ -326,7 +326,7 @@ window.PROJECT_MAP_DATA = {
       launchMode: "direct",
       supportsPortalReturn: true,
       port: 8783,
-      previewImage: "courseware/shared/thumbnails/pixel2d-lit-courseware.jpg",
+      previewImage: "interactive-web/shared/thumbnails/pixel2d-lit-courseware.jpg",
       previewCaption: "2D 光照像素实验舱实拍：4 通道光照教学视图与横版视差/竖井/实验舱三方案",
       summary: "面向明确指定二维像素形式的 2D 实时光照互动网页，内置横版视差、竖井光影剖面、室内多灯实验舱与 4 通道光照视图。",
       techStack: ["2D 实时光照渲染", "4 通道调试视图", "8–12fps 定格动画", "24×32 像素角色"],
@@ -338,10 +338,10 @@ window.PROJECT_MAP_DATA = {
         "配套专用项目技能 pixel2d-lit-courseware 按需裁剪定制"
       ],
       previewLinks: [
-        { label: "立即进入", url: "courseware/templates/pixel2d-lit-courseware/index.html" }
+        { label: "立即进入", url: "interactive-web/templates/Pixel Art/pixel2d-lit-courseware/index.html" }
       ],
-      startCommand: ".\\courseware\\templates\\pixel2d-lit-courseware\\scripts\\start.bat",
-      readmePath: "courseware/templates/pixel2d-lit-courseware/README.md",
+      startCommand: ".\\interactive-web\\templates\\pixel2d-lit-courseware\\scripts\\start.bat",
+      readmePath: "interactive-web/templates/Pixel Art/pixel2d-lit-courseware/README.md",
       primarySkill: "pixel2d-lit-courseware",
       companionSkills: ["impeccable", "check"],
       prompts: [

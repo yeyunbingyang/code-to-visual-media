@@ -29,4 +29,4 @@ description: 验收有原始参考的 2D、2.5D 或真 3D 交互网页复原。�
 ## 已验证的用法
 
 - Pixelcore 2D 市集验证了固定截帧、原图并排、前后对比和受保护区域逐像素检查。
-- [拱桥市集真 3D 案例](../../../courseware/instances/archway-market-3d/archway-market-3d-制作说明与技术地图.html)验证了换图重设基线、参考图只有主视角时的辅助机位验证、逐轮双窗口运行检查与离线手记。
+- [拱桥市集真 3D 案例](../../../interactive-web/instances/archway-market-3d/archway-market-3d-制作说明与技术地图.html)验证了换图重设基线、参考图只有主视角时的辅助机位验证、逐轮双窗口运行检查与离线手记。

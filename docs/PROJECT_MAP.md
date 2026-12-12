@@ -11,13 +11,13 @@
 | 模板名称 | 方向 | 入口模式 | 核心技术栈 | 主用技能 | 文档入口 |
 | --- | --- | --- | --- | --- | --- |
 | **代码绘画实验室** (`code-art-lab`) | 图片与图形 | 单端口即开 / `:8771` | 原生 HTML/JS · Canvas 2D + SVG | `impeccable` | [README](../images/templates/code-art-lab/README.md) |
-| **三维空间画布引擎** (`spatial-canvas-engine`) | 互动网页 | 单端口即开（可一键返回） | Three.js · JS Schema · 多空间隔离 | `impeccable` | [README](../courseware/templates/spatial-canvas-engine/README.md) |
-| **三维翻页立体书** (`popup-book`) | 互动网页 | 单端口即开（可一键返回） | Three.js · 书脊铰链折页 · 多材质皮肤 | `papercraft` | [README](../courseware/templates/popup-book/README.md) |
-| **立体纸艺微缩世界** (`papercraft-diorama`) | 互动网页 | 单端口即开（可一键返回） | Three.js r187 · `papercraft` 库 · Playwright/FFmpeg | `papercraft` | [README](../courseware/templates/papercraft-diorama/README.md) |
-| **三维地图推演沙盘** (`map-sandbox`) | 互动网页 | 单端口即开（可一键返回） | Three.js · DEM 地形 · 36 节点时序编年 | `impeccable` | [README](../courseware/templates/map-sandbox/README.md) |
-| **宋画等轴测古建长卷** (`isometric-scroll`) | 互动网页 | 单端口即开（可一键返回） | Three.js 正交相机 · GLSL 描边 · 2.5D 投影活画 | `impeccable` | [README](../courseware/templates/isometric-scroll/README.md) |
-| **HD-2D 像素微缩剧场** (`hd2d-pixel-courseware`) | 互动网页 | 单端口即开（可一键返回） | Three.js 真 3D · 8–12fps 定格 · 24×32 像素角色 | `hd2d-pixel-courseware` | [README](../courseware/templates/hd2d-pixel-courseware/README.md) |
-| **2D 光照像素实验舱** (`pixel2d-lit-courseware`) | 互动网页 | 单端口即开（可一键返回） | 2D 实时光照 · 4 通道教学视图 · 定格角色 | `pixel2d-lit-courseware` | [README](../courseware/templates/pixel2d-lit-courseware/README.md) |
+| **三维空间画布引擎** (`spatial-canvas-engine`) | 互动网页 | 单端口即开（可一键返回） | Three.js · JS Schema · 多空间隔离 | `impeccable` | [README](../interactive-web/templates/Hybrid%20Spatial%20Canvas/spatial-canvas-engine/README.md) |
+| **三维翻页立体书** (`popup-book`) | 互动网页 | 单端口即开（可一键返回） | Three.js · 书脊铰链折页 · 多材质皮肤 | `papercraft` | [README](../interactive-web/templates/popup-book/README.md) |
+| **立体纸艺微缩世界** (`papercraft-diorama`) | 互动网页 | 单端口即开（可一键返回） | Three.js r187 · `papercraft` 库 · Playwright/FFmpeg | `papercraft` | [README](../interactive-web/templates/papercraft-diorama/README.md) |
+| **三维地图推演沙盘** (`map-sandbox`) | 互动网页 | 单端口即开（可一键返回） | Three.js · DEM 地形 · 36 节点时序编年 | `impeccable` | [README](../interactive-web/templates/map-sandbox/README.md) |
+| **宋画等轴测古建长卷** (`isometric-scroll`) | 互动网页 | 单端口即开（可一键返回） | Three.js 正交相机 · GLSL 描边 · 2.5D 投影活画 | `impeccable` | [README](../interactive-web/templates/isometric-scroll/README.md) |
+| **HD-2D 像素微缩剧场** (`hd2d-pixel-courseware`) | 互动网页 | 单端口即开（可一键返回） | Three.js 真 3D · 8–12fps 定格 · 24×32 像素角色 | `hd2d-pixel-courseware` | [README](../interactive-web/templates/Pixel%20Art/hd2d-pixel-courseware/README.md) |
+| **2D 光照像素实验舱** (`pixel2d-lit-courseware`) | 互动网页 | 单端口即开（可一键返回） | 2D 实时光照 · 4 通道教学视图 · 定格角色 | `pixel2d-lit-courseware` | [README](../interactive-web/templates/Pixel%20Art/pixel2d-lit-courseware/README.md) |
 | **手工材质定格动画台** (`lemo-animi-studio`) | 代码视频场景 | 独立服务 `:8777` | Python 3.11–3.13 + FFmpeg + 8 套材质包 | `lemo-animi` | [README](../video/templates/lemo-animi-studio/README.md) |
 | **代码电影风格工作台** (`lemo-opuscar-studio`) | 代码视频场景 | 单端口即开 / `:8787` | Canvas / WebGL / Three.js + Python 音频 + FFmpeg | `lemo-opuscar` | [README](../video/templates/lemo-opuscar-studio/README.md) |
 | **MMD 3D 角色展厅** (`mmd-model-viewer`) | 3D 模型与展厅 | 独立服务 `:8765` | Vite 6 + Three.js 0.160 + MMDLoader | `impeccable` | [README](../models/templates/mmd-model-viewer/README.md) |
@@ -36,36 +36,36 @@
 
 ---
 
-### 2.2 互动网页（7 套 · 另设 [专题入口](../courseware/index.html)）
+### 2.2 互动网页（7 套 · 另设 [专题入口](../interactive-web/index.html)）
 
 > 互动网页方向的最终交付物即打开浏览器可实时交互、漫游与演示的网页作品；在根目录 `8770` 单端口下全部支持即点即入并一键返回项目总入口。
 
 #### 三维空间画布引擎（`spatial-canvas-engine`）
-![三维空间画布引擎实拍示例](../courseware/shared/thumbnails/spatial-hall.jpg)
+![三维空间画布引擎实拍示例](../interactive-web/shared/thumbnails/spatial-hall.jpg)
 - **技术与能力**：Three.js 多视角（鸟瞰/地面/平视）空间展厅、四面板展厅与三维面板连线控制双空间（`?space=panel-network`）、浏览/讲解/沉浸三模式与四维组件详情抽屉。
 
 #### 三维翻页立体书（`popup-book`）
-![三维翻页立体书实拍示例](../courseware/shared/thumbnails/popup-book.jpg)
+![三维翻页立体书实拍示例](../interactive-web/shared/thumbnails/popup-book.jpg)
 - **技术与能力**：真实书脊折页动画、随开合角度联动的力学七章立体纸艺机关与多套手工材质皮肤切换。
 
 #### 立体纸艺微缩世界（`papercraft-diorama`）
-![立体纸艺微缩世界实拍示例](../courseware/shared/thumbnails/papercraft-diorama.jpg)
+![立体纸艺微缩世界实拍示例](../interactive-web/shared/thumbnails/papercraft-diorama.jpg)
 - **技术与能力**：Three.js r187 + `papercraft` 核心库（卡纸厚度、弹簧铰链、彩色软阴影、移轴微距镜头与合成纸艺音效），支持 URL 参数调时段/画幅及 `capture.py` 导出多画幅短视频。主用技能：[papercraft](../.agents/skills/papercraft/SKILL.md)。
 
 #### 三维地图推演沙盘（`map-sandbox`）
-![三维地图推演沙盘实拍示例](../courseware/shared/thumbnails/map-sandbox.jpg)
+![三维地图推演沙盘实拍示例](../interactive-web/shared/thumbnails/map-sandbox.jpg)
 - **技术与能力**：真实高程 DEM 地形板、立体立牌、时序相机缩放编排与战局动画，内置解放战争 36 节点编年与张骞出使西域双实例。
 
 #### 宋画等轴测古建长卷（`isometric-scroll`）
-![宋画等轴测古建长卷实拍示例](../courseware/shared/thumbnails/isometric-scroll.jpg)
+![宋画等轴测古建长卷实拍示例](../interactive-web/shared/thumbnails/isometric-scroll.jpg)
 - **技术与能力**：正交等轴真三维宋风古建、三时辰光影、GLSL 工笔描边人物、HD-2D 法线动态打光与 2.5D 相机投影深度位移活画实验。
 
 #### HD-2D 像素微缩剧场（`hd2d-pixel-courseware`）
-![HD-2D 像素微缩剧场实拍示例](../courseware/shared/thumbnails/hd2d-pixel-courseware.jpg)
+![HD-2D 像素微缩剧场实拍示例](../interactive-web/shared/thumbnails/hd2d-pixel-courseware.jpg)
 - **技术与能力**：Three.js 真三维体积光影 + 8–12fps 定格动画节奏 + 24×32 精细像素人物，内置暖灯微缩剧场 / 像素博物实验室 / 夜幕战术沙盘三套可按需裁剪方案。主用技能：[hd2d-pixel-courseware](../.agents/skills/hd2d-pixel-courseware/SKILL.md)。
 
 #### 2D 光照像素实验舱（`pixel2d-lit-courseware`）
-![2D 光照像素实验舱实拍示例](../courseware/shared/thumbnails/pixel2d-lit-courseware.jpg)
+![2D 光照像素实验舱实拍示例](../interactive-web/shared/thumbnails/pixel2d-lit-courseware.jpg)
 - **技术与能力**：纯二维实时光照 4 通道教学视图（最终合成/反照率/法线/光照）+ 24×32 定格角色，内置横版视差 / 竖井光影剖面 / 室内多灯实验舱三方案。主用技能：[pixel2d-lit-courseware](../.agents/skills/pixel2d-lit-courseware/SKILL.md)。
 
 ---

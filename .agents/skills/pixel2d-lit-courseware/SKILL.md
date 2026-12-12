@@ -1,11 +1,11 @@
 ---
 name: pixel2d-lit-courseware
-description: 基于 courseware/templates/pixel2d-lit-courseware 制作或改造 2D 光照像素互动动画课件时使用（仅在用户明确指定采用二维像素形式时触发）。支持按需只选用其中 1 套或部分方案（横版视差光照 / 竖井光影剖面 / 室内多灯实验舱），并内置 4 通道光照教学视图、8-12fps 定格节奏与 24×32 精细像素人物。
+description: 基于 interactive-web/templates/Pixel Art/pixel2d-lit-courseware 制作或改造 2D 光照像素互动动画课件时使用（仅在用户明确指定采用二维像素形式时触发）。支持按需只选用其中 1 套或部分方案（横版视差光照 / 竖井光影剖面 / 室内多灯实验舱），并内置 4 通道光照教学视图、8-12fps 定格节奏与 24×32 精细像素人物。
 ---
 
 # 2D 光照像素互动动画课件开发与按需选配指引
 
-本技能以零依赖模板 `courseware/templates/pixel2d-lit-courseware/`（端口 `8783`）为蓝本，遵循 `pixelcore` 像素光照与整像素定格法则，用于构建 **明确指定采用二维像素形式** 的实时 2D 光照互动动画课件。
+本技能以零依赖模板 `interactive-web/templates/Pixel Art/pixel2d-lit-courseware/`（端口 `8783`）为蓝本，遵循 `pixelcore` 像素光照与整像素定格法则，用于构建 **明确指定采用二维像素形式** 的实时 2D 光照互动动画课件。
 
 > 适用边界：本仓库默认要求空间演示案例采用真实 3D 空间；仅当用户明确指定采用 **2D 像素 / 横版剖面 / 室内平面实验台** 形式时使用本技能（若需真实三维视角与立体遮挡，请改用 `hd2d-pixel-courseware`）。
 
@@ -36,7 +36,7 @@ description: 基于 courseware/templates/pixel2d-lit-courseware 制作或改造 
 
 ```powershell
 # 启动本地预览（默认端口 8783）
-py -m http.server 8783 --bind 127.0.0.1 -d courseware/templates/pixel2d-lit-courseware
+py -m http.server 8783 --bind 127.0.0.1 -d "interactive-web/templates/Pixel Art/pixel2d-lit-courseware"
 ```
 
 - 用 Google Chrome 在 **常规桌面（1440×900）** 与 **较窄桌面（1024×768）** 实测，确认 0 控制台报错、像素边缘清晰无模糊、UI 浮卡与底栏无重叠、正文 ≥ 13px 且对比度 ≥ 4.5:1。

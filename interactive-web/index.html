@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>可视化交互网页 · 统一总入口</title>
+  <script>
+    try {
+      const saved = localStorage.getItem('spatial-course-style');
+      document.documentElement.dataset.theme = saved === 'dark' ? 'dark' : 'paper';
+    } catch {
+      document.documentElement.dataset.theme = 'paper';
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #f3eee3;
+      --surface: #fcf9f2;
+      --surface-alt: #f0e9db;
+      --border: rgba(24, 26, 25, 0.16);
+      --border-strong: rgba(24, 26, 25, 0.34);
+      --ink: #1a2426;
+      --muted: #586568;
+      --vermilion: #9e2a22;
+      --teal: #1d7a6e;
+      --shadow: 0 10px 28px rgba(28, 32, 30, 0.08);
+      --display: "Songti SC", "Noto Serif SC", "STSong", Georgia, serif;
+      --sans: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    html[data-theme="dark"] {
+      --bg: #121a1d;
+      --surface: #192327;
+      --surface-alt: #212e33;
+      --border: rgba(186, 214, 210, 0.16);
+      --border-strong: rgba(186, 214, 210, 0.32);
+      --ink: #ecf5f3;
+      --muted: #9eb4b7;
+      --vermilion: #d95d4c;
+      --teal: #3fb8a7;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .hub-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .hub-header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .hub-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .hub-seal {
+      width: 36px;
+      height: 36px;
+      border-radius: 4px;
+      background: var(--vermilion);
+      color: #fffaf0;
+      font-family: var(--display);
+      font-size: 18px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 0 0 1.5px rgba(255, 250, 240, 0.35);
+    }
+    .hub-brand h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .hub-brand p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .hub-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .hub-search {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      width: 210px;
+    }
+    .hub-search:focus {
+      outline: 2px solid var(--vermilion);
+      outline-offset: 1px;
+    }
+    .hub-btn {
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hub-btn:hover {
+      border-color: var(--vermilion);
+      color: var(--vermilion);
+    }
+
+    .hub-main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 24px 56px;
+      display: grid;
+      gap: 32px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-head p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .filter-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-pill.is-active {
+      background: var(--vermilion);
+      border-color: var(--vermilion);
+      color: #fffaf0;
+    }
+
+    .featured-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .template-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 1120px) {
+      .template-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .featured-grid, .template-grid { grid-template-columns: 1fr; }
+      .hub-header-inner { padding: 12px 16px; }
+      .hub-main { padding: 18px 16px 40px; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--vermilion);
+    }
+    .card-thumb {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      cursor: pointer;
+    }
+    .card-thumb img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.28s ease;
+    }
+    .card:hover .card-thumb img {
+      transform: scale(1.03);
+    }
+    .card-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(24, 28, 30, 0.78);
+      color: #fffaf0;
+      font-size: 12px;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+    }
+    .card-body {
+      padding: 13px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-seal {
+      width: 24px;
+      height: 24px;
+      border-radius: 3px;
+      background: var(--ink);
+      color: var(--surface);
+      font-family: var(--display);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-grid;
+      place-items: center;
+      flex: 0 0 24px;
+    }
+    .card.is-featured .card-seal {
+      background: var(--vermilion);
+      color: #fffaf0;
+    }
+    .card-title-row h3 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .card-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      flex: 1;
+    }
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .card-tag {
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .instance-pills { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; }
+    .instance-pill {
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      color: var(--ink);
+      background: var(--surface-alt);
+      padding: 4px 8px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .instance-pill:hover { border-color: var(--teal); }
+    .instance-pill small { font-size: 10px; font-weight: 800; color: var(--vermilion); }
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-enter {
+      flex: 1;
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--vermilion);
+      background: var(--vermilion);
+      color: #fffaf0;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-enter:hover { opacity: 0.92; }
+    .btn-newwin, .btn-preview {
+      padding: 7px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    :is(.btn-newwin, .btn-preview):hover { border-color: var(--teal); color: var(--teal); }
+    .btn-preview { white-space: nowrap; }
+
+    .planned-section {
+      padding-top: 22px;
+      border-top: 1px dashed var(--border-strong);
+    }
+    .planned-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 1120px) {
+      .planned-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .planned-grid { grid-template-columns: 1fr; }
+    }
+    .planned-card {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .planned-thumb {
+      position: relative;
+      aspect-ratio: 16 / 7;
+      background: var(--surface-alt);
+      border-bottom: 1px dashed var(--border);
+      color: var(--ink);
+      overflow: hidden;
+    }
+    .planned-thumb svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .planned-badge-row {
+      position: absolute;
+      top: 9px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .planned-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(24, 28, 30, 0.78);
+      color: #fffaf0;
+      font-size: 12px;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+    }
+    .planned-badge.is-status {
+      background: rgba(118, 74, 13, 0.9);
+    }
+    .planned-seal {
+      background: rgba(158, 42, 34, 0.14);
+      color: var(--vermilion);
+      border: 1px solid var(--border-strong);
+    }
+    .planned-subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .planned-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .planned-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    #secAll { scroll-margin-top: 110px; }
+    .catalog-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .hub-nav-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .hub-space-wrap {
+      position: relative;
+    }
+    .hub-space-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hub-space-trigger:hover,
+    .hub-space-trigger[aria-expanded="true"] {
+      border-color: var(--vermilion);
+      color: var(--vermilion);
+    }
+    .hub-space-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      z-index: 40;
+      width: 280px;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 4px;
+    }
+    .hub-space-menu[hidden] { display: none; }
+    .hub-space-menu a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 7px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .hub-space-menu a:hover {
+      background: var(--surface-alt);
+      color: var(--vermilion);
+    }
+    .hub-space-menu a small {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .hub-space-menu hr {
+      margin: 4px 0;
+      border: 0;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+  <link rel="stylesheet" href="./shared/template-preview.css?v=1.1.0">
+  <link rel="stylesheet" href="./shared/catalog-admin.css?v=1.0.0">
+  <link rel="stylesheet" href="./shared/plush-taro-theme.css?v=1.0.0">
+</head>
+<body class="hub-plush-body">
+  <header class="hub-header">
+    <div class="hub-header-inner">
+      <div class="hub-brand">
+        <span class="hub-seal" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M2.5 8.5Q6 6.2 10 3.2q4 3 7.5 5.3" stroke="#f6dfa4" stroke-width="1.55" stroke-linecap="round"/><path d="M4.5 9.2h11M6 9.2v5.4M10 9.2v5.4M14 9.2v5.4M3.8 14.8h12.4" stroke="#fffaf0" stroke-width="1.35" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1.2" fill="#f6dfa4"/></svg></span>
+        <div>
+          <h1>可视化交互网页 · 统一总入口</h1>
+          <p>单端口总览全部三维画布空间与 <span data-template-count></span> 大独立可视化交互网页模板，点击即达并支持一键返回</p>
+        </div>
+      </div>
+      <div class="hub-nav-cluster">
+        <div class="hub-space-wrap">
+          <button id="hubSpaceTrigger" class="hub-space-trigger" type="button" aria-expanded="false" aria-controls="hubSpaceMenu">
+            <span class="hub-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M9 2.2 15 5.5v6.8L9 15.8 3 12.3V5.5Z" fill="rgba(214,178,103,0.22)" stroke="#181a19" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 2.2 15 5.5 9 8.8 3 5.5Z" fill="rgba(158,42,34,0.22)" stroke="#181a19" stroke-width="1.35" stroke-linejoin="round"/><circle cx="9" cy="5.5" r="1.1" fill="#9e2a22"/></svg></span>
+            <span>三维空间出入口</span>
+            <span aria-hidden="true">▾</span>
+          </button>
+          <div id="hubSpaceMenu" class="hub-space-menu" role="menu" aria-label="三维空间快捷出入口" hidden>
+            <a id="menu3dOverview" role="menuitem" href="./templates/Hybrid Spatial Canvas/spatial-canvas-engine/index.html?space=template-gallery&amp;arrival=2d">
+              <span>全模板三维画布总览</span><small>3D 默认</small>
+            </a>
+            <a id="menuSpatialHall" role="menuitem" href="./templates/Hybrid Spatial Canvas/spatial-canvas-engine/index.html?space=default">
+              <span>三维空间展厅（四面板）</span><small>核心展厅</small>
+            </a>
+            <a id="menuPanelNetwork" role="menuitem" href="./templates/Hybrid Spatial Canvas/spatial-canvas-engine/index.html?space=panel-network">
+              <span>三维面板连线控制模板</span><small>多模型连线</small>
+            </a>
+            <hr />
+            <a id="menu3dNewWin" role="menuitem" href="./templates/Hybrid Spatial Canvas/spatial-canvas-engine/index.html?space=template-gallery" target="_blank" rel="noopener">
+              <span>新窗口打开 3D 总览</span><small>↗</small>
+            </a>
+          </div>
+        </div>
+        <nav class="space-overview-switch" aria-label="模板总览与管理">
+          <a id="catalog3dView" href="./templates/Hybrid Spatial Canvas/spatial-canvas-engine/index.html?space=template-gallery&amp;arrival=2d"><span class="hub-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M9 2.2 15 5.5v6.8L9 15.8 3 12.3V5.5Z" fill="rgba(214,178,103,0.22)" stroke="#181a19" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 2.2 15 5.5 9 8.8 3 5.5Z" fill="rgba(158,42,34,0.22)" stroke="#181a19" stroke-width="1.35" stroke-linejoin="round"/><circle cx="9" cy="5.5" r="1.1" fill="#9e2a22"/></svg></span><span>3D 总览</span></a>
+          <a href="#secAll" aria-current="page"><span class="hub-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><rect x="2.6" y="2.6" width="5.2" height="5.2" fill="rgba(252,249,242,.2)" stroke="#fcf9f2" stroke-width="1.35"/><rect x="10.2" y="2.6" width="5.2" height="5.2" fill="rgba(214,178,103,.38)" stroke="#fcf9f2" stroke-width="1.35"/><rect x="2.6" y="10.2" width="5.2" height="5.2" fill="rgba(29,122,110,.45)" stroke="#fcf9f2" stroke-width="1.35"/><rect x="10.2" y="10.2" width="5.2" height="5.2" fill="rgba(252,249,242,.2)" stroke="#fcf9f2" stroke-width="1.35"/></svg></span><span>2D 总览</span></a>
+          <button type="button" class="space-overview-tab" data-admin-tab="styles" aria-pressed="false"><span class="hub-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6" fill="#fcf9f2" stroke="#181a19" stroke-width="1.35"/><circle cx="6.8" cy="7.6" r="1.25" fill="#9e2a22"/><circle cx="10.4" cy="6.6" r="1.2" fill="#1d7a6e"/><circle cx="11.2" cy="10.4" r="1.2" fill="#b88b3a"/></svg></span><span>风格分类</span></button>
+          <button type="button" class="space-overview-tab" data-admin-tab="sets" aria-pressed="false"><span class="hub-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><rect x="3.5" y="3.2" width="11" height="3.8" fill="rgba(29,122,110,0.16)" stroke="#1d7a6e" stroke-width="1.35"/><rect x="2.4" y="6.8" width="13.2" height="7.8" fill="#fcf9f2" stroke="#181a19" stroke-width="1.35"/><path d="M6.6 10.7h4.8" stroke="#9e2a22" stroke-width="1.7"/></svg></span><span>模板集</span></button>
+          <button type="button" class="space-overview-tab" data-admin-tab="instances" aria-pressed="false"><span class="hub-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M3 5.5h12M3 9h12M3 12.5h12" stroke="#565a57" stroke-width="1.4"/><circle cx="6.5" cy="5.5" r="1.9" fill="#fcf9f2" stroke="#9e2a22" stroke-width="1.4"/><circle cx="11.5" cy="9" r="1.9" fill="#fcf9f2" stroke="#1d7a6e" stroke-width="1.4"/><circle cx="7.5" cy="12.5" r="1.9" fill="#fcf9f2" stroke="#b88b3a" stroke-width="1.4"/></svg></span><span>实例管理</span></button>
+        </nav>
+      </div>
+      <div class="hub-controls">
+        <input id="hubSearch" class="hub-search" type="search" placeholder="搜索模板名称或特性…" aria-label="搜索可视化交互网页模板" />
+        <button id="themeToggle" class="hub-btn" type="button">切换暗色</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="hub-main">
+    <!-- Section 1: Spatial Canvas Built-in Spaces -->
+    <section aria-labelledby="secFeatured">
+      <div class="section-head">
+        <div>
+          <h2 id="secFeatured">核心三维画布空间</h2>
+          <p>基于三维空间画布引擎运行的两大核心展厅与面板连线控制模板</p>
+        </div>
+        <button id="openTemplateGallery" class="hub-btn" type="button">全模板三维画布总览</button>
+      </div>
+      <div id="featuredGrid" class="featured-grid"></div>
+    </section>
+
+    <!-- 已建成可视化交互网页模板 -->
+    <section aria-labelledby="secAll">
+      <div class="section-head">
+        <div>
+          <h2 id="secAll">全部 <span data-template-count></span> 大可视化交互网页模板</h2>
+          <p>按空间交互形态分类，全部配备实景渲染预览图与规范中文命名</p>
+        </div>
+        <div class="catalog-toolbar">
+          <div id="filterBar" class="filter-bar" role="tablist" aria-label="模板分类"></div>
+        </div>
+      </div>
+      <div id="templateGrid" class="template-grid"></div>
+    </section>
+
+    <!-- Section 3: Planned Styles -->
+    <section id="plannedSection" class="planned-section" aria-labelledby="secPlanned">
+      <div class="section-head">
+        <div>
+          <h2 id="secPlanned">待建设风格（<span id="plannedCount">4</span>）</h2>
+          <p>规划中的三维与可视化交互网页风格方向，不影响上方 <span data-template-count></span> 大已建成模板计数</p>
+        </div>
+      </div>
+      <div id="plannedGrid" class="planned-grid"></div>
+    </section>
+  </main>
+
+  <script src="./shared/portal-bridge.js?v=1.5.0"></script>
+  <script src="./shared/template-preview.js?v=1.0.0"></script>
+  <script src="./shared/catalog-admin.js?v=1.0.0"></script>
+  <script>
+    (() => {
+      const FEATURED_SPACES = [
+        {
+          id: 'spatial-canvas-engine',
+          params: { space: 'default' },
+          seal: '展',
+          title: '三维空间展厅（四面板总览）',
+          subtitle: '幻境肖像档案、卡片与面板动画、全息空间展示、力学立体书四大三维展板。',
+          badge: '默认展厅',
+          tags: ['鸟瞰/地面/平视', '四面板联动', '暖纸博物'],
+          thumb: './shared/thumbnails/spatial-hall.jpg'
+        },
+        {
+          id: 'spatial-canvas-engine',
+          params: { space: 'panel-network' },
+          seal: '网',
+          title: '三维面板连线控制模板',
+          subtitle: '8 种确定性空间组织模型、7 类语义连线 × 5 套可切换 3D 风格、4 种父子联动与 P0 经典图形。',
+          badge: '面板连线系统',
+          tags: ['8 组织模型', '5 套连线风格', '3 级嵌套'],
+          thumb: './shared/thumbnails/panel-network.jpg'
+        }
+      ];
+
+      const portal = window.COURSEWARE_PORTAL;
+      const previewTemplate = createTemplatePreview();
+      const catalogUrl = portal.resolveCatalogUrl();
+      const catalog3dParams = { space: 'template-gallery', arrival: '2d' };
+      if (new URL(catalogUrl).searchParams.has('exp')) catalog3dParams.exp = '1';
+      const url3d = portal.resolveTemplateUrl('spatial-canvas-engine', catalog3dParams);
+      document.getElementById('catalog3dView').href = url3d;
+      document.getElementById('menu3dOverview').href = url3d;
+      document.getElementById('menuSpatialHall').href = portal.resolveTemplateUrl('spatial-canvas-engine', { space: 'default' });
+      document.getElementById('menuPanelNetwork').href = portal.resolveTemplateUrl('spatial-canvas-engine', { space: 'panel-network' });
+      document.getElementById('menu3dNewWin').href = portal.resolveTemplateUrl('spatial-canvas-engine', { space: 'template-gallery' });
+
+      const spaceTrigger = document.getElementById('hubSpaceTrigger');
+      const spaceMenu = document.getElementById('hubSpaceMenu');
+      function setSpaceMenuOpen(open) {
+        spaceMenu.hidden = !open;
+        spaceTrigger.setAttribute('aria-expanded', String(open));
+      }
+      spaceTrigger.addEventListener('click', e => {
+        e.stopPropagation();
+        setSpaceMenuOpen(spaceMenu.hidden);
+      });
+      document.addEventListener('click', e => {
+        if (!spaceMenu.hidden && !spaceMenu.contains(e.target) && !spaceTrigger.contains(e.target)) {
+          setSpaceMenuOpen(false);
+        }
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !spaceMenu.hidden) {
+          setSpaceMenuOpen(false);
+          spaceTrigger.focus();
+        }
+      });
+      const allTemplates = Object.values(portal.templates);
+      document.querySelectorAll('[data-template-count]').forEach(node => {
+        node.textContent = allTemplates.length;
+      });
+
+      const CATEGORIES = [
+        { id: 'all', label: `全部模板（${allTemplates.length}）` },
+        { id: 'canvas', label: '空间画布' },
+        { id: 'sandbox-3d', label: '3D沙盘' },
+        { id: '2d', label: '2D' }
+      ];
+
+      const PLANNED_STYLES = [
+        {
+          id: 'minecraft-voxel',
+          seal: '块',
+          title: '我的世界风',
+          subtitle: '体素方块与 3D 沙盒建造',
+          badge: '3D 体素',
+          status: '待建设',
+          motif: 'voxel',
+          desc: '基于体素网格与 InstancedMesh 构建方块地形、像素贴图材质、光照阴影与可拆解建筑模块，适合地理地貌、建筑结构与机制演示。',
+          tags: ['体素网格', 'InstancedMesh', '方块光影', '可拆解搭建']
+        },
+        {
+          id: 'lego-bricks',
+          seal: '积',
+          title: '乐高风',
+          subtitle: '颗粒积木与分步拼搭演示',
+          badge: '3D 积木',
+          status: '待建设',
+          motif: 'lego',
+          desc: '还原经典圆点凸起颗粒、ABS 塑料高光与咬合缝隙，支持分步骤拼搭动画、爆炸视图拆解与小人仔交互演示。',
+          tags: ['颗粒凸点', '分步拼搭动画', 'ABS 塑料材质', '爆炸拆解']
+        },
+        {
+          id: 'comic-manga',
+          seal: '漫',
+          title: '漫画风',
+          subtitle: '赛璐珞描边与网点分镜叙事',
+          badge: '漫绘分镜',
+          status: '待建设',
+          motif: 'comic',
+          desc: '结合 3D Toon Shader 赛璐珞色阶、轮廓墨线、网点半调阴影、速度线与动态分格对话框，呈现强叙事感互动漫画体验。',
+          tags: ['Toon 赛璐珞', '墨线描边', '网点半调', '分镜对话框']
+        },
+        {
+          id: 'science-discipline',
+          seal: '科',
+          title: '科研学科风',
+          subtitle: '数理化生工程实验与科学可视化',
+          badge: '科学实验',
+          status: '待建设',
+          motif: 'science',
+          desc: '面向物理、化学、生物与工程学科的严谨 3D 实验台与数据图谱风格，支持公式与坐标系联动、参数实时调节与实验现象可视化。',
+          tags: ['3D 实验装置', '公式参数联动', '坐标系图谱', '严谨学术配色']
+        }
+      ];
+
+      function renderPlannedMotif(motif) {
+        if (motif === 'voxel') {
+          return `<svg viewBox="0 0 320 140" fill="none" aria-hidden="true">
+            <rect width="320" height="140" fill="currentColor" opacity="0.04"/>
+            <g stroke="currentColor" stroke-opacity="0.26" stroke-width="1.2">
+              <polygon points="116,44 156,22 196,44 156,66" fill="#639a48" fill-opacity="0.72"/>
+              <polygon points="116,44 156,66 156,106 116,84" fill="#7c5b3e" fill-opacity="0.74"/>
+              <polygon points="196,44 156,66 156,106 196,84" fill="#5b412c" fill-opacity="0.78"/>
+              <polygon points="116,44 156,66 156,75 116,53" fill="#52823b" fill-opacity="0.88"/>
+              <polygon points="196,44 156,66 156,75 196,53" fill="#426b2f" fill-opacity="0.88"/>
+              <polygon points="62,72 90,56 118,72 90,88" fill="#78b159" fill-opacity="0.65"/>
+              <polygon points="62,72 90,88 90,116 62,100" fill="#8b6948" fill-opacity="0.65"/>
+              <polygon points="118,72 90,88 90,116 118,100" fill="#664b33" fill-opacity="0.7"/>
+              <polygon points="202,68 232,51 262,68 232,85" fill="#7c8791" fill-opacity="0.58"/>
+              <polygon points="202,68 232,85 232,115 202,98" fill="#68727b" fill-opacity="0.62"/>
+              <polygon points="262,68 232,85 232,115 262,98" fill="#525b63" fill-opacity="0.7"/>
+            </g>
+          </svg>`;
+        }
+        if (motif === 'lego') {
+          return `<svg viewBox="0 0 320 140" fill="none" aria-hidden="true">
+            <rect width="320" height="140" fill="currentColor" opacity="0.04"/>
+            <g stroke="currentColor" stroke-opacity="0.25" stroke-width="1.3">
+              <rect x="66" y="64" width="124" height="48" rx="4" fill="#c93b2b" fill-opacity="0.8"/>
+              <rect x="78" y="52" width="22" height="12" rx="3" fill="#d94e3f" fill-opacity="0.88"/>
+              <rect x="112" y="52" width="22" height="12" rx="3" fill="#d94e3f" fill-opacity="0.88"/>
+              <rect x="146" y="52" width="22" height="12" rx="3" fill="#d94e3f" fill-opacity="0.88"/>
+              <rect x="150" y="34" width="102" height="40" rx="4" fill="#e0a92b" fill-opacity="0.84"/>
+              <rect x="164" y="23" width="20" height="11" rx="3" fill="#ebb942" fill-opacity="0.92"/>
+              <rect x="194" y="23" width="20" height="11" rx="3" fill="#ebb942" fill-opacity="0.92"/>
+              <rect x="224" y="23" width="20" height="11" rx="3" fill="#ebb942" fill-opacity="0.92"/>
+              <rect x="196" y="74" width="66" height="38" rx="4" fill="#2c6ea3" fill-opacity="0.82"/>
+            </g>
+          </svg>`;
+        }
+        if (motif === 'comic') {
+          return `<svg viewBox="0 0 320 140" fill="none" aria-hidden="true">
+            <rect width="320" height="140" fill="currentColor" opacity="0.04"/>
+            <g stroke="currentColor" stroke-width="2" stroke-opacity="0.72">
+              <rect x="34" y="22" width="118" height="96" fill="currentColor" fill-opacity="0.06"/>
+              <polygon points="164,22 286,22 286,70 164,82" fill="#9e2a22" fill-opacity="0.16"/>
+              <polygon points="164,90 286,78 286,118 164,118" fill="#1d7a6e" fill-opacity="0.14"/>
+            </g>
+            <g fill="currentColor" opacity="0.28">
+              <circle cx="54" cy="40" r="2.2"/><circle cx="68" cy="40" r="2.2"/><circle cx="82" cy="40" r="2.2"/>
+              <circle cx="54" cy="54" r="2.2"/><circle cx="68" cy="54" r="2.2"/><circle cx="82" cy="54" r="2.2"/>
+              <circle cx="54" cy="68" r="2.2"/><circle cx="68" cy="68" r="2.2"/>
+            </g>
+            <path d="M180 34h76a10 10 0 0 1 10 10v10a10 10 0 0 1-10 10h-46l-14 10 2-10h-18a10 10 0 0 1-10-10V44a10 10 0 0 1 10-10Z" fill="var(--surface)" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.75"/>
+            <path d="M196 48h44M196 55h28" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-opacity="0.6"/>
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 320 140" fill="none" aria-hidden="true">
+          <rect width="320" height="140" fill="currentColor" opacity="0.04"/>
+          <g stroke="currentColor" stroke-opacity="0.14" stroke-width="1">
+            <path d="M40 20v100M80 20v100M120 20v100M160 20v100M200 20v100M240 20v100M280 20v100"/>
+            <path d="M30 40h260M30 70h260M30 100h260"/>
+          </g>
+          <path d="M36 96 C 72 96, 84 36, 120 36 C 156 36, 168 104, 204 104 C 240 104, 252 46, 284 46" stroke="#1d7a6e" stroke-width="2.4" fill="none"/>
+          <ellipse cx="160" cy="70" rx="52" ry="18" transform="rotate(-24 160 70)" stroke="#9e2a22" stroke-width="1.6" stroke-opacity="0.75"/>
+          <ellipse cx="160" cy="70" rx="52" ry="18" transform="rotate(24 160 70)" stroke="#1d7a6e" stroke-width="1.6" stroke-opacity="0.75"/>
+          <circle cx="160" cy="70" r="6" fill="#9e2a22" fill-opacity="0.88"/>
+          <circle cx="120" cy="36" r="3.5" fill="#1d7a6e"/>
+          <circle cx="204" cy="104" r="3.5" fill="#1d7a6e"/>
+        </svg>`;
+      }
+
+      let activeCategory = 'all';
+      let keyword = '';
+
+      function openCard(id, params, newWindow) {
+        portal.openTemplatePortal(id, {
+          params: params || {},
+          returnLabel: '返回总入口',
+          newWindow: !!newWindow
+        });
+      }
+
+      function createCard(item, isFeatured) {
+        const el = document.createElement('article');
+        el.className = 'card' + (isFeatured ? ' is-featured' : '');
+        el.innerHTML = `
+          <div class="card-thumb" tabindex="0" role="button" aria-label="进入${item.title}">
+            <img src="${item.thumb}" alt="${item.title}实景预览" loading="lazy" />
+            <span class="card-badge">${item.badge || item.categoryLabel}</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row">
+              <span class="card-seal">${item.seal}</span>
+              <h3>${item.title}</h3>
+            </div>
+            <p class="card-desc">${item.subtitle}</p>
+            <div class="card-tags">${(item.tags || []).map(t => `<span class="card-tag">${t}</span>`).join('')}</div>
+            <div class="card-actions">
+              <button type="button" class="btn-enter">立即进入</button>
+              ${isFeatured ? '' : '<button type="button" class="btn-preview" aria-haspopup="dialog">快速预览</button>'}
+              <button type="button" class="btn-newwin" title="在新窗口打开">新窗口</button>
+            </div>
+          </div>
+        `;
+        const instances = isFeatured ? [] : portal.listVisibleInstances(item.id);
+        const preview = (trigger, instanceId) => previewTemplate(item.id, {
+          trigger, instanceId, returnTo: catalogUrl, returnLabel: '返回全模板2D画布总览'
+        });
+        if (instances.length >= 2) {
+          const pills = document.createElement('div');
+          pills.className = 'instance-pills';
+          pills.setAttribute('role', 'group');
+          pills.setAttribute('aria-label', '预览实例');
+          for (const inst of instances) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'instance-pill';
+            button.setAttribute('aria-haspopup', 'dialog');
+            button.textContent = inst.status === 'mvp' ? inst.label.replace(/ MVP$/, '') : inst.label;
+            if (inst.status === 'mvp') {
+              const badge = document.createElement('small');
+              badge.textContent = 'MVP';
+              button.append(' ', badge);
+            }
+            button.addEventListener('click', () => preview(button, inst.id));
+            pills.append(button);
+          }
+          el.querySelector('.card-actions').before(pills);
+        }
+        const params = item.params || instances.find(inst => inst.default)?.params;
+        const go = () => openCard(item.id, params, false);
+        el.querySelector('.card-thumb').addEventListener('click', go);
+        el.querySelector('.card-thumb').addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
+        });
+        el.querySelector('.btn-enter').addEventListener('click', go);
+        el.querySelector('.btn-preview')?.addEventListener('click', event => preview(event.currentTarget));
+        el.querySelector('.btn-newwin').addEventListener('click', () => openCard(item.id, params, true));
+        return el;
+      }
+
+      function renderFeatured() {
+        const grid = document.getElementById('featuredGrid');
+        grid.innerHTML = '';
+        FEATURED_SPACES.forEach(item => grid.appendChild(createCard(item, true)));
+      }
+
+      function renderFilters() {
+        const bar = document.getElementById('filterBar');
+        bar.innerHTML = '';
+        CATEGORIES.forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.role = 'tab';
+          btn.className = 'filter-pill' + (c.id === activeCategory ? ' is-active' : '');
+          btn.setAttribute('aria-selected', String(c.id === activeCategory));
+          btn.textContent = c.label;
+          btn.onclick = () => { activeCategory = c.id; renderFilters(); renderTemplates(); };
+          bar.appendChild(btn);
+        });
+      }
+
+      function renderTemplates() {
+        const grid = document.getElementById('templateGrid');
+        grid.innerHTML = '';
+        const q = keyword.trim().toLowerCase();
+        const filtered = allTemplates.filter(t => {
+          if (activeCategory !== 'all' && t.category !== activeCategory) return false;
+          if (!q) return true;
+          return (t.title + ' ' + t.subtitle + ' ' + (t.tags || []).join(' ')).toLowerCase().includes(q);
+        });
+        if (!filtered.length) {
+          grid.innerHTML = '<p style="color:var(--muted);grid-column:1/-1;margin:8px 0;">没有匹配的可视化交互网页模板，请更换关键词。</p>';
+          return;
+        }
+        filtered.forEach(t => grid.appendChild(createCard(t, false)));
+      }
+
+      function renderPlanned() {
+        const sec = document.getElementById('plannedSection');
+        const grid = document.getElementById('plannedGrid');
+        const countEl = document.getElementById('plannedCount');
+        const q = keyword.trim().toLowerCase();
+        const filtered = PLANNED_STYLES.filter(item => {
+          if (!q) return true;
+          return (item.title + ' ' + item.subtitle + ' ' + item.desc + ' ' + item.status + ' ' + item.tags.join(' ')).toLowerCase().includes(q);
+        });
+        if (countEl) countEl.textContent = String(filtered.length);
+        if (!filtered.length) {
+          sec.hidden = true;
+          grid.innerHTML = '';
+          return;
+        }
+        sec.hidden = false;
+        grid.innerHTML = filtered.map(item => `
+          <article class="planned-card" id="planned-${item.id}">
+            <div class="planned-thumb">
+              ${renderPlannedMotif(item.motif)}
+              <div class="planned-badge-row">
+                <span class="planned-badge">${item.badge}</span>
+                <span class="planned-badge is-status">${item.status}</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-title-row">
+                <span class="card-seal planned-seal">${item.seal}</span>
+                <div>
+                  <h3>${item.title}</h3>
+                  <p class="planned-subtitle">${item.subtitle}</p>
+                </div>
+              </div>
+              <p class="card-desc">${item.desc}</p>
+              <div class="card-tags">${item.tags.map(t => `<span class="card-tag">${t}</span>`).join('')}</div>
+              <div class="planned-footer">
+                <span class="planned-pill">规划中 · 待建设</span>
+              </div>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      document.getElementById('hubSearch').addEventListener('input', e => {
+        keyword = e.target.value || '';
+        renderTemplates();
+        renderPlanned();
+      });
+
+      const themeBtn = document.getElementById('themeToggle');
+      function syncThemeBtn() {
+        const dark = document.documentElement.dataset.theme === 'dark';
+        themeBtn.textContent = dark ? '切换暖纸' : '切换暗色';
+      }
+      themeBtn.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'paper' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem('spatial-course-style', next === 'dark' ? 'dark' : 'atelier'); } catch {}
+        syncThemeBtn();
+      });
+
+      document.getElementById('openTemplateGallery').addEventListener('click', () => {
+        const gallery = portal.listVisibleInstances('spatial-canvas-engine').find(inst => inst.id === 'template-gallery');
+        if (gallery) openCard('spatial-canvas-engine', gallery.params, false);
+      });
+
+      const catalogAdmin = createCoursewareAdmin();
+      document.querySelectorAll('.space-overview-tab[data-admin-tab]').forEach(btn => {
+        btn.addEventListener('click', () => catalogAdmin?.open(btn.dataset.adminTab, btn));
+      });
+      portal.subscribeAdminChange?.(() => renderTemplates());
+      if (location.hash.startsWith('#admin=')) {
+        catalogAdmin?.open(location.hash.slice('#admin='.length));
+      }
+
+      syncThemeBtn();
+      renderFeatured();
+      renderFilters();
+      renderTemplates();
+      renderPlanned();
+    })();
+  </script>
+</body>
+</html>

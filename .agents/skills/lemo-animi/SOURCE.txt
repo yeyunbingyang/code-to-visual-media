@@ -9,7 +9,7 @@
 - 同步日期：2026-12-08
 - 本仓库定位：
   - **主用方向**：代码视频场景（`video/`，定格动画短片编排、分层合成、配乐拟音与审片台，起步入口见 `video/templates/lemo-animi-studio/`）
-  - **辅用方向**：交互式课件材质（`courseware/`，复用 `styles/<id>/` 下的 8 套手工材质提示词模板、材质规范与纹理参考图，索引见 `courseware/assets/README.md`）
+  - **辅用方向**：交互式课件材质（`interactive-web/`，复用 `styles/<id>/` 下的 8 套手工材质提示词模板、材质规范与纹理参考图，索引见 `interactive-web/assets/README.md`）
 
 ## 维护与运行规则
 

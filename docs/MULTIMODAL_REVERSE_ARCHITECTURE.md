@@ -2,7 +2,7 @@
 
 > **文档定位**：本方案面向 `code-to-visual-media` 仓库，构建一套**高保真、空间可验、可降级/升级逃生、与本项目现有模板及技能深度协同**的自动化 Agent Skills 体系。系统将任意原始素材（视频、静态图、HTML/代码文件）逆向解析为含空间结构画像的统一中间表示（`ir_spec.json`），按目标形态（互动课件 / 动画视频）与空间维度（真 3D / 真 3D 承载的 2.5D / 显式授权 2D）执行闭环复原。
 >
-> **对齐基线**：严格遵循 [项目协作与案例验收规则](../AGENTS.md)、[跨方向制作方法论总纲](METHODOLOGY.md) 与 [三维交互课件一模板多实例架构规范](../courseware/docs/ARCHITECTURE.md)。配套机器可读 Schema 见 [ir_spec.schema.json](schemas/ir_spec.schema.json)。
+> **对齐基线**：严格遵循 [项目协作与案例验收规则](../AGENTS.md)、[跨方向制作方法论总纲](METHODOLOGY.md) 与 [三维交互课件一模板多实例架构规范](../interactive-web/docs/ARCHITECTURE.md)。配套机器可读 Schema 见 [ir_spec.schema.json](schemas/ir_spec.schema.json)。
 
 ---
 
@@ -148,7 +148,7 @@ flowchart TD
 
 ## 第 4 章：闭环复原 Loop 设计与多视角/双窗口验收标准
 
-交互网页的逐轮复核已作为 [visual-verifier-loop](../.agents/skills/visual-verifier-loop/SKILL.md) 入库。可参看[拱桥市集真 3D 试跑手记](../courseware/instances/archway-market-3d/archway-market-3d-制作说明与技术地图.html)。
+交互网页的逐轮复核已作为 [visual-verifier-loop](../.agents/skills/visual-verifier-loop/SKILL.md) 入库。可参看[拱桥市集真 3D 试跑手记](../interactive-web/instances/archway-market-3d/archway-market-3d-制作说明与技术地图.html)。
 
 ### 4.1 标准闭环执行流程
 
@@ -351,7 +351,7 @@ flowchart TD
 为确保整套逆向复原体系与当前仓库无缝融合，以下 8 条规则作为全流程硬性约束执行：
 
 ### 规则 1：一模板 · 多实例 · 双栖优先原则
-对齐 [courseware/docs/ARCHITECTURE.md](../courseware/docs/ARCHITECTURE.md)：复原课件优先以 `instances/<instanceId>/` 挂载到既有引擎（`spatial-canvas-engine`、`popup-book`、`map-sandbox`、`papercraft-diorama`、`hd2d-pixel-courseware`、`pixel2d-lit-courseware`），并复用 `courseware/shared/`（`curatorial-shell.css`、`material-presets.js`、`portal-bridge.js`、`module-contract.js`），严禁为每个案例另起一套平行引擎。
+对齐 [interactive-web/docs/ARCHITECTURE.md](../interactive-web/docs/ARCHITECTURE.md)：复原课件优先以 `instances/<instanceId>/` 挂载到既有引擎（`spatial-canvas-engine`、`popup-book`、`map-sandbox`、`papercraft-diorama`、`hd2d-pixel-courseware`、`pixel2d-lit-courseware`），并复用 `interactive-web/shared/`（`curatorial-shell.css`、`material-presets.js`、`portal-bridge.js`、`module-contract.js`），严禁为每个案例另起一套平行引擎。
 
 ### 规则 2：现有 9 大项目技能路由协同表
 `scene-builder` 与 `visual-verifier-loop` 必须优先委托与复用仓库已有技能及脚本：
@@ -463,7 +463,7 @@ flowchart TD
     "target_mode": "interactive_courseware",
     "target_dimension": "explicit_2d",
     "recommended_stack": "html_svg_gsap",
-    "target_template": "courseware/templates/pixel2d-lit-courseware",
+    "target_template": "interactive-web/templates/Pixel Art/pixel2d-lit-courseware",
     "instance_id": "lesson-demo-2d",
     "delegated_skills": ["impeccable"]
   },

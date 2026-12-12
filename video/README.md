@@ -21,5 +21,5 @@
 - 视觉排版与界面设计：[impeccable](../.agents/skills/impeccable/SKILL.md)
 - 代码审查与提交：[check](../.agents/skills/check/SKILL.md)
 - 3D 分镜站位工作台开发：[scene-blocking-studio](../.agents/skills/scene-blocking-studio/SKILL.md)
-- 特定情况参与纸艺视频形成（脚本化镜头、固定时钟多画幅导出与纸艺音效）：[papercraft](../.agents/skills/papercraft/SKILL.md)（对应课件模板：[papercraft-diorama](../courseware/templates/papercraft-diorama/README.md)）
+- 特定情况参与纸艺视频形成（脚本化镜头、固定时钟多画幅导出与纸艺音效）：[papercraft](../.agents/skills/papercraft/SKILL.md)（对应课件模板：[papercraft-diorama](../interactive-web/templates/papercraft-diorama/README.md)）
 - 像素风格无缝循环动画、短片与固定步长 MP4 / GIF 录制（含 Web Audio 合成音效）：[pixelcore](../.agents/skills/pixelcore/SKILL.md)

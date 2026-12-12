@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>江南庭院 · 局部高精度恢复测试台（建模与国风着色器验证）</title>
+<link rel="stylesheet" href="../../../shared/curatorial-shell.css">
+<style>
+  body { background: #e8f0e4; }
+  .lab-panel {
+    position: fixed;
+    z-index: 20;
+    right: 16px;
+    top: 66px;
+    width: min(294px, calc(100vw - 32px));
+    padding: 13px 15px;
+    border-radius: 2px;
+    border: 1px solid var(--cur-border-strong);
+    background: var(--cur-surface-glass);
+    box-shadow: var(--cur-plaque-shadow);
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+  }
+  .lab-group {
+    border-top: 1px solid var(--cur-border);
+    padding-top: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .lab-group:first-child { border-top: none; padding-top: 0; }
+  .lab-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--cur-serif);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cur-ink);
+  }
+  .lab-tag {
+    font-family: var(--cur-mono);
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 2px;
+    background: rgba(58, 122, 102, 0.12);
+    color: #2b6856;
+    border: 1px solid rgba(58, 122, 102, 0.30);
+  }
+  .lab-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--cur-ink);
+  }
+  .lab-row input[type="range"] { flex: 1; accent-color: #3a7a66; cursor: pointer; }
+  .lab-btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lab-btn-row .cur-btn { flex: 1; min-width: 76px; justify-content: center; padding: 0 8px; font-size: 12px; min-height: 29px; }
+  .lab-note {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--cur-ink-muted);
+  }
+  .rice-paper-wash {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0.09;
+    mix-blend-mode: multiply;
+    background-image:
+      radial-gradient(circle at 24% 30%, rgba(164, 156, 120, 0.22), transparent 56%),
+      radial-gradient(circle at 76% 70%, rgba(118, 162, 142, 0.18), transparent 58%),
+      repeating-linear-gradient(14deg, rgba(96, 86, 66, 0.06) 0 1px, transparent 1px 7px);
+  }
+  @media (max-width: 1100px) {
+    .lab-panel { width: 262px; right: 12px; top: 62px; padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+<div id="stage" class="cur-stage" aria-label="江南庭院局部高精度恢复 3D 测试画布"></div>
+<div class="rice-paper-wash" aria-hidden="true"></div>
+
+<header class="cur-topbar">
+  <div class="cur-plaque">
+    <a class="cur-btn outline" href="./jiangnan-garden.html" style="text-decoration:none">← 返回全园沙盘</a>
+    <span class="cur-divider" aria-hidden="true"></span>
+    <div class="cur-brand">
+      <span class="cur-seal">试</span>
+      <span class="cur-title">局部高精度恢复测试 · 重檐门楼与瓜席竹院</span>
+    </div>
+  </div>
+
+  <div class="cur-plaque" role="group" aria-label="测试机位与时辰">
+    <button type="button" class="cur-btn" data-cam="match" aria-pressed="true">原图对齐视角</button>
+    <button type="button" class="cur-btn" data-cam="pavilion" aria-pressed="false">特写·飞檐门楼</button>
+    <button type="button" class="cur-btn" data-cam="umbrella" aria-pressed="false">特写·黄伞瓜席</button>
+    <button type="button" class="cur-btn" data-cam="wall" aria-pressed="false">特写·双拱院墙</button>
+  </div>
+</header>
+
+<aside class="lab-panel" aria-label="国风着色器与建模检视面板">
+  <div class="lab-group">
+    <div class="lab-title">
+      <span>着色器与材质模式</span>
+      <span class="lab-tag">GLSL 清亮工笔 v2</span>
+    </div>
+    <div class="lab-btn-row">
+      <button type="button" class="cur-btn" data-mode="gongbi" aria-pressed="true">国风手绘</button>
+      <button type="button" class="cur-btn" data-mode="clay" aria-pressed="false">素模检视</button>
+      <button type="button" class="cur-btn" data-mode="wire" aria-pressed="false">曲面网格</button>
+    </div>
+    <div class="lab-btn-row">
+      <button type="button" class="cur-btn" data-tod="day" aria-pressed="true">青绿午阳</button>
+      <button type="button" class="cur-btn" data-tod="dusk" aria-pressed="false">暮色点灯</button>
+    </div>
+  </div>
+
+  <div class="lab-group">
+    <div class="lab-title"><span>手绘着色器参数</span></div>
+    <div class="lab-row">
+      <label for="rngOutline">柔墨线宽</label>
+      <input type="range" id="rngOutline" min="0" max="2.0" step="0.05" value="0.72">
+      <span class="cur-mono" id="valOutline">0.72</span>
+    </div>
+    <div class="lab-row">
+      <label for="rngCel">水彩分阶</label>
+      <input type="range" id="rngCel" min="0" max="1" step="0.05" value="0.72">
+      <span class="cur-mono" id="valCel">0.72</span>
+    </div>
+    <div class="lab-row">
+      <label for="rngPaper">宣纸肌理</label>
+      <input type="range" id="rngPaper" min="0" max="1" step="0.05" value="0.42">
+      <span class="cur-mono" id="valPaper">0.42</span>
+    </div>
+    <div class="lab-row">
+      <label for="rngTint">青黛阴影</label>
+      <input type="range" id="rngTint" min="0" max="1" step="0.05" value="0.58">
+      <span class="cur-mono" id="valTint">0.58</span>
+    </div>
+  </div>
+
+  <div class="lab-group">
+    <div class="lab-title"><span>本轮精修清单</span></div>
+    <p class="lab-note">
+      • <b>高明度清亮粉彩</b>：干净奶油粉墙 + 明亮青灰黛瓦 + 柔墨细线。<br>
+      • <b>水彩湿画地坪</b>：柔和青绿晕染草坪 + 淡雅不规则石板。<br>
+      • <b>手绘水彩投影</b>：伞下、墙脚、石栏、茶席与竹林柔和青灰投影。<br>
+      • <b>精细道具植被</b>：纤细竹条靠背椅、荷叶边柔黄油纸伞、蓬松粉青竹叶云团。<br>
+      操作：左键平移 · 右键/Alt 自由旋转 · 滚轮缩放。
+    </p>
+  </div>
+</aside>
+
+<script src="../../map-sandbox/vendor/three.min.js"></script>
+<script>
+(() => {
+  'use strict';
+  const T = window.THREE;
+  if (!T) return;
+
+  const stage = document.getElementById('stage');
+  const renderer = new T.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.toneMapping = T.NoToneMapping;
+  stage.appendChild(renderer.domElement);
+
+  const scene = new T.Scene();
+  scene.background = new T.Color(0xe6efe2);
+
+  // True Isometric Orthographic Camera
+  const frustumSize = 11.2;
+  let aspect = window.innerWidth / window.innerHeight;
+  const camera = new T.OrthographicCamera(
+    (-frustumSize * aspect) / 2, (frustumSize * aspect) / 2,
+    frustumSize / 2, -frustumSize / 2,
+    -60, 120
+  );
+
+  // =========================================================================
+  // 1. HIGH-KEY GONGBI WATERCOLOR SHADER & SOFT INK OUTLINE SYSTEM (v2)
+  // =========================================================================
+  const sharedUniforms = {
+    uLightDir: { value: new T.Vector3(-0.48, 0.88, 0.52).normalize() },
+    uLightColor: { value: new T.Color(0xfffdf6) },
+    uShadowTint: { value: new T.Color(0x8bb2b2) }, // Clean pastel celadon-blue shadow
+    uCelStrength: { value: 0.72 },
+    uPaperStrength: { value: 0.42 },
+    uShadowStrength: { value: 0.58 },
+    uOutlineScale: { value: 0.72 },
+    uOutlineColor: { value: new T.Color(0x4b4338) }, // Soft warm ink-brown (never harsh black)
+    uMode: { value: 0 },
+    uDusk: { value: 0.0 }
+  };
+
+  const gongbiMaterials = [];
+  const outlineMeshes = [];
+
+  const maxAniso = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 8;
+  function createTex(w, h, draw, rx = 1, ry = 1) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    const tx = new T.CanvasTexture(c);
+    tx.colorSpace = T.SRGBColorSpace;
+    tx.wrapS = tx.wrapT = T.RepeatWrapping;
+    tx.repeat.set(rx, ry);
+    tx.anisotropy = maxAniso;
+    tx.minFilter = T.LinearMipmapLinearFilter;
+    tx.magFilter = T.LinearFilter;
+    return tx;
+  }
+
+  // 1A. Matte Pastel Celadon-Grey Roof Tiles (哑光灰青绿水彩瓦面：柔和宽瓦、绝不发黑发油!)
+  const texTile = createTex(1024, 1024, (ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#5a6e68');
+    g.addColorStop(0.45, '#687d76');
+    g.addColorStop(0.84, '#799088');
+    g.addColorStop(1, '#687e77');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    // Soft matte watercolor cloud washes
+    for (let i = 0; i < 42; i++) {
+      ctx.fillStyle = i % 2 ? 'rgba(202, 224, 214, 0.12)' : 'rgba(66, 86, 80, 0.08)';
+      ctx.beginPath();
+      ctx.ellipse(Math.random() * w, Math.random() * h, 80 + Math.random() * 140, 44 + Math.random() * 80, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Very gentle, matte broad tile seams (only 7 broad courses, soft ink)
+    const cols = 7;
+    const cw = w / cols;
+    for (let i = 0; i < cols; i++) {
+      const x = i * cw;
+      const tg = ctx.createLinearGradient(x, 0, x + cw, 0);
+      tg.addColorStop(0, 'rgba(54, 68, 64, 0.10)');
+      tg.addColorStop(0.40, 'rgba(218, 234, 226, 0.10)');
+      tg.addColorStop(1, 'rgba(54, 68, 64, 0.10)');
+      ctx.fillStyle = tg;
+      ctx.fillRect(x, 0, cw, h);
+      ctx.strokeStyle = 'rgba(58, 72, 68, 0.34)';
+      ctx.lineWidth = 3.0;
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    // Matte pale-celadon eave drip-tile rim (柔和浅青灰瓦当檐口)
+    ctx.fillStyle = '#5c706a';
+    ctx.fillRect(0, h - 56, w, 56);
+    for (let i = 0; i < cols; i++) {
+      ctx.fillStyle = '#cfdcd3';
+      ctx.beginPath();
+      ctx.arc((i + 0.5) * cw, h - 28, cw * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#4c5e58';
+      ctx.lineWidth = 3.0;
+      ctx.stroke();
+    }
+  }, 1, 1);
+
+  // 1B. Clean Warm Ivory Plaster Wall (干净暖奶油白粉墙，微带宣纸温润感，绝不脏灰!)
+  const texPlaster = createTex(512, 512, (ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#fbf7ea');
+    g.addColorStop(0.78, '#f5efe0');
+    g.addColorStop(0.93, '#ebe6d4');
+    g.addColorStop(1, '#d8e0cd');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 90; i++) {
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(218, 206, 178, 0.07)' : 'rgba(164, 194, 172, 0.05)';
+      ctx.beginPath();
+      ctx.ellipse(Math.random() * w, Math.random() * h, 18 + Math.random() * 42, 12 + Math.random() * 28, Math.random() * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }, 1, 1);
+
+  // 1C. Organic Non-Grid Watercolor Stone & Moss Courtyard (彻底告别网格排布：散落不规则多边形青石 + 柔和灰绿苔藓水彩)
+  const texCourtyard = createTex(1024, 1024, (ctx, w, h) => {
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, '#b2d4be');
+    bg.addColorStop(0.5, '#bdd8be');
+    bg.addColorStop(1, '#a6cdbe');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Organic wet-on-wet watercolor blooms (sage, pale teal, warm sand-moss)
+    const blooms = ['#96c6b6', '#cde0be', '#8cbdb4', '#dbe2c8', '#a5cfb8', '#86b8ae'];
+    for (let i = 0; i < 160; i++) {
+      ctx.fillStyle = blooms[i % blooms.length];
+      ctx.globalAlpha = 0.28;
+      ctx.beginPath();
+      ctx.ellipse(
+        Math.random() * w, Math.random() * h,
+        42 + Math.random() * 110, 28 + Math.random() * 82,
+        Math.random() * Math.PI, 0, Math.PI * 2
+      );
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Scatter irregular hand-drawn polygonal stepping stones (deterministic seeded scatter, zero grid alignment!)
+    const stoneTones = ['#dde2d2', '#d3dccb', '#e3e4d4', '#cad6c6', '#d8dfd0'];
+    let seed = 42;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const placed = [];
+    for (let i = 0; i < 120; i++) {
+      const cx = 44 + rnd() * (w - 88);
+      const cy = 44 + rnd() * (h - 88);
+      const rad = 28 + rnd() * 34;
+      if (placed.some(p => Math.hypot(p.x - cx, p.y - cy) < (p.r + rad) * 0.78)) continue;
+      placed.push({ x: cx, y: cy, r: rad });
+
+      // Build irregular 5-to-7 sided hand-drawn polygon
+      const sides = 5 + Math.floor(rnd() * 3);
+      const baseAng = rnd() * Math.PI * 2;
+      ctx.beginPath();
+      for (let s = 0; s < sides; s++) {
+        const a = baseAng + (s / sides) * Math.PI * 2 + (rnd() - 0.5) * 0.25;
+        const rr = rad * (0.76 + rnd() * 0.34);
+        const px = cx + Math.cos(a) * rr * (1.12);
+        const py = cy + Math.sin(a) * rr * (0.86);
+        if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = stoneTones[i % stoneTones.length];
+      ctx.globalAlpha = 0.76;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(84, 108, 96, 0.34)';
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+    }
+    // Delicate sparse grass strokes & moss speckles
+    ctx.globalAlpha = 0.44;
+    ctx.strokeStyle = '#5c8c78';
+    ctx.lineWidth = 2.0;
+    for (let i = 0; i < 150; i++) {
+      const gx = rnd() * w, gy = rnd() * h;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy); ctx.lineTo(gx - 3, gy - 8);
+      ctx.moveTo(gx, gy); ctx.lineTo(gx + 3, gy - 7);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }, 1.0, 1.0);
+
+  // 1D. Pale Cream-Yellow Oil-Paper Umbrella with Painted Fallen Leaves (极淡奶米黄阳伞 + 落叶点缀)
+  const texUmbrella = createTex(512, 512, (ctx, w, h) => {
+    const cx = w / 2, cy = h / 2, R = w * 0.49;
+    const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, R);
+    g.addColorStop(0, '#c8b67c');
+    g.addColorStop(0.07, '#f4ebc0');
+    g.addColorStop(0.65, '#ece0a2');
+    g.addColorStop(1, '#dfd28e');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 12; i++) {
+      ctx.fillStyle = i % 2 ? 'rgba(255, 253, 240, 0.24)' : 'rgba(182, 172, 118, 0.08)';
+      ctx.beginPath();
+      ctx.ellipse(cx + (Math.random() - 0.5) * 320, cy + (Math.random() - 0.5) * 320, 28, 14, Math.random() * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      ctx.strokeStyle = 'rgba(132, 118, 82, 0.28)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+      ctx.stroke();
+    }
+    // 3 tiny painted celadon leaves resting on the umbrella canopy (matching reference detail!)
+    [[332, 184, 0.4], [352, 206, -0.3], [176, 326, 0.8]].forEach(([lx, ly, la]) => {
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(la);
+      ctx.fillStyle = '#89b89c';
+      ctx.beginPath(); ctx.ellipse(0, 0, 16, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(66, 86, 74, 0.45)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.restore();
+    });
+  }, 1, 1);
+
+  // 1E. Woven Straw Cushion Texture (同心草编蒲团)
+  const texCushion = createTex(256, 256, (ctx, w, h) => {
+    const cx = w / 2, cy = h / 2;
+    ctx.fillStyle = '#efe0a8';
+    ctx.fillRect(0, 0, w, h);
+    for (let r = 14; r < w * 0.48; r += 12) {
+      ctx.strokeStyle = 'rgba(148, 122, 72, 0.38)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }, 1, 1);
+
+  // 1F. Carved Stone-Frame Oval Lattice Window (暖白石框 + 竖椭圆镂空雕花窗，告别防盗网!)
+  const texLattice = createTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#ebe6d6';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#a4a89c';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(8, 8, w - 16, h - 16);
+    ctx.fillStyle = '#c4cec2';
+    ctx.fillRect(20, 22, w - 40, h - 44);
+    // 5 soft carved oval balusters
+    for (let i = 0; i < 5; i++) {
+      const ox = 46 + i * 41;
+      ctx.fillStyle = '#9aa89e';
+      ctx.beginPath();
+      ctx.ellipse(ox, h * 0.5, 11, 56, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#6c7a72';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+  }, 1, 1);
+
+  // 1G. Crisp Hand-Inked Teal Bamboo Cloud & Qinglv Shanshui Rockery Card
+  const texBambooCloud = createTex(1024, 1024, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    const puffs = [
+      [512, 440, 290, '#4cb8aa'], [330, 500, 232, '#62cbb9'],
+      [696, 490, 228, '#40a69b'], [510, 290, 220, '#78d6c4'],
+      [410, 630, 212, '#3a9b90'], [624, 624, 206, '#52bea9']
+    ];
+    puffs.forEach(([px, py, pr, col]) => {
+      const g = ctx.createRadialGradient(px, py, 20, px, py, pr);
+      g.addColorStop(0, col);
+      g.addColorStop(0.75, col);
+      g.addColorStop(1, 'rgba(76, 184, 170, 0)');
+      ctx.fillStyle = g;
+      ctx.globalAlpha = 0.76;
+      ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    const leafCols = ['#3c9e92', '#52baa9', '#6acdb9', '#88decb', '#328b82'];
+    function drawLeaf(x, y, len, wid, ang, col) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(ang);
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(len * 0.42, -wid, len, 0);
+      ctx.quadraticCurveTo(len * 0.42, wid, 0, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(32, 62, 58, 0.72)';
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+    for (let i = 0; i < 125; i++) {
+      const a = (i / 125) * Math.PI * 2 * 5.0;
+      const rad = 48 + Math.sqrt(i / 125) * 330;
+      const cx = w * 0.5 + Math.cos(a) * rad * 1.05;
+      const cy = h * 0.48 + Math.sin(a) * rad * 0.85;
+      const ang = Math.PI * 0.5 + ((i % 7) - 3) * 0.34;
+      const len = 92 + (i % 5) * 18;
+      const wid = 17 + (i % 3) * 4.2;
+      drawLeaf(cx, cy, len, wid, ang, leafCols[i % leafCols.length]);
+    }
+  }, 1, 1);
+
+  // Hand-painted Qinglv Shanshui Rockery Card (青绿山水皴法叠石透明卡，彻底替代圆滑多面体!)
+  const texRockCard = createTex(512, 512, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    function drawCrag(pts, topCol, botCol) {
+      const g = ctx.createLinearGradient(0, 120, 0, 440);
+      g.addColorStop(0, topCol);
+      g.addColorStop(0.55, botCol);
+      g.addColorStop(1, '#335a5a');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+      ctx.closePath();
+      ctx.fill();
+      // Crisp ink contour
+      ctx.strokeStyle = '#2d4442';
+      ctx.lineWidth = 4.2;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      // Shanshui axe-cut cunfa strokes (斧劈皴法笔触)
+      ctx.strokeStyle = 'rgba(182, 224, 212, 0.45)';
+      ctx.lineWidth = 3.0;
+      for (let i = 1; i < pts.length - 1; i += 2) {
+        const [px, py] = pts[i];
+        ctx.beginPath();
+        ctx.moveTo(px + 8, py + 14);
+        ctx.lineTo(px + 22, py + 62);
+        ctx.stroke();
+      }
+    }
+    drawCrag([[64, 420], [92, 240], [168, 172], [238, 224], [256, 420]], '#7bb8a8', '#4e8880');
+    drawCrag([[198, 428], [236, 178], [322, 118], [392, 210], [428, 428]], '#68a89c', '#427876');
+    drawCrag([[324, 434], [368, 286], [448, 248], [478, 344], [462, 434]], '#84c0ae', '#548e86');
+  }, 1, 1);
+
+  // Detailed Pastel Watermelon Texture (绿皮 + 宽白瓤环 + 粉红瓜瓤 + 黑色瓜籽!)
+  const texMelonTop = createTex(256, 256, (ctx, w, h) => {
+    const cx = w / 2, cy = h / 2;
+    ctx.fillStyle = '#68aa76';
+    ctx.beginPath(); ctx.arc(cx, cy, 124, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f2f4de';
+    ctx.beginPath(); ctx.arc(cx, cy, 108, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ea8880';
+    ctx.beginPath(); ctx.arc(cx, cy, 90, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#483e38';
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      const r = 42 + (i % 2) * 18;
+      ctx.save();
+      ctx.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      ctx.rotate(a);
+      ctx.beginPath(); ctx.ellipse(0, 0, 7, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }, 1, 1);
+
+  // 1H. Hand-Painted Flower & Moss Bush Card (水彩花草灌木)
+  const texBushCard = createTex(256, 256, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    const greens = ['#5ca686', '#72b995', '#8ac9a4', '#9ed6b0'];
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * Math.PI * 2;
+      const r = 18 + (i % 4) * 18;
+      const x = w * 0.5 + Math.cos(a) * r * 1.18;
+      const y = h * 0.64 + Math.sin(a) * r * 0.68;
+      ctx.fillStyle = greens[i % greens.length];
+      ctx.beginPath();
+      ctx.ellipse(x, y, 24, 15, a * 0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(54, 78, 66, 0.44)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+    const flowers = [[88, 132, '#adc7e8'], [134, 114, '#fdf9ee'], [170, 136, '#9ebce0'], [114, 156, '#fbf6e4'], [152, 162, '#f4c0c4']];
+    flowers.forEach(([fx, fy, col]) => {
+      for (let p = 0; p < 5; p++) {
+        const pa = (p / 5) * Math.PI * 2;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(fx + Math.cos(pa) * 7.5, fy + Math.sin(pa) * 7.5, 6.0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(66, 78, 86, 0.36)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#efd06a';
+      ctx.beginPath(); ctx.arc(fx, fy, 4.2, 0, Math.PI * 2); ctx.fill();
+    });
+  }, 1, 1);
+
+  // 1I. Cool-Teal Watercolor Drop-Shadow Decal (冷青蓝水彩落地阴影)
+  const texSoftShadow = createTex(256, 256, (ctx, w, h) => {
+    const g = ctx.createRadialGradient(w * 0.5, h * 0.5, 8, w * 0.5, h * 0.5, w * 0.48);
+    g.addColorStop(0, 'rgba(54, 102, 106, 0.42)');
+    g.addColorStop(0.55, 'rgba(72, 118, 120, 0.22)');
+    g.addColorStop(1, 'rgba(84, 130, 128, 0.0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }, 1, 1);
+  const matSoftShadow = new T.MeshBasicMaterial({ map: texSoftShadow, transparent: true, depthWrite: false });
+
+  function addSoftShadow(x, z, sx, sz, opacity = 1.0, rotY = 0) {
+    const mat = opacity === 1.0 ? matSoftShadow : matSoftShadow.clone();
+    if (opacity !== 1.0) mat.opacity = opacity;
+    const m = new T.Mesh(new T.PlaneGeometry(sx, sz), mat);
+    m.rotation.x = -Math.PI / 2;
+    m.rotation.z = rotY;
+    m.position.set(x, 0.015, z);
+    scene.add(m);
+    return m;
+  }
+
+  // Core High-Key Gongbi Watercolor Shader
+  function createGongbiMat(baseHex, mapTex = null, options = {}) {
+    const mat = new T.ShaderMaterial({
+      uniforms: {
+        uColor: { value: new T.Color(baseHex) },
+        uMap: { value: mapTex },
+        uHasMap: { value: mapTex ? 1.0 : 0.0 },
+        uEmissive: { value: new T.Color(options.emissive || 0x000000) },
+        uEmissiveAmt: { value: options.emissiveAmt || 0.0 },
+        uLightDir: sharedUniforms.uLightDir,
+        uLightColor: sharedUniforms.uLightColor,
+        uShadowTint: sharedUniforms.uShadowTint,
+        uCelStrength: sharedUniforms.uCelStrength,
+        uPaperStrength: sharedUniforms.uPaperStrength,
+        uShadowStrength: sharedUniforms.uShadowStrength,
+        uMode: sharedUniforms.uMode,
+        uDusk: sharedUniforms.uDusk
+      },
+      side: options.doubleSide ? T.DoubleSide : T.FrontSide,
+      vertexShader: `
+        varying vec2 vUv;
+        varying vec3 vNormalW;
+        varying vec3 vWorldPos;
+        void main() {
+          vUv = uv;
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          vNormalW = normalize(mat3(modelMatrix) * normal);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor;
+        uniform sampler2D uMap;
+        uniform float uHasMap;
+        uniform vec3 uEmissive;
+        uniform float uEmissiveAmt;
+        uniform vec3 uLightDir;
+        uniform vec3 uLightColor;
+        uniform vec3 uShadowTint;
+        uniform float uCelStrength;
+        uniform float uPaperStrength;
+        uniform float uShadowStrength;
+        uniform int uMode;
+        uniform float uDusk;
+        varying vec2 vUv;
+        varying vec3 vNormalW;
+        varying vec3 vWorldPos;
+
+        float hash21(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+
+        void main() {
+          vec3 N = normalize(vNormalW);
+          float ndl = dot(N, normalize(uLightDir));
+
+          // High-key luminous pastel Gongbi ramp (airy & bright like reference!)
+          float softRamp = ndl * 0.5 + 0.5;
+          float band1 = smoothstep(0.30, 0.45, softRamp);
+          float band2 = smoothstep(0.68, 0.82, softRamp);
+          float cel = 0.68 + band1 * 0.21 + band2 * 0.11;
+          float lit = mix(softRamp * 0.45 + 0.55, cel, uCelStrength);
+
+          // Top-down skylight lift
+          float hemi = mix(0.92, 1.05, N.y * 0.5 + 0.5);
+
+          vec3 baseCol = uColor;
+          if (uHasMap > 0.5) {
+            baseCol *= texture2D(uMap, vUv).rgb;
+          }
+          if (uMode == 1) {
+            baseCol = vec3(0.94, 0.92, 0.86);
+          }
+
+          // Clean celadon-blue watercolor shadow (never dark grey or muddy)
+          vec3 shadowCol = baseCol * mix(vec3(0.84, 0.86, 0.85), uShadowTint * 1.15, uShadowStrength);
+          vec3 highlightCol = baseCol * uLightColor * 1.04;
+          vec3 col = mix(shadowCol, highlightCol, clamp(lit * hemi, 0.0, 1.0));
+
+          // Subtle pigment pooling at watercolor transition
+          float pool = smoothstep(0.32, 0.46, softRamp) * (1.0 - smoothstep(0.46, 0.62, softRamp));
+          col *= (1.0 - pool * 0.035 * uCelStrength);
+
+          // Fine Xuan rice-paper texture
+          float paper = (hash21(floor(vWorldPos.xz * 28.0 + vWorldPos.y * 20.0)) - 0.5) * 0.045;
+          col += paper * uPaperStrength;
+
+          if (uDusk > 0.5) {
+            col *= vec3(0.56, 0.66, 0.78);
+            col += uEmissive * (0.85 + uEmissiveAmt * 1.45);
+          } else {
+            col += uEmissive * uEmissiveAmt * 0.25;
+          }
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    gongbiMaterials.push(mat);
+    return mat;
+  }
+
+  // Refined Fine Warm-Ink Outline (纤细柔墨外描边)
+  const outlineMat = new T.ShaderMaterial({
+    uniforms: {
+      uScale: sharedUniforms.uOutlineScale,
+      uColor: sharedUniforms.uOutlineColor,
+      uDusk: sharedUniforms.uDusk
+    },
+    side: T.BackSide,
+    vertexShader: `
+      uniform float uScale;
+      void main() {
+        vec3 pos = position + normal * (0.015 * uScale);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uDusk;
+      void main() {
+        vec3 c = uDusk > 0.5 ? vec3(0.10, 0.14, 0.17) : uColor;
+        gl_FragColor = vec4(c, 1.0);
+      }
+    `
+  });
+
+  const creaseInkMat = new T.LineBasicMaterial({ color: 0x433b31, transparent: true, opacity: 0.40 });
+
+  function addOutline(mesh, withCrease = true, creaseAngle = 32) {
+    const out = new T.Mesh(mesh.geometry, outlineMat);
+    mesh.add(out);
+    outlineMeshes.push(out);
+    if (withCrease) {
+      const e = new T.EdgesGeometry(mesh.geometry, creaseAngle);
+      const l = new T.LineSegments(e, creaseInkMat);
+      mesh.add(l);
+    }
+    return mesh;
+  }
+
+  // Materials (Muted Pastel Gongbi Palette calibrated to Reference!)
+  const matRoof = createGongbiMat(0xffffff, texTile, { doubleSide: true });
+  const matRidge = createGongbiMat(0x586d66);
+  const matPlaster = createGongbiMat(0xffffff, texPlaster);
+  const matCourtyard = createGongbiMat(0xffffff, texCourtyard);
+  const matStone = createGongbiMat(0xf4eedb);
+  const matStoneTrim = createGongbiMat(0xe5e3d2);
+  const matWood = createGongbiMat(0xc99278);       // Muted coral-terracotta pastel wood (never harsh orange!)
+  const matDarkWood = createGongbiMat(0x886752);
+  const matBamboo = createGongbiMat(0x6ebea6);
+  const matWarmBamboo = createGongbiMat(0xe2d4a6); // Pale natural bamboo cream
+  const matUmbrella = createGongbiMat(0xffffff, texUmbrella, { doubleSide: true });
+  const matLattice = createGongbiMat(0xffffff, texLattice);
+  const matRedLantern = createGongbiMat(0xe38476, null, { emissive: 0xf4927a, emissiveAmt: 0.55 }); // Muted coral-pink lantern!
+  const matYellowLantern = createGongbiMat(0xf4ebaa, null, { emissive: 0xffe49c, emissiveAmt: 0.65 }); // Pale cream-yellow lantern!
+  const matMelonRind = createGongbiMat(0x6ca878);
+  const matMelonFlesh = createGongbiMat(0xffffff, texMelonTop);
+  const matMelonSlice = createGongbiMat(0xea8880);
+  const matCushion = createGongbiMat(0xffffff, texCushion);
+
+  function addBox(mat, x, y, z, w, h, d, parent = scene, outline = true) {
+    const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    if (outline) addOutline(m, true, 32);
+    parent.add(m);
+    return m;
+  }
+
+  // =========================================================================
+  // 2. PARAMETRIC CURVED JIANGNAN ROOF GEOMETRY (真实反宇举折曲面 + 飞檐翼角)
+  // =========================================================================
+  function createCurvedPavilionRoof(w, d, h, segs = 14) {
+    const g = new T.Group();
+    function makeSlope(widthTop, widthBot, depthSpan, rotY) {
+      const geo = new T.BufferGeometry();
+      const verts = [], uvs = [], indices = [];
+      for (let iy = 0; iy <= segs; iy++) {
+        const v = iy / segs;
+        const yCurve = h * Math.pow(1.0 - v, 1.46);
+        const halfW = (widthTop * 0.5) * (1.0 - v) + (widthBot * 0.5) * v;
+        const zPos = v * depthSpan;
+        for (let ix = 0; ix <= segs; ix++) {
+          const u = ix / segs;
+          const xNorm = (u - 0.5) * 2.0;
+          const xPos = xNorm * halfW;
+          const cornerLift = Math.pow(Math.abs(xNorm), 2.35) * Math.pow(v, 2.15) * (h * 0.30);
+          const wave = Math.sin(u * Math.PI * 14.0) * 0.016 * v;
+          verts.push(xPos, yCurve + cornerLift + wave, zPos);
+          uvs.push(u, v);
+        }
+      }
+      const stride = segs + 1;
+      for (let iy = 0; iy < segs; iy++) {
+        for (let ix = 0; ix < segs; ix++) {
+          const a = iy * stride + ix, b = a + 1, c = a + stride, dIdx = c + 1;
+          indices.push(a, c, b, b, c, dIdx);
+        }
+      }
+      geo.setAttribute('position', new T.Float32BufferAttribute(verts, 3));
+      geo.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      const mesh = new T.Mesh(geo, matRoof);
+      mesh.rotation.y = rotY;
+      addOutline(mesh, false);
+      g.add(mesh);
+
+      const ridgePts = [];
+      for (let iy = 0; iy <= segs; iy++) {
+        const v = iy / segs;
+        const yCurve = h * Math.pow(1.0 - v, 1.46) + Math.pow(v, 2.15) * (h * 0.30) + 0.045;
+        const halfW = (widthTop * 0.5) * (1.0 - v) + (widthBot * 0.5) * v;
+        ridgePts.push(new T.Vector3(halfW, yCurve, v * depthSpan));
+      }
+      const ridgeMesh = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(ridgePts), 14, 0.048, 6, false), matRidge);
+      ridgeMesh.rotation.y = rotY;
+      addOutline(ridgeMesh, false);
+      g.add(ridgeMesh);
+    }
+
+    const ridgeW = Math.max(0.18, w - d) * 0.45;
+    makeSlope(ridgeW, w, d * 0.5, 0);
+    makeSlope(ridgeW, w, d * 0.5, Math.PI);
+    makeSlope(0.12, d, w * 0.5, Math.PI * 0.5);
+    makeSlope(0.12, d, w * 0.5, -Math.PI * 0.5);
+
+    const finial = new T.Mesh(new T.SphereGeometry(0.13, 10, 8), matRidge);
+    finial.position.y = h + 0.07;
+    addOutline(finial, false);
+    g.add(finial);
+    if (ridgeW > 0.25) {
+      addBox(matRidge, 0, h + 0.03, 0, ridgeW + 0.32, 0.12, 0.14, g, true);
+    }
+    return g;
+  }
+
+  // =========================================================================
+  // 3. EXTRUDED ARCHWAY GARDEN WALL (真镂空双拱月洞院墙 + 青石拱券边)
+  // =========================================================================
+  function createArchedWallSegment(len, height, thickness, archCount = 2) {
+    const g = new T.Group();
+    const shape = new T.Shape();
+    shape.moveTo(-len * 0.5, 0);
+    shape.lineTo(len * 0.5, 0);
+    shape.lineTo(len * 0.5, height);
+    shape.lineTo(-len * 0.5, height);
+    shape.closePath();
+
+    const archW = 0.90;
+    const archH = 1.48;
+    for (let i = 0; i < archCount; i++) {
+      const cx = archCount === 2 ? (i === 0 ? -len * 0.24 : len * 0.24) : 0;
+      const hole = new T.Path();
+      hole.moveTo(cx - archW * 0.5, 0);
+      hole.lineTo(cx - archW * 0.5, archH - archW * 0.45);
+      hole.absarc(cx, archH - archW * 0.45, archW * 0.5, Math.PI, 0, true);
+      hole.lineTo(cx + archW * 0.5, 0);
+      hole.closePath();
+      shape.holes.push(hole);
+    }
+
+    const extrudeGeo = new T.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false, curveSegments: 18 });
+    extrudeGeo.translate(0, 0, -thickness * 0.5);
+    const wallMesh = new T.Mesh(extrudeGeo, matPlaster);
+    addOutline(wallMesh, true, 28);
+    g.add(wallMesh);
+
+    // Subtle stone base plinth along wall bottom
+    if (archCount === 0) {
+      addBox(matStoneTrim, 0, 0.11, 0, len + 0.04, 0.22, thickness + 0.05, g, false);
+    }
+    // Curved celadon tile coping roof
+    for (const side of [-1, 1]) {
+      const cap = new T.Mesh(new T.BoxGeometry(len + 0.30, 0.075, 0.46), matRoof);
+      cap.position.set(0, height + 0.09, side * 0.17);
+      cap.rotation.x = side * 0.36;
+      addOutline(cap, true, 36);
+      g.add(cap);
+    }
+    addBox(matRidge, 0, height + 0.21, 0, len + 0.36, 0.11, 0.13, g, true);
+    return g;
+  }
+
+  // =========================================================================
+  // 4. ASSEMBLE THE REFINED COURTYARD SLICE
+  // =========================================================================
+  // Soft watercolor ground terrace
+  addBox(matCourtyard, 0.0, -0.35, 0.0, 9.6, 0.70, 8.6, scene, true);
+  addBox(matStoneTrim, 0.0, -0.02, 4.32, 9.75, 0.14, 0.22, scene, true);
+  addBox(matStoneTrim, 4.82, -0.02, 0.0, 0.22, 0.14, 8.75, scene, true);
+
+  // Hand-painted soft ground drop shadows (营造水彩落地感!)
+  addSoftShadow(1.55, -1.35, 5.2, 4.6, 0.85);   // Under Gatehouse Pavilion
+  addSoftShadow(-1.45, 1.35, 3.6, 3.4, 0.80);   // Under Yellow Umbrella & Bamboo Table
+  addSoftShadow(-1.95, -0.95, 3.6, 2.8, 0.72);  // Under Bamboo Grove
+  addSoftShadow(1.25, 1.95, 2.6, 2.1, 0.65);    // Under Stone Tea Table & Cushions
+  addSoftShadow(-2.4, -2.35, 4.8, 1.2, 0.65);   // Along Back Arch Wall
+  addSoftShadow(-4.25, -0.5, 1.2, 4.6, 0.65);   // Along Left Arch Wall
+  addSoftShadow(-1.9, 4.05, 5.5, 0.75, 0.55);   // Along Front Balustrade
+
+  // 4A. Hero Double-Eave Pavilion Gatehouse (旋转对齐原图：左下正面嵌雕花窗，右下侧面开大门洞!)
+  const pav = new T.Group();
+  pav.position.set(1.65, 0.0, -1.75);
+  pav.rotation.y = Math.PI * 0.5;
+
+  // Clean cream-plaster gatehouse (taller, graceful proportions matching reference!)
+  addBox(matPlaster, -1.35, 1.24, 0, 1.05, 2.48, 2.75, pav);
+  addBox(matPlaster, +1.35, 1.24, 0, 1.05, 2.48, 2.75, pav);
+  addBox(matPlaster, 0, 2.08, 0, 1.68, 0.80, 2.75, pav);
+  // Subtle stone corner pilasters
+  addBox(matStoneTrim, -1.86, 1.24, 1.36, 0.16, 2.48, 0.16, pav, false);
+  addBox(matStoneTrim, +1.86, 1.24, 1.36, 0.16, 2.48, 0.16, pav, false);
+  addBox(matStoneTrim, +1.86, 1.24, -1.36, 0.16, 2.48, 0.16, pav, false);
+  // Warm shadowed interior gate passage & pale stone floor
+  addBox(matDarkWood, 0, 0.84, -0.55, 1.55, 1.68, 1.1, pav, false);
+  addBox(matStoneTrim, 0, 0.05, 0.25, 1.68, 0.10, 2.55, pav, false);
+  // Muted coral-terracotta lintel plaque & recessed stone piers (告别深棕粗框!)
+  addBox(matStoneTrim, -0.82, 0.84, 1.38, 0.16, 1.68, 0.16, pav);
+  addBox(matStoneTrim, +0.82, 0.84, 1.38, 0.16, 1.68, 0.16, pav);
+  addBox(matWood, 0, 1.72, 1.40, 1.84, 0.22, 0.18, pav);
+  // Carved stone-frame oval lattice window on front-left wall
+  const win = new T.Mesh(new T.BoxGeometry(0.10, 0.84, 1.36), matLattice);
+  win.position.set(-1.90, 1.38, 0.08);
+  addOutline(win, true, 32);
+  pav.add(win);
+  // Soft coral-terracotta cornice band directly under trimmed waist roof
+  addBox(matWood, 0, 2.40, 0, 3.74, 0.18, 2.82, pav);
+
+  // First-tier narrower, tighter waist roof (收窄腰檐，让门楼底层高挑清爽!)
+  const roof1 = createCurvedPavilionRoof(4.56, 3.58, 0.56, 14);
+  roof1.position.y = 2.48;
+  pav.add(roof1);
+
+  // Upper open viewing pavilion (高挑通透二层观景亭)
+  addBox(matWarmBamboo, 0, 3.12, 0, 2.95, 0.14, 2.45, pav);
+  addBox(matCushion, 0, 3.22, -0.1, 1.48, 0.08, 1.20, pav);
+  for (const sx of [-1.26, 1.26]) {
+    for (const sz of [-1.02, 1.02]) {
+      const col = new T.Mesh(new T.CylinderGeometry(0.072, 0.080, 1.86, 10), matWood);
+      col.position.set(sx, 4.05, sz);
+      addOutline(col, false);
+      pav.add(col);
+    }
+  }
+  addBox(matWood, 0, 3.60, 1.02, 2.54, 0.06, 0.06, pav);
+  addBox(matWood, 0, 3.32, 1.02, 2.54, 0.06, 0.06, pav);
+  addBox(matWood, 0, 3.60, -1.02, 2.54, 0.06, 0.06, pav);
+  addBox(matWood, -1.26, 3.60, 0, 0.06, 0.06, 2.06, pav);
+  addBox(matWood, +1.26, 3.60, 0, 0.06, 0.06, 2.06, pav);
+  for (let i = -2; i <= 2; i++) {
+    addBox(matWood, i * 0.46, 3.46, 1.02, 0.042, 0.28, 0.042, pav, false);
+    addBox(matWood, -1.26, 3.46, i * 0.36, 0.042, 0.28, 0.042, pav, false);
+  }
+  addBox(matWood, 0, 4.86, 0, 2.62, 0.10, 2.12, pav);
+  // Gentler, wider-proportioned top pyramidal roof (压低二层屋顶尖角，还原原图宽矮舒展的攒尖顶!)
+  const roof2 = createCurvedPavilionRoof(4.25, 3.55, 1.14, 16);
+  roof2.position.y = 4.90;
+  pav.add(roof2);
+
+  const lanterns = [];
+  function addLantern(x, y, z, mat, scale, parent, elongated = false) {
+    const lg = new T.Group();
+    lg.position.set(x, y, z);
+    lg.scale.setScalar(scale);
+    const body = new T.Mesh(new T.SphereGeometry(0.22, 14, 10), mat);
+    body.scale.set(elongated ? 0.72 : 0.94, elongated ? 1.48 : 1.12, elongated ? 0.72 : 0.94);
+    addOutline(body, false);
+    const capT = new T.Mesh(new T.CylinderGeometry(0.08, 0.11, 0.05, 10), matDarkWood);
+    capT.position.y = elongated ? 0.31 : 0.23;
+    const capB = new T.Mesh(new T.CylinderGeometry(0.09, 0.06, 0.05, 10), matDarkWood);
+    capB.position.y = elongated ? -0.31 : -0.23;
+    const tassel = new T.Mesh(new T.CylinderGeometry(0.022, 0.036, 0.16, 6), mat);
+    tassel.position.y = elongated ? -0.40 : -0.33;
+    lg.add(body, capT, capB, tassel);
+    parent.add(lg);
+    lanterns.push(lg);
+    return lg;
+  }
+  addLantern(-1.54, 4.62, 1.26, matRedLantern, 0.88, pav);
+  addLantern(+1.54, 4.62, 1.26, matRedLantern, 0.88, pav);
+  addLantern(-1.54, 4.62, -1.26, matRedLantern, 0.88, pav);
+  addLantern(+1.54, 4.62, -1.26, matRedLantern, 0.88, pav);
+  scene.add(pav);
+
+  // 4B. Twin-Arch White-Wall Courtyard Walls (左前并排双拱门完全显露 + 高马头墙衔接重檐门楼)
+  const archWall = createArchedWallSegment(4.0, 2.04, 0.30, 0);
+  archWall.position.set(-2.95, 0.0, -2.55);
+  scene.add(archWall);
+  const stepWall = createArchedWallSegment(1.65, 2.38, 0.30, 0);
+  stepWall.position.set(-0.25, 0.0, -2.55);
+  scene.add(stepWall);
+  const leftWall = createArchedWallSegment(4.3, 2.02, 0.30, 2);
+  leftWall.rotation.y = Math.PI * 0.5;
+  leftWall.position.set(-4.72, 0.0, -0.45);
+  scene.add(leftWall);
+
+  const foliageCards = [];
+  // Hand-painted Qinglv Shanshui Rockery Cards (青绿皴法叠石卡，彻底消除多面体违和感!)
+  const matRockCard = new T.MeshBasicMaterial({ map: texRockCard, transparent: true, alphaTest: 0.16, side: T.DoubleSide });
+  [
+    [3.82, 0.72, 1.55, 1.92], [4.12, 0.58, -2.25, 1.55]
+  ].forEach(([rx, ry, rz, sz], idx) => {
+    const rk = new T.Mesh(new T.PlaneGeometry(sz, sz), matRockCard);
+    rk.position.set(rx, ry, rz);
+    rk.userData.phase = idx + 5.0;
+    rk.userData.staticCard = true;
+    scene.add(rk);
+    foliageCards.push(rk);
+  });
+
+  // 4C. Lush Pastel-Teal Bamboo Cloud Grove (紧贴门楼左侧与阳伞背后，不遮挡左双拱门!)
+  const matBambooCloud = new T.MeshBasicMaterial({ map: texBambooCloud, transparent: true, alphaTest: 0.14, side: T.DoubleSide });
+  const matBushCard = new T.MeshBasicMaterial({ map: texBushCard, transparent: true, alphaTest: 0.18, side: T.DoubleSide });
+
+  const bambooGroup = new T.Group();
+  bambooGroup.position.set(-1.25, 0.0, -1.15);
+  // Slender light-green bamboo culms visible peeking beneath lush clouds
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const r = 0.22 + (i % 3) * 0.32;
+    const h = 1.65 + (i % 3) * 0.35;
+    const pole = new T.Mesh(new T.CylinderGeometry(0.026, 0.032, h, 6), matBamboo);
+    pole.position.set(Math.cos(a) * r * 1.25, h * 0.5, Math.sin(a) * r * 0.72);
+    bambooGroup.add(pole);
+  }
+  // Full lush watercolor bamboo clouds behind umbrella & pavilion
+  [
+    [-0.95, 1.52, -0.35, 2.65], [-0.08, 1.92, -0.42, 2.95], [0.82, 1.68, -0.22, 2.65],
+    [-0.55, 1.22, 0.32, 2.35], [0.42, 1.38, 0.24, 2.40], [-1.38, 1.25, 0.12, 2.15]
+  ].forEach(([bx, by, bz, sz], idx) => {
+    const card = new T.Mesh(new T.PlaneGeometry(sz, sz), matBambooCloud);
+    card.position.set(bx, by, bz);
+    card.userData.phase = idx * 0.9;
+    bambooGroup.add(card);
+    foliageCards.push(card);
+  });
+  scene.add(bambooGroup);
+
+  // Hand-painted flower bushes tucked neatly around corners
+  [
+    [3.22, 0.54, 2.35, 1.42], [-3.72, 0.56, 1.85, 1.48], [3.68, 0.58, -0.55, 1.48], [-0.25, 0.52, -0.95, 1.25]
+  ].forEach(([fx, fy, fz, sz], idx) => {
+    const card = new T.Mesh(new T.PlaneGeometry(sz, sz), matBushCard);
+    card.position.set(fx, fy, fz);
+    card.userData.phase = idx * 1.3 + 2.0;
+    scene.add(card);
+    foliageCards.push(card);
+  });
+
+  // 4D. Scalloped Butter-Yellow Oil-Paper Umbrella + Slender Bamboo Chairs & Watermelon Table
+  const umbArea = new T.Group();
+  umbArea.position.set(-1.55, 0.0, 1.15);
+
+  const umbPole = new T.Mesh(new T.CylinderGeometry(0.036, 0.044, 2.24, 8), matWarmBamboo);
+  umbPole.position.set(-0.35, 1.10, -0.25);
+  umbPole.rotation.z = -0.07;
+  addOutline(umbPole, false);
+  umbArea.add(umbPole);
+
+  // Scalloped 16-rib domed umbrella (slightly smaller, relaxed tilt, pale cream-yellow)
+  const umbGeo = new T.ConeGeometry(1.26, 0.38, 32, 4, true);
+  const upos = umbGeo.attributes.position;
+  const uuv = umbGeo.attributes.uv;
+  for (let i = 0; i < upos.count; i++) {
+    const vx = upos.getX(i), vy = upos.getY(i), vz = upos.getZ(i);
+    const rr = Math.hypot(vx, vz) / 1.26;
+    const ang = Math.atan2(vz, vx);
+    const scallop = Math.pow(rr, 2.5) * Math.abs(Math.sin(ang * 8.0)) * 0.036;
+    upos.setY(i, vy + Math.sin(rr * Math.PI) * 0.12 - scallop);
+    uuv.setXY(i, 0.5 + vx / 2.52, 0.5 + vz / 2.52);
+  }
+  umbGeo.computeVertexNormals();
+  const umbDome = new T.Mesh(umbGeo, matUmbrella);
+  umbDome.position.set(-0.24, 2.16, -0.25);
+  umbDome.rotation.z = -0.10;
+  umbDome.rotation.x = 0.06;
+  addOutline(umbDome, false);
+  umbArea.add(umbDome);
+
+  // Delicate Bamboo Table (slender bamboo rails & legs)
+  addBox(matWarmBamboo, 0.35, 0.62, 0.30, 1.10, 0.065, 0.82, umbArea);
+  for (const lx of [-0.46, 0.46]) {
+    for (const lz of [-0.32, 0.32]) {
+      const leg = new T.Mesh(new T.CylinderGeometry(0.028, 0.030, 0.62, 6), matWarmBamboo);
+      leg.position.set(0.35 + lx, 0.31, 0.30 + lz);
+      addOutline(leg, false);
+      umbArea.add(leg);
+    }
+  }
+  addBox(matWarmBamboo, 0.35, 0.22, 0.30, 0.90, 0.035, 0.035, umbArea, false);
+
+  // Delicate Open-Frame Bamboo Chairs (轻巧纤细竹条靠背椅，告别厚重实木块!)
+  function addBambooChair(cx, cz, ry) {
+    const ch = new T.Group();
+    ch.position.set(cx, 0, cz);
+    ch.rotation.y = ry;
+    addBox(matWarmBamboo, 0, 0.34, 0, 0.44, 0.045, 0.42, ch);
+    for (const lx of [-0.18, 0.18]) {
+      for (const lz of [-0.17, 0.17]) {
+        const h = lx < 0 ? 0.84 : 0.34;
+        const leg = new T.Mesh(new T.CylinderGeometry(0.022, 0.024, h, 6), matWarmBamboo);
+        leg.position.set(lx, h * 0.5, lz);
+        addOutline(leg, false);
+        ch.add(leg);
+      }
+    }
+    // Slatted bamboo backrest & side stretchers
+    addBox(matWarmBamboo, -0.18, 0.78, 0, 0.032, 0.045, 0.38, ch, false);
+    addBox(matWarmBamboo, -0.18, 0.58, 0, 0.028, 0.038, 0.36, ch, false);
+    addBox(matWarmBamboo, 0, 0.16, -0.17, 0.36, 0.025, 0.025, ch, false);
+    addBox(matWarmBamboo, 0, 0.16, +0.17, 0.36, 0.025, 0.025, ch, false);
+    umbArea.add(ch);
+  }
+  addBambooChair(-0.56, 0.36, 0.32);
+  addBambooChair(1.18, 0.22, -0.45);
+
+  // Cut Watermelon half + 2 juicy triangular slices
+  const melonRind = new T.Mesh(new T.SphereGeometry(0.24, 14, 10, 0, Math.PI * 2, Math.PI * 0.46, Math.PI * 0.54), matMelonRind);
+  melonRind.position.set(0.28, 0.84, 0.28);
+  addOutline(melonRind, false);
+  const melonFlesh = new T.Mesh(new T.CircleGeometry(0.22, 14), matMelonFlesh);
+  melonFlesh.rotation.x = -Math.PI / 2;
+  melonFlesh.position.set(0.28, 0.85, 0.28);
+  umbArea.add(melonRind, melonFlesh);
+  for (let s = 0; s < 2; s++) {
+    const sl = new T.Mesh(new T.ConeGeometry(0.11, 0.20, 3), matMelonSlice);
+    sl.rotation.z = Math.PI * 0.5;
+    sl.rotation.y = s * 0.8 + 0.3;
+    sl.position.set(0.62 + s * 0.10, 0.71, 0.38 - s * 0.14);
+    umbArea.add(sl);
+  }
+  // Slender bamboo lantern stand + elongated pale-cream gauze lantern (细长淡米黄灯笼!)
+  const lPost = new T.Mesh(new T.CylinderGeometry(0.032, 0.038, 1.84, 6), matWarmBamboo);
+  lPost.position.set(1.38, 0.92, -0.35);
+  addOutline(lPost, false);
+  umbArea.add(lPost);
+  addBox(matWarmBamboo, 1.62, 1.78, -0.35, 0.52, 0.04, 0.04, umbArea);
+  addLantern(1.84, 1.42, -0.35, matYellowLantern, 0.72, umbArea, true);
+  scene.add(umbArea);
+
+  // 4E. Natural Stone Tea Table, Teapot with Spout & Woven Straw Cushions (石茶席与草编蒲团)
+  const teaG = new T.Group();
+  teaG.position.set(1.25, 0.0, 1.95);
+  const topSlab = new T.Mesh(new T.CylinderGeometry(0.66, 0.62, 0.13, 16), matStoneTrim);
+  topSlab.scale.set(1.24, 1, 0.90);
+  topSlab.position.y = 0.33;
+  addOutline(topSlab, true, 38);
+  const baseRock = new T.Mesh(new T.CylinderGeometry(0.32, 0.42, 0.29, 10), matStone);
+  baseRock.position.y = 0.145;
+  // Detailed clay teapot with lid & spout
+  const teapot = new T.Mesh(new T.SphereGeometry(0.125, 12, 10), matDarkWood);
+  teapot.scale.set(1.08, 0.88, 1.08);
+  teapot.position.set(-0.08, 0.48, 0.02);
+  addOutline(teapot, false);
+  const spout = new T.Mesh(new T.CylinderGeometry(0.018, 0.028, 0.13, 6), matDarkWood);
+  spout.position.set(0.05, 0.50, 0.02);
+  spout.rotation.z = -0.9;
+  const cup1 = new T.Mesh(new T.CylinderGeometry(0.048, 0.038, 0.075, 10), matPlaster);
+  cup1.position.set(0.20, 0.44, 0.12);
+  const cup2 = new T.Mesh(new T.CylinderGeometry(0.048, 0.038, 0.075, 10), matPlaster);
+  cup2.position.set(0.24, 0.44, -0.10);
+  const cush1 = new T.Mesh(new T.CylinderGeometry(0.38, 0.40, 0.09, 16), matCushion);
+  cush1.position.set(0.96, 0.05, -0.25);
+  addOutline(cush1, false);
+  const cush2 = new T.Mesh(new T.CylinderGeometry(0.34, 0.36, 0.09, 16), matCushion);
+  cush2.position.set(-0.84, 0.05, 0.42);
+  addOutline(cush2, false);
+  teaG.add(topSlab, baseRock, teapot, spout, cup1, cup2, cush1, cush2);
+  scene.add(teaG);
+
+  // 4F. Delicate Ivory White Stone Balustrade (暖象牙白汉白玉石栏杆)
+  function addBalustrade(x1, z1, x2, z2) {
+    const dx = x2 - x1, dz = z2 - z1;
+    const len = Math.hypot(dx, dz), ang = Math.atan2(dx, dz);
+    const rg = new T.Group();
+    rg.position.set((x1 + x2) * 0.5, 0, (z1 + z2) * 0.5);
+    rg.rotation.y = ang;
+    addBox(matStone, 0, 0.08, 0, 0.20, 0.16, len, rg, true);
+    addBox(matStone, 0, 0.56, 0, 0.14, 0.08, len, rg, true);
+    addBox(matStoneTrim, 0, 0.33, 0, 0.08, 0.32, len - 0.12, rg, false);
+    const posts = Math.max(2, Math.round(len / 1.22) + 1);
+    for (let i = 0; i < posts; i++) {
+      const pz = -len * 0.5 + (len / (posts - 1)) * i;
+      addBox(matStone, 0, 0.37, pz, 0.18, 0.74, 0.18, rg, true);
+      const knob = new T.Mesh(new T.SphereGeometry(0.075, 8, 6), matStone);
+      knob.position.set(0, 0.80, pz);
+      addOutline(knob, false);
+      rg.add(knob);
+    }
+    scene.add(rg);
+  }
+  addBalustrade(-4.5, 4.18, 0.65, 4.18);
+  addBalustrade(2.75, 4.18, 4.65, 4.18);
+
+  // =========================================================================
+  // 5. CAMERA PRESETS, INTERACTION & SHADER LAB CONTROLS
+  // =========================================================================
+  const camTarget = new T.Vector3(0.0, 1.35, -0.3);
+  const goalTarget = camTarget.clone();
+  let camYaw = Math.PI * 0.25, goalYaw = camYaw;
+  let camPitch = 0.615, goalPitch = camPitch;
+  let camZoom = 1.0, goalZoom = 1.0;
+
+  const PRESETS = {
+    match:    { t: [0.0, 1.35, -0.3], yaw: Math.PI * 0.25, pitch: 0.615, zoom: 1.02 },
+    pavilion: { t: [1.5, 2.6, -1.6],  yaw: Math.PI * 0.25, pitch: 0.52,  zoom: 1.52 },
+    umbrella: { t: [-1.2, 0.9, 1.2],  yaw: Math.PI * 0.25, pitch: 0.58,  zoom: 1.72 },
+    wall:     { t: [-2.4, 1.1, -2.2], yaw: Math.PI * 0.20, pitch: 0.50,  zoom: 1.62 }
+  };
+
+  document.querySelectorAll('[data-cam]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-cam]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      const p = PRESETS[btn.dataset.cam];
+      goalTarget.set(p.t[0], p.t[1], p.t[2]);
+      goalYaw = p.yaw; goalPitch = p.pitch; goalZoom = p.zoom;
+    });
+  });
+
+  document.querySelectorAll('[data-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      const m = btn.dataset.mode;
+      sharedUniforms.uMode.value = m === 'clay' ? 1 : 0;
+      gongbiMaterials.forEach(mat => { mat.wireframe = (m === 'wire'); });
+      outlineMeshes.forEach(o => { o.visible = (m !== 'wire'); });
+    });
+  });
+
+  document.querySelectorAll('[data-tod]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-tod]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      const dusk = btn.dataset.tod === 'dusk';
+      sharedUniforms.uDusk.value = dusk ? 1.0 : 0.0;
+      scene.background.setHex(dusk ? 0x1e2b33 : 0xe6efe2);
+      document.documentElement.dataset.theme = dusk ? 'dark' : '';
+    });
+  });
+
+  function bindRange(id, valId, cb) {
+    const el = document.getElementById(id);
+    const out = document.getElementById(valId);
+    el.addEventListener('input', () => {
+      const v = parseFloat(el.value);
+      out.textContent = v.toFixed(2);
+      cb(v);
+    });
+  }
+  bindRange('rngOutline', 'valOutline', v => { sharedUniforms.uOutlineScale.value = v; creaseInkMat.opacity = Math.min(0.6, v * 0.36); });
+  bindRange('rngCel', 'valCel', v => { sharedUniforms.uCelStrength.value = v; });
+  bindRange('rngPaper', 'valPaper', v => { sharedUniforms.uPaperStrength.value = v; });
+  bindRange('rngTint', 'valTint', v => { sharedUniforms.uShadowStrength.value = v; });
+
+  let drag = null, lx = 0, ly = 0;
+  renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+  renderer.domElement.addEventListener('pointerdown', e => {
+    drag = (e.button === 2 || e.altKey) ? 'orbit' : 'pan';
+    lx = e.clientX; ly = e.clientY;
+  });
+  window.addEventListener('pointerup', () => { drag = null; });
+  window.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly;
+    lx = e.clientX; ly = e.clientY;
+    if (drag === 'orbit') {
+      goalYaw -= dx * 0.0065;
+      goalPitch = T.MathUtils.clamp(goalPitch - dy * 0.005, 0.22, 1.15);
+    } else {
+      const s = 0.014 / Math.max(0.5, goalZoom);
+      goalTarget.x -= (dx * Math.cos(camYaw) - dy * Math.sin(camYaw)) * s;
+      goalTarget.z -= (-dx * Math.sin(camYaw) - dy * Math.cos(camYaw)) * s;
+    }
+  });
+  renderer.domElement.addEventListener('wheel', e => {
+    e.preventDefault();
+    goalZoom = T.MathUtils.clamp(goalZoom * (e.deltaY > 0 ? 0.92 : 1.09), 0.72, 2.8);
+  }, { passive: false });
+
+  window.addEventListener('resize', () => {
+    aspect = window.innerWidth / window.innerHeight;
+    camera.left = (-frustumSize * aspect) / 2;
+    camera.right = (frustumSize * aspect) / 2;
+    camera.top = frustumSize / 2;
+    camera.bottom = -frustumSize / 2;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const t = now * 0.001;
+    const k = reduceMotion.matches ? 1.0 : 0.12;
+    camTarget.lerp(goalTarget, k);
+    camYaw += (goalYaw - camYaw) * k;
+    camPitch += (goalPitch - camPitch) * k;
+    camZoom += (goalZoom - camZoom) * k;
+    camera.zoom = camZoom;
+    camera.updateProjectionMatrix();
+
+    const dist = 28;
+    camera.position.set(
+      camTarget.x + dist * Math.cos(camPitch) * Math.sin(camYaw),
+      camTarget.y + dist * Math.sin(camPitch),
+      camTarget.z + dist * Math.cos(camPitch) * Math.cos(camYaw)
+    );
+    camera.lookAt(camTarget);
+
+    foliageCards.forEach(c => {
+      c.rotation.y = camYaw;
+      if (!reduceMotion.matches && !c.userData.staticCard) {
+        c.rotation.z = Math.sin(t * 1.4 + c.userData.phase) * 0.026;
+      }
+    });
+    if (!reduceMotion.matches) {
+      lanterns.forEach((l, i) => { l.rotation.z = Math.sin(t * 1.8 + i) * 0.036; });
+    }
+
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

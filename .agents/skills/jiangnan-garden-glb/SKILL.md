@@ -1,6 +1,6 @@
 ---
 name: jiangnan-garden-glb
-description: 专门用于维护、精修、扩展或复刻「江南工笔青绿庭院全园五景」Blender 5.2 GLB 交互沙盘实例（courseware/templates/gongbi-glb-sandbox/）。当任务涉及该江南庭院五大战区（重檐门楼、祈福古树、九曲莲池、临水书画敞轩、垂柳鸭塘）的物体增改、坐标微调、水彩配色或导出重建时使用。
+description: 专门用于维护、精修、扩展或复刻「江南工笔青绿庭院全园五景」Blender 5.2 GLB 交互沙盘实例（interactive-web/templates/3D Diorama/gongbi-glb-sandbox/）。当任务涉及该江南庭院五大战区（重檐门楼、祈福古树、九曲莲池、临水书画敞轩、垂柳鸭塘）的物体增改、坐标微调、水彩配色或导出重建时使用。
 ---
 
 # 江南工笔青绿庭院 · 全园五景实例技能 (`jiangnan-garden-glb`)
@@ -9,11 +9,11 @@ description: 专门用于维护、精修、扩展或复刻「江南工笔青绿�
 
 ## 实例资产与入口
 
-- **交互预览页**：`courseware/templates/gongbi-glb-sandbox/index.html`（默认端口 `18778`，地址 `http://127.0.0.1:18778/templates/gongbi-glb-sandbox/index.html`）
-- **全园 Blender 脚本**：`courseware/templates/gongbi-glb-sandbox/blender/build_garden_full.py` → 导出 `assets/garden_full.glb`（785 网格 / 78.5k 面）
-- **核心上院切片脚本**：`courseware/templates/gongbi-glb-sandbox/blender/build_garden_mvp.py` → 导出 `assets/garden_mvp.glb`（554 网格 / 79.5k 面，用于单院精雕测试）
-- **一键重建**：`courseware/templates/gongbi-glb-sandbox/blender/run_blender.bat`
-- **一键预览**：`courseware/templates/gongbi-glb-sandbox/scripts/start.bat`
+- **交互预览页**：`interactive-web/templates/3D Diorama/gongbi-glb-sandbox/index.html`（默认端口 `18778`，地址 `http://127.0.0.1:18778/templates/3D Diorama/gongbi-glb-sandbox/index.html`）
+- **全园 Blender 脚本**：`interactive-web/templates/3D Diorama/gongbi-glb-sandbox/blender/build_garden_full.py` → 导出 `assets/garden_full.glb`（785 网格 / 78.5k 面）
+- **核心上院切片脚本**：`interactive-web/templates/3D Diorama/gongbi-glb-sandbox/blender/build_garden_mvp.py` → 导出 `assets/garden_mvp.glb`（554 网格 / 79.5k 面，用于单院精雕测试）
+- **一键重建**：`interactive-web/templates/3D Diorama/gongbi-glb-sandbox/blender/run_blender.bat`
+- **一键预览**：`interactive-web/templates/3D Diorama/gongbi-glb-sandbox/scripts/start.bat`
 
 ## 五大战区精确空间坐标蓝图（Blender Z-up → glTF Y-up）
 
@@ -32,20 +32,20 @@ description: 专门用于维护、精修、扩展或复刻「江南工笔青绿�
 1. **三罐瀑布自动对齐**：`index.html` 在 GLB 加载后直接通过 `root.getObjectByName('Waterfall_Jar_0..2')` 读取世界坐标生成动态水流，调整陶罐位置时无需手改前端坐标。
 2. **屋顶透视绑定**：`index.html` 按对象名隐藏 `Pav_Roof_Lower`、`Pav_Roof_Upper`、`Gal_Roof_L`、`Gal_Roof_R`；新增可透视屋顶须同步登记对象名。
 3. **着色器分类规则**：`createGongbiMaterial()` 按网格命名前缀识别植被（`BackTree_Foliage` / `WishingTree_Foliage` / `Willow_*` / `Bamboo*` / `Banana_*` / `*LotusLeaf*`）、花朵（`Flower_*` / `*LotusFl*`）、山石（`Rock_*`）与灯笼（`*Lantern*`）；新增同类型物体时沿用对应命名即可自动获得正确的工笔水彩分染与勾线权重。
-4. **严格隔离**：禁止修改旧版 `courseware/templates/isometric-scroll/`；修改本实例后运行 `blender/run_blender.bat` 重建 GLB，并用 Chrome 双窗口尺寸验收后按路径局部提交。
+4. **严格隔离**：禁止修改旧版 `interactive-web/templates/isometric-scroll/`；修改本实例后运行 `blender/run_blender.bat` 重建 GLB，并用 Chrome 双窗口尺寸验收后按路径局部提交。
 
 ## 相似度验收与单轮归档命令
 
 对本实例任一战区执行增量精修后，按 `gongbi-glb-sandbox` 的 P1→P2→P3 与 90% 门禁规范运行相似度评估并归档：
 
 ```powershell
-python courseware/templates/gongbi-glb-sandbox/scripts/calc_similarity.py `
+python "interactive-web/templates/3D Diorama/gongbi-glb-sandbox/scripts/calc_similarity.py" `
   --ref "<仓库外原图裁切.png>" `
   --render "<仓库外本轮渲染.png>" `
   --layout-score 95 --shape-score 90 --style-vlm-score 92 `
   --prev-scores "84.5,88.2"
 ```
 
-- 单轮结构化记录模板：`courseware/templates/gongbi-glb-sandbox/restore_log/round_template.json`
-- 每次精修完成须在 `courseware/templates/gongbi-glb-sandbox/gongbi-glb-sandbox-制作说明与技术地图.html` 的「07 · 还原演进记录」中追加一条文字记录（仅在重要里程碑替换内嵌大图）。
+- 单轮结构化记录模板：`interactive-web/templates/3D Diorama/gongbi-glb-sandbox/restore_log/round_template.json`
+- 每次精修完成须在 `interactive-web/templates/3D Diorama/gongbi-glb-sandbox/gongbi-glb-sandbox-制作说明与技术地图.html` 的「07 · 还原演进记录」中追加一条文字记录（仅在重要里程碑替换内嵌大图）。
 

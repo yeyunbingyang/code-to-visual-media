@@ -6,10 +6,10 @@
 - 上游仓库：https://github.com/xikhar/papercraft
 - 上游 Commit：30e9aaff8aa244e2237f3ea8921952dcd2e8cda8
 - 同步日期：2026-12-08
-- 本仓库定位：主攻交互式课件（`courseware/`），特定情况可参与视频形成（`video/`）
+- 本仓库定位：主攻交互式课件（`interactive-web/`），特定情况可参与视频形成（`video/`）
 
 ## 维护规则
 
 - 本目录保留上游 `skills/papercraft/` 的完整结构与相对路径（含 `assets/gallery/` 画廊基准图），升级时直接对照上游替换，避免改动上游核心脚本与引用结构。
-- 本仓库对应的独立课件起步模板位于 `courseware/templates/papercraft-diorama/`（端口 `8775`）。
+- 本仓库对应的独立课件起步模板位于 `interactive-web/templates/papercraft-diorama/`（端口 `8775`）。
 - 使用 `scripts/capture.py`、`scripts/ab_sheet.py` 等脚本生成的测试帧（`frames/`）、视频（`.mp4`）与临时产物应输出到仓库之外，不随技能入库。

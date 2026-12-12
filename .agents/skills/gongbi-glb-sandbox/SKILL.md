@@ -5,7 +5,7 @@ description: 从零快速复现「工笔青绿水彩 3D 交互沙盘（gongbi-gl
 
 # 工笔青绿沙盘 · 从零复现模板效果制作技能 (`gongbi-glb-sandbox`)
 
-本技能面向**从零快速复现 `courseware/templates/gongbi-glb-sandbox/` 视觉与交互效果**的创作者与 Agent：直接拆解当前标杆实例中已经验证有效的 **Blender 5.2 精雕建模配方 + Three.js 工笔水彩三通道渲染管线 + 交互外壳**，让你不走“纯代码积木感 / 黏土玩具感 / 旋转闪烁”弯路，按标准步骤即可从零做出同款国风手绘 3D 沙盘。
+本技能面向**从零快速复现 `interactive-web/templates/3D Diorama/gongbi-glb-sandbox/` 视觉与交互效果**的创作者与 Agent：直接拆解当前标杆实例中已经验证有效的 **Blender 5.2 精雕建模配方 + Three.js 工笔水彩三通道渲染管线 + 交互外壳**，让你不走“纯代码积木感 / 黏土玩具感 / 旋转闪烁”弯路，按标准步骤即可从零做出同款国风手绘 3D 沙盘。
 
 > **双入口说明**：
 > - **从零正向制作（本技能主流程）**：直接按下方「六步复现配方」规划台基、调用构件库、导出 GLB 并接入三通道工笔渲染，**无需依赖既有原图**。
@@ -53,8 +53,8 @@ description: 从零快速复现「工笔青绿水彩 3D 交互沙盘（gongbi-gl
 
 ### 配方 5 · 原子导出与离线一键预览
 - Blender 无头导出必须先写 `.tmp.glb` 再 `os.replace()` 原子替换，防止 Windows 文件占用报错；配套 `.blend` 输出到仓库外目录。
-- 一键重建：`courseware/templates/gongbi-glb-sandbox/blender/run_blender.bat`
-- 一键预览：`courseware/templates/gongbi-glb-sandbox/scripts/start.bat`（端口 `18778`，完全离线加载 `vendor/three.module.js` 与 `GLTFLoader.js`）。
+- 一键重建：`interactive-web/templates/3D Diorama/gongbi-glb-sandbox/blender/run_blender.bat`
+- 一键预览：`interactive-web/templates/3D Diorama/gongbi-glb-sandbox/scripts/start.bat`（端口 `18778`，完全离线加载 `vendor/three.module.js` 与 `GLTFLoader.js`）。
 
 ### 配方 6 · 交互外壳与验收标准
 - 交互功能标配：默认固定俯仰水平旋转 + 自由视角开关、分区机位快捷键（`0–5`）、三时辰光照（晨霭 / 晴午 / 暮色）、屋顶透视开关。
@@ -68,7 +68,7 @@ description: 从零快速复现「工笔青绿水彩 3D 交互沙盘（gongbi-gl
 2. **拷贝起步脚本并搭场景**：复制 `blender/build_garden_mvp.py`（单院）或 `blender/build_garden_full.py`（全园），直接调用上述 10 类 `bmesh` 构件函数按坐标摆放建筑、山石、水系与植被，并遵守命名前缀规范。
 3. **原子导出 GLB**：运行 `X:\blender-5.2.0-windows-x64\blender.exe --background --python <your_script>.py` 导出 `assets/<name>.glb`。
 4. **挂载三通道工笔前端**：在 `index.html` 中指向新 `.glb`，调整分区机位预设坐标与三时辰色温（无需重写着色器）。
-5. **双窗宽实测与归档**：用 Chrome 打开 `http://127.0.0.1:18778/templates/gongbi-glb-sandbox/index.html` 核对双窗宽、交互与 0 报错，并同步更新离线 `<slug>-制作说明与技术地图.html`。
+5. **双窗宽实测与归档**：用 Chrome 打开 `http://127.0.0.1:18778/templates/3D Diorama/gongbi-glb-sandbox/index.html` 核对双窗宽、交互与 0 报错，并同步更新离线 `<slug>-制作说明与技术地图.html`。
 
 ---
 
@@ -97,8 +97,8 @@ description: 从零快速复现「工笔青绿水彩 3D 交互沙盘（gongbi-gl
 
 ## 关键文件参考
 
-- 起步模板：[courseware/templates/gongbi-glb-sandbox/index.html](../../../courseware/templates/gongbi-glb-sandbox/index.html)
-- 全园建模脚本（配方源码）：[courseware/templates/gongbi-glb-sandbox/blender/build_garden_full.py](../../../courseware/templates/gongbi-glb-sandbox/blender/build_garden_full.py)
-- 单院起步脚本：[courseware/templates/gongbi-glb-sandbox/blender/build_garden_mvp.py](../../../courseware/templates/gongbi-glb-sandbox/blender/build_garden_mvp.py)
-- 离线制作说明：[courseware/templates/gongbi-glb-sandbox/gongbi-glb-sandbox-制作说明与技术地图.html](../../../courseware/templates/gongbi-glb-sandbox/gongbi-glb-sandbox-制作说明与技术地图.html)
-- 模板内离线技能副本（更新本技能须同步）：[courseware/templates/gongbi-glb-sandbox/docs/SKILL_REFERENCE.md](../../../courseware/templates/gongbi-glb-sandbox/docs/SKILL_REFERENCE.md)
+- 起步模板：[interactive-web/templates/3D Diorama/gongbi-glb-sandbox/index.html](../../../interactive-web/templates/3D%20Diorama/gongbi-glb-sandbox/index.html)
+- 全园建模脚本（配方源码）：[interactive-web/templates/3D Diorama/gongbi-glb-sandbox/blender/build_garden_full.py](../../../interactive-web/templates/3D%20Diorama/gongbi-glb-sandbox/blender/build_garden_full.py)
+- 单院起步脚本：[interactive-web/templates/3D Diorama/gongbi-glb-sandbox/blender/build_garden_mvp.py](../../../interactive-web/templates/3D%20Diorama/gongbi-glb-sandbox/blender/build_garden_mvp.py)
+- 离线制作说明：[interactive-web/templates/3D Diorama/gongbi-glb-sandbox/gongbi-glb-sandbox-制作说明与技术地图.html](../../../interactive-web/templates/3D%20Diorama/gongbi-glb-sandbox/gongbi-glb-sandbox-制作说明与技术地图.html)
+- 模板内离线技能副本（更新本技能须同步）：[interactive-web/templates/3D Diorama/gongbi-glb-sandbox/docs/SKILL_REFERENCE.md](../../../interactive-web/templates/3D%20Diorama/gongbi-glb-sandbox/docs/SKILL_REFERENCE.md)

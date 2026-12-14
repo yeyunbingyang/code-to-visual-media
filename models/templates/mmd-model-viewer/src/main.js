@@ -4,6 +4,7 @@ import './styles/layout.css';
 import './styles/components.css';
 
 import { createStage } from './scene/stage.js';
+import { createRenderBackend } from './scene/render-backend.js';
 import { createCameraRig } from './scene/camera-rig.js';
 import { createModelLoader, isModelPath } from './scene/model-loader.js';
 import { createMotionPlayer } from './scene/motion-player.js';
@@ -121,7 +122,8 @@ const quickFaceBtn = $('quickFaceBtn');
 
 function syncFaceWindow() {
   const canShow = cameraRig.hasFaceRig();
-  const visible = canShow && (morphPanel.isFaceOpen() || morphPanel.isFaceHover());
+  const visible = canShow && !appShell.classList.contains('zen-mode') &&
+    (morphPanel.isFaceOpen() || morphPanel.isFaceHover());
   faceWindow.hidden = !visible;
   quickFaceBtn.disabled = !canShow;
   quickFaceBtn.classList.toggle('active', visible);
@@ -173,12 +175,17 @@ motionPanel = createMotionPanel({
   isBoneEditing: () => boneEditor.isOpen()
 });
 
+const backend = createRenderBackend({
+  viewport, stage, rig: cameraRig, player: motionPlayer, editor: boneEditor, faceWindow, faceImage
+});
+
 // Character Panel & Model Loader
 const characterPanel = createCharacterPanel({
   onSelect: index => {
     const item = catalog[index];
     if (!item) return;
     characterPanel.setActive(index);
+    backend.select(null);
     boneEditor.setModel(null);
     motionPlayer.setModel(null);
     motionPlayer.setMotion(null, '正在载入角色…');
@@ -212,6 +219,7 @@ const modelLoader = createModelLoader({
     motionPanel.setModelReady(true);
 
     boneEditor.setModel(mesh, item.pmx);
+    backend.select({ mesh, item });
     emptyOverlay.hidden = true;
   },
   onStatus(message, kind) {
@@ -268,6 +276,7 @@ $('utilFullBtn').addEventListener('click', () => {
 
 function setZenMode(enabled) {
   appShell.classList.toggle('zen-mode', enabled);
+  syncFaceWindow();
 }
 
 $('utilZenBtn').addEventListener('click', () => setZenMode(true));
@@ -279,7 +288,7 @@ function takeSnapshot() {
   if (!modelLoader.getCurrentMesh()) return;
   captureFlash.classList.add('active');
   requestAnimationFrame(() => {
-    const dataUrl = stage.captureSnapshot(cameraRig.camera, boneEditor.guides);
+    const dataUrl = backend.capture();
     setTimeout(() => captureFlash.classList.remove('active'), 40);
     const active = characterPanel.getActiveItem();
     const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
@@ -324,8 +333,7 @@ function animate() {
   boneEditor.update(delta);
   motionPlayer.update(delta);
   cameraRig.update();
-  stage.renderer.render(stage.scene, cameraRig.camera);
-  cameraRig.renderFace(stage.scene, faceWindow, faceImage, boneEditor.guides);
+  backend.render();
   axisGizmo.update(cameraRig.camera);
 }
 animate();

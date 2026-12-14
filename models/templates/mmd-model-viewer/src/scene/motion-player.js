@@ -3,12 +3,16 @@ import { MMDLoader } from 'three/examples/jsm/loaders/MMDLoader.js';
 import { MMDAnimationHelper } from 'three/examples/jsm/animation/MMDAnimationHelper.js';
 import { modelUrl } from './model-loader.js';
 
-function scaleStepTranslations(clip, mesh, referenceLength) {
-  if (!referenceLength) return;
+function stepScale(mesh, referenceLength) {
+  if (!referenceLength) return 1;
   const knee = mesh.skeleton?.getBoneByName('右ひざ');
   const ankle = mesh.skeleton?.getBoneByName('右足首');
-  if (!knee || !ankle) return;
-  const scale = (knee.position.length() + ankle.position.length()) / referenceLength;
+  if (!knee || !ankle) return 1;
+  return (knee.position.length() + ankle.position.length()) / referenceLength;
+}
+
+function scaleStepTranslations(clip, mesh, scale) {
+  if (scale === 1) return;
   for (const track of clip.tracks) {
     const match = /^\.bones\[(.+)\]\.position$/.exec(track.name);
     if (!match) continue;
@@ -27,6 +31,7 @@ export function createMotionPlayer({ onStateChange, onTick }) {
   let mesh = null;
   let currentMotion = null;
   let action = null;
+  let source = null;
   let clipDuration = 0;
   let timeScale = 1;
   let loopEnabled = true;
@@ -52,6 +57,7 @@ export function createMotionPlayer({ onStateChange, onTick }) {
   }
 
   function clear() {
+    source = null;
     if (!action || !mesh) {
       action = null;
       clipDuration = 0;
@@ -121,10 +127,12 @@ export function createMotionPlayer({ onStateChange, onTick }) {
       if (!clip.tracks.length || !(clip.duration > 0)) {
         throw new Error('动作没有可用于此模型的关键帧');
       }
-      scaleStepTranslations(clip, activeMesh, motion.legLength);
+      const scale = stepScale(activeMesh, motion.legLength);
+      scaleStepTranslations(clip, activeMesh, scale);
       helper.add(activeMesh, { animation: clip, physics: false });
       const mixer = helper.objects.get(activeMesh).mixer;
       action = mixer.clipAction(clip);
+      source = { url: new URL(url, document.baseURI).href, scale };
       clipDuration = clip.duration;
       applyLoopMode();
       action.setEffectiveTimeScale(timeScale);
@@ -208,6 +216,7 @@ export function createMotionPlayer({ onStateChange, onTick }) {
     setTimeScale,
     setLoop,
     update,
+    getFrame: () => ({ source, time: action?.time ?? 0, playing: Boolean(action && !action.paused) }),
     getDuration: () => clipDuration
   };
 }

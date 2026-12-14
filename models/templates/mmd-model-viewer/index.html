@@ -2,6 +2,7 @@
 <html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="utf-8">
+  <link rel="icon" href="data:,">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>模型预览 · 3D 角色展厅</title>
 </head>
@@ -217,6 +218,19 @@
 
         <!-- Module 6: Display & Model Structure -->
         <section id="view-display" class="panel-view" hidden>
+          <div class="block-head">
+            <h2 class="block-title">渲染引擎</h2>
+            <span id="engineStatus" class="block-meta" role="status">准备中</span>
+          </div>
+          <label class="toggle-row">
+            <span>优先使用 Reze · WebGPU</span>
+            <input id="rezeToggle" type="checkbox" checked>
+          </label>
+          <label class="toggle-row">
+            <span>头发与衣物物理</span>
+            <input id="physicsToggle" type="checkbox" disabled>
+          </label>
+          <p id="engineHint" class="muted-copy"></p>
           <div class="block-head">
             <h2 class="block-title">画面与辅助显示</h2>
           </div>

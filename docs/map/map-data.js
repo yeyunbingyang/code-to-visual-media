@@ -431,16 +431,19 @@ window.PROJECT_MAP_DATA = {
       previewImage: "docs/map/previews/mmd-model-viewer.jpg",
       previewCaption: "3D 角色展厅实拍：暗炭香槟金四象限工作台、角色头像与 VMD 播放条",
       summary: "暗炭香槟金四象限悬浮工作台风格的本地 PMX / VMD 3D 角色展厅，支持头像网格、表情特写画中画、骨骼关键帧与摄影抓拍。",
-      techStack: ["Vite 6", "Three.js 0.160", "MMDLoader", "完全离线运行"],
-      techSummary: "本地 Vite 应用通过 vite.config.js 将 /models/* 映射到 MODELS_DIR 或共享素材库 models/assets/mmd-library/，读取 catalog.json 离线渲染 PMX 与 VMD。",
+      techStack: ["Vite 6", "reze-engine 0.78.0", "WebGPU", "Three.js 0.160", "MMDLoader"],
+      techSummary: "本地 Vite 映射共享模型库，Reze 负责 WebGPU 主画面，Three.js 负责骨骼编辑、头像、特写和兼容显示。两条路径使用同一个动作时间和相机。",
       capabilities: [
+        "显示面板切换 WebGPU 优先级，可选头发与衣物物理，设备不可用时自动回退",
         "首次载入自动用正交人脸镜头离屏截取真实 3D 头像并缓存至 localStorage",
         "行式表情滑块联动右上角透明画中画特写（按 F 开关）",
         "支持临时导入本地 .vmd 试播、0.25x–1.5x 倍速拖拽，以及 30fps 骨骼关键帧编辑与 VMD 导出",
         "暗夜棚/柔光棚/轮廓光预设、右下角 3D 方向轴球三视图、纯净模式（H）与高清 PNG 抓拍"
       ],
       previewLinks: [
-        { label: "打开角色展厅 (:8765)", url: "http://127.0.0.1:8765/" }
+        { label: "打开角色展厅 (:8765)", url: "http://127.0.0.1:8765/" },
+        { label: "Three.js 兼容模式", url: "http://127.0.0.1:8765/?classic" },
+        { label: "离线制作说明", url: "models/templates/mmd-model-viewer/mmd-model-viewer-制作说明与技术地图.html" }
       ],
       startCommand: "cd models/templates/mmd-model-viewer; npm run dev",
       readmePath: "models/templates/mmd-model-viewer/README.md",

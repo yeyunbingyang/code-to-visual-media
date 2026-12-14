@@ -1,6 +1,14 @@
 # 模型预览 · 3D 角色展厅
 
-基于 **Vite + Three.js (`0.160.0`) + MMDLoader** 的本地 PMX / VMD 三维模型预览器，采用 **暗炭香槟金 · 四象限悬浮工作台** 布局，完整整合本地模型库、3 列角色头像网格、融合行式表情面板、VMD 进度/倍速播放条、骨骼编辑、快捷摄影抓拍与右下角 3D 方向轴球，支持完全离线运行。
+本地 PMX / VMD 展厅保留暗炭香槟金悬浮界面。主画面优先使用 **reze-engine 0.78.0 / WebGPU**，原有 **Three.js 0.160 / WebGL** 负责兼容显示、编辑工具与人脸特写。安装依赖并准备本地素材后，可离线使用。[离线制作说明与技术地图](./mmd-model-viewer-制作说明与技术地图.html)
+
+## 渲染与兼容
+
+- 打开「显示」可查看当前引擎，切换 WebGPU 优先级，或在 WebGPU 下开启头发与衣物物理。物理默认关闭，播放 VMD 时随动作时间推进。刷新后恢复默认。
+- 加载期间先显示 Three.js 画面。WebGPU 不可用、资源加载失败或设备断开时自动回退。可关闭再开启 WebGPU 重试。[兼容入口](http://127.0.0.1:8765/?classic) 可跳过 WebGPU 初始化。
+- `src/scene/render-backend.js` 统一管理主视口和截图。`motion-player.js` 提供统一的时间和步幅比例，`reze-stage.js` 使用原生 PMX、VMD、材质、地面、灯光和物理接口。进入骨骼编辑时切至 Three.js，退出后自动恢复首选引擎。
+- 两套引擎各保留一份当前角色，增加内存和显存占用。头像和表情特写使用原有正交相机，材质和物理效果与主画面可能有差异。低显存设备可使用兼容入口。
+- 直接依赖 [reze-engine](https://github.com/AmyangXYZ/reze-engine)（[MIT 许可](./public/reze-engine-LICENSE.txt)），未引入 Reze Design 应用代码、账号或云服务。
 
 ## 快速启动
 
@@ -17,6 +25,8 @@ npm run dev
 npm run build
 npm run preview
 ```
+
+运行 `node --test src/scene/render-backend.test.js` 检查相机坐标转换。浏览器验收时分别打开默认和兼容入口，核对三视图、导入动作、手动定位、物理、表情特写、切换角色与 PNG 抓拍。
 
 页面从 `/models/catalog.json` 读取角色清单，`vite.config.js` 会按顺序自动将 `/models/*` 映射到环境变量 `MODELS_DIR`、本目录下的 `models/`，或默认映射到方向共享素材库 [models/assets/mmd-library/](../../assets/README.md)。
 

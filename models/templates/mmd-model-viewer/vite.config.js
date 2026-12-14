@@ -80,7 +80,6 @@ function serveLocalModelsPlugin() {
 
 export default defineConfig({
   base: './',
-  publicDir: false,
   plugins: [serveLocalModelsPlugin()],
   server: {
     host: '127.0.0.1',

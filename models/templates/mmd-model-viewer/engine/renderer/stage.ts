@@ -1,0 +1,292 @@
+import { Engine, type Model, Quat, Vec3, normalizeAssetPath, type GizmoDragEvent } from 'reze-engine';
+import { createBackground, STAGE_PRESETS } from '../../src/scene/presets.js';
+import { Camera } from './camera';
+import type { Actor, Project, Triple } from '../core/project';
+import { unmapped } from '../core/project';
+
+export const modelUrl = (path: string) =>
+  new URL('/models/' + path.split('/').map(encodeURIComponent).join('/'), location.origin).href;
+export const radians = ([x, y, z]: Triple) =>
+  Quat.fromEulerOrder((x * Math.PI) / 180, (y * Math.PI) / 180, (z * Math.PI) / 180, 'XYZ');
+const tint = (hex: number) =>
+  new Vec3(...([16, 8, 0].map((shift) => (((hex >> shift) & 255) / 255) ** 2.2) as Triple));
+export const presetFor = (id: string) => STAGE_PRESETS[id as keyof typeof STAGE_PRESETS];
+
+function describe(model: Model, key: string, actor: Actor) {
+  const v = model.getVertices();
+  const min = [Infinity, Infinity, Infinity],
+    max = min.map((n) => -n);
+  for (let i = 0; i < v.length; i += 8)
+    for (let d = 0; d < 3; d++) {
+      min[d] = Math.min(min[d], v[i + d]);
+      max[d] = Math.max(max[d], v[i + d]);
+    }
+  const height = Math.max(1, max[1] - min[1]);
+  const offset = new Vec3(-(max[0] + min[0]) / 2, -min[1], -(max[2] + min[2]) / 2);
+  const skeleton = model.getSkeleton();
+  const names = model.getMorphing().morphs.map((m) => m.name);
+  const bones = new Set(skeleton.bones.map((b) => b.name));
+  return {
+    key,
+    model,
+    asset: actor.asset,
+    offset,
+    height,
+    bones,
+    names,
+    missingTextures: [] as string[],
+    geometry: { attributes: { position: { count: v.length / 8 } } },
+    skeleton,
+    material: model.getMaterials(),
+    morphTargetDictionary: Object.fromEntries(names.map((n, i) => [n, i])),
+    morphTargetInfluences: names.map((n) => actor.morphs[n] || 0),
+    previous: names.map(() => 0),
+    clip: { name: 'motion', time: 0, weight: 1 },
+    motion: '',
+    duration: 0,
+  };
+}
+export type Instance = ReturnType<typeof describe>;
+
+export class Stage {
+  engine: Engine;
+  camera!: Camera;
+  items = new Map<string, Instance>();
+  canvas = document.createElement('canvas');
+  background!: HTMLCanvasElement;
+  device?: GPUDevice;
+  disposed = false;
+  onDrag?: (event: GizmoDragEvent) => void;
+  lastLight?: Project['light'];
+  private physics = false;
+  constructor() {
+    this.canvas.style.cssText = 'position:absolute;inset:0';
+    document.getElementById('viewport')!.append(this.canvas);
+    this.engine = new Engine(this.canvas, { onGizmoDrag: (event) => this.onDrag?.(event) });
+  }
+  async init(lost: () => void) {
+    const e = this.engine;
+    await e.init();
+    this.device = this.canvas.getContext('webgpu')?.getConfiguration()?.device;
+    this.device?.lost.then(() => {
+      if (!this.disposed) lost();
+    });
+    e.setPhysicsEnabled(false);
+    e.setBloomOptions({ enabled: false });
+    e.setViewTransformOptions({ exposure: -0.85 });
+    this.camera = new Camera(e, document.getElementById('axisGizmoCanvas') as HTMLCanvasElement);
+    this.canvas.onpointerdown = this.camera.cancel;
+    this.canvas.onwheel = this.camera.cancel;
+  }
+  async load(actor: Actor) {
+    const key = crypto.randomUUID();
+    try {
+      const model = await this.engine.loadModel(key, modelUrl(actor.asset.pmx));
+      model.setVisible(false);
+      await this.engine.autoStyleGroups(key);
+      const item = describe(model, key, actor);
+      const dir = actor.asset.pmx.slice(0, actor.asset.pmx.lastIndexOf('/') + 1);
+      const textures = model.getTextures();
+      const used = new Set(
+        model
+          .getMaterials()
+          .flatMap((m) => [
+            m.diffuseTextureIndex,
+            m.normalTextureIndex,
+            m.sphereMode ? m.sphereTextureIndex : -1,
+            m.sharedToon ? -1 : m.toonTextureIndex,
+          ])
+      );
+      const paths = [...used]
+        .filter((n) => textures[n]?.path)
+        .map((n) => normalizeAssetPath(dir + textures[n].path));
+      const response = await fetch('/api/textures', { method: 'POST', body: JSON.stringify(paths) });
+      if (!response.ok) throw Error('无法检查模型贴图');
+      item.missingTextures = await response.json();
+      return item;
+    } catch (error) {
+      this.engine.removeModel(key);
+      throw error;
+    }
+  }
+  async prepareMotion(i: Instance, a: Actor) {
+    const vmd = a.motion?.vmd ?? '';
+    const model = i.model;
+    if (vmd) {
+      // 独立的待提交槽不会改变正在播放的动作。
+      await model.loadVmd('pending', modelUrl(vmd));
+      const clip = model.getClip('pending')!;
+      if (a.motion?.legLength) {
+        const lengths = ['右ひざ', '右足首'].map(
+          (name) => i.skeleton.bones.find((b) => b.name === name)?.bindTranslation
+        );
+        if (lengths[0] && lengths[1]) {
+          const scale = (Math.hypot(...lengths[0]) + Math.hypot(...lengths[1])) / a.motion.legLength;
+          for (const frames of clip.boneTracks.values())
+            for (const { translation: v } of frames) {
+              v.x *= scale;
+              v.y *= scale;
+              v.z *= scale;
+            }
+        }
+      }
+      return clip;
+    }
+    return null;
+  }
+  commitMotion(i: Instance, vmd: string, clip: ReturnType<Model['getClip']>) {
+    const model = i.model;
+    i.duration = clip ? clip.frameCount / 30 : 0;
+    model.clearAnimation();
+    model.resetAllBones();
+    model.resetAllMorphs();
+    i.previous.fill(0);
+    i.motion = clip ? vmd : '';
+    if (clip) {
+      model.loadClip('motion', clip);
+      model.setBlendPose([i.clip]);
+    }
+  }
+  missing(i: Instance, a: Actor) {
+    const bones = new Set(i.bones),
+      morphs = new Set(i.names);
+    const missing = unmapped(a, bones, morphs);
+    const clip = i.model.getClip('motion');
+    if (clip) {
+      for (const name of clip.boneTracks.keys()) if (!bones.has(name)) missing.push('动作 ' + name);
+      for (const name of clip.morphTracks.keys()) if (!morphs.has(name)) missing.push('表情 ' + name);
+    }
+    return [...new Set(missing)];
+  }
+  place(i: Instance, a: Actor) {
+    const rotation = radians(a.rotation),
+      offset = Quat.rotateVec(rotation, i.offset);
+    const [x, y, z] = a.position,
+      s = a.scale;
+    this.engine.setModelTransform(i.key, {
+      position: new Vec3(x + s * offset.x, y + s * offset.y, z + s * offset.z),
+      rotation,
+      scale: s,
+      visible: a.visible,
+    });
+  }
+  remove(i: Instance) {
+    this.engine.removeModel(i.key);
+  }
+  light(state: Project['light'], physics: boolean) {
+    const e = this.engine;
+    if (this.physics !== physics) {
+      e.setPhysicsEnabled(physics);
+      this.physics = physics;
+    }
+    if (this.lastLight === state) return;
+    const { keyIntensity, rimIntensity, shadowEnabled, gridVisible } = state;
+    const p = presetFor(state.presetId);
+    document.documentElement.dataset.theme = p.theme;
+    if (this.lastLight?.presetId !== p.id) {
+      this.background?.remove();
+      this.background = createBackground(p.bgTop, p.bgMid, p.bgBottom);
+      this.canvas.before(this.background);
+      e.setWorld({ color: tint(p.hemiSky), strength: p.hemiIntensity * 0.36 });
+    }
+    if (
+      this.lastLight?.gridVisible !== gridVisible ||
+      this.lastLight?.shadowEnabled !== shadowEnabled ||
+      this.lastLight?.presetId !== p.id
+    ) {
+      const dark = p.theme === 'dark';
+      e.addGround({
+        width: 70,
+        height: 70,
+        fadeStart: 5,
+        fadeEnd: 34,
+        noiseStrength: 0,
+        diffuseColor: tint(dark ? 0x292a30 : 0xbebcc0),
+        opacity: 0.78,
+        shadowStrength: shadowEnabled ? 0.85 : 0,
+        shadowSoftness: 0.25,
+        gridSpacing: 2,
+        gridLineWidth: 0.018,
+        gridLineOpacity: gridVisible ? 0.6 : 0,
+        gridLineColor: tint(dark ? 0x858998 : 0x5c5e65),
+      });
+      e.setGroundVisible(gridVisible || shadowEnabled);
+    }
+    const [x, y, z] = p.keyPos;
+    e.setSun({
+      direction: new Vec3(-x, -y, z).normalize(),
+      color: tint(p.keyColor),
+      strength: keyIntensity * 0.52,
+      shadow: shadowEnabled ? 0.65 : 0,
+    });
+    e.setRimLight({ enabled: rimIntensity > 0, intensity: rimIntensity * 0.36, color: tint(p.rimColor) });
+    this.lastLight = state;
+  }
+  // 使用同一场景再绘制一次人脸。同步复制后立即恢复主相机，避免改写用户构图。
+  face(i: Instance, out: HTMLCanvasElement) {
+    const e = this.engine,
+      m = i.model;
+    const head = m.getBoneWorldPosition('頭') ?? m.getBoneWorldPosition('head');
+    if (!head || !m.visible) return;
+    const orbit = e.getCameraOrbit(),
+      fov = e.getCameraFov();
+    const offset = Quat.rotateVec(m.rotation, head);
+    const height = i.height * m.scale;
+    const { x, y, z } = m.position;
+    try {
+      e.setCameraTarget(
+        new Vec3(x + offset.x * m.scale, y + offset.y * m.scale + height * 0.025, z + offset.z * m.scale)
+      );
+      e.setCameraAlpha(Math.PI);
+      e.setCameraBeta(Math.PI / 2);
+      e.setCameraDistance(height * 0.42);
+      e.setCameraFov(0.3);
+      e.renderFrame(0);
+      const w = this.canvas.width,
+        h = this.canvas.height;
+      const side = Math.min(w, h);
+      out
+        .getContext('2d')!
+        .drawImage(this.canvas, (w - side) / 2, (h - side) / 2, side, side, 0, 0, out.width, out.height);
+    } finally {
+      e.setCameraTarget(orbit.target);
+      e.setCameraAlpha(orbit.alpha);
+      e.setCameraBeta(orbit.beta);
+      e.setCameraDistance(orbit.distance);
+      e.setCameraFov(fov);
+    }
+  }
+  draw(dt: number) {
+    this.camera.update();
+    for (const i of this.items.values()) {
+      for (let n = 0; n < i.names.length; n++) {
+        const weight = i.morphTargetInfluences[n];
+        if (i.previous[n] === weight) continue;
+        i.model.setMorphWeight(i.names[n], weight);
+        i.previous[n] = weight;
+      }
+    }
+    this.engine.renderFrame(dt);
+  }
+  capture() {
+    const canvas = document.createElement('canvas');
+    canvas.width = this.canvas.width;
+    canvas.height = this.canvas.height;
+    const ctx = canvas.getContext('2d')!;
+    this.engine.renderFrame(0);
+    ctx.drawImage(this.background, 0, 0, canvas.width, canvas.height);
+    ctx.drawImage(this.canvas, 0, 0);
+    return canvas.toDataURL();
+  }
+  dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
+    for (const i of this.items.values()) this.remove(i);
+    this.items.clear();
+    this.engine.dispose();
+    this.canvas.getContext('webgpu')?.unconfigure();
+    this.device?.destroy();
+    this.canvas.remove();
+    this.background?.remove();
+  }
+}

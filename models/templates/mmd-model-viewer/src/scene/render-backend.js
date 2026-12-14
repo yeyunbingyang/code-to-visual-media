@@ -18,8 +18,13 @@ export function createRenderBackend({ viewport, stage, rig, player, editor, face
   const physics = document.getElementById('physicsToggle');
   const status = document.getElementById('engineStatus');
   const hint = document.getElementById('engineHint');
-  toggle.disabled = !navigator.gpu;
-  toggle.checked = !toggle.disabled && !new URLSearchParams(location.search).has('classic');
+  const classic = new URLSearchParams(location.search).has('classic');
+  toggle.disabled = classic || !navigator.gpu;
+  toggle.checked = !toggle.disabled;
+  if (classic) {
+    toggle.closest('label').style.display = 'none';
+    physics.closest('label').style.display = 'none';
+  }
 
   let gpu, selected, loaded, motion, failure, busy = false, active = false;
   let checkAt = 0;
@@ -83,7 +88,8 @@ export function createRenderBackend({ viewport, stage, rig, player, editor, face
     const state = stage.getState();
     const frame = player.getFrame();
     let message = '';
-    if (toggle.disabled) message = '当前浏览器未提供 WebGPU，正在使用兼容模式。';
+    if (classic) message = '独立兼容展厅仅使用 Three.js，工程编辑请返回主入口。';
+    else if (toggle.disabled) message = '当前浏览器未提供 WebGPU，正在使用兼容模式。';
     else if (!toggle.checked) message = '已选择 Three.js 兼容模式。';
     else if (failure) message = failure;
     else if (!selected) message = '等待角色载入。';

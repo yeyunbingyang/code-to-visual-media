@@ -97,7 +97,8 @@ export function createMotionPanel({ motionPlayer, isBoneEditing }) {
 
   function stepMotion(delta) {
     if (!motions.length) return;
-    const next = (activeIndex + delta + motions.length) % motions.length;
+    const next = activeIndex < 0 ? (delta > 0 ? 0 : motions.length - 1) :
+      (activeIndex + delta + motions.length) % motions.length;
     selectMotion(next, true);
   }
 
@@ -135,6 +136,10 @@ export function createMotionPanel({ motionPlayer, isBoneEditing }) {
     const file = fileInput.files?.[0];
     fileInput.value = '';
     if (!file) return;
+    if (motionPlayer.importFile) {
+      motionPlayer.importFile(file);
+      return;
+    }
     const objectUrl = URL.createObjectURL(file);
     const cleanName = file.name.replace(/\.vmd$/i, '');
     const customMotion = { name: cleanName, objectUrl, isLocal: true };
@@ -169,7 +174,8 @@ export function createMotionPanel({ motionPlayer, isBoneEditing }) {
 
     if (state.duration > 0) {
       const cur = motions[activeIndex];
-      if (cur) durationCache.set(cur.vmd || cur.objectUrl, state.duration);
+      const duration = state.clipDuration ?? state.duration;
+      if (cur && duration > 0) durationCache.set(cur.vmd || cur.objectUrl, duration);
       scrubber.max = String(state.duration);
       scrubber.value = String(state.currentTime);
       curTimeEl.textContent = formatTime(state.currentTime);
@@ -192,6 +198,17 @@ export function createMotionPanel({ motionPlayer, isBoneEditing }) {
   }
 
   return {
+    selectForActor(motion, ready) {
+      hasModel = ready;
+      activeIndex = motions.findIndex(item => item.vmd === motion?.vmd);
+      if (motion && activeIndex < 0) {
+        motions.unshift(motion);
+        activeIndex = 0;
+      }
+      if (!motion) activeIndex = -1;
+      nameEl.textContent = motion?.name || '待机';
+      renderList();
+    },
     setMotions,
     setModelReady,
     syncPlayerState,

@@ -6,6 +6,8 @@
 
 **读表方法。** 「已有」指现有展厅主入口可用。「草稿」指当前工作区的独立实验，未接入主流程。「缺」指基线没有可用入口。上游应用文件默认相对 [lib/](https://github.com/AmyangXYZ/reze-design/tree/604f56e93766ca2704ec04f337c78ba2a2a76c4d/lib)，以 `use-` 开头的文件位于 [hooks/](https://github.com/AmyangXYZ/reze-design/tree/604f56e93766ca2704ec04f337c78ba2a2a76c4d/hooks)。省略 `.ts` 后缀。P0 至 P2 均为首版必做。
 
+当前 P0 的直接应用代码复用为 [场景历史](../lib/README.md)。本地服务、工程和渲染适配独立实现。下表按迁移前基线保留差距，进度与验证见 [P0 实施记录](P0.md)。
+
 ## P0 · 应用与可保存的场景
 
 | 能力 | 基线 | 复用入口 | 本地改造或自研 | 需求 / 验收 |

@@ -458,14 +458,14 @@ window.PROJECT_MAP_DATA = {
       port: 8765,
       previewImage: "docs/map/previews/mmd-model-viewer.jpg",
       previewCaption: "3D 角色展厅实拍：暗炭香槟金四象限工作台、角色头像与 VMD 播放条",
-      summary: "暗炭香槟金四象限悬浮工作台风格的本地 PMX / VMD 3D 角色展厅，支持头像网格、表情特写画中画、骨骼关键帧与摄影抓拍。",
-      techStack: ["Vite 6", "reze-engine 0.78.0", "WebGPU", "Three.js 0.160", "MMDLoader"],
-      techSummary: "当前 Vite 展厅由 Reze 渲染 WebGPU 主画面，Three.js 负责骨骼编辑、头像、特写和兼容显示。两条路径共享动作时间和相机。首版规划保留原界面，迁入 Next.js 本地应用，由自研引擎调度场景与动画。详见模板 docs/REQUIREMENTS.md。",
+      summary: "保留暗炭香槟金界面的本地 PMX / VMD 动画工作台，支持多演员场景、角色动作与姿势编辑、工程保存和自动恢复。",
+      techStack: ["Next.js", "React", "TypeScript", "Node.js", "reze-engine 0.78.0", "WebGPU", "Three.js 兼容展厅"],
+      techSummary: "主编辑器由 Reze 独立绘制主视口、头像、特写与骨骼。自研场景控制器管理演员、动作与变换。Node.js 保存工程，Three.js 只在独立兼容页初始化。详见模板 docs/P0.md。",
       capabilities: [
-        "显示面板切换 WebGPU 优先级，可选头发与衣物物理，设备不可用时自动回退",
-        "首次载入自动用正交人脸镜头离屏截取真实 3D 头像并缓存至 localStorage",
+        "模型面板加入演员、独立变换与换角，使用右上角更多菜单保存、另存、备份和恢复工程",
+        "从同一 Reze 场景提取人脸头像和特写，WebGPU 不可用时提供兼容展厅入口",
         "行式表情滑块联动右上角透明画中画特写（按 F 开关）",
-        "支持临时导入本地 .vmd 试播、0.25x–1.5x 倍速拖拽，以及 30fps 骨骼关键帧编辑与 VMD 导出",
+        "支持按演员分配本地 .vmd、0.25x–1.5x 倍速播放，以及 30fps 骨骼关键帧编辑与 VMD 导出",
         "暗夜棚/柔光棚/轮廓光预设、右下角 3D 方向轴球三视图、纯净模式（H）与高清 PNG 抓拍"
       ],
       previewLinks: [
@@ -473,7 +473,7 @@ window.PROJECT_MAP_DATA = {
         { label: "Three.js 兼容模式", url: "http://127.0.0.1:8765/?classic" },
         { label: "离线制作说明", url: "models/templates/mmd-model-viewer/mmd-model-viewer-制作说明与技术地图.html" }
       ],
-      startCommand: "cd models/templates/mmd-model-viewer; npm run dev",
+      startCommand: "cd models/templates/mmd-model-viewer; .\\scripts\\start.bat",
       readmePath: "models/templates/mmd-model-viewer/README.md",
       primarySkill: "impeccable",
       companionSkills: ["check"],
@@ -481,7 +481,7 @@ window.PROJECT_MAP_DATA = {
         "在 mmd-model-viewer 中新增一套“舞台逆光”影棚灯光预设，并确保在 1024px 窄屏下底部双层悬浮坞与 3D 方向轴球互不遮挡。",
         "帮我给 models/assets/mmd-library/ 里的本地 PMX 模型整理规范的 catalog.json 清单，并在 mmd-model-viewer 中验证角色头像生成与动作加载。"
       ],
-      prerequisites: "独立 Vite 服务（端口 8765）；需 Node.js 环境并将 PMX/VMD 素材放入 models/assets/mmd-library/（不入库）。"
+      prerequisites: "Windows 本地 Node.js 服务（端口 8765）。准备 models/assets/mmd-library/ 素材，首次安装和构建后可离线使用。主编辑器需要 WebGPU。"
     },
     {
       id: "scene-blocking-studio",

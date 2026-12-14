@@ -525,34 +525,37 @@ window.PROJECT_PRODUCTION_GUIDES = {
       acceptance: ["浏览、解析、刷新不触发下载或互动，不自动翻页。", "重启能复用缓存，账号、互动状态与下载地址不缓存。", "保留原有互动，不自动关注、支付或处理验证码。", "文件非空且写入完成才报告成功，不解压、不覆盖同名包。"]
   },
   "mmd-model-viewer": {
-    outputScope: "当前 Vite 展厅位于 models/templates/mmd-model-viewer/（端口 8765）。大体积 PMX / VMD 素材放入 models/assets/mmd-library/，不入库。下列流程适用于现有展厅。模板 docs/ 中的本地动画工具首版规划尚待实施，最终验收要求交付可编辑的 30 秒双角色工程与 900 帧有声 MP4。",
+    outputScope: "Next.js 本地工作台位于 models/templates/mmd-model-viewer/（端口 8765）。共享素材放在 models/assets/mmd-library/，工程与恢复副本默认保存在 X:/MMD-Studio/。P0 支持多演员工程、骨骼 VMD 与 PNG，首版有声 MP4 仍待后续实施。",
     techMap: [
       {
         stage: "01 · 本地模型库",
         title: "PMX / VMD 资产映射",
-        items: ["models/assets/mmd-library/catalog.json", "vite.config.js 将 /models/* 映射到本地库", "完全离线加载，不依赖外部 CDN"]
+        items: ["models/assets/mmd-library/catalog.json", "Node.js 映射本地库并检查模型校验值与贴图", "安装和构建完成后可离线使用"]
       },
       {
         stage: "02 · 三维展厅引擎",
-        title: "WebGPU 主画面与 WebGL 兼容显示",
-        items: ["reze-engine 0.78.0 加载 PMX 与 VMD，按需开启刚体物理", "Three.js 保留骨骼编辑与正交人脸镜头", "两条渲染路径共享机位、播放时间和影棚设置"]
+        title: "Reze 单引擎与独立兼容页",
+        items: ["reze-engine 0.78.0 加载 PMX 与 VMD，按需开启刚体物理", "WebGPU 绘制头像、表情特写、主画面与骨骼", "Three.js 兼容页只用于旧展厅操作"]
       },
       {
-        stage: "03 · 表情与骨骼控制",
-        title: "四象限悬浮工作台",
-        items: ["行式表情滑块 + 右上角画中画特写（F）", "VMD 倍速试播（0.25x–1.5x）与时间条", "30fps 骨骼关键帧编辑与 3D 方向轴球"]
+        stage: "03 · 场景与演员",
+        title: "多演员独立编辑",
+        items: ["模型面板切换角色库与场景，管理站位与锁定", "分别选择动作与表情，按 F 查看特写", "30fps 骨骼姿势记录与预览"]
       },
       {
         stage: "04 · 导出与验收",
-        title: "VMD / PNG 抓拍核查",
-        items: ["按 H 切换纯净模式，使用右侧快门抓拍高清 PNG", "骨骼关键帧导出为 .vmd 动作文件", "Chrome 常规与窄桌面双尺寸实测"]
+        title: "工程恢复与导出",
+        items: ["更多菜单保存、另存或恢复工程", "右侧快门抓拍 PNG，骨骼面板导出 VMD", "Chrome 常规与窄桌面验收及重开核对"]
       }
     ],
     files: [
-      { path: "models/templates/mmd-model-viewer/index.html", role: "MMD 3D 角色展厅主入口", tag: "入口" },
-      { path: "models/templates/mmd-model-viewer/vite.config.js", role: "8765 端口与本地 /models/* 静态映射配置", tag: "配置" },
-      { path: "src/scene/render-backend.js · reze-stage.js", role: "渲染路径选择、坐标转换、原生 WebGPU 和设备回退", tag: "引擎" },
-      { path: "src/scene/motion-player.js · camera-rig.js", role: "VMD 播放时间、步幅比例、机位与特写", tag: "同步" },
+      { path: "scripts/start.bat · scripts/build.mjs", role: "Windows 一键启动与生产构建", tag: "启动" },
+      { path: "app/page.tsx · components/", role: "原展厅控件、场景编辑与工程菜单", tag: "入口" },
+      { path: "server/start.mjs · server/store.mjs", role: "回环服务、素材映射、原子保存与会话恢复", tag: "工程" },
+      { path: "engine/core/ · engine/renderer/", role: "演员实例、编辑命令、WebGPU 渲染、相机与姿势", tag: "引擎" },
+      { path: "lib/scene-history.ts · lib/README.md", role: "Reze Design 历史模块改造、来源与许可", tag: "历史" },
+      { path: "index.html · src/main.js", role: "独立的 Three.js 兼容展厅", tag: "兼容" },
+      { path: "docs/P0.md · tests/", role: "P0 实测、限制与复查方法", tag: "验证" },
       { path: "public/reze-engine-LICENSE.txt", role: "构建时随应用保留的引擎 MIT 许可", tag: "许可" },
       { path: "docs/REQUIREMENTS.md", role: "首版需求、原界面入口和编辑规则", tag: "规划" },
       { path: "docs/ENGINE_ARCHITECTURE.md", role: "当前双引擎与自研场景动画引擎的迁移设计", tag: "架构" },
@@ -564,14 +567,15 @@ window.PROJECT_PRODUCTION_GUIDES = {
     ],
     steps: [
       { title: "准备本地 PMX / VMD 素材库", detail: "将模型与动作放入 models/assets/mmd-library/ 并维护 catalog.json 清单。" },
-      { title: "启动本地 Vite 服务", detail: "在模板目录首次运行 npm ci，再运行 npm run dev。访问 http://127.0.0.1:8765/，在显示面板核对引擎。低显存设备可打开 /?classic。" },
-      { title: "试播并核对物理", detail: "在 WebGPU 下按需开启头发与衣物物理，播放动作。骨骼编辑期间自动切到 Three.js，退出编辑后恢复首选引擎。" },
-      { title: "调校影棚灯光、表情与动作", detail: "切换三套影棚预设，按 F 查看表情特写，导入临时 VMD 试播。在骨骼面板单独编辑姿势关键帧。" },
+      { title: "启动本地应用", detail: "安装 Node.js 后双击 scripts/start.bat。首次构建后自动打开 http://127.0.0.1:8765/。WebGPU 不可用时可打开 /?classic。" },
+      { title: "安排演员与动作", detail: "在模型面板切到场景，选择版本并加入第二人。选中各自的演员再分配动作。点击角色库头像将替换当前演员。" },
+      { title: "调校影棚与保存工程", detail: "选择影棚，按 F 查看表情，按需开启物理。在骨骼面板记录姿势。使用右上角更多菜单保存，重开验证两人的位置及动作。" },
       { title: "抓拍导出与双窗宽验收", detail: "使用右侧快门抓拍纯场景 PNG。骨骼面板可导出 VMD。按 H 核对纯净视图，检查窄屏下悬浮坞无遮挡。" }
     ],
     acceptance: [
       "完全离线运行，首次载入可正确生成并缓存角色 3D 人脸头像。",
-      "核对平视、地面和鸟瞰，开启减少动态效果时直接切换。无 WebGPU 时应能用 WebGL 操作，快速换角后只显示最后选择的角色。",
+      "核对平视、地面和鸟瞰，开启减少动态效果时直接切换。快速换角只改变所选演员，撤销后可恢复。验证独立兼容页。",
+      "重开工程核对两人的站位与动作。自动恢复和备份按副本打开，素材缺失时保留编辑记录。",
       "表情画中画、3D 方向轴球与底部播放坞在常规和 1024px 窄屏下互不重叠。",
       "大体积 PMX / VMD 二进制素材仅放本地忽略目录，不误提交进 Git。"
     ]

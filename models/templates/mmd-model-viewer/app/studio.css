@@ -1,0 +1,172 @@
+.face-pip-image canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.project-menu,
+.gpu-fault,
+.studio-toast {
+  position: absolute;
+  z-index: 45;
+  border: 1px solid var(--border);
+  background: var(--surface-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+  color: var(--text);
+}
+.project-menu {
+  right: 18px;
+  top: 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(320px, 94vw);
+  max-height: calc(100dvh - 92px);
+  padding: 14px;
+  overflow-y: auto;
+}
+.project-menu footer {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.project-menu a,
+.panel-view a {
+  color: var(--gold);
+}
+.project-menu .block-title,
+.project-row span {
+  overflow-wrap: anywhere;
+}
+.project-menu small,
+.actor-list small {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.project-row {
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px;
+  display: grid;
+  gap: 4px;
+  color: var(--text);
+}
+.project-row:hover {
+  background: var(--surface-hover);
+}
+.recent-projects {
+  max-height: 220px;
+  overflow: auto;
+  flex-shrink: 0;
+}
+.scene-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.scene-actions select {
+  width: 100%;
+  min-width: 0;
+}
+.actor-list,
+.actor-controls,
+.recent-projects,
+#view-scene fieldset {
+  display: grid;
+  gap: 8px;
+}
+.actor-list .actor {
+  justify-content: space-between;
+  min-width: 0;
+}
+.actor-list span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.actor-list .actor[aria-pressed='true'] {
+  color: var(--gold);
+  border-color: var(--gold-border);
+  background: var(--gold-soft);
+}
+.actor-controls fieldset {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.actor-controls .field-input {
+  width: 100%;
+  min-width: 0;
+  margin-top: 4px;
+}
+.coordinates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 4px;
+}
+.actor-controls .btn-row {
+  grid-template-columns: repeat(4, 1fr);
+}
+.project-menu > .block-head + .btn-row {
+  grid-template-columns: repeat(3, 1fr);
+}
+.project-menu .btn {
+  text-align: center;
+}
+.actor-controls .field-input {
+  min-height: 34px;
+}
+.actor-controls .btn {
+  padding-inline: 8px;
+}
+#view-model > * {
+  flex-shrink: 0;
+}
+.add-actor {
+  align-self: flex-start;
+}
+.actor-controls .status-banner,
+.panel-view .status-banner {
+  overflow-wrap: anywhere;
+}
+.actor-controls .status-banner .btn {
+  display: block;
+  margin-top: 8px;
+}
+.studio-toast {
+  top: 74px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 48vw;
+  height: auto;
+  white-space: normal;
+}
+.gpu-fault {
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+.gpu-fault .btn-row {
+  margin-top: 16px;
+}
+.zen-mode .studio-toast {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .project-menu {
+    top: 60px;
+    right: 10px;
+  }
+}

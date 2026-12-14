@@ -75,7 +75,12 @@ export function createCharacterPanel({ onSelect, onOpenModelPanel }) {
 
   function renderTopPill() {
     const item = catalog[activeIndex];
-    if (!item) return;
+    if (!item) {
+      topName.textContent = '选择角色';
+      topVer.textContent = '';
+      topAvatar.textContent = '3D';
+      return;
+    }
     topName.textContent = item.character;
     topVer.textContent = item.version;
     renderAvatarContent(topAvatar, item.character, getAvatarForItem(item));

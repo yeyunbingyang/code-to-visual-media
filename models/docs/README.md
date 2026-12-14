@@ -11,7 +11,7 @@
 
 ## MMD 本地动画创作工具 · 首版规划
 
-当前使用方法仍见上方展厅说明。以下文档记录后续升级范围与验收依据。
+当前使用方法见上方展厅说明。[P0 实施与测试记录](../templates/mmd-model-viewer/docs/P0.md) 汇总目前的实现和待验范围。
 
 1. [完整需求和原界面操作规则](../templates/mmd-model-viewer/docs/REQUIREMENTS.md)
 2. [当前双引擎与自研场景动画引擎架构](../templates/mmd-model-viewer/docs/ENGINE_ARCHITECTURE.md)

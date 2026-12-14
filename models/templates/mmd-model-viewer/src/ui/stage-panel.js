@@ -1,4 +1,4 @@
-import { STAGE_PRESETS } from '../scene/stage.js';
+import { STAGE_PRESETS } from '../scene/presets.js';
 
 export function createStagePanel(stage) {
   const presetGrid = document.getElementById('stagePresetGrid');

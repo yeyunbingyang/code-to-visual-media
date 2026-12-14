@@ -192,7 +192,11 @@ export function createMorphPanel({ getCurrentMesh, hasFaceRig, onFaceStateChange
     actions.append(clearBtn, faceToggle);
     footer.append(strengthHead, range, actions);
 
-    let selected = null;
+    let selected = entries.find(entry => influences[entry.index] > 0) || null;
+    if (selected) {
+      range.value = String(influences[selected.index]);
+      range.disabled = false;
+    }
     let hovered = null;
 
     function applyExpression() {
@@ -285,6 +289,7 @@ export function createMorphPanel({ getCurrentMesh, hasFaceRig, onFaceStateChange
           range.disabled = false;
           faceOpen = true;
           updateSelectionUI();
+          mesh.onExpression?.(selected.name, 1);
         });
         list.append(btn);
       }
@@ -304,12 +309,16 @@ export function createMorphPanel({ getCurrentMesh, hasFaceRig, onFaceStateChange
       hovered = null;
       updateSelectionUI();
     });
+    range.addEventListener('change', () => {
+      if (selected) mesh.onExpression?.(selected.name, Number(range.value));
+    });
     clearBtn.addEventListener('click', () => {
       selected = null;
       hovered = null;
       range.value = '0';
       range.disabled = true;
       updateSelectionUI();
+      mesh.onExpression?.(null, 0);
     });
     faceToggle.addEventListener('click', () => {
       faceOpen = !faceOpen;

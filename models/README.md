@@ -13,7 +13,7 @@
 | 模板 | 说明 | 入口与预览 |
 | --- | --- | --- |
 | [aplaybox-downloader](templates/aplaybox-downloader/README.md) | 模之屋模型与动作下载器。浏览热榜、作者创作第一页，粘贴单件作品链接，复用已登录的 Chrome 按作者保存原包 | 端口 `8786` · `start.bat` |
-| [mmd-model-viewer](templates/mmd-model-viewer/README.md) | 本地 PMX/VMD 展厅。Reze WebGPU 负责主视口，Three.js 负责骨骼编辑、特写和兼容显示。[本地动画工具首版需求](templates/mmd-model-viewer/docs/REQUIREMENTS.md) | 端口 `8765` · `npm run dev` |
+| [mmd-model-viewer](templates/mmd-model-viewer/README.md) | Next.js 本地动画工具。Reze WebGPU 多演员场景、姿势与动作、工程保存及恢复，Three.js 独立兼容展厅。[P0 实施记录](templates/mmd-model-viewer/docs/P0.md) | 端口 `8765` · `scripts/start.bat` |
 | [scene-blocking-studio](templates/scene-blocking-studio/README.md) | 基于 React + Three.js 的本地 3D 分镜站位工作台，用于视频生成前期规划多镜头机位、画幅比例、演员站位与角色空间姿势，支持导出 1920 参考图 | 端口 `8773` · `scripts/start.bat` |
 
 ## 关联技能

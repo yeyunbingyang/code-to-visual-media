@@ -1,0 +1,89 @@
+export type Triple = [number, number, number];
+export type Asset = { pmx: string; character: string; version: string; hash: string };
+export type Motion = { name: string; vmd: string; legLength?: number };
+export type Pose = Record<string, Triple>;
+export type Actor = {
+  id: string;
+  name: string;
+  asset: Asset;
+  position: Triple;
+  rotation: Triple;
+  scale: number;
+  visible: boolean;
+  locked: boolean;
+  motion: Motion | null;
+  keys: Record<number, Pose>;
+  morphs: Record<string, number>;
+};
+export type Project = {
+  version: 1;
+  id: string;
+  title: string;
+  actors: Actor[];
+  light: {
+    presetId: string;
+    keyIntensity: number;
+    rimIntensity: number;
+    gridVisible: boolean;
+    shadowEnabled: boolean;
+  };
+  physics: boolean;
+};
+
+export function createActor(asset: Asset, others: Actor[] = []): Actor {
+  const position: Triple = [0, 0, 0];
+  while (others.some((a) => Math.abs(a.position[0] - position[0]) < 6)) {
+    position[0] = position[0] > 0 ? -position[0] : 11 - position[0];
+  }
+  return {
+    id: crypto.randomUUID(),
+    name: asset.character,
+    asset,
+    position,
+    rotation: [0, 0, 0],
+    scale: 1,
+    visible: true,
+    locked: false,
+    motion: null,
+    keys: {},
+    morphs: {},
+  };
+}
+
+export function newProject(asset?: Asset): Project {
+  return {
+    version: 1,
+    id: crypto.randomUUID(),
+    title: '未命名工程',
+    actors: asset ? [createActor(asset)] : [],
+    physics: false,
+    light: {
+      presetId: 'studio-dark',
+      keyIntensity: 1.9,
+      rimIntensity: 0.88,
+      gridVisible: false,
+      shadowEnabled: true,
+    },
+  };
+}
+
+export function cloneActor(actor: Actor, actors: Actor[]): Actor {
+  const { id, position } = createActor(actor.asset, actors);
+  return {
+    ...structuredClone(actor),
+    id,
+    position: [position[0], actor.position[1], actor.position[2]],
+    visible: true,
+    locked: false,
+    name: actor.name.slice(0, 60) + ' 副本',
+  };
+}
+
+// 换角前生成差异。原始记录随工程保留，换回原模型时可以继续编辑。
+export function unmapped(actor: Actor, bones: Set<string>, morphs: Set<string>) {
+  const missing = new Set<string>();
+  for (const pose of Object.values(actor.keys))
+    for (const name of Object.keys(pose)) if (!bones.has(name)) missing.add('骨骼 ' + name);
+  for (const name of Object.keys(actor.morphs)) if (!morphs.has(name)) missing.add('表情 ' + name);
+  return [...missing];
+}

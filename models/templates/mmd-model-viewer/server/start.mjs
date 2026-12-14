@@ -1,0 +1,140 @@
+import { createServer } from 'node:http';
+import path from 'node:path';
+import fs from 'node:fs';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { openStore, resolveAsset, catalog } from './store.mjs';
+
+process.env.NEXT_TELEMETRY_DISABLED = '1';
+const dev = process.argv.includes('--dev');
+process.env.NODE_ENV = dev ? 'development' : 'production';
+const base = fileURLToPath(new URL('../', import.meta.url));
+process.chdir(base);
+const port = Number(process.env.PORT || 8765);
+const hostname = '127.0.0.1';
+const origin = 'http://' + hostname + ':' + port;
+const home = path.resolve(process.env.MMD_HOME || 'X:/MMD-Studio');
+const library = path.resolve(
+  process.env.MODELS_DIR || (fs.existsSync('models') ? 'models' : '../../assets/mmd-library')
+);
+const identity = 'mmd-local-p0';
+const open = () => {
+  if (!process.argv.includes('--no-open') && process.platform === 'win32')
+    spawn('rundll32.exe', ['url.dll,FileProtocolHandler', origin + '/'], {
+      windowsHide: true,
+      stdio: 'ignore',
+    }).unref();
+};
+const store = openStore(home);
+const mime = {
+  '.json': 'application/json',
+  '.png': 'image/png',
+  '.bmp': 'image/bmp',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.html': 'text/html; charset=utf-8',
+};
+function serve(res, root, name) {
+  const file = resolveAsset(root, name);
+  const ext = path.extname(file).toLowerCase();
+  res.setHeader('Content-Type', mime[ext] || 'application/octet-stream');
+  res.setHeader('Content-Length', fs.statSync(file).size);
+  fs.createReadStream(file)
+    .on('error', () => res.destroy())
+    .pipe(res);
+}
+async function body(req) {
+  const chunks = [];
+  let length = 0;
+  for await (const chunk of req) {
+    length += chunk.length;
+    if (length > 32 * 1024 * 1024) throw Error('文件超过 32 MB');
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
+}
+let handle;
+const server = createServer(async (req, res) => {
+  const json = (data, code = 200) => {
+    res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify(data));
+  };
+  try {
+    if (req.headers.host !== hostname + ':' + port || (req.headers.origin && req.headers.origin !== origin))
+      return json({ error: '仅限本机使用' }, 403);
+    if (!handle) return json({ error: '程序启动中' }, 503);
+    const url = new URL(req.url, origin);
+    const route = decodeURIComponent(url.pathname);
+    if (route === '/api/status') return json({ app: identity });
+    if (route === '/api/catalog') {
+      try {
+        return json(catalog(library));
+      } catch (err) {
+        if (err.code === 'ENOENT') return json([]);
+        throw err;
+      }
+    }
+    if (route === '/api/textures' && req.method === 'POST' && req.headers.origin === origin) {
+      const names = JSON.parse((await body(req)).toString());
+      const missing = names.filter((name) => {
+        try {
+          resolveAsset(library, name);
+          return false;
+        } catch {
+          return true;
+        }
+      });
+      return json(missing);
+    }
+    if (route === '/api/projects') {
+      if (req.method === 'GET') {
+        const id = url.searchParams.get('id');
+        return json(id ? store.read(id, url.searchParams.get('kind') || 'projects') : store.list());
+      }
+      if (req.method === 'POST' && req.headers.origin === origin)
+        return json(store.save(JSON.parse((await body(req)).toString())));
+      return json({ error: '请求无效' }, 405);
+    }
+    if (route === '/api/motions' && req.method === 'POST' && req.headers.origin === origin)
+      return json(store.importMotion(await body(req)));
+    if (route.startsWith('/models/_local/')) return serve(res, path.join(home, 'assets'), route.slice(15));
+    if (route.startsWith('/models/')) return serve(res, library, route.slice(8));
+    if (route === '/' && url.searchParams.has('classic')) return serve(res, 'dist', 'index.html');
+    if (route.startsWith('/classic/')) return serve(res, 'dist', route.slice(9));
+    await handle(req, res);
+  } catch (e) {
+    if (res.headersSent) return res.destroy();
+    const missing = e.code === 'ENOENT';
+    json({ error: missing ? '文件不存在，请检查素材库或工程位置' : e.message }, missing ? 404 : 400);
+  }
+});
+server.on('error', async (err) => {
+  if (err.code === 'EADDRINUSE') {
+    const data = await fetch(origin + '/api/status', { signal: AbortSignal.timeout(1500) })
+      .then((r) => r.json())
+      .catch(() => null);
+    if (data?.app === identity) {
+      console.log('正在使用已有的本地动画工作台', origin);
+      return open();
+    }
+    console.error('端口已被其他程序占用，请关闭占用程序或指定 PORT', port);
+  } else console.error(err.message);
+  process.exitCode = 1;
+});
+server.listen(port, hostname, async () => {
+  try {
+    const next = (await import('next')).default;
+    const app = next({ dir: base, dev, hostname, port, webpack: true });
+    await app.prepare();
+    handle = app.getRequestHandler();
+    console.log('本地动画工作台已启动', origin);
+    open();
+  } catch (e) {
+    console.error('启动失败，请先运行 npm run build', e);
+    server.close();
+    process.exitCode = 1;
+  }
+});

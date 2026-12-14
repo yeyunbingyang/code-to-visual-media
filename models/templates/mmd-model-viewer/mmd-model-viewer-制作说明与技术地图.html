@@ -50,20 +50,20 @@
     <header>
       <div>
         <h1>MMD 3D 角色展厅（<code>mmd-model-viewer</code>）</h1>
-        <p>暗炭香槟金四象限悬浮工作台风格的本地 PMX / VMD 3D 角色展厅，支持头像网格、表情特写画中画、骨骼关键帧与摄影抓拍。</p>
+        <p>保留暗炭香槟金界面的本地 PMX / VMD 动画工作台，支持多演员场景、角色动作与姿势编辑、工程保存和自动恢复。</p>
         <div class="meta">
           <span class="pill">方向：3D 模型与展厅</span>
           <span class="pill">主用技能：impeccable</span>
-          <span class="pill">Vite 6</span><span class="pill">reze-engine 0.78.0</span><span class="pill">WebGPU</span><span class="pill">Three.js 0.160</span><span class="pill">MMDLoader</span>
+          <span class="pill">Next.js</span><span class="pill">React</span><span class="pill">TypeScript</span><span class="pill">Node.js</span><span class="pill">reze-engine 0.78.0</span><span class="pill">WebGPU</span><span class="pill">Three.js 兼容展厅</span>
         </div>
       </div>
       <button type="button" onclick="const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'paper':'dark'">切换暖纸 / 暗色</button>
     </header>
 
     <section class="panel">
-      <p><strong>文件归属与输出边界：</strong>当前 Vite 展厅位于 models/templates/mmd-model-viewer/（端口 8765）。大体积 PMX / VMD 素材放入 models/assets/mmd-library/，不入库。下列流程适用于现有展厅。模板 docs/ 中的本地动画工具首版规划尚待实施，最终验收要求交付可编辑的 30 秒双角色工程与 900 帧有声 MP4。</p>
-      <p style="margin-top:6px"><strong>前置条件：</strong>独立 Vite 服务（端口 8765）；需 Node.js 环境并将 PMX/VMD 素材放入 models/assets/mmd-library/（不入库）。</p>
-      <pre class="cmd">cd models/templates/mmd-model-viewer; npm run dev</pre>
+      <p><strong>文件归属与输出边界：</strong>Next.js 本地工作台位于 models/templates/mmd-model-viewer/（端口 8765）。共享素材放在 models/assets/mmd-library/，工程与恢复副本默认保存在 X:/MMD-Studio/。P0 支持多演员工程、骨骼 VMD 与 PNG，首版有声 MP4 仍待后续实施。</p>
+      <p style="margin-top:6px"><strong>前置条件：</strong>Windows 本地 Node.js 服务（端口 8765）。准备 models/assets/mmd-library/ 素材，首次安装和构建后可离线使用。主编辑器需要 WebGPU。</p>
+      <pre class="cmd">cd models/templates/mmd-model-viewer; .\scripts\start.bat</pre>
     </section>
 
     <h2>一、技术地图（四阶段管线）</h2>
@@ -71,22 +71,22 @@
           <div class="stage">
             <div class="stage-tag">01 · 本地模型库</div>
             <h3>PMX / VMD 资产映射</h3>
-            <ul><li>models/assets/mmd-library/catalog.json</li><li>vite.config.js 将 /models/* 映射到本地库</li><li>完全离线加载，不依赖外部 CDN</li></ul>
+            <ul><li>models/assets/mmd-library/catalog.json</li><li>Node.js 映射本地库并检查模型校验值与贴图</li><li>安装和构建完成后可离线使用</li></ul>
           </div>
           <div class="stage">
             <div class="stage-tag">02 · 三维展厅引擎</div>
-            <h3>WebGPU 主画面与 WebGL 兼容显示</h3>
-            <ul><li>reze-engine 0.78.0 加载 PMX 与 VMD，按需开启刚体物理</li><li>Three.js 保留骨骼编辑与正交人脸镜头</li><li>两条渲染路径共享机位、播放时间和影棚设置</li></ul>
+            <h3>Reze 单引擎与独立兼容页</h3>
+            <ul><li>reze-engine 0.78.0 加载 PMX 与 VMD，按需开启刚体物理</li><li>WebGPU 绘制头像、表情特写、主画面与骨骼</li><li>Three.js 兼容页只用于旧展厅操作</li></ul>
           </div>
           <div class="stage">
-            <div class="stage-tag">03 · 表情与骨骼控制</div>
-            <h3>四象限悬浮工作台</h3>
-            <ul><li>行式表情滑块 + 右上角画中画特写（F）</li><li>VMD 倍速试播（0.25x–1.5x）与时间条</li><li>30fps 骨骼关键帧编辑与 3D 方向轴球</li></ul>
+            <div class="stage-tag">03 · 场景与演员</div>
+            <h3>多演员独立编辑</h3>
+            <ul><li>模型面板切换角色库与场景，管理站位与锁定</li><li>分别选择动作与表情，按 F 查看特写</li><li>30fps 骨骼姿势记录与预览</li></ul>
           </div>
           <div class="stage">
             <div class="stage-tag">04 · 导出与验收</div>
-            <h3>VMD / PNG 抓拍核查</h3>
-            <ul><li>按 H 切换纯净模式，使用右侧快门抓拍高清 PNG</li><li>骨骼关键帧导出为 .vmd 动作文件</li><li>Chrome 常规与窄桌面双尺寸实测</li></ul>
+            <h3>工程恢复与导出</h3>
+            <ul><li>更多菜单保存、另存或恢复工程</li><li>右侧快门抓拍 PNG，骨骼面板导出 VMD</li><li>Chrome 常规与窄桌面验收及重开核对</li></ul>
           </div></div>
 
     <h2>二、相关制作文件清单</h2>
@@ -95,24 +95,39 @@
         <thead><tr><th style="width:76px">类型</th><th>文件 / 目录路径</th><th>职责说明</th></tr></thead>
         <tbody>
           <tr>
-            <td><span class="tag">入口</span></td>
-            <td><code>models/templates/mmd-model-viewer/index.html</code></td>
-            <td>MMD 3D 角色展厅主入口</td>
+            <td><span class="tag">启动</span></td>
+            <td><code>scripts/start.bat · scripts/build.mjs</code></td>
+            <td>Windows 一键启动与生产构建</td>
           </tr>
           <tr>
-            <td><span class="tag">配置</span></td>
-            <td><code>models/templates/mmd-model-viewer/vite.config.js</code></td>
-            <td>8765 端口与本地 /models/* 静态映射配置</td>
+            <td><span class="tag">入口</span></td>
+            <td><code>app/page.tsx · components/</code></td>
+            <td>原展厅控件、场景编辑与工程菜单</td>
+          </tr>
+          <tr>
+            <td><span class="tag">工程</span></td>
+            <td><code>server/start.mjs · server/store.mjs</code></td>
+            <td>回环服务、素材映射、原子保存与会话恢复</td>
           </tr>
           <tr>
             <td><span class="tag">引擎</span></td>
-            <td><code>src/scene/render-backend.js · reze-stage.js</code></td>
-            <td>渲染路径选择、坐标转换、原生 WebGPU 和设备回退</td>
+            <td><code>engine/core/ · engine/renderer/</code></td>
+            <td>演员实例、编辑命令、WebGPU 渲染、相机与姿势</td>
           </tr>
           <tr>
-            <td><span class="tag">同步</span></td>
-            <td><code>src/scene/motion-player.js · camera-rig.js</code></td>
-            <td>VMD 播放时间、步幅比例、机位与特写</td>
+            <td><span class="tag">历史</span></td>
+            <td><code>lib/scene-history.ts · lib/README.md</code></td>
+            <td>Reze Design 历史模块改造、来源与许可</td>
+          </tr>
+          <tr>
+            <td><span class="tag">兼容</span></td>
+            <td><code>index.html · src/main.js</code></td>
+            <td>独立的 Three.js 兼容展厅</td>
+          </tr>
+          <tr>
+            <td><span class="tag">验证</span></td>
+            <td><code>docs/P0.md · tests/</code></td>
+            <td>P0 实测、限制与复查方法</td>
           </tr>
           <tr>
             <td><span class="tag">许可</span></td>
@@ -160,11 +175,11 @@
     <div class="two-col">
       <section class="panel">
         <h2 style="margin-top:0">三、标准制作流程</h2>
-        <ol><li><strong>准备本地 PMX / VMD 素材库</strong><p>将模型与动作放入 models/assets/mmd-library/ 并维护 catalog.json 清单。</p></li><li><strong>启动本地 Vite 服务</strong><p>在模板目录首次运行 npm ci，再运行 npm run dev。访问 http://127.0.0.1:8765/，在显示面板核对引擎。低显存设备可打开 /?classic。</p></li><li><strong>试播并核对物理</strong><p>在 WebGPU 下按需开启头发与衣物物理，播放动作。骨骼编辑期间自动切到 Three.js，退出编辑后恢复首选引擎。</p></li><li><strong>调校影棚灯光、表情与动作</strong><p>切换三套影棚预设，按 F 查看表情特写，导入临时 VMD 试播。在骨骼面板单独编辑姿势关键帧。</p></li><li><strong>抓拍导出与双窗宽验收</strong><p>使用右侧快门抓拍纯场景 PNG。骨骼面板可导出 VMD。按 H 核对纯净视图，检查窄屏下悬浮坞无遮挡。</p></li></ol>
+        <ol><li><strong>准备本地 PMX / VMD 素材库</strong><p>将模型与动作放入 models/assets/mmd-library/ 并维护 catalog.json 清单。</p></li><li><strong>启动本地应用</strong><p>安装 Node.js 后双击 scripts/start.bat。首次构建后自动打开 http://127.0.0.1:8765/。WebGPU 不可用时可打开 /?classic。</p></li><li><strong>安排演员与动作</strong><p>在模型面板切到场景，选择版本并加入第二人。选中各自的演员再分配动作。点击角色库头像将替换当前演员。</p></li><li><strong>调校影棚与保存工程</strong><p>选择影棚，按 F 查看表情，按需开启物理。在骨骼面板记录姿势。使用右上角更多菜单保存，重开验证两人的位置及动作。</p></li><li><strong>抓拍导出与双窗宽验收</strong><p>使用右侧快门抓拍纯场景 PNG。骨骼面板可导出 VMD。按 H 核对纯净视图，检查窄屏下悬浮坞无遮挡。</p></li></ol>
       </section>
       <section class="panel">
         <h2 style="margin-top:0">四、验收红线与质检项</h2>
-        <ul class="accept"><li>完全离线运行，首次载入可正确生成并缓存角色 3D 人脸头像。</li><li>核对平视、地面和鸟瞰，开启减少动态效果时直接切换。无 WebGPU 时应能用 WebGL 操作，快速换角后只显示最后选择的角色。</li><li>表情画中画、3D 方向轴球与底部播放坞在常规和 1024px 窄屏下互不重叠。</li><li>大体积 PMX / VMD 二进制素材仅放本地忽略目录，不误提交进 Git。</li></ul>
+        <ul class="accept"><li>完全离线运行，首次载入可正确生成并缓存角色 3D 人脸头像。</li><li>核对平视、地面和鸟瞰，开启减少动态效果时直接切换。快速换角只改变所选演员，撤销后可恢复。验证独立兼容页。</li><li>重开工程核对两人的站位与动作。自动恢复和备份按副本打开，素材缺失时保留编辑记录。</li><li>表情画中画、3D 方向轴球与底部播放坞在常规和 1024px 窄屏下互不重叠。</li><li>大体积 PMX / VMD 二进制素材仅放本地忽略目录，不误提交进 Git。</li></ul>
       </section>
     </div>
 

@@ -76,7 +76,7 @@
           <div class="stage">
             <div class="stage-tag">02 · 三维展厅引擎</div>
             <h3>Reze 单引擎与独立兼容页</h3>
-            <ul><li>reze-engine 0.78.0 加载 PMX 与 VMD，按需开启刚体物理</li><li>WebGPU 绘制头像、表情特写、主画面与骨骼</li><li>Three.js 兼容页只用于旧展厅操作</li></ul>
+            <ul><li>reze-engine 0.78.0 加载 PMX 与 VMD，按需开启 120 Hz 刚体物理</li><li>WebGPU 绘制头像、表情特写、主画面与骨骼</li><li>Three.js 兼容页只用于旧展厅操作</li></ul>
           </div>
           <div class="stage">
             <div class="stage-tag">03 · 场景与演员</div>
@@ -126,8 +126,8 @@
           </tr>
           <tr>
             <td><span class="tag">验证</span></td>
-            <td><code>docs/P0.md · tests/</code></td>
-            <td>P0 实测、限制与复查方法</td>
+            <td><code>docs/P0.md · docs/P1.md · tests/</code></td>
+            <td>P0 与物理回跳实测、限制与复查方法</td>
           </tr>
           <tr>
             <td><span class="tag">许可</span></td>
@@ -175,11 +175,11 @@
     <div class="two-col">
       <section class="panel">
         <h2 style="margin-top:0">三、标准制作流程</h2>
-        <ol><li><strong>准备本地 PMX / VMD 素材库</strong><p>将模型与动作放入 models/assets/mmd-library/ 并维护 catalog.json 清单。</p></li><li><strong>启动本地应用</strong><p>安装 Node.js 后双击 scripts/start.bat。首次构建后自动打开 http://127.0.0.1:8765/。WebGPU 不可用时可打开 /?classic。</p></li><li><strong>安排演员与动作</strong><p>在模型面板切到场景，选择版本并加入第二人。选中各自的演员再分配动作。点击角色库头像将替换当前演员。</p></li><li><strong>调校影棚与保存工程</strong><p>选择影棚，按 F 查看表情，按需开启物理。在骨骼面板记录姿势。使用右上角更多菜单保存，重开验证两人的位置及动作。</p></li><li><strong>抓拍导出与双窗宽验收</strong><p>使用右侧快门抓拍纯场景 PNG。骨骼面板可导出 VMD。按 H 核对纯净视图，检查窄屏下悬浮坞无遮挡。</p></li></ol>
+        <ol><li><strong>准备本地 PMX / VMD 素材库</strong><p>将模型与动作放入 models/assets/mmd-library/ 并维护 catalog.json 清单。</p></li><li><strong>启动本地应用</strong><p>安装 Node.js 后双击 scripts/start.bat。首次构建后自动打开 http://127.0.0.1:8765/。WebGPU 不可用时可打开 /?classic。</p></li><li><strong>安排演员与动作</strong><p>在模型面板切到场景，选择版本并加入第二人。选中各自的演员再分配动作。点击角色库头像将替换当前演员。</p></li><li><strong>调校影棚与保存工程</strong><p>选择影棚，按 F 查看表情，在显示面板开启物理，回跳后等快门恢复再抓拍。在骨骼面板记录姿势。使用右上角更多菜单保存，重开验证两人的位置及动作。</p></li><li><strong>抓拍导出与双窗宽验收</strong><p>使用右侧快门抓拍纯场景 PNG。骨骼面板可导出 VMD。按 H 核对纯净视图，检查窄屏下悬浮坞无遮挡。</p></li></ol>
       </section>
       <section class="panel">
         <h2 style="margin-top:0">四、验收红线与质检项</h2>
-        <ul class="accept"><li>完全离线运行，首次载入可正确生成并缓存角色 3D 人脸头像。</li><li>核对平视、地面和鸟瞰，开启减少动态效果时直接切换。快速换角只改变所选演员，撤销后可恢复。验证独立兼容页。</li><li>重开工程核对两人的站位与动作。自动恢复和备份按副本打开，素材缺失时保留编辑记录。</li><li>表情画中画、3D 方向轴球与底部播放坞在常规和 1024px 窄屏下互不重叠。</li><li>大体积 PMX / VMD 二进制素材仅放本地忽略目录，不误提交进 Git。</li></ul>
+        <ul class="accept"><li>完全离线运行，首次载入可正确生成并缓存角色 3D 人脸头像。</li><li>核对平视、地面和鸟瞰，开启减少动态效果时直接切换。快速换角只改变所选演员，撤销后可恢复。验证独立兼容页。</li><li>重开工程核对两人的站位与动作。自动恢复和备份按副本打开，素材缺失时保留编辑记录。</li><li>物理开启后按 0.5、2、0.5 秒回跳。检查画面和刚体数据，暂停与特写重绘不能推进时间。</li><li>表情画中画、3D 方向轴球与底部播放坞在常规和 1024px 窄屏下互不重叠。</li><li>大体积 PMX / VMD 二进制素材仅放本地忽略目录，不误提交进 Git。</li></ul>
       </section>
     </div>
 

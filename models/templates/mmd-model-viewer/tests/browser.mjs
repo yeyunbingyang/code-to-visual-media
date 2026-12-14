@@ -5,8 +5,9 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { once } from 'node:events';
+import { observeEditor, verifyPhysics } from './physics.mjs';
 
-const root = process.env.MMD_TEST_HOME || 'X:/mmd-qa/p0';
+const root = process.env.MMD_TEST_HOME || 'X:/mmd-qa/p1';
 fs.mkdirSync(root, { recursive: true });
 const output = fs.mkdtempSync(path.join(root, 'chrome-'));
 const cache = path.join(output, 'cache');
@@ -82,6 +83,26 @@ try {
   await click('#utilThemeBtn');
   await click('#transportPlayBtn');
   await page.waitForFunction(() => Number(document.querySelector('#transportScrubber').value) > 0.1);
+  await click('#transportPlayBtn');
+  await click('[data-module=display]');
+  await page.check('#physicsToggle');
+  const seek = async (time) => {
+    await page.locator('#transportScrubber').evaluate(async (el, value) => {
+      el.value = value;
+      el.dispatchEvent(new Event('input'));
+      await new Promise(requestAnimationFrame);
+    }, time);
+    await page.waitForFunction(() => !document.querySelector('#shutterBtn').disabled, null, {
+      polling: 'raf',
+    });
+    await page.mouse.move(512, 384);
+    return page.locator('#viewport').screenshot({ animations: 'disabled' });
+  };
+  const first = await seek(0.5);
+  assert.ok(!first.equals(await seek(2)));
+  assert.ok(first.equals(await seek(0.5)), '单人回跳画面不一致');
+  await click('#physicsToggle');
+  await click('[data-module=model]');
   await button('场景');
   await page.selectOption('[aria-label=待加入角色]', { index: 2 });
   await button('加入场景');
@@ -141,11 +162,14 @@ try {
   assert.notEqual(actors[0].motion.vmd, actors[1].motion.vmd);
   assert.equal(actors[1].position[0], 9);
   assert.equal(Object.values(actors[1].keys[0])[0][0], 25);
+  await observeEditor(page);
   await page.reload();
   await page.waitForSelector('#statusBanner.ok');
   await click('#utilInfoBtn');
   await page.locator('.project-row').filter({ hasText: '工程 ·' }).first().click();
   await stable(2);
+  await verifyPhysics(page, output);
+  await click('[data-module=model]');
   await button('场景 2');
   await click('.actor-list button:nth-child(2)');
   assert.equal(await x.inputValue(), '9');

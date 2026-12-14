@@ -10,6 +10,7 @@ Windows 安装 Node.js（建议 24 或 26）并准备好下方素材库后，双
 - 右上角「⋯」管理新建、打开、保存、另存、撤销、重做与恢复。星号表示尚未正式保存。Ctrl+S 保存，Ctrl+Shift+S 另存，Ctrl+Z / Ctrl+Y 撤销与重做。文本与数字输入框使用自身快捷键。
 - 自动保存会保留独立的恢复副本。正式保存保留上次版本。恢复或打开备份均生成独立副本。原工程不会被覆盖。若移动模型，请先更新素材清单，重新打开工程，在「场景」中选择缺件并关联正确的模型。缺失动作从「动作」重新选择。
 - 主入口由 Reze 绘制头像、特写、骨骼和主视口。WebGPU 不可用时可重试或单独进入兼容展厅。兼容入口不读取新工程。头发与衣物物理默认关闭。
+- 在「显示」勾选「头发与衣物物理」，拖动原播放条即可回跳。主程序按每秒 120 步重演，距离越长等待越久。等待时保留上一幅画面、暂时停用快门，仍可改目标。骨骼编辑期间暂停物理，退出时重建。详见 [P1 实施记录](docs/P1.md)。
 
 ## 工程文档
 
@@ -35,7 +36,7 @@ npm run test:browser
 npm start
 ```
 
-- `npm run preview` 启动生产服务但不自动打开页面。测试使用本机 Google Chrome 和独立的工程目录，默认输出到 `X:/mmd-qa/p0/`，可用 `MMD_TEST_HOME` 改写。测试端口默认 8877。
+- `npm run preview` 启动生产服务但不自动打开页面。测试使用本机 Google Chrome 和独立的工程目录，默认输出到 `X:/mmd-qa/p1/`，可用 `MMD_TEST_HOME` 改写。测试端口默认 8877。每次测试在独立目录中生成 `physics.json` 和回跳前后截图。
 - 工程库默认 `X:/MMD-Studio/`，可用 `MMD_HOME` 改写。工程与备份在 `projects/`，恢复副本在 `autosave/`。本地导入的 VMD 按内容校验值存放在 `assets/`，不覆盖源文件。
 - 服务按 `MODELS_DIR`、本模板 `models/`、[共享素材库](../../assets/README.md) 的顺序选择素材目录。请保留模型、贴图相对位置及动作清单。
 - [Based on Reze Design by AmyangXYZ](https://github.com/AmyangXYZ/reze-design)。这是独立修改版，非官方 Reze Design，不由 AmyangXYZ 维护。已改造历史模块，见[源码及许可记录](lib/README.md)。

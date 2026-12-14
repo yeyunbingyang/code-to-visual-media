@@ -83,7 +83,10 @@ export async function bind(c: Controller, signal: AbortSignal) {
         };
   }
   $('physicsToggle').disabled = false;
-  $('physicsToggle').onchange = () => c.edit({ physics: $('physicsToggle').checked }, '切换物理');
+  $('physicsToggle').onchange = () => {
+    c.edit({ physics: $('physicsToggle').checked }, '切换物理');
+    $('physicsToggle').checked = c.project.physics;
+  };
   const chars = createCharacterPanel({
     onSelect: (index: number) => void c.choose(c.catalog[index]),
     onOpenModelPanel: () => c.openPanel('model'),
@@ -109,6 +112,11 @@ export async function bind(c: Controller, signal: AbortSignal) {
   $('quickFaceBtn').onclick = () => morph.setFaceOpen(face.hidden);
   const bones = bindBones(c, playerState);
   c.beforeChange = bones.close;
+  let replaying = false;
+  function setPending(pending: boolean) {
+    replaying = pending;
+    $('shutterBtn').disabled = $('quickSnapBtn').disabled = pending;
+  }
   const player = {
     toggle() {
       if (!c.canEdit || bones.isOpen()) return;
@@ -120,7 +128,7 @@ export async function bind(c: Controller, signal: AbortSignal) {
     loadAndPlay: (m: Motion) => void c.motion(m),
     seek(t: number) {
       c.time = t;
-      stage.engine.resetPhysics();
+      setPending(true);
       playerState();
     },
     setTimeScale(rate: number) {
@@ -209,7 +217,7 @@ export async function bind(c: Controller, signal: AbortSignal) {
   }
   $('utilZenBtn').onclick = $('zenRestoreBtn').onclick = zen;
   $('quickSnapBtn').onclick = $('shutterBtn').onclick = () => {
-    if (!c.instance) return;
+    if (!c.instance || replaying) return;
     const a = document.createElement('a');
     a.href = stage.capture();
     a.download = (c.actor?.name || '场景') + '-' + Date.now() + '.png';
@@ -276,29 +284,32 @@ export async function bind(c: Controller, signal: AbortSignal) {
     try {
       const dt = Math.max(0, (now - last) / 1000);
       last = now;
-      const delta = c.playing ? dt * c.speed : 0;
-      if (c.playing && c.duration) {
-        c.time += delta;
-        if (c.time >= c.duration) {
-          if (c.loop) {
-            c.time %= c.duration;
-            stage.engine.resetPhysics();
-          } else {
-            c.time = c.duration;
-            c.playing = false;
-            playerState();
-          }
-        }
+      if (!replaying && c.playing && c.duration) {
+        if (c.advance(now, c.duration)) stage.replay.invalidate();
+        if (!c.playing) playerState();
         motions.syncTick({ currentTime: c.time, duration: c.duration });
       }
-      for (const i of stage.items.values())
-        if (i.duration) i.clip.time = c.loop ? c.time % i.duration : Math.min(c.time, i.duration);
       bones.update(dt);
+      // 长距离回跳分批执行。中间帧不绘制，拖动改变目标后直接以最新位置为准。
+      // 连续播放时的短追帧不受重演预算限制，避免高倍速下每次超时都重置时钟。
+      const continuous = !replaying && c.playing && stage.replay.isShortAdvance(c.time);
+      const deadline = continuous ? Infinity : performance.now() + 16;
+      const ready = stage.evaluate(c.time, c.loop, bones.isOpen(), deadline);
+      if (!ready || replaying) {
+        setPending(!ready);
+        if (replaying) {
+          $('motionStatus').textContent = '正在重演物理';
+          requestAnimationFrame(render);
+          return;
+        }
+        c.reanchor();
+        playerState();
+      }
       const i = c.instance;
       const avatar = i?.asset.pmx;
       if (i && avatar && canFace() && (!avatars.has(avatar) || (!face.hidden && now - lastPip > 50))) {
         // 首次采样前先更新骨骼世界矩阵，避免将尚未定位的地面截作头像。
-        if (!avatars.has(avatar)) stage.draw(0);
+        if (!avatars.has(avatar)) stage.draw();
         stage.face(i, pip);
         lastPip = now;
         if (!avatars.has(avatar)) {
@@ -309,7 +320,7 @@ export async function bind(c: Controller, signal: AbortSignal) {
           avatars.add(avatar);
         }
       }
-      stage.draw(Math.min(delta, 0.1));
+      stage.draw();
       if (now >= reportAt) {
         reportAt = now + 800;
         const error = stage.engine.gpuReport().errors[0];

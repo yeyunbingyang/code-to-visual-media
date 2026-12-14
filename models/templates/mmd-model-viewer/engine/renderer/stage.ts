@@ -3,6 +3,13 @@ import { createBackground, STAGE_PRESETS } from '../../src/scene/presets.js';
 import { Camera } from './camera';
 import type { Actor, Project, Triple } from '../core/project';
 import { unmapped } from '../core/project';
+import { PHYSICS_HZ, Replay, tickAt } from '../core/playback';
+
+// 由 scripts/reze-gizmo.cjs 在主程序构建时从 Reze 的绘制流程分离。
+type StudioEngine = Engine & {
+  advanceStudioPose(dt: number, restarts: Set<Model>): void;
+  refreshStudioMorphs(name: string): void;
+};
 
 export const modelUrl = (path: string) =>
   new URL('/models/' + path.split('/').map(encodeURIComponent).join('/'), location.origin).href;
@@ -49,7 +56,10 @@ function describe(model: Model, key: string, actor: Actor) {
 export type Instance = ReturnType<typeof describe>;
 
 export class Stage {
-  engine: Engine;
+  engine: StudioEngine;
+  readonly replay = new Replay();
+  private loop = true;
+  private restarts = new Set<Model>();
   camera!: Camera;
   items = new Map<string, Instance>();
   canvas = document.createElement('canvas');
@@ -62,7 +72,7 @@ export class Stage {
   constructor() {
     this.canvas.style.cssText = 'position:absolute;inset:0';
     document.getElementById('viewport')!.append(this.canvas);
-    this.engine = new Engine(this.canvas, { onGizmoDrag: (event) => this.onDrag?.(event) });
+    this.engine = new Engine(this.canvas, { onGizmoDrag: (event) => this.onDrag?.(event) }) as StudioEngine;
   }
   async init(lost: () => void) {
     const e = this.engine;
@@ -159,6 +169,7 @@ export class Stage {
     return [...new Set(missing)];
   }
   place(i: Instance, a: Actor) {
+    this.engine.setModelPhysicsWhileHidden(i.key, true);
     const rotation = radians(a.rotation),
       offset = Quat.rotateVec(rotation, i.offset);
     const [x, y, z] = a.position,
@@ -171,12 +182,13 @@ export class Stage {
     });
   }
   remove(i: Instance) {
+    this.restarts.delete(i.model);
     this.engine.removeModel(i.key);
   }
   light(state: Project['light'], physics: boolean) {
     const e = this.engine;
     if (this.physics !== physics) {
-      e.setPhysicsEnabled(physics);
+      this.replay.invalidate();
       this.physics = physics;
     }
     if (this.lastLight === state) return;
@@ -256,17 +268,50 @@ export class Stage {
       e.setCameraFov(fov);
     }
   }
-  draw(dt: number) {
-    this.camera.update();
+  private step = (tick: number) => {
+    this.restarts.clear();
     for (const i of this.items.values()) {
+      const length = tickAt(i.duration);
+      const local = this.loop && length ? tick % length : Math.min(tick, length);
+      i.clip.time = local / PHYSICS_HZ;
+      // 短动作独立循环，仅重建这一位演员的刚体。待机演员仍随工程推进。
+      if (!tick || (length && this.loop && !local)) this.restarts.add(i.model);
+    }
+    this.engine.advanceStudioPose(tick ? 1 / PHYSICS_HZ : 0, this.restarts);
+  };
+  evaluate(time: number, loop: boolean, editing: boolean, deadline = Infinity) {
+    const simulate = this.physics && !editing;
+    if (this.loop !== loop || this.engine.getPhysicsEnabled() !== simulate) {
+      this.loop = loop;
+      this.engine.setPhysicsEnabled(simulate);
+      this.replay.invalidate();
+    }
+    for (const i of this.items.values()) {
+      if (!simulate && i.duration) i.clip.time = loop ? time % i.duration : Math.min(time, i.duration);
+      let refresh = false;
       for (let n = 0; n < i.names.length; n++) {
         const weight = i.morphTargetInfluences[n];
         if (i.previous[n] === weight) continue;
         i.model.setMorphWeight(i.names[n], weight);
         i.previous[n] = weight;
+        if (simulate) {
+          const type = i.model.getMorphing().morphs[n].type;
+          // 纯顶点、UV 和材质变化无须重演。组合、骨骼和动作控制的通道按完整流程求值。
+          if (
+            (type === 1 || (type >= 3 && type <= 8)) &&
+            !i.model.getClip('motion')?.morphTracks.has(i.names[n])
+          )
+            refresh = true;
+          else this.replay.invalidate();
+        }
       }
+      if (refresh) this.engine.refreshStudioMorphs(i.key);
     }
-    this.engine.renderFrame(dt);
+    return !simulate || this.replay.seek(time, this.step, deadline);
+  }
+  draw() {
+    this.camera.update();
+    this.engine.renderFrame(0);
   }
   capture() {
     const canvas = document.createElement('canvas');

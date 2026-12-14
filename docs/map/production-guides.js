@@ -582,7 +582,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       {
         stage: "02 · 三维展厅引擎",
         title: "Reze 单引擎与独立兼容页",
-        items: ["reze-engine 0.78.0 加载 PMX 与 VMD，按需开启刚体物理", "WebGPU 绘制头像、表情特写、主画面与骨骼", "Three.js 兼容页只用于旧展厅操作"]
+        items: ["reze-engine 0.78.0 加载 PMX 与 VMD，按需开启 120 Hz 刚体物理", "WebGPU 绘制头像、表情特写、主画面与骨骼", "Three.js 兼容页只用于旧展厅操作"]
       },
       {
         stage: "03 · 场景与演员",
@@ -602,7 +602,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       { path: "engine/core/ · engine/renderer/", role: "演员实例、编辑命令、WebGPU 渲染、相机与姿势", tag: "引擎" },
       { path: "lib/scene-history.ts · lib/README.md", role: "Reze Design 历史模块改造、来源与许可", tag: "历史" },
       { path: "index.html · src/main.js", role: "独立的 Three.js 兼容展厅", tag: "兼容" },
-      { path: "docs/P0.md · tests/", role: "P0 实测、限制与复查方法", tag: "验证" },
+      { path: "docs/P0.md · docs/P1.md · tests/", role: "P0 与物理回跳实测、限制与复查方法", tag: "验证" },
       { path: "public/reze-engine-LICENSE.txt", role: "构建时随应用保留的引擎 MIT 许可", tag: "许可" },
       { path: "docs/REQUIREMENTS.md", role: "首版需求、原界面入口和编辑规则", tag: "规划" },
       { path: "docs/ENGINE_ARCHITECTURE.md", role: "当前双引擎与自研场景动画引擎的迁移设计", tag: "架构" },
@@ -616,13 +616,14 @@ window.PROJECT_PRODUCTION_GUIDES = {
       { title: "准备本地 PMX / VMD 素材库", detail: "将模型与动作放入 models/assets/mmd-library/ 并维护 catalog.json 清单。" },
       { title: "启动本地应用", detail: "安装 Node.js 后双击 scripts/start.bat。首次构建后自动打开 http://127.0.0.1:8765/。WebGPU 不可用时可打开 /?classic。" },
       { title: "安排演员与动作", detail: "在模型面板切到场景，选择版本并加入第二人。选中各自的演员再分配动作。点击角色库头像将替换当前演员。" },
-      { title: "调校影棚与保存工程", detail: "选择影棚，按 F 查看表情，按需开启物理。在骨骼面板记录姿势。使用右上角更多菜单保存，重开验证两人的位置及动作。" },
+      { title: "调校影棚与保存工程", detail: "选择影棚，按 F 查看表情，在显示面板开启物理，回跳后等快门恢复再抓拍。在骨骼面板记录姿势。使用右上角更多菜单保存，重开验证两人的位置及动作。" },
       { title: "抓拍导出与双窗宽验收", detail: "使用右侧快门抓拍纯场景 PNG。骨骼面板可导出 VMD。按 H 核对纯净视图，检查窄屏下悬浮坞无遮挡。" }
     ],
     acceptance: [
       "完全离线运行，首次载入可正确生成并缓存角色 3D 人脸头像。",
       "核对平视、地面和鸟瞰，开启减少动态效果时直接切换。快速换角只改变所选演员，撤销后可恢复。验证独立兼容页。",
       "重开工程核对两人的站位与动作。自动恢复和备份按副本打开，素材缺失时保留编辑记录。",
+      "物理开启后按 0.5、2、0.5 秒回跳。检查画面和刚体数据，暂停与特写重绘不能推进时间。",
       "表情画中画、3D 方向轴球与底部播放坞在常规和 1024px 窄屏下互不重叠。",
       "大体积 PMX / VMD 二进制素材仅放本地忽略目录，不误提交进 Git。"
     ]

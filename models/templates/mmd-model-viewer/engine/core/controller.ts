@@ -1,4 +1,5 @@
 import { SceneHistory } from '../../lib/scene-history';
+import { Playback } from './playback';
 import { Stage, type Instance } from '../renderer/stage';
 import { createActor, newProject, type Actor, type Asset, type Motion, type Project } from './project';
 
@@ -17,7 +18,7 @@ export async function request<T>(url: string, body?: BodyInit): Promise<T> {
   return data;
 }
 
-export class Controller {
+export class Controller extends Playback {
   project = newProject();
   selected = '';
   catalog: Asset[] = [];
@@ -35,10 +36,6 @@ export class Controller {
   note = '';
   error = '';
   revision: string | null = null;
-  playing = false;
-  time = 0;
-  speed = 1;
-  loop = true;
   missing = new Map<string, string>();
   private ticket = 0;
   private session = crypto.randomUUID();
@@ -148,6 +145,7 @@ export class Controller {
       for (const commit of commitMotions) commit();
       for (const [id, i] of this.stage.items) if (resolved.get(id) !== i) this.stage.remove(i);
       this.stage.items = resolved;
+      this.stage.replay.invalidate();
       pending.length = 0;
       this.missing = missing;
       let changed = true;

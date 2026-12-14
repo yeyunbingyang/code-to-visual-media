@@ -1,7 +1,6 @@
 // 仅请求公开资料。原站账号操作全部留在 Chrome 标签页中。
 const site = 'https://www.aplaybox.com'
 const guest = { is_login: 0, user_uid: '' }
-const cache = new Map()
 
 export function parseWork(input) {
   let url
@@ -32,7 +31,7 @@ export function coverPath(src) {
   return ''
 }
 
-export async function request(url, options = {}, read = (res) => res.json()) {
+async function request(url, options = {}, read = (res) => res.json()) {
   for (let n = 0; n < 3; n++) {
     try {
       const res = await fetch(url, {
@@ -47,6 +46,16 @@ export async function request(url, options = {}, read = (res) => res.json()) {
     if (n < 2) await new Promise((done) => setTimeout(done, 400 * (n + 1)))
   }
   throw Error('模之屋暂时没有响应，请稍后重试')
+}
+
+export async function fetchCover(src) {
+  return request(src, {}, async (image) => {
+    const mime = image.headers.get('content-type')?.split(';')[0]
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(mime)) throw Error('封面不可用')
+    const bytes = Buffer.from(await image.arrayBuffer())
+    if (!bytes.length) throw Error('封面为空')
+    return { mime, bytes }
+  })
 }
 
 async function post(route, data) {
@@ -113,8 +122,6 @@ export async function lookup(input) {
 export async function catalog(kind, uid = '') {
   if (!['authors', 'model', 'motion'].includes(kind) || (uid && !/^\d{1,16}$/.test(uid)))
     throw Error('无效的目录')
-  const key = kind + uid
-  if (cache.get(key)?.until > Date.now()) return cache.get(key).data
   let data
   const page = { current_page: 1, per_page: 12 }
   if (kind === 'authors') {
@@ -141,7 +148,5 @@ export async function catalog(kind, uid = '') {
       data = { items: list.data.map((w) => work(w)) }
     }
   }
-  if (cache.size > 40) cache.clear()
-  cache.set(key, { data, until: Date.now() + 120000 })
   return data
 }

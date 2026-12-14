@@ -433,7 +433,7 @@ window.PROJECT_MAP_DATA = {
       previewCaption: "MMD 素材库的模型、动作和作者入口示意",
       summary: "浏览模之屋模型热榜、动作热榜和作者创作第一页，也可解析单件作品链接。点击下载后由当前 Chrome 补齐点赞、收藏并保存原包。",
       techStack: ["Node.js", "Chrome DevTools", "原生 JavaScript"],
-      techSummary: "公开目录只请求第一页。互动和下载通过已授权 Chrome 中的原站按钮完成，按下载事件匹配文件并分目录保存。",
+      techSummary: "只请求公开目录第一页。目录和图片复用 X 盘缓存，到期后在后台更新。下载时通过已授权 Chrome 实时核对互动状态，按下载事件匹配文件并分目录保存。",
       capabilities: ["热榜与作者创作浏览", "模型与动作链接解析", "单件下载、分类归档与同名保护"],
       previewLinks: [
         { label: "打开下载器 (:8786)", url: "http://127.0.0.1:8786/" },

@@ -2,14 +2,17 @@ import { createServer } from 'node:http'
 import { readFile, mkdir } from 'node:fs/promises'
 import { spawn } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
+import { join } from 'node:path'
+import { createCache } from './cache.mjs'
 import { Chrome } from './chrome.mjs'
-import { catalog, coverPath, lookup, parseWork, request } from './catalog.mjs'
+import { catalog, coverPath, lookup, parseWork, fetchCover } from './catalog.mjs'
 import { root, download } from './download.mjs'
 
 const origin = 'http://127.0.0.1:8786'
 const files = { '/': 'text/html', '/app.js': 'text/javascript', '/style.css': 'text/css' }
 const errorText = (e) => (e.syscall ? '请检查 X 盘目录、文件占用与可用空间（' + e.code + '）' : e.message)
 export function createApp(chrome = new Chrome()) {
+  const cached = createCache(join(root, '缓存', 'v1'))
   let job = null
   return createServer(async (req, res) => {
     const json = (data, status = 200) => {
@@ -38,18 +41,21 @@ export function createApp(chrome = new Chrome()) {
           return res.end(body)
         }
         if (path === '/status') return json({ connected: chrome.connected, job, root })
-        if (path === '/catalog') return json(await catalog(q.get('kind'), q.get('uid') || ''))
-        if (path === '/lookup') return json(await lookup(q.get('url')))
+        if (path === '/catalog') {
+          const kind = q.get('kind')
+          const uid = kind === 'authors' ? '' : q.get('uid') || ''
+          return json(await cached('catalog', JSON.stringify([kind, uid]), () => catalog(kind, uid)))
+        }
+        if (path === '/lookup') {
+          const { url } = parseWork(q.get('url'))
+          return json(await cached('detail', url, () => lookup(url)))
+        }
         if (path.startsWith('/cover/')) {
           const src = 'https://oss.aplaybox.com' + path.slice(6)
           if (coverPath(src) !== path) return json({ error: '封面地址无效' }, 400)
-          const { mime, bytes } = await request(src, {}, async (image) => {
-            const mime = image.headers.get('content-type')?.split(';')[0]
-            if (!/^image\/(jpeg|png|webp|gif)$/.test(mime)) throw Error('封面不可用')
-            return { mime, bytes: await image.arrayBuffer() }
-          })
+          const { mime, bytes } = await cached('image', path, () => fetchCover(src))
           res.writeHead(200, { 'Content-Type': mime, 'Cache-Control': 'private,max-age=86400' })
-          return res.end(Buffer.from(bytes))
+          return res.end(bytes)
         }
       }
       if (req.method === 'POST' && req.headers.origin === origin && req.headers['x-aplaybox'] === '1') {

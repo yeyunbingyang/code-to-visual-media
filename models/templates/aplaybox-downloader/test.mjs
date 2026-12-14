@@ -1,11 +1,99 @@
 import test from 'node:test'
 import { request } from 'node:http'
 import assert from 'node:assert/strict'
-import { readFile, writeFile, mkdtemp, unlink, rmdir } from 'node:fs/promises'
+import { readFile, writeFile, mkdtemp, unlink, rmdir, readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseWork, coverPath } from './catalog.mjs'
 import { safeName, archive, interact, pageAction } from './download.mjs'
 import { createApp } from './server.mjs'
+import { createCache } from './cache.mjs'
+
+async function tempCache(t) {
+  const root = process.env.TEMP
+  assert.ok(root && !/^C:/i.test(root), '请先将 TEMP 设到非系统盘')
+  const directory = await mkdtemp(join(root, 'mmd-cache-'))
+  t.after(async () => {
+    for (const file of await readdir(directory)) await unlink(join(directory, file))
+    await rmdir(directory)
+  })
+  return directory
+}
+
+test('相同冷请求只读取一次，重建服务后目录和二进制都可复用', async (t) => {
+  const dir = await tempCache(t)
+  const cache = createCache(dir)
+  let calls = 0
+  const get = () => cache('catalog', 'model', () => ({ items: [++calls] }))
+  await Promise.all(Array.from({ length: 20 }, get))
+  assert.equal(calls, 1)
+  const image = { mime: 'image/png', bytes: Buffer.from([137, 80, 78, 71, 10, 0, 255]) }
+  await cache('image', 'model', () => image)
+  const restarted = createCache(dir)
+  const offline = () => assert.fail('缓存命中时不应访问原站')
+  assert.deepEqual(await restarted('catalog', 'model', offline), { items: [1] })
+  assert.deepEqual(await restarted('image', 'model', offline), image)
+})
+
+test('目录过期先返回旧值，后台合并刷新并替换缓存', async (t) => {
+  let now = 0
+  const dir = await tempCache(t)
+  const cache = createCache(dir, { now: () => now })
+  await cache('catalog', 'authors', () => 1)
+  now += 5 * 60_000
+  let resolve,
+    count = 0
+  const refresh = () => {
+    count++
+    return new Promise((done) => {
+      resolve = done
+    })
+  }
+  const old = await Promise.all([cache('catalog', 'authors', refresh), cache('catalog', 'authors', refresh)])
+  assert.deepEqual(old, [1, 1])
+  assert.equal(count, 1)
+  now += 7 * 86400_000
+  resolve(2)
+  assert.equal(await cache('catalog', 'authors', () => 2), 2)
+  assert.equal(await createCache(dir, { now: () => now })('catalog', 'authors', () => 3), 2)
+})
+
+test('刷新失败保留可用目录，超过七天或详情过期时不返回过期内容', async (t) => {
+  let now = 0
+  const cache = createCache(await tempCache(t), { now: () => now })
+  const offline = () => {
+    throw Error('离线')
+  }
+  await cache('catalog', 'a', () => 1)
+  await cache('detail', 'a', () => 2)
+  now = 10 * 60_000
+  assert.equal(await cache('catalog', 'a', offline), 1)
+  await assert.rejects(cache('detail', 'a', offline), /离线/)
+  assert.equal(await cache('catalog', 'a', offline), 1)
+  now = 7 * 86400_000
+  await assert.rejects(cache('catalog', 'a', offline), /离线/)
+})
+
+test('损坏可重建，目录不可写时仍正常提供数据', async (t) => {
+  const dir = await tempCache(t)
+  const cache = createCache(dir)
+  await cache('catalog', 'a', () => 1)
+  const file = join(dir, (await readdir(dir))[0])
+  await writeFile(file, '破损')
+  assert.equal(await cache('catalog', 'a', () => 2), 2)
+  assert.equal(await createCache(file)('catalog', 'a', () => 3), 3)
+})
+
+test('超过容量时淘汰旧缓存，保留其他文件', async (t) => {
+  const dir = await tempCache(t)
+  const cache = createCache(dir, { limit: 400 })
+  await writeFile(join(dir, '说明.txt'), '保留')
+  for (let n = 0; n < 8; n++) await cache('catalog', String(n), () => String(n).repeat(100))
+  const files = (await readdir(dir)).filter((f) => f.endsWith('.cache'))
+  const stats = await Promise.all(files.map((f) => stat(join(dir, f))))
+  assert.ok(files.length > 0 && stats.reduce((sum, s) => sum + s.size, 0) <= 400)
+  assert.equal(await readFile(join(dir, '说明.txt'), 'utf8'), '保留')
+  assert.equal(await cache('catalog', '7', () => null), '7'.repeat(100))
+})
 
 test('状态检查和无效请求不能连接浏览器或触发下载', async () => {
   let connections = 0
@@ -19,7 +107,9 @@ test('状态检查和无效请求不能连接浏览器或触发下载', async ()
         let body = ''
         for await (const chunk of res) body += chunk
         resolve({ status: res.statusCode, body: JSON.parse(body) })
-      }).on('error', reject).end()
+      })
+        .on('error', reject)
+        .end()
     })
   try {
     assert.equal((await call('/status')).body.job, null)

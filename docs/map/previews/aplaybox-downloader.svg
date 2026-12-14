@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <rect width="800" height="450" fill="#f5f7fb"/>
+  <path fill="white" d="M0 0h800v84H0z"/>
+  <g font-family="Microsoft YaHei,sans-serif" fill="#152139">
+    <g transform="translate(38 21)">
+      <path d="M19 0 36 9.5 19 19 2 9.5z" fill="#6993ff"/>
+      <path d="M1 12 17.5 21.5 17.5 40 1 30.5z" fill="#1944bf"/>
+      <path d="M37 12 20.5 21.5V40L37 30.5z" fill="#3266fa"/>
+    </g>
+    <text x="90" y="52" font-size="26" font-weight="bold">MMD 素材库</text>
+    <text x="610" y="51" font-size="19">模之屋下载器</text>
+    <text x="40" y="153" font-size="24" font-weight="bold" fill="#2255dc">模型热榜</text>
+    <text x="190" y="153" font-size="24">动作热榜</text>
+    <text x="340" y="153" font-size="24">作者目录</text>
+    <path stroke="#bcc8db" d="M40 176h720"/><path stroke="#2255dc" stroke-width="5" d="M40 176h96"/>
+    <rect x="40" y="219" width="720" height="84" rx="12" fill="white" stroke="#b4c1d5"/>
+    <text x="66" y="270" font-size="23" fill="#53637c">粘贴模之屋模型或动作链接</text>
+    <rect x="590" y="232" width="156" height="58" rx="9" fill="#2255dc"/>
+    <text x="621" y="269" font-size="23" fill="white">解析链接</text>
+    <text x="40" y="373" font-size="21">选择单件作品，按类型与作者保存原包</text>
+  </g>
+</svg>

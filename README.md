@@ -18,7 +18,7 @@
 | **图片与图形** | [images/README.md](images/README.md) | [代码绘画实验室](images/templates/code-art-lab/README.md)（Canvas/SVG 双渲染像素画、手绘流程图、AI 图表研究） | `8771` |
 | **互动网页**（原课件） | [interactive-web/README.md](interactive-web/README.md) · [专题入口](interactive-web/index.html) | [三维空间画布引擎](interactive-web/templates/Hybrid%20Spatial%20Canvas/spatial-canvas-engine/README.md) · [三维翻页立体书](interactive-web/templates/popup-book/README.md) · [立体纸艺微缩世界](interactive-web/templates/papercraft-diorama/README.md) · [三维地图推演沙盘](interactive-web/templates/map-sandbox/README.md) · [宋画等轴测古建长卷](interactive-web/templates/isometric-scroll/README.md) · [HD-2D 像素微缩剧场](interactive-web/templates/Pixel%20Art/hd2d-pixel-courseware/README.md) · [2D 光照像素实验舱](interactive-web/templates/Pixel%20Art/pixel2d-lit-courseware/README.md) | 统一单端口 `8770`（支持即点即入） |
 | **代码视频场景** | [video/README.md](video/README.md) | [定格动画视频工作台](video/templates/lemo-animi-studio/README.md)（8 种手工材质可视化预览与工程引导） · [代码电影风格工作台](video/templates/lemo-opuscar-studio/README.md)（15 大类 99 种纯代码短片风格检索与导演提示词引导） · [代码视频场景研究](video/docs/video-scenes.md)（HyperFrames、Remotion、Motion Canvas、FFmpeg、OpenDesign、OpenMontage、MCP for Blender） | `8777` / `8787` |
-| **3D 模型与展厅** | [models/README.md](models/README.md) | [MMD 模型预览器](models/templates/mmd-model-viewer/README.md)（PMX/VMD 三维展厅） · [3D 分镜站位工作台](models/templates/scene-blocking-studio/README.md)（多镜头站位、机位与角色姿势预演） | `8765` / `8773` |
+| **3D 模型与展厅** | [models/README.md](models/README.md) | [MMD 模型预览器](models/templates/mmd-model-viewer/README.md)（PMX/VMD 三维展厅） · [3D 分镜站位工作台](models/templates/scene-blocking-studio/README.md)（多镜头站位、机位与角色姿势预演） · [模之屋模型与动作下载器](models/templates/aplaybox-downloader/README.md) | `8765` / `8773` / `8786` |
 
 ## 方法论与协作规范
 

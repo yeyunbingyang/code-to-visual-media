@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MMD 素材库 · 模之屋下载器</title>
+    <link href="/style.css" rel="stylesheet" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="/" aria-label="MMD 素材库首页">
+          <svg width="38" height="40" viewBox="0 0 38 40" fill="none" aria-hidden="true">
+            <path d="M19 0 36 9.5 19 19 2 9.5z" fill="#6993ff" />
+            <path d="M1 12 17.5 21.5 17.5 40 1 30.5z" fill="#1944bf" />
+            <path d="M37 12 20.5 21.5V40L37 30.5z" fill="#3266fa" />
+            <path d="m10 5 9 5 9-5" stroke="white" stroke-width="2.5" />
+          </svg>
+          <span>MMD 素材库</span>
+        </a>
+        <form id="resolver">
+          <span data-icon="link"></span>
+          <input
+            type="url"
+            id="url"
+            required
+            autocomplete="off"
+            aria-label="模之屋作品链接"
+            placeholder="粘贴模之屋模型或动作链接"
+            maxlength="1024"
+          />
+          <button>解析链接</button>
+        </form>
+        <button class="tool" id="connect"><span class="dot"></span><span>连接 Chrome</span></button>
+        <button class="tool" id="folder" title="打开 X:\AplayBox">
+          <span data-icon="folder"></span>下载目录
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <nav aria-label="素材来源">
+        <button data-kind="model" aria-pressed="true"><span data-icon="box"></span>模型热榜</button>
+        <button data-kind="motion" aria-pressed="false"><span data-icon="play"></span>动作热榜</button>
+        <button data-kind="authors" aria-pressed="false"><span data-icon="people"></span>作者目录</button>
+      </nav>
+      <div id="creator" hidden></div>
+      <div class="line">
+        <h1 id="title">热门模型</h1>
+        <span id="count"></span>
+        <span class="hint"><span data-icon="info"></span>点击下载会自动点赞并收藏该作品</span>
+      </div>
+      <section id="items" aria-labelledby="title" aria-live="polite"></section>
+      <footer>来源于模之屋 · 使用前请查看作者的配布规则</footer>
+    </main>
+    <dialog aria-labelledby="detail-title">
+      <button class="close" data-icon="close" aria-label="关闭"></button>
+      <div id="detail"></div>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+  </body>
+</html>

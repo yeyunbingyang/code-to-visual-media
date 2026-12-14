@@ -21,7 +21,8 @@ window.PROJECT_MAP_DATA = {
     { label: "8 种手工材质定格动画", templateId: "lemo-animi-studio" },
     { label: "99 种纯代码短片风格库", templateId: "lemo-opuscar-studio" },
     { label: "PMX / VMD 3D 角色展厅", templateId: "mmd-model-viewer" },
-    { label: "多镜头 3D 分镜站位预演", templateId: "scene-blocking-studio" }
+    { label: "多镜头 3D 分镜站位预演", templateId: "scene-blocking-studio" },
+    { label: "模之屋模型与动作下载", templateId: "aplaybox-downloader" }
   ],
   templates: [
     {
@@ -419,6 +420,33 @@ window.PROJECT_MAP_DATA = {
       prerequisites: "工作台浏览单端口零依赖即开；渲染成片需 Node.js 20+、Python 3.11+、FFmpeg 7+，缓存与成片须放在仓库之外。"
     },
     {
+      id: "aplaybox-downloader",
+      seal: "载",
+      name: "模之屋模型与动作下载器",
+      shortName: "MMD 素材库",
+      slug: "aplaybox-downloader",
+      direction: "models",
+      directionLabel: "3D 模型与展厅",
+      launchMode: "service",
+      port: 8786,
+      previewImage: "docs/map/previews/aplaybox-downloader.svg",
+      previewCaption: "MMD 素材库的模型、动作和作者入口示意",
+      summary: "浏览模之屋模型热榜、动作热榜和作者创作第一页，也可解析单件作品链接。点击下载后由当前 Chrome 补齐点赞、收藏并保存原包。",
+      techStack: ["Node.js", "Chrome DevTools", "原生 JavaScript"],
+      techSummary: "公开目录只请求第一页。互动和下载通过已授权 Chrome 中的原站按钮完成，按下载事件匹配文件并分目录保存。",
+      capabilities: ["热榜与作者创作浏览", "模型与动作链接解析", "单件下载、分类归档与同名保护"],
+      previewLinks: [
+        { label: "打开下载器 (:8786)", url: "http://127.0.0.1:8786/" },
+        { label: "离线制作说明", url: "models/templates/aplaybox-downloader/aplaybox-downloader-制作说明与技术地图.html" }
+      ],
+      startCommand: "cd models/templates/aplaybox-downloader; .\\start.bat",
+      readmePath: "models/templates/aplaybox-downloader/README.md",
+      primarySkill: "impeccable",
+      companionSkills: ["check"],
+      prompts: ["检查原站模型和动作的按钮文案以及互动状态，使用本地测试文件验证保存流程。"],
+      prerequisites: "Windows、X 盘、Node.js 22.4 或以上版本。请在已登录模之屋的 Chrome 允许远程调试并确认本机连接。"
+    },
+    {
       id: "mmd-model-viewer",
       seal: "模",
       name: "MMD 3D 角色展厅",
@@ -552,7 +580,7 @@ window.PROJECT_MAP_DATA = {
       name: "impeccable",
       role: "通用前端与视觉验收技能",
       whenToUse: "设计或重构前端界面、空间面板、互动网页与动效，执行多方案对比与 Chrome 双尺寸实测验收。",
-      linkedTemplates: ["code-art-lab", "spatial-canvas-engine", "map-sandbox", "isometric-scroll", "mmd-model-viewer"],
+        linkedTemplates: ["code-art-lab", "spatial-canvas-engine", "map-sandbox", "isometric-scroll", "mmd-model-viewer", "aplaybox-downloader"],
       path: ".agents/skills/impeccable/SKILL.md"
     },
     {

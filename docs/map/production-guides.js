@@ -500,6 +500,29 @@ window.PROJECT_PRODUCTION_GUIDES = {
     ]
   },
 
+  "aplaybox-downloader": {
+    outputScope: "模板位于 models/templates/aplaybox-downloader。原包按类型、作者保存到 X:\\AplayBox，下载文件不入库。",
+    techMap: [
+      { stage: "01 · 选择来源", title: "获取第一页", items: ["模型、动作热榜和作者目录各取 12 项", "作者创作按类型取前 20 项"] },
+      { stage: "02 · 核对作品", title: "解析单件链接", items: ["只接受模之屋模型与动作详情地址", "核对作者、封面、发布时间与配布规则"] },
+      { stage: "03 · 原站操作", title: "复用已登录的 Chrome", items: ["点击下载后核对原站作品编号", "仅补齐未完成的点赞与收藏，再点击下载按钮"] },
+      { stage: "04 · 文件归档", title: "按类型和作者保存", items: ["核对发起下载的页面及文件完成事件", "保留原包，同名文件加序号"] }
+    ],
+    files: [
+      { path: "start.bat · server.mjs", role: "启动本机服务与下载任务", tag: "入口" },
+      { path: "index.html · style.css · app.js", role: "浏览目录、解析链接与显示状态", tag: "界面" },
+      { path: "catalog.mjs", role: "读取公开资料和校验作品地址", tag: "数据" },
+      { path: "chrome.mjs · download.mjs", role: "连接当前 Chrome、操作原站按钮和核对落盘", tag: "下载" },
+      { path: "test.mjs", role: "运行 node --test test.mjs 验证关键逻辑，TEMP 放在 X 盘", tag: "验证" }
+    ],
+    steps: [
+      { title: "启动", detail: "双击 start.bat，在当前 Chrome 访问 http://127.0.0.1:8786/。" },
+      { title: "授权", detail: "在 Chrome 登录模之屋，在 chrome://inspect/#remote-debugging 允许远程调试。点击连接 Chrome 并确认授权。" },
+      { title: "选择", detail: "打开热榜或作者创作，或粘贴详情页链接并解析。点击封面查看说明与规则。" },
+      { title: "下载", detail: "点击下载后等待保存路径出现。遇到原站验证或额外条件请在原站检查。等待期间避免在同一 Chrome 发起其他下载。" }
+    ],
+    acceptance: ["浏览、解析、刷新不触发下载或互动，不自动翻页。", "保留原有互动，不自动关注、支付或处理验证码。", "文件非空且写入完成才报告成功，不解压、不覆盖同名包。"]
+  },
   "mmd-model-viewer": {
     outputScope: "当前 Vite 展厅位于 models/templates/mmd-model-viewer/（端口 8765）。大体积 PMX / VMD 素材放入 models/assets/mmd-library/，不入库。下列流程适用于现有展厅。模板 docs/ 中的本地动画工具首版规划尚待实施，最终验收要求交付可编辑的 30 秒双角色工程与 900 帧有声 MP4。",
     techMap: [

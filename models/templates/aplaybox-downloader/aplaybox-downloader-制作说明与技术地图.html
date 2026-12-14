@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>模之屋模型与动作下载器 · 制作说明与技术地图</title>
+  <style>
+    :root {
+      --bg: #f5f7fb; --surface: #ffffff; --subtle: #eaf1ff;
+      --ink: #152139; --muted: #45546c; --line: #dfe5ee;
+      --accent: #194acb; --vermilion: #9e2a22;
+    }
+    html[data-theme="dark"] {
+      --bg: #121a1d; --surface: #192327; --subtle: #212e33;
+      --ink: #ecf5f3; --muted: #b1c4c7; --line: rgba(186,214,210,0.18);
+      --accent: #3fb8a7; --vermilion: #d95d4c;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 14.5px/1.65 "PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 22px 48px; }
+    header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 18px; }
+    h1 { margin: 0 0 6px; font-size: 1.55rem; }
+    h2 { margin: 28px 0 12px; font-size: 1.08rem; }
+    p { margin: 0; color: var(--muted); }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--subtle); border: 1px solid var(--line); font-size: 0.82rem; }
+    button { padding: 7px 13px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font-weight: 600; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-top: 16px; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .stage { background: var(--subtle); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+    .stage-tag { font-size: 0.78rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+    .stage h3 { margin: 0 0 8px; font-size: 0.96rem; }
+    .stage ul { margin: 0; padding-left: 16px; color: var(--muted); font-size: 0.86rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--subtle); font-size: 0.78rem; font-weight: 600; }
+    code { font-family: "Cascadia Code","Consolas",monospace; font-size: 0.86em; }
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    ol, .accept { margin: 0; padding-left: 20px; }
+    ol li { margin-bottom: 10px; }
+    ol li p { margin-top: 2px; font-size: 0.9rem; }
+    .accept li { margin-bottom: 8px; }
+    pre.cmd, pre.prompt { margin: 8px 0 0; padding: 11px 13px; border-radius: 8px; background: var(--subtle); border: 1px solid var(--line); overflow-x: auto; white-space: pre-wrap; font-family: "Cascadia Code","Consolas",monospace; font-size: 0.86rem; }
+    @media (max-width: 860px) { .flow, .two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>模之屋模型与动作下载器（<code>aplaybox-downloader</code>）</h1>
+        <p>浏览模之屋模型热榜、动作热榜和作者创作第一页，也可解析单件作品链接。点击下载后由当前 Chrome 补齐点赞、收藏并保存原包。</p>
+        <div class="meta">
+          <span class="pill">方向：3D 模型与展厅</span>
+          <span class="pill">主用技能：impeccable</span>
+          <span class="pill">Node.js</span><span class="pill">Chrome DevTools</span><span class="pill">原生 JavaScript</span>
+        </div>
+      </div>
+      <button type="button" onclick="const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'paper':'dark'">切换暖纸 / 暗色</button>
+    </header>
+
+    <section class="panel">
+      <p><strong>文件归属与输出边界：</strong>模板位于 models/templates/aplaybox-downloader。原包按类型、作者保存到 X:\AplayBox，下载文件不入库。</p>
+      <p style="margin-top:6px"><strong>前置条件：</strong>Windows、X 盘、Node.js 22.4 或以上版本。请在已登录模之屋的 Chrome 允许远程调试并确认本机连接。</p>
+      <pre class="cmd">cd models/templates/aplaybox-downloader; .\start.bat</pre>
+    </section>
+
+    <h2>一、技术地图（四阶段管线）</h2>
+    <div class="flow">
+          <div class="stage">
+            <div class="stage-tag">01 · 选择来源</div>
+            <h3>获取第一页</h3>
+            <ul><li>模型、动作热榜和作者目录各取 12 项</li><li>作者创作按类型取前 20 项</li></ul>
+          </div>
+          <div class="stage">
+            <div class="stage-tag">02 · 核对作品</div>
+            <h3>解析单件链接</h3>
+            <ul><li>只接受模之屋模型与动作详情地址</li><li>核对作者、封面、发布时间与配布规则</li></ul>
+          </div>
+          <div class="stage">
+            <div class="stage-tag">03 · 原站操作</div>
+            <h3>复用已登录的 Chrome</h3>
+            <ul><li>点击下载后核对原站作品编号</li><li>仅补齐未完成的点赞与收藏，再点击下载按钮</li></ul>
+          </div>
+          <div class="stage">
+            <div class="stage-tag">04 · 文件归档</div>
+            <h3>按类型和作者保存</h3>
+            <ul><li>核对发起下载的页面及文件完成事件</li><li>保留原包，同名文件加序号</li></ul>
+          </div></div>
+
+    <h2>二、相关制作文件清单</h2>
+    <div class="panel" style="padding:8px 16px">
+      <table>
+        <thead><tr><th style="width:76px">类型</th><th>文件 / 目录路径</th><th>职责说明</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="tag">入口</span></td>
+            <td><code>start.bat · server.mjs</code></td>
+            <td>启动本机服务与下载任务</td>
+          </tr>
+          <tr>
+            <td><span class="tag">界面</span></td>
+            <td><code>index.html · style.css · app.js</code></td>
+            <td>浏览目录、解析链接与显示状态</td>
+          </tr>
+          <tr>
+            <td><span class="tag">数据</span></td>
+            <td><code>catalog.mjs</code></td>
+            <td>读取公开资料和校验作品地址</td>
+          </tr>
+          <tr>
+            <td><span class="tag">下载</span></td>
+            <td><code>chrome.mjs · download.mjs</code></td>
+            <td>连接当前 Chrome、操作原站按钮和核对落盘</td>
+          </tr>
+          <tr>
+            <td><span class="tag">验证</span></td>
+            <td><code>test.mjs</code></td>
+            <td>运行 node --test test.mjs 验证关键逻辑，TEMP 放在 X 盘</td>
+          </tr></tbody>
+      </table>
+    </div>
+
+    <div class="two-col">
+      <section class="panel">
+        <h2 style="margin-top:0">三、标准制作流程</h2>
+        <ol><li><strong>启动</strong><p>双击 start.bat，在当前 Chrome 访问 http://127.0.0.1:8786/。</p></li><li><strong>授权</strong><p>在 Chrome 登录模之屋，在 chrome://inspect/#remote-debugging 允许远程调试。点击连接 Chrome 并确认授权。</p></li><li><strong>选择</strong><p>打开热榜或作者创作，或粘贴详情页链接并解析。点击封面查看说明与规则。</p></li><li><strong>下载</strong><p>点击下载后等待保存路径出现。遇到原站验证或额外条件请在原站检查。等待期间避免在同一 Chrome 发起其他下载。</p></li></ol>
+      </section>
+      <section class="panel">
+        <h2 style="margin-top:0">四、验收红线与质检项</h2>
+        <ul class="accept"><li>浏览、解析、刷新不触发下载或互动，不自动翻页。</li><li>保留原有互动，不自动关注、支付或处理验证码。</li><li>文件非空且写入完成才报告成功，不解压、不覆盖同名包。</li></ul>
+      </section>
+    </div>
+
+    <h2>五、可直接复用的 Agent 示例提示词</h2>
+    <pre class="prompt">检查原站模型和动作的按钮文案以及互动状态，使用本地测试文件验证保存流程。</pre>
+  </div>
+</body>
+</html>

@@ -432,7 +432,7 @@ window.PROJECT_MAP_DATA = {
       previewCaption: "3D 角色展厅实拍：暗炭香槟金四象限工作台、角色头像与 VMD 播放条",
       summary: "暗炭香槟金四象限悬浮工作台风格的本地 PMX / VMD 3D 角色展厅，支持头像网格、表情特写画中画、骨骼关键帧与摄影抓拍。",
       techStack: ["Vite 6", "reze-engine 0.78.0", "WebGPU", "Three.js 0.160", "MMDLoader"],
-      techSummary: "本地 Vite 映射共享模型库，Reze 负责 WebGPU 主画面，Three.js 负责骨骼编辑、头像、特写和兼容显示。两条路径使用同一个动作时间和相机。",
+      techSummary: "当前 Vite 展厅由 Reze 渲染 WebGPU 主画面，Three.js 负责骨骼编辑、头像、特写和兼容显示。两条路径共享动作时间和相机。首版规划保留原界面，迁入 Next.js 本地应用，由自研引擎调度场景与动画。详见模板 docs/REQUIREMENTS.md。",
       capabilities: [
         "显示面板切换 WebGPU 优先级，可选头发与衣物物理，设备不可用时自动回退",
         "首次载入自动用正交人脸镜头离屏截取真实 3D 头像并缓存至 localStorage",

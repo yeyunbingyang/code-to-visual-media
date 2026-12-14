@@ -12,7 +12,7 @@
 
 | 模板 | 说明 | 入口与预览 |
 | --- | --- | --- |
-| [mmd-model-viewer](templates/mmd-model-viewer/README.md) | 基于 Vite + Three.js + MMDLoader 的本地 PMX/VMD 3D 角色展厅，支持头像网格、表情特写画中画、VMD 进度/倍速控制与骨骼关键帧编辑 | 端口 `8765` · `npm run dev` |
+| [mmd-model-viewer](templates/mmd-model-viewer/README.md) | 本地 PMX/VMD 展厅。Reze WebGPU 负责主视口，Three.js 负责骨骼编辑、特写和兼容显示。[本地动画工具首版需求](templates/mmd-model-viewer/docs/REQUIREMENTS.md) | 端口 `8765` · `npm run dev` |
 | [scene-blocking-studio](templates/scene-blocking-studio/README.md) | 基于 React + Three.js 的本地 3D 分镜站位工作台，用于视频生成前期规划多镜头机位、画幅比例、演员站位与角色空间姿势，支持导出 1920 参考图 | 端口 `8773` · `scripts/start.bat` |
 
 ## 关联技能

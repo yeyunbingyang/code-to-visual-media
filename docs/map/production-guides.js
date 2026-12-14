@@ -501,7 +501,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
   },
 
   "mmd-model-viewer": {
-    outputScope: "Vite 前端位于 models/templates/mmd-model-viewer/（:8765）；大体积 PMX / VMD 素材放入 models/assets/mmd-library/（已在 .gitignore 忽略不入库）。",
+    outputScope: "当前 Vite 展厅位于 models/templates/mmd-model-viewer/（端口 8765）。大体积 PMX / VMD 素材放入 models/assets/mmd-library/，不入库。下列流程适用于现有展厅。模板 docs/ 中的本地动画工具首版规划尚待实施，最终验收要求交付可编辑的 30 秒双角色工程与 900 帧有声 MP4。",
     techMap: [
       {
         stage: "01 · 本地模型库",
@@ -521,7 +521,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       {
         stage: "04 · 导出与验收",
         title: "VMD / PNG 抓拍核查",
-        items: ["纯净模式（H）高清 PNG 摄影抓拍", "骨骼关键帧导出为 .vmd 动作文件", "Chrome 常规与窄桌面双尺寸实测"]
+        items: ["按 H 切换纯净模式，使用右侧快门抓拍高清 PNG", "骨骼关键帧导出为 .vmd 动作文件", "Chrome 常规与窄桌面双尺寸实测"]
       }
     ],
     files: [
@@ -530,6 +530,11 @@ window.PROJECT_PRODUCTION_GUIDES = {
       { path: "src/scene/render-backend.js · reze-stage.js", role: "渲染路径选择、坐标转换、原生 WebGPU 和设备回退", tag: "引擎" },
       { path: "src/scene/motion-player.js · camera-rig.js", role: "VMD 播放时间、步幅比例、机位与特写", tag: "同步" },
       { path: "public/reze-engine-LICENSE.txt", role: "构建时随应用保留的引擎 MIT 许可", tag: "许可" },
+      { path: "docs/REQUIREMENTS.md", role: "首版需求、原界面入口和编辑规则", tag: "规划" },
+      { path: "docs/ENGINE_ARCHITECTURE.md", role: "当前双引擎与自研场景动画引擎的迁移设计", tag: "架构" },
+      { path: "docs/REZE_INTEGRATION.md", role: "Reze Design 功能差距、源码复用范围和许可记录", tag: "整合" },
+      { path: "docs/ROADMAP.md", role: "七项技术实验与 P0 至 P2 阶段交付", tag: "计划" },
+      { path: "docs/ACCEPTANCE.md", role: "首版双角色样片、音画同步与性能验收标准", tag: "验收" },
       { path: "models/templates/mmd-model-viewer/src/ui/ · src/styles/", role: "暗炭香槟金四象限悬浮坞、表情滑块与播放条", tag: "界面" },
       { path: "models/assets/mmd-library/catalog.json", role: "本地 PMX/VMD 素材清单（二进制模型不入库）", tag: "素材" }
     ],
@@ -537,7 +542,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       { title: "准备本地 PMX / VMD 素材库", detail: "将模型与动作放入 models/assets/mmd-library/ 并维护 catalog.json 清单。" },
       { title: "启动本地 Vite 服务", detail: "在模板目录首次运行 npm ci，再运行 npm run dev。访问 http://127.0.0.1:8765/，在显示面板核对引擎。低显存设备可打开 /?classic。" },
       { title: "试播并核对物理", detail: "在 WebGPU 下按需开启头发与衣物物理，播放动作。骨骼编辑期间自动切到 Three.js，退出编辑后恢复首选引擎。" },
-      { title: "调校影棚灯光、表情与动作", detail: "切换三套影棚预设、调节表情画中画（F）或导入临时 VMD 编辑关键帧。" },
+      { title: "调校影棚灯光、表情与动作", detail: "切换三套影棚预设，按 F 查看表情特写，导入临时 VMD 试播。在骨骼面板单独编辑姿势关键帧。" },
       { title: "抓拍导出与双窗宽验收", detail: "使用右侧快门抓拍纯场景 PNG。骨骼面板可导出 VMD。按 H 核对纯净视图，检查窄屏下悬浮坞无遮挡。" }
     ],
     acceptance: [

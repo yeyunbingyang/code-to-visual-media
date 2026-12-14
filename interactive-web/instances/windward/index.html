@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>风栖渡 · 山河绘卷</title>
+<link rel="icon" href="source/seal.svg" type="image/svg+xml">
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #122023;
+  }
+  #windward-frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #122023;
+  }
+</style>
+</head>
+<body>
+<iframe
+  id="windward-frame"
+  title="风栖渡 · 山河绘卷（Three.js 三维山河交互示例）"
+  allow="fullscreen; autoplay"
+></iframe>
+<script>
+  (function () {
+    const frame = document.getElementById("windward-frame");
+    const hash = window.location.hash || "";
+    const target = window.location.protocol === "file:"
+      ? "Windward.html"
+      : "source/index.html";
+    frame.src = target + hash;
+    frame.addEventListener("load", function () {
+      try {
+        frame.contentWindow.focus();
+      } catch (err) {
+        // Ignore cross-origin focus errors under strict file:// policies.
+      }
+    });
+  })();
+</script>
+<script src="../../shared/portal-bridge.js?v=1.3.0" data-context-return></script>
+</body>
+</html>

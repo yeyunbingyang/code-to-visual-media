@@ -461,7 +461,7 @@
   // 站内独立案例共享总览与门户入口，模板清单由同步脚本维护。
   TEMPLATE_DIRECTORY["archway-market-3d"] = {
     "id": "archway-market-3d",
-    "order": 9,
+    "order": 10,
     "direction": "courseware",
     "status": "stable",
     "seal": "市",
@@ -477,6 +477,27 @@
       { "id": "market", "label": "拱桥市集", "params": {}, "status": "stable", "default": true }
     ],
     "relFromHub": "./instances/archway-market-3d/index.html"
+  };
+
+  TEMPLATE_DIRECTORY["windward"] = {
+    "id": "windward",
+    "order": 11,
+    "direction": "courseware",
+    "status": "stable",
+    "seal": "渡",
+    "title": "风栖渡 · 山河绘卷",
+    "subtitle": "Three.js 无界国风山河 · 六重画境、五种山水风格、自由飞行与逐层制作手记",
+    "category": "sandbox-3d",
+    "categoryLabel": "3D沙盘",
+    "badge": "国风 · 3D 绘卷",
+    "tags": ["无界地形", "五种山水风格", "逐层制作手记"],
+    "thumb": "shared/thumbnails/windward.jpg",
+    "entry": "index.html",
+    "guideHtml": "windward-制作说明与技术地图.html",
+    "instances": [
+      { "id": "tour", "label": "风栖渡 · 山河绘卷", "params": {}, "status": "stable", "default": true }
+    ],
+    "relFromHub": "./instances/windward/index.html"
   };
 
   const ADMIN_STORAGE_KEY = 'courseware-admin-store:v1';

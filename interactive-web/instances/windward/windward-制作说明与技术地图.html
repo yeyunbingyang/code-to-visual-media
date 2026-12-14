@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>风栖渡 · 山河绘卷（Windward）· 制作说明与技术地图</title>
+<style>
+  :root {
+    --bg: #f4f1e6;
+    --paper: #fbf9f2;
+    --ink: #272d29;
+    --ink-soft: #56605a;
+    --accent: #2f5e56;
+    --accent-soft: #e6f0ec;
+    --vermilion: #a84232;
+    --border: rgba(47, 74, 66, 0.18);
+    --shadow: 0 10px 28px rgba(34, 48, 42, 0.07);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --serif: "Songti SC", "Noto Serif SC", "SimSun", Georgia, serif;
+    --sans: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.65;
+    background-image:
+      radial-gradient(circle at 12% 10%, rgba(112, 166, 146, 0.14), transparent 42%),
+      radial-gradient(circle at 88% 85%, rgba(196, 174, 122, 0.14), transparent 44%);
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+  .hero {
+    background: var(--paper); border: 1px solid var(--border); border-radius: 6px;
+    padding: 28px 30px; box-shadow: var(--shadow);
+    display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center;
+  }
+  .seal-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .seal {
+    width: 34px; height: 34px; border-radius: 3px;
+    background: var(--vermilion); color: #fffaf0;
+    font-family: var(--serif); font-size: 19px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .eyebrow { font-size: 12px; letter-spacing: 0.08em; color: var(--accent); font-weight: 600; text-transform: uppercase; }
+  h1 { margin: 0 0 8px; font-family: var(--serif); font-size: 26px; line-height: 1.3; color: #1f2b26; }
+  .lead { margin: 0; font-size: 14px; color: var(--ink-soft); max-width: 720px; }
+  .meta-box {
+    background: var(--accent-soft); border: 1px solid var(--border); border-radius: 5px;
+    padding: 14px 16px; font-size: 13px; min-width: 240px;
+  }
+  .meta-box div { margin-bottom: 5px; }
+  .meta-box div:last-child { margin-bottom: 0; }
+  .meta-box strong { color: var(--accent); }
+  .section {
+    margin-top: 22px; background: var(--paper); border: 1px solid var(--border);
+    border-radius: 6px; padding: 22px 26px; box-shadow: var(--shadow);
+  }
+  .section h2 {
+    margin: 0 0 14px; font-family: var(--serif); font-size: 19px; color: #1f2b26;
+    border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  }
+  .stage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .stage-card { background: #fffdf8; border: 1px solid var(--border); border-radius: 5px; padding: 14px 16px; }
+  .stage-tag { font-family: var(--mono); font-size: 12px; color: var(--vermilion); font-weight: 700; }
+  .stage-card h3 { margin: 4px 0 8px; font-size: 15px; color: #1f2b26; }
+  .stage-card ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-soft); }
+  .stage-card li { margin-bottom: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  code { font-family: var(--mono); font-size: 12px; background: rgba(47, 94, 86, 0.08); padding: 1px 5px; border-radius: 3px; }
+  .pill {
+    display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 99px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 600;
+  }
+  .redline {
+    background: #fdf4f1; border-left: 4px solid var(--vermilion);
+    padding: 12px 16px; border-radius: 0 5px 5px 0; font-size: 13.5px;
+  }
+  .redline ul { margin: 6px 0 0; padding-left: 18px; }
+  @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="seal-row">
+        <span class="seal">渡</span>
+        <span class="eyebrow">INTERACTIVE WEB INSTANCE · THREE.JS 3D SCROLL</span>
+      </div>
+      <h1>风栖渡 · 山河绘卷（Windward）</h1>
+      <p class="lead">基于 Three.js r170 构筑的纯代码真三维国风山河绘卷交互网页示例。集成六重画境渲染阶段、五种山水风格实时切换、无界地形分块流式生成、三套镜头探索模式、程序化琴声流水音效与逐层制作手记。</p>
+    </div>
+    <div class="meta-box">
+      <div><strong>示例 ID：</strong><code>windward</code></div>
+      <div><strong>分类：</strong>3D沙盘（<code>sandbox-3d</code>）</div>
+      <div><strong>引擎：</strong>Three.js r170 + WebGL 2</div>
+      <div><strong>入口：</strong><code>index.html</code> / <code>Windward.html</code></div>
+    </div>
+  </header>
+
+  <section class="section">
+    <h2>一、四阶段技术架构</h2>
+    <div class="stage-grid">
+      <div class="stage-card">
+        <div class="stage-tag">STAGE 01 · 无界地形与水体</div>
+        <h3>区块流式生成与水面着色</h3>
+        <ul>
+          <li><code>world.js</code>：按相机坐标动态生成与回收山谷地形区块</li>
+          <li><code>water.js</code>：实时水面倒影、波纹与岸线过渡</li>
+          <li><code>sky.js</code>：五种风格对应的天穹、云雾与光照氛围</li>
+        </ul>
+      </div>
+      <div class="stage-card">
+        <div class="stage-tag">STAGE 02 · 程序化建筑与生态</div>
+        <h3>国风楼阁、木桥、舟荷与林木</h3>
+        <ul>
+          <li><code>architecture.js</code> &amp; <code>district.js</code>：客栈、牌坊、木桥与五套建筑风格</li>
+          <li><code>trees.js</code> &amp; <code>garden.js</code>：像素感山林、枫叶、竹石与庭院植被</li>
+          <li><code>riverlife.js</code>：乌篷船、荷塘与水上生机细节</li>
+        </ul>
+      </div>
+      <div class="stage-card">
+        <div class="stage-tag">STAGE 03 · 风格化后期与声景</div>
+        <h3>五境风格与程序化配乐</h3>
+        <ul>
+          <li><code>poetry.js</code> &amp; <code>finish.js</code>：枫林秋渡 / 江南烟雨 / 青绿仙山 / 盛唐灯夜 / 水墨江山</li>
+          <li><code>stamps.js</code>：动态绘制右侧五幅印章选景小图</li>
+          <li><code>sound.js</code>：Web Audio 合成古琴音色与流水风声</li>
+        </ul>
+      </div>
+      <div class="stage-card">
+        <div class="stage-tag">STAGE 04 · 多模交互与制作手记</div>
+        <h3>导览、漫游、摄影与逐层拆解</h3>
+        <ul>
+          <li><code>journey.js</code>：58 秒电影运镜、飞鸟与灯火编排</li>
+          <li><code>app.js</code>：电影导览 / 自由探索（WASD+QE）/ 定点观景（C）与纯净 PNG 拍照（P）</li>
+          <li><code>chapters.js</code>：内置「制作手记」，逐层演示地形→水面→草木→建筑→舟荷→光雾</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>二、文件清单</h2>
+    <table>
+      <thead><tr><th>路径</th><th>职责说明</th><th>标签</th></tr></thead>
+      <tbody>
+        <tr><td><code>index.html</code></td><td>仓库总入口包装页（HTTP 加载 <code>source/index.html</code>，<code>file://</code> 回退 <code>Windward.html</code>，挂载返回总入口桥）</td><td><span class="pill">入口</span></td></tr>
+        <tr><td><code>Windward.html</code></td><td>单文件离线体验版，双击即可在支持 WebGL 2 的桌面浏览器中运行</td><td><span class="pill">离线版</span></td></tr>
+        <tr><td><code>source/app.js</code>, <code>journey.js</code>, <code>chapters.js</code></td><td>主交互状态机、58 秒电影导览运镜与 6 层制作手记逻辑</td><td><span class="pill">交互</span></td></tr>
+        <tr><td><code>source/world.js</code>, <code>water.js</code>, <code>sky.js</code>, <code>finish.js</code></td><td>地形区块流式生成、水面着色、天穹光照与后期处理</td><td><span class="pill">渲染</span></td></tr>
+        <tr><td><code>source/architecture.js</code>, <code>district.js</code>, <code>trees.js</code>, <code>garden.js</code>, <code>riverlife.js</code></td><td>三维楼阁、木桥、乌篷船、荷塘与像素枫林程序化建模</td><td><span class="pill">建模</span></td></tr>
+        <tr><td><code>source/three.module.js</code>, <code>brush.woff</code>, <code>song.woff</code></td><td>Three.js r170 核心库与本地书法/宋体字体及对应许可证</td><td><span class="pill">依赖</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>三、操作与验收要点</h2>
+    <div class="redline">
+      <ul>
+        <li><strong>电影导览</strong>：空格播放/暂停 58 秒旅程，数字键 <code>1–6</code> 或左右方向键切换 6 重画境渲染阶段，右侧五幅小景即时切换山水风格。</li>
+        <li><strong>自由探索与定点观景</strong>：<code>W/A/S/D</code> 飞行、<code>Q/E</code> 升降、<code>Shift</code> 加速、<code>R</code> 回桥头；<code>C</code> 进出定点观景，<code>P</code> 导出无界面 PNG，<code>H</code> 隐藏 UI。</li>
+        <li><strong>逐层制作手记</strong>：点击右上角「制作手记」可在当前场景实时开关地形、水面、草木、建筑、舟荷与光雾层次。</li>
+        <li><strong>双视口验收</strong>：在常规桌面（1440×900）与较窄桌面（980×820）下确认 WebGL 2 渲染、顶部导航、右侧五景小图与底部进度条无重叠。</li>
+      </ul>
+    </div>
+  </section>
+</div>
+</body>
+</html>

@@ -150,6 +150,137 @@ test('只转发公开封面和头像路径', () => {
   ])
     assert.equal(coverPath(src), '')
 })
+// 模之屋在互动成功后将对应按钮的类名改为 p_font_color_main。
+function workPage(t, like, collect) {
+  const ref = parseWork('https://www.aplaybox.com/details/motion/abcdefgh')
+  const state = {
+    id: ref.id,
+    type: 2,
+    name: '动作样品',
+    userName: '作者',
+    like_status: like,
+    collect_status: collect,
+  }
+  const clicks = []
+  const bar = {
+    parentElement: { __vue__: { $data: state } },
+    querySelector(selector) {
+      const key = selector === '.like_state' ? 'like' : selector === '.collect_state' ? 'collect' : ''
+      if (!key || Number(state[key + '_status']) === 1) return null
+      return {
+        getClientRects: () => [{}],
+        parentElement: bar,
+        click() {
+          clicks.push(key)
+          state[key + '_status'] = 1 - Number(state[key + '_status'])
+        },
+      }
+    },
+  }
+  const original = new Map()
+  for (const [name, value] of Object.entries({
+    location: new URL(ref.url),
+    getComputedStyle: () => ({ visibility: 'visible' }),
+    document: {
+      querySelectorAll: (selector) =>
+        selector === 'button'
+          ? [
+              {
+                getClientRects: () => [{}],
+                innerText: '下载动作压缩包',
+                click: () => clicks.push('download'),
+              },
+            ]
+          : [],
+      querySelector(selector) {
+        if (selector === '.modelName') return bar
+        if (selector.startsWith('.modelName ')) return bar.querySelector(selector.slice(11))
+        if (selector.startsWith('.HeaderImg ')) return {}
+        return null
+      },
+    },
+  })) {
+    original.set(name, Object.getOwnPropertyDescriptor(globalThis, name))
+    globalThis[name] = value
+  }
+  t.after(() => {
+    for (const [name, desc] of original) {
+      if (desc) Object.defineProperty(globalThis, name, desc)
+      else delete globalThis[name]
+    }
+  })
+  return { state, clicks, act: (action) => pageAction(ref, action) }
+}
+
+test('成功后未选中样式消失，仍能确认两项互动并在重复下载时跳过', async (t) => {
+  const { act, clicks } = workPage(t, 0, 0)
+  assert.equal(act('read').like, 0)
+  act('like')
+  assert.equal(act('read').like, 1)
+  act('collect')
+  assert.equal(act('read').collect, 1)
+  const info = await interact(act, () => {})
+  assert.equal(info.like + info.collect, 2)
+  assert.deepEqual(clicks, ['like', 'collect'])
+})
+test('原站已点赞并收藏的作品，直接下载且不再触发互动', async (t) => {
+  const { act, clicks } = workPage(t, 1, 1)
+  await interact(act, () => assert.fail('不应再次提示正在互动'))
+  act('download')
+  assert.deepEqual(clicks, ['download'])
+})
+test('已有收藏时能补点赞，未选中按钮不必成对出现', async (t) => {
+  const { act, clicks } = workPage(t, 0, 1)
+  assert.equal(act('read').collect, 1)
+  await interact(act, () => {})
+  assert.deepEqual(clicks, ['like'])
+})
+test('点赞或取消正在进行时先等待，避免重复触发', (t) => {
+  const { act, state, clicks } = workPage(t, 0, 0)
+  for (const flag of ['isDoingLike', 'isDoingSave', 'isDoingCancelLike', 'isDoingCancelSave']) {
+    state[flag] = true
+    assert.equal(act('read').name, undefined)
+    act('like')
+    assert.deepEqual(clicks, [])
+    state[flag] = false
+  }
+})
+test('已有点赞且状态值为数字字符串时只补收藏', async (t) => {
+  const { act, clicks } = workPage(t, '1', '0')
+  assert.equal(act('read').like, 1)
+  await interact(act, () => {})
+  assert.deepEqual(clicks, ['collect'])
+})
+test('模拟原站延迟确认，两项各点一次且全部完成后才允许下载', async (t) => {
+  const { act, state, clicks } = workPage(t, 0, 0)
+  const slow = async (action) => {
+    const data = act(action)
+    if (data.error) throw Error(data.error)
+    if (action === 'like' || action === 'collect') {
+      const flag = action === 'like' ? 'isDoingLike' : 'isDoingSave'
+      state[flag] = true
+      state[action + '_status'] = 0
+      setTimeout(() => {
+        state[flag] = false
+        state[action + '_status'] = 1
+      }, 50)
+    }
+    return data
+  }
+  assert.match(act('download').error, /未确认/)
+  await interact(slow, () => {})
+  await slow('download')
+  assert.deepEqual(clicks, ['like', 'collect', 'download'])
+})
+test('原站返回空值或其他未知状态时禁止切换', (t) => {
+  const { act, state, clicks } = workPage(t, 0, 0)
+  for (const value of [null, undefined, '', false, 2]) {
+    state.like_status = value
+    assert.match(act('like').error, /无法确认/)
+    assert.match(act('collect').error, /无法确认/)
+  }
+  assert.deepEqual(clicks, [])
+})
 test('四种已有互动组合均只补未完成项', async () => {
   for (const like of [0, 1])
     for (const collect of [0, 1]) {

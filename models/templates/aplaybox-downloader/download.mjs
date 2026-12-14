@@ -33,12 +33,12 @@ export function pageAction(ref, action) {
       ),
     )
   if (block) return { error: '原站提示 ' + block.slice(0, 135) }
-  const like = document.querySelector('.modelName .like_state')
-  const collect = document.querySelector('.modelName .collect_state')
-  let node = like
+  // 原站选中后会移除 like_state / collect_state。始终从作品栏定位组件。
+  const bar = document.querySelector('.modelName')
+  let node = bar
   while (node && !node.__vue__?.$data?.id) node = node.parentElement
   const state = node?.__vue__?.$data
-  if (!state || !collect || !state.name || !state.userName || state.loading) {
+  if (!state || !state.name || !state.userName || state.loading) {
     return action === 'read' || action === 'watch' ? {} : { error: '原站作品页正在更新，请稍后重试' }
   }
   if (state.id !== ref.id || Number(state.type) !== (ref.kind === 'model' ? 1 : 2))
@@ -46,18 +46,23 @@ export function pageAction(ref, action) {
   if (!document.querySelector('.HeaderImg .hover_headimage img')) {
     return document.body.innerText.includes('登录') ? { error: '请先在当前 Chrome 登录模之屋' } : {}
   }
+  if (state.isDoingLike || state.isDoingSave || state.isDoingCancelLike || state.isDoingCancelSave) {
+    return action === 'read' || action === 'watch' ? {} : { error: '原站正在处理互动，请稍后重试' }
+  }
+  // 空值不是未选中，未知状态绝不点击切换按钮。
+  const status = (value) => (value === '0' || value === '1' ? Number(value) : value)
   const info = {
     name: state.name,
     author: state.userName,
-    like: state.like_status,
-    collect: state.collect_status,
+    like: status(state.like_status),
+    collect: status(state.collect_status),
   }
   if (![0, 1].includes(info.like) || ![0, 1].includes(info.collect))
     return { error: '无法确认互动状态，已停止' }
   if (action === 'read') return info
   if (action === 'like' || action === 'collect') {
     if (info[action] === 0) {
-      const button = action === 'like' ? like : collect
+      const button = bar.querySelector(action === 'like' ? '.like_state' : '.collect_state')
       if (!visible(button)) return { error: '作品互动按钮不可用' }
       button.click()
     }
@@ -97,14 +102,15 @@ export function pageAction(ref, action) {
 }
 
 async function waitState(act, key) {
-  for (let i = 0; i < 65; i++) {
+  const until = Date.now() + (key ? 45000 : 30000)
+  while (Date.now() < until) {
     const data = await act('read')
     if (data.name && (!key || data[key] === 1)) return data
     await sleep(350)
   }
   throw Error(
     key
-      ? '原站未确认' + (key === 'like' ? '点赞' : '收藏') + '，请检查原站提示'
+      ? '等待原站确认' + (key === 'like' ? '点赞' : '收藏') + '超时，未重复点击，请核对作品页'
       : '作品未就绪，请检查 Chrome 登录状态和作品地址',
   )
 }

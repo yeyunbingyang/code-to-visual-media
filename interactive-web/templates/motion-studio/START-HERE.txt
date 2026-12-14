@@ -1,0 +1,29 @@
+Motion Studio v0.6.1 完整工程
+
+解压整个文件夹，双击 Motion-Studio-v0.6.1.html 即可离线预览，无需安装开发环境。
+双击 Motion-Docs-v0.6.1.html 查看实现说明、质量检查与历次变更。
+打开 video/Motion-Basics-v0.6.1.mp4 查看固定表情的双角色动作演示。
+
+素材与代码
+  source/            两位角色的原始参考图、正面重绘和补图
+  psd/               两位角色各一份拆分工作稿与一份导入候选稿
+  assets/            透明部件、表情、眼睛、补画、支点和父子关系
+  masks/             分层蒙版
+  studio/            预演台界面和控制逻辑
+  engine/            动作、表情、眼睛、物理和舞台渲染
+  src/               玲奈正面分层、PSD 写入、书本与两人五官素材生成
+  penguin-tools/     从早期工程补入的企鹅拆图代码，入口限定为企鹅
+  manual/            说明页模板、生成程序和版本记录
+  tests/ 和 docs/    测试程序、抽帧图和检测记录
+  examples/          可导入的组合示例
+  history/           上一版离线页面
+  SHA256SUMS.txt     除清单自身外所有文件的校验值
+
+源码开发
+  在本目录用 Node.js 执行 node build.cjs，可从现成素材重建两个 HTML。
+  执行 node release-check.cjs --selftest 可核对本版发布记录。
+  要重新拆图或运行绘图测试，先执行 npm install。第三方依赖按 package.json 安装。
+  重新生成素材会写入同名文件，建议先复制工程再操作。
+  企鹅拆图运行 node penguin-tools/parts.js，玲奈拆图运行 node src/front.cjs。
+  五官和书本的生成顺序、完整测试见 test-release.sh 和 README.md。
+  本项目使用 JavaScript 和 Canvas，不含 Cubism 原生模型工程。

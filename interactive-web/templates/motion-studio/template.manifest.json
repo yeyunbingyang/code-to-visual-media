@@ -1,0 +1,47 @@
+{
+  "id": "motion-studio",
+  "order": 9,
+  "direction": "courseware",
+  "status": "stable",
+  "seal": "骨",
+  "title": "2D 分层骨骼动画预演台",
+  "subtitle": "Canvas 2D 分层拆图骨骼 · 次级物理、眼球追踪与 20 段动作 / 18 种表情预演",
+  "category": "2d",
+  "categoryLabel": "2D",
+  "badge": "2D 分层骨骼",
+  "tags": [
+    "2D 分层骨骼",
+    "次级物理与眼球",
+    "自动化拆图验收"
+  ],
+  "port": 8784,
+  "thumb": "shared/thumbnails/motion-studio.jpg",
+  "entry": "index.html",
+  "guideHtml": "motion-studio-制作说明与技术地图.html",
+  "primarySkill": "",
+  "recipeVersion": "v0.6.1",
+  "presentation": {
+    "browsingMode": "双角色动画预演",
+    "navigationStyle": "动作、表情与镜头切换",
+    "shellMode": "离线单文件工作台",
+    "canvasEmbedMode": "iframe-on-demand"
+  },
+  "instances": [
+    {
+      "id": "studio",
+      "label": "双角色预演台（玲奈 / 企鹅）",
+      "params": {},
+      "status": "stable",
+      "default": true
+    },
+    {
+      "id": "docs",
+      "label": "实现记录与验收报告（v0.6.1）",
+      "params": {
+        "view": "docs"
+      },
+      "status": "stable",
+      "default": false
+    }
+  ]
+}

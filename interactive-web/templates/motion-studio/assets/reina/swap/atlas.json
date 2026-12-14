@@ -1,0 +1,31 @@
+{
+  "x": 445,
+  "y": 185,
+  "w": 160,
+  "h": 110,
+  "keys": [
+    "joy_L",
+    "shut_L",
+    "mad_L",
+    "sad_L",
+    "star_L",
+    "heart_L",
+    "spiral_L",
+    "tear_L",
+    "joy_R",
+    "shut_R",
+    "mad_R",
+    "sad_R",
+    "star_R",
+    "heart_R",
+    "spiral_R",
+    "tear_R",
+    "blush",
+    "lip_smile",
+    "lip_frown",
+    "lip_pout",
+    "lip_closed",
+    "lip_open",
+    "lip_round"
+  ]
+}

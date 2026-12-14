@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2D 分层骨骼动画预演台（Motion Studio v0.6.1）· 制作说明与技术地图</title>
+<style>
+  :root {
+    --bg: #f4f1e6;
+    --paper: #fbf9f2;
+    --ink: #272d29;
+    --ink-soft: #56605a;
+    --accent: #2f5e56;
+    --accent-soft: #e6f0ec;
+    --vermilion: #a84232;
+    --border: rgba(47, 74, 66, 0.18);
+    --shadow: 0 10px 28px rgba(34, 48, 42, 0.07);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --serif: "Songti SC", "Noto Serif SC", "SimSun", Georgia, serif;
+    --sans: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.65;
+    background-image:
+      radial-gradient(circle at 12% 10%, rgba(112, 166, 146, 0.14), transparent 42%),
+      radial-gradient(circle at 88% 85%, rgba(196, 174, 122, 0.14), transparent 44%);
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+  .hero {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 28px 30px;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 20px;
+    align-items: center;
+  }
+  .seal-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .seal {
+    width: 34px; height: 34px; border-radius: 3px;
+    background: var(--vermilion); color: #fffaf0;
+    font-family: var(--serif); font-size: 19px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .eyebrow { font-size: 12px; letter-spacing: 0.08em; color: var(--accent); font-weight: 600; text-transform: uppercase; }
+  h1 { margin: 0 0 8px; font-family: var(--serif); font-size: 26px; line-height: 1.3; color: #1f2b26; }
+  .lead { margin: 0; font-size: 14px; color: var(--ink-soft); max-width: 720px; }
+  .meta-box {
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 14px 16px;
+    font-size: 13px;
+    min-width: 240px;
+  }
+  .meta-box div { margin-bottom: 5px; }
+  .meta-box div:last-child { margin-bottom: 0; }
+  .meta-box strong { color: var(--accent); }
+  .section {
+    margin-top: 22px;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 22px 26px;
+    box-shadow: var(--shadow);
+  }
+  .section h2 {
+    margin: 0 0 14px;
+    font-family: var(--serif);
+    font-size: 19px;
+    color: #1f2b26;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .stage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .stage-card {
+    background: #fffdf8;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 14px 16px;
+  }
+  .stage-tag { font-family: var(--mono); font-size: 12px; color: var(--vermilion); font-weight: 700; }
+  .stage-card h3 { margin: 4px 0 8px; font-size: 15px; color: #1f2b26; }
+  .stage-card ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-soft); }
+  .stage-card li { margin-bottom: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  code { font-family: var(--mono); font-size: 12px; background: rgba(47, 94, 86, 0.08); padding: 1px 5px; border-radius: 3px; }
+  .pill {
+    display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 99px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 600;
+  }
+  .step-list { margin: 0; padding-left: 20px; font-size: 13.5px; }
+  .step-list li { margin-bottom: 8px; }
+  .redline {
+    background: #fdf4f1;
+    border-left: 4px solid var(--vermilion);
+    padding: 12px 16px;
+    border-radius: 0 5px 5px 0;
+    font-size: 13.5px;
+  }
+  .redline ul { margin: 6px 0 0; padding-left: 18px; }
+  pre {
+    background: #1f2623; color: #edf4ef; padding: 14px 16px; border-radius: 5px;
+    overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.55;
+  }
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="seal-row">
+        <span class="seal">骨</span>
+        <span class="eyebrow">INTERACTIVE WEB · 2D LAYERED RIGGING RESEARCH</span>
+      </div>
+      <h1>2D 分层骨骼动画预演台（Motion Studio v0.6.1）</h1>
+      <p class="lead">基于纯 JavaScript + HTML5 Canvas 的 2D 分层角色骨骼动画研究模板（工程名 <code>layer-motion-study</code>）。完整沉淀从立绘拆图、PSD/PNG 部件绑定、层级骨架与次级物理、眼球/表情控制到自动化验收与单文件离线打包的端到端管线。</p>
+    </div>
+    <div class="meta-box">
+      <div><strong>模板 ID：</strong><code>motion-studio</code></div>
+      <div><strong>分类：</strong>2D（<code>2d</code>）</div>
+      <div><strong>默认端口：</strong><code>8784</code>（单端口总入口直达）</div>
+      <div><strong>版本基线：</strong><code>v0.6.1</code></div>
+      <div><strong>独立入口：</strong><code>index.html</code> / <code>Motion-Studio-v0.6.1.html</code></div>
+    </div>
+  </header>
+
+  <section class="section">
+    <h2>一、四阶段技术地图</h2>
+    <div class="stage-grid">
+      <div class="stage-card">
+        <div class="stage-tag">STAGE 01 · 素材拆图与层级定义</div>
+        <h3>原画正面化与部件拆分</h3>
+        <ul>
+          <li><code>source/</code> 保存原画、正面重绘与后发补图</li>
+          <li><code>src/front.cjs</code> / <code>penguin-tools/</code> 自动拆图与蒙版切分</li>
+          <li>输出透明部件 PNG、<code>parts.json</code>（支点与父子层级）与工作/导入候选 PSD</li>
+        </ul>
+      </div>
+      <div class="stage-card">
+        <div class="stage-tag">STAGE 02 · 五官与表情图集</div>
+        <h3>眼神追踪与换装表情库</h3>
+        <ul>
+          <li><code>src/ocular.cjs</code> 生成虹膜与 <code>eyes/rig.json</code> 眼眶绑定</li>
+          <li><code>src/expressions.cjs</code> 生成 18 种表情与口型图集（<code>swap/atlas.json</code>）</li>
+          <li>动作与表情完全解耦，支持手动组合或开启推荐联动</li>
+        </ul>
+      </div>
+      <div class="stage-card">
+        <div class="stage-tag">STAGE 03 · 纯 Canvas 2D 引擎</div>
+        <h3>骨骼姿态、次级物理与编排</h3>
+        <ul>
+          <li><code>engine/motion.js</code>：父子层级变换、关节端点传递与图层冻结</li>
+          <li><code>engine/secondary.js</code>：发丝、衣摆与佩饰次级惯性摆动</li>
+          <li><code>engine/ocular.js</code> &amp; <code>face.js</code> &amp; <code>choreo.js</code>：眨眼、视线跟随、20 段动作与 4 种镜头</li>
+        </ul>
+      </div>
+      <div class="stage-card">
+        <div class="stage-tag">STAGE 04 · 打包与自动化验收</div>
+        <h3>单文件构建与多维质量门禁</h3>
+        <ul>
+          <li><code>build.cjs</code> 将源码与资源打包为单文件离线 HTML 或静态站点</li>
+          <li><code>tests/</code> 覆盖 1,440 帧骨架数值、4,608 次冻结端点与栅格抽帧断言</li>
+          <li><code>release-check.cjs</code> 校验 <code>manual/releases.json</code> 与 <code>SHA256SUMS.txt</code>，支持 FFmpeg 导出演示视频</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>二、核心制作文件清单</h2>
+    <table>
+      <thead>
+        <tr><th>路径</th><th>定位与职责</th><th>标签</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>index.html</code></td><td>仓库统一入口包装页，默认承载预演台（<code>?view=docs</code> 切换实现文档），并挂载返回总入口桥</td><td><span class="pill">入口</span></td></tr>
+        <tr><td><code>Motion-Studio-v0.6.1.html</code></td><td>自包含单文件离线动画预演台（9.2 MB），双击即可直接运行</td><td><span class="pill">预演台</span></td></tr>
+        <tr><td><code>Motion-Docs-v0.6.1.html</code></td><td>内嵌历次版本变更、实现记录与质量复核报告的独立离线文档</td><td><span class="pill">文档</span></td></tr>
+        <tr><td><code>engine/*.js</code></td><td>6 个核心渲染与动画模块（<code>motion</code> / <code>secondary</code> / <code>ocular</code> / <code>face</code> / <code>choreo</code> / <code>stage</code>）</td><td><span class="pill">引擎</span></td></tr>
+        <tr><td><code>studio/template.html</code>, <code>ui.js</code>, <code>controls.js</code></td><td>预演台 UI 模板、双角色对照、动作/表情/镜头/冻结控制与 JSON 导入导出</td><td><span class="pill">界面</span></td></tr>
+        <tr><td><code>assets/</code>, <code>masks/</code>, <code>psd/</code>, <code>source/</code></td><td>星见玲奈与企鹅两套完整分层素材、支点层级 JSON、表情图集与工作 PSD</td><td><span class="pill">资产</span></td></tr>
+        <tr><td><code>src/</code>, <code>penguin-tools/</code></td><td>基于 <code>@napi-rs/canvas</code> 与 <code>pngjs</code> 的 Node.js 自动拆图、五官生成与 PSD 写入脚本</td><td><span class="pill">拆图</span></td></tr>
+        <tr><td><code>build.cjs</code>, <code>release-check.cjs</code>, <code>tests/</code></td><td>离线 HTML 构建器、发布摘要核验与骨架/栅格/兼容性自动化测试套件</td><td><span class="pill">验收</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>三、标准研发与复现流程</h2>
+    <ol class="step-list">
+      <li><strong>离线即开预览</strong>：通过仓库总入口进入，或双击 <code>scripts/start.bat</code>（端口 <code>8784</code>）打开 <code>index.html</code>；也可直接双击 <code>Motion-Studio-v0.6.1.html</code> 离线运行。</li>
+      <li><strong>修改动作或引擎逻辑</strong>：在 <code>engine/</code> 或 <code>studio/</code> 中调整骨架参数、次级物理、眼球追踪或 UI 控制后，执行 <code>node build.cjs</code> 重新生成单文件 HTML。</li>
+      <li><strong>重跑自动拆图与资产管线</strong>：如需从 <code>source/</code> 重新生成部件或五官，先执行 <code>npm install</code> 安装 <code>@napi-rs/canvas</code> 与 <code>pngjs</code>，再运行 <code>node src/front.cjs</code> / <code>node penguin-tools/parts.js</code>。</li>
+      <li><strong>执行全量验收与发布核对</strong>：运行 <code>bash test-release.sh</code>、<code>node review.cjs</code> 与 <code>node release-check.cjs --selftest</code>，确认静态、数值、栅格与浏览器实测全部通过。</li>
+    </ol>
+    <pre>npm install
+bash test-release.sh
+node review.cjs
+node build.cjs
+node release-check.cjs --selftest</pre>
+  </section>
+
+  <section class="section">
+    <h2>四、验收红线</h2>
+    <div class="redline">
+      <strong>本模板属于明确指定的 2D 分层骨骼研究方向，迭代与交付须守住以下红线：</strong>
+      <ul>
+        <li><strong>动作与表情解耦</strong>：默认关闭「随动作配表情」，手选动作或开启连播时自动切回全身取景，不覆盖用户手选表情。</li>
+        <li><strong>父子关节与冻结连续性</strong>：冻结大腿/小腿等局部图层旋转时，必须将新旧端点位移差传递给下游关节，避免肢体断裂错位。</li>
+        <li><strong>组合文件向前兼容</strong>：导入旧版（0.4 / 0.5 / 0.6.0）动作组合 JSON 时先校验再恢复，不破坏现有手选状态。</li>
+        <li><strong>桌面双视口实测</strong>：改动后须在常规桌面宽度与较窄桌面宽度下用 Google Chrome 实测画布显示、控件不遮挡及返回总入口桥正常可用。</li>
+      </ul>
+    </div>
+  </section>
+</div>
+</body>
+</html>

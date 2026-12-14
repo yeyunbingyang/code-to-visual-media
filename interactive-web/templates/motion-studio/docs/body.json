@@ -1,0 +1,298 @@
+[
+  {
+    "name": "penguin",
+    "result": [
+      {
+        "action": "静立呼吸",
+        "id": 0,
+        "part": "wing_L",
+        "frame": 43,
+        "peak": 4.53,
+        "min": 0.37
+      },
+      {
+        "action": "摆臂示意",
+        "id": 1,
+        "part": "wing_R",
+        "frame": 42,
+        "peak": 16.14,
+        "min": 0.99
+      },
+      {
+        "action": "侧倾致意",
+        "id": 2,
+        "part": "wing_R",
+        "frame": 37,
+        "peak": 4.9,
+        "min": 0.99
+      },
+      {
+        "action": "左右提脚",
+        "id": 3,
+        "part": "wing_L",
+        "frame": 19,
+        "peak": 14.47,
+        "min": 0.99
+      },
+      {
+        "action": "轻轻跃起",
+        "id": 4,
+        "part": "wing_L",
+        "frame": 34,
+        "peak": 23.65,
+        "min": 0.99
+      },
+      {
+        "action": "左右律动",
+        "id": 5,
+        "part": "wing_L",
+        "frame": 12,
+        "peak": 15.54,
+        "min": 0.99
+      },
+      {
+        "action": "双拍招呼",
+        "id": 6,
+        "part": "wing_L",
+        "frame": 19,
+        "peak": 14.6,
+        "min": 0.99
+      },
+      {
+        "action": "浮空读书",
+        "id": 7,
+        "part": "wing_R",
+        "frame": 37,
+        "peak": 6.05,
+        "min": 0.99
+      },
+      {
+        "action": "屈膝行礼",
+        "id": 8,
+        "part": "wing_R",
+        "frame": 37,
+        "peak": 14.61,
+        "min": 0.99
+      },
+      {
+        "action": "吃惊后跳",
+        "id": 9,
+        "part": "wing_L",
+        "frame": 23,
+        "peak": 16.88,
+        "min": 0.99
+      },
+      {
+        "action": "单脚点地",
+        "id": 10,
+        "part": "wing_L",
+        "frame": 22,
+        "peak": 20.21,
+        "min": 0.99
+      },
+      {
+        "action": "庆祝连跳",
+        "id": 11,
+        "part": "wing_L",
+        "frame": 19,
+        "peak": 23.6,
+        "min": 0.99
+      },
+      {
+        "action": "原地走步",
+        "id": 12,
+        "part": "wing_L",
+        "frame": 10,
+        "peak": 15.25,
+        "min": 0.99
+      },
+      {
+        "action": "环顾四周",
+        "id": 13,
+        "part": "wing_R",
+        "frame": 55,
+        "peak": 6.55,
+        "min": 0.99
+      },
+      {
+        "action": "迎风摇摆",
+        "id": 14,
+        "part": "wing_R",
+        "frame": 42,
+        "peak": 9.43,
+        "min": 0.99
+      },
+      {
+        "action": "侧步往返",
+        "id": 15,
+        "part": "wing_R",
+        "frame": 29,
+        "peak": 17.5,
+        "min": 0.99
+      }
+    ],
+    "specific": {
+      "wave": [
+        9.68
+      ],
+      "footRise": [
+        3.66,
+        4.34
+      ],
+      "twice": [
+        14.6,
+        14.6
+      ]
+    },
+    "joints": 0,
+    "worst": 0
+  },
+  {
+    "name": "reina",
+    "result": [
+      {
+        "action": "静立呼吸",
+        "id": 0,
+        "part": "glove_R",
+        "frame": 34,
+        "peak": 10.33,
+        "min": 2.3
+      },
+      {
+        "action": "摆臂示意",
+        "id": 1,
+        "part": "glove_L",
+        "frame": 33,
+        "peak": 91.45,
+        "min": 6.14
+      },
+      {
+        "action": "侧倾致意",
+        "id": 2,
+        "part": "glove_L",
+        "frame": 37,
+        "peak": 10.53,
+        "min": 6.14
+      },
+      {
+        "action": "左右提脚",
+        "id": 3,
+        "part": "boot_R",
+        "frame": 55,
+        "peak": 36.78,
+        "min": 6.14
+      },
+      {
+        "action": "轻轻跃起",
+        "id": 4,
+        "part": "glove_L",
+        "frame": 34,
+        "peak": 66.63,
+        "min": 6.14
+      },
+      {
+        "action": "左右律动",
+        "id": 5,
+        "part": "glove_L",
+        "frame": 11,
+        "peak": 24.63,
+        "min": 6.14
+      },
+      {
+        "action": "双拍招呼",
+        "id": 6,
+        "part": "glove_L",
+        "frame": 19,
+        "peak": 94.57,
+        "min": 6.14
+      },
+      {
+        "action": "浮空读书",
+        "id": 7,
+        "part": "glove_R",
+        "frame": 37,
+        "peak": 18.78,
+        "min": 6.14
+      },
+      {
+        "action": "屈膝行礼",
+        "id": 8,
+        "part": "glove_R",
+        "frame": 37,
+        "peak": 31.41,
+        "min": 6.14
+      },
+      {
+        "action": "吃惊后跳",
+        "id": 9,
+        "part": "boot_L",
+        "frame": 23,
+        "peak": 52.61,
+        "min": 6.14
+      },
+      {
+        "action": "单脚点地",
+        "id": 10,
+        "part": "glove_L",
+        "frame": 22,
+        "peak": 33.87,
+        "min": 6.14
+      },
+      {
+        "action": "庆祝连跳",
+        "id": 11,
+        "part": "glove_L",
+        "frame": 19,
+        "peak": 60.45,
+        "min": 6.14
+      },
+      {
+        "action": "原地走步",
+        "id": 12,
+        "part": "glove_L",
+        "frame": 10,
+        "peak": 46.8,
+        "min": 6.14
+      },
+      {
+        "action": "环顾四周",
+        "id": 13,
+        "part": "glove_R",
+        "frame": 55,
+        "peak": 12.13,
+        "min": 6.14
+      },
+      {
+        "action": "迎风摇摆",
+        "id": 14,
+        "part": "glove_R",
+        "frame": 38,
+        "peak": 39.93,
+        "min": 6.14
+      },
+      {
+        "action": "侧步往返",
+        "id": 15,
+        "part": "glove_L",
+        "frame": 45,
+        "peak": 63.41,
+        "min": 6.14
+      }
+    ],
+    "specific": {
+      "wave": [
+        83.17
+      ],
+      "footRise": [
+        36.16,
+        36.27
+      ],
+      "twice": [
+        94.57,
+        94.57
+      ]
+    },
+    "joints": 4608,
+    "worst": 4.687428401686771e-13
+  }
+]

@@ -1,0 +1,146 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>全身动作预演台 · 0.6.1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#29263c;background:#f6f5f9;font:14px/1.58 'Microsoft YaHei','PingFang SC',sans-serif}
+:root{--acc:#6344ad;--line:#e7e3ee;--mute:#746e83}
+button,select{cursor:pointer;color:inherit;background:#fff;font:inherit;border:1px solid #dedae9;border-radius:9px;padding:7px 13px;white-space:nowrap}
+button:hover,select:hover{border-color:#8262bf;color:#6545aa}button[aria-pressed=true],.primary{background:var(--acc);color:white;border-color:var(--acc)}button:focus-visible,input:focus-visible{outline:3px solid #eaad48;outline-offset:1px}input{accent-color:var(--acc);cursor:pointer}
+header{background:white;border-bottom:1px solid var(--line)}main,header>div{max-width:1370px;margin:auto;padding:0 27px}
+header>div,.row,.split,.switch,.title,.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.split,header>div,.title,.tools{justify-content:space-between}header>div{min-height:73px;padding-block:12px}
+strong{font-size:19px;letter-spacing:.4px}strong span{color:#ffdf83;background:#503578;padding:5px 10px;border-radius:12px;margin-right:10px}
+small{color:var(--mute);font-size:12px}.switch{gap:3px;padding:4px;background:#f1eff6;border-radius:12px}
+.switch button{background:none;border:0;color:#726784;font-weight:600;padding:7px 16px}
+.switch button[aria-pressed=true]{background:white;color:var(--acc);box-shadow:0 2px 5px #31235212}
+h1,h2,h3,p{margin:0}h1{font-size:24px}h2{font-size:17px}h3{font-size:14px}
+.title{padding:19px 0 15px}p{color:#665e77}.title p{margin-top:3px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:15px}.panel{border-radius:18px;background:#fff;border:1px solid var(--line);overflow:hidden}
+#stage{display:flex;gap:8px;padding:9px 9px 0;height:clamp(455px,61vh,780px)}
+.board{flex:1;position:relative;overflow:hidden;background-color:var(--bg,#f3f5fa);border:2px solid transparent;border-radius:13px;cursor:pointer}
+.board[aria-pressed=true]{border-color:#a490d8}.board:after{position:absolute;content:"";inset:0;pointer-events:none;background:radial-gradient(#a79fbc36 1px,transparent 1px) 0 0/18px 18px;z-index:0}
+.board canvas{position:absolute;left:0;top:7%;width:100%;height:92%;z-index:1}.board b{position:absolute;top:10px;left:10px;background:#ffffffeb;padding:4px 11px;border-radius:20px;font-size:13px;z-index:2;color:#45325d}
+.board.dark{--bg:#302c40}.board.white{--bg:white}.board.check{background:repeating-conic-gradient(#e8e6ed 0 25%,white 25% 50%) 0/24px 24px}.board.check:after{display:none}
+.player{padding:12px 18px 15px}.timeline{display:grid;grid-template-columns:55px 1fr 70px;align-items:center;gap:8px;color:#695782;font:13px monospace}
+input[type=range]{width:100%;margin:0;min-width:0}.tools{margin-top:12px}.tools button,.tools select{font-size:13px;padding:7px 11px}
+.side{padding:16px}.part-list{max-height:320px;overflow:auto;scrollbar-width:thin;margin:11px 0;border:1px solid var(--line);border-radius:10px}
+.part{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;gap:4px;border-bottom:1px solid var(--line);padding:2px 5px}
+.part:last-child{border-bottom:0}.part.active{background:#f1ebff}.part input{height:16px;width:16px}.part button{display:flex;align-items:center;background:none;border:0;text-align:left;padding:3px;gap:10px;width:100%;font-size:13px}
+.part img{width:35px;height:33px;object-fit:contain;background:#fff;border-radius:6px}.part code{font-size:10px;color:#827797;margin-left:auto}
+#preview{width:82px;height:82px;object-fit:contain;flex:none;border-radius:10px;background:repeating-conic-gradient(#eeeaf3 0 25%,white 25% 50%) 0/14px 14px}
+.focus{background:#f8f6fc;padding:9px;border-radius:11px;display:flex;align-items:center;gap:12px;margin:11px 0}.focus p{font-size:12px;overflow-wrap:anywhere}
+.opts{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}.opts>*{flex:auto;font-size:13px;padding:7px 8px}.clear{border:0;color:var(--acc);padding:4px;font-size:13px}
+#gainBox{margin-top:11px;display:grid;grid-template-columns:58px 1fr 44px;gap:9px;align-items:center;font-size:13px}
+#gainBox output{font:13px monospace;color:var(--acc)}
+.guide{margin:15px 0 35px;padding:18px 21px}.actions{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:12px 0}
+.actions button{text-align:left;font-weight:600}.actions small{color:inherit;opacity:.76;font:12px monospace;margin-right:9px}
+#tips{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin-top:14px}
+#tips p{margin-top:4px}.help{background:#fff6e5;color:#795226;font-size:13px;padding:12px 16px;margin:15px 0 0;border-radius:10px}
+dialog{border:0;border-radius:15px;max-width:92vw;width:880px;max-height:92vh;overflow:auto}dialog::backdrop{background:#232035ba}dialog img{display:block;max-width:100%;margin:15px auto}dialog .split{position:sticky;top:0;padding:8px;background:white}
+[hidden]{display:none!important}
+@media(max-width:1100px){.grid{grid-template-columns:minmax(0,1fr) 295px}.switch button{padding:7px 10px}main,header>div{padding-inline:14px}.tools button,.tools select{padding:7px}.tools .row{gap:4px}.actions{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:870px){.grid,#tips{grid-template-columns:1fr}#stage{height:445px}.part-list{max-height:213px}.title{gap:12px}.guide{padding:14px}.title p{font-size:13px}.side{padding:13px}.player{padding:13px}.actions button{padding:8px}.tools>.row{flex:auto}.tools>.row>*{flex:auto}header .switch{order:3;width:100%}.switch button{flex:auto}}
+@media(max-width:560px){main,header>div{padding-inline:9px}.actions{grid-template-columns:repeat(2,1fr)}#stage{height:335px;padding:5px;gap:4px}#stage.single{height:495px}h1{font-size:20px}.board b{font-size:11px;left:6px;top:6px;padding:3px 8px}.board canvas{top:10%;height:89%}.player{padding:12px 8px}.title .row{gap:4px}.title button,.title select{padding:7px;font-size:13px}.timeline{grid-template-columns:48px 1fr 65px}.guide .split{gap:8px}strong{font-size:17px}}
+#faces,#actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0 15px}
+#actions button,#faces button{font-size:13px;text-align:center;padding:8px 0;font-weight:500}
+#faces{grid-template-columns:repeat(6,minmax(0,1fr))}
+#faces button{padding:8px 0}.grid{grid-template-columns:minmax(0,1fr) 410px}
+#cam{display:flex;gap:5px}.mix{padding:18px}.mix .row button,.mix .row select,#cam button{font-size:13px;padding:6px 9px}.mix .split{margin-top:4px}
+#stage{height:clamp(440px,57vh,745px)}#badges{font-size:13px;color:#6344ad}
+.details{display:grid;grid-template-columns:minmax(260px,1fr) 1.3fr;gap:20px}.guide{margin-bottom:15px}
+h2 i{font:12px monospace;color:#947dbd;margin-right:6px}
+.mix hr{border:0;border-top:1px solid var(--line);margin:16px 0}.mix p{font-size:13px;margin-top:8px}
+#layers{max-height:220px}.danger{color:#c43f51}.tools{gap:4px}
+#saved{min-height:20px;font-size:12px;color:#6447a3}
+@media(max-width:1080px){.grid{grid-template-columns:minmax(0,1fr) 350px}#faces{grid-template-columns:repeat(6,minmax(0,1fr))}.mix{padding:12px}#faces button{font-size:12px}}
+@media(max-width:900px){.grid,.details{grid-template-columns:1fr}#stage{height:400px}.grid{gap:10px}#actions button,#faces button{padding:7px 0}.mix{padding:12px 15px}}
+@media(max-width:560px){#stage{height:298px}#stage.single{height:350px}#faces{grid-template-columns:repeat(6,minmax(0,1fr))}.mix{padding:11px}.title{padding:10px 0}.title p{font-size:12px}.board b{font-size:11px}#cam button{font-size:12px}.mix .row{gap:6px}.mix .row button{font-size:12px;padding:6px 8px}#tips{gap:12px}}
+body{background:#f5f4f9}header>div{min-height:62px}.title{padding:12px 0}h1{font-size:21px}.board:first-child{--bg:#eef4f6}.board:nth-child(2){--bg:#f1edf7}.board.dark{--bg:#302c40}.board.white{--bg:#fff}
+.panel{box-shadow:0 3px 15px #3d235008}.panel.showcase{align-self:start}.board canvas{cursor:crosshair}
+#cam button,.title button,.title select{font-size:13px;padding:6px 10px}
+#desk{display:grid;grid-template-columns:1fr 1fr;background:#f2eff8;padding:4px;border-radius:11px;margin-bottom:14px;gap:3px}
+#desk button{font-weight:600;border:0;background:transparent;color:#796992;padding:7px}#desk button[aria-pressed=true]{color:#59379b;background:white;box-shadow:0 1px 5px #41305821}
+#actions button,#faces button{padding:6px 0}
+#stage{height:clamp(420px,56vh,725px)}#scope{margin:14px 0 0;background:#f8f7fc;border-radius:13px;padding:12px 15px}
+#scope canvas{width:100%;height:91px;display:block;cursor:crosshair;touch-action:none}
+#scope span{font-size:12px;color:#70579c;font-variant-numeric:tabular-nums}
+.dials{display:grid;grid-template-columns:1fr;gap:12px;margin:12px 0}.dials label{display:grid;align-items:center;grid-template-columns:70px 1fr 45px;gap:8px;font-size:13px}.dials output{text-align:right;font-variant-numeric:tabular-nums;color:#664598}
+.mix{padding:15px 17px}.mix hr{margin:11px 0}#mini{font-size:12px;line-height:1.55}.kit{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.kit button{padding:6px 10px;font-size:13px;flex:auto}.study{padding:10px;background:#f2eff9;border-radius:11px;margin:8px 0}.study p{margin:4px 0 0}
+#labnote{font-size:12px;color:#67528a}.brief{font-size:12px;color:#685083}
+#dynamics .row>*{flex:auto}#quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#quick button{flex:auto;color:#664598;background:#f7f4fc;border:1px solid #e9e1f4;font-size:13px;padding:6px 8px}
+#quick button:hover{background:#eae3f8}#quick button span{font:12px monospace;opacity:.7;margin-right:6px}
+@media(min-width:901px){.showcase{position:sticky;top:8px}}
+@media(max-width:900px){#stage{height:370px}.mix{padding:13px}#quick{margin-top:9px}.title .row{gap:5px}}
+@media(max-width:560px){#stage{height:265px}#stage.single{height:340px}#quick button{padding:5px;font-size:12px}#quick button span{display:none}.title{gap:5px}.title button,.title select,#cam button{font-size:12px;padding:5px 6px}#cam{display:flex;flex-wrap:wrap}#desk{margin-bottom:8px}.mix .row button{padding:6px;font-size:12px}#actions button{font-size:13px}#faces button{font-size:12px}#scope{padding:9px}.tools button{font-size:12px;padding:6px 8px}.title p{margin-top:0}header>div{padding-block:8px}.switch button{font-size:13px}strong{font-size:15px}}
+#sequences{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 14px}
+#sequences button{padding:10px 8px;font-size:14px;font-weight:600;background:#f6f1fc;border-color:#e7dff6;color:#533b75}
+#sequences button[aria-pressed=true],#quick button[aria-pressed=true]{background:#563889;color:white;border-color:#563889}
+#sequences small{color:inherit;font:11px monospace;margin-right:8px;opacity:.72}
+#stage{height:clamp(452px,65vh,850px)}
+#marks{display:flex;gap:5px;flex-wrap:wrap;margin-left:auto}#marks button{font-size:12px;padding:5px 8px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:13px auto}.metrics div{background:#f5f3fa;color:#866ba3;padding:14px;border-radius:10px;font-size:13px}.metrics strong{display:block;font-size:19px;color:#37254b;margin-top:5px}
+.board:not(.dark):not(.check):not(.white){background:linear-gradient(180deg,#ece7f6,#fffdfb 69%,#ede8f4)}
+.board:first-child:not(.dark):not(.check):not(.white){background:linear-gradient(180deg,#e4edf6,#fffdfb 69%,#e9eaf2)}
+.board:after{opacity:.42}.board.clean b{display:none}.board.clean:after{display:none}
+#sequences button:hover{border-color:#7454ab}
+@media(max-width:900px){#stage{height:420px}#marks{margin:0}}
+@media(max-width:560px){#stage{height:333px}#stage.single{height:460px}#quick button,#marks button{font-size:12px;padding:5px 7px}}
+#guide{padding:0;width:1100px;max-width:96vw;height:min(90vh,1050px);background:#f9f8fc;color:#312846}
+#guide .split{padding:10px 19px;border-bottom:1px solid #e7dfed}
+#reader{width:100%;height:calc(100% - 64px);border:none;display:block}#guide a{color:#6344ad;text-decoration:none}
+#stage{height:clamp(500px,68vh,865px)}.board canvas{top:2%;height:97%}
+body{font-size:16px}button,.title button,.title select,#actions button,#faces button,#quick button,.mix .row button{font-size:14px}#desk button{font-size:15px}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#725ba3 50%),linear-gradient(135deg,#725ba3 50%,transparent 50%);background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:26px!important}
+#axis[aria-pressed=true]{background:#14716d;border-color:#14716d}#docsBtn{background:#542f81}.title{flex-wrap:wrap}
+@media(max-width:920px){#stage{height:425px}.title .row{gap:5px}}
+@media(max-width:560px){header .row button{font-size:13px;padding:5px 6px}header>div{gap:7px}strong span{padding:4px 7px;margin-right:6px}#stage.single{height:440px}#stage{height:312px}.title button,.title select,#cam button{padding:5px 6px;font-size:13px}.title p{font-size:13px}.mix #faces{grid-template-columns:repeat(4,1fr)}.tools .row{gap:4px}#sequences button{padding:9px}#guide .split{padding:10px}.showcase{position:static}}
+.sync{background:#f5f3fa;display:flex;gap:7px;align-items:center;justify-content:space-between;padding:6px 9px;border-radius:10px;margin-top:9px}.sync span{font-size:13px;color:#55416d}.sync button{font-size:13px;min-width:130px;padding:5px 7px}.mix #badges{font-size:14px}.mix #actions{margin-bottom:8px}
+@media(max-width:500px){.sync{flex-wrap:wrap}.sync button{flex:auto}.mix #actions{grid-template-columns:repeat(4,minmax(0,1fr))}#actions button{font-size:13px}#stage.single{height:360px}}
+</style></head>
+<body><header><div><strong><span>✦</span>全身动作预演台 <small> V0.6.1</small></strong><div class="switch" id="views"><button>两人对照</button><button>企鹅装角色</button><button>星见玲奈</button></div><div class="row"><button id="source">原始素材</button><button id="docsBtn" class="primary">实现文档</button></div></div></header>
+<main><div class="title"><div><h1 id="title">原画分层 · 动作检查</h1><p id="desc">正在载入独立部件…</p></div>
+<div class="row"><div id="cam"><button>全身</button><button>面部特写</button><button>关节近景</button><button>柔性部件</button></div><button id="axis">正面校验</button><button id="rest">静止重组</button><button id="base">去背基准</button><button id="joints">显示支点</button><select id="bg" aria-label="背景"><option value="">雾灰底</option><option value="white">白底</option><option value="dark">深色底</option><option value="check">透明格</option></select></div></div>
+<div class="grid">
+<div class="panel showcase"><div id="stage"><div class="board" role="button" tabindex="0" aria-label="检查企鹅装角色"><b>企鹅装 · 12 层</b><canvas></canvas></div><div class="board" role="button" tabindex="0" aria-label="检查星见玲奈"><b>星见玲奈 · 正面 · 23 层</b><canvas></canvas></div></div>
+<div class="player"><div class="timeline"><span id="time"></span><input type="range" min="0" max="71" value="0" aria-label="播放进度" id="scrub"><span id="counter"></span></div>
+<div class="tools"><div class="row"><button id="play" class="primary">暂停</button><button id="prev">上一帧</button><button id="next">下一帧</button><button id="home">重播</button></div>
+<div class="row"><select id="rate" aria-label="速度"><option value=".25">0.25 ×</option><option value=".5">0.5 ×</option><option value="1" selected>1.0 ×</option><option value="1.5">1.5 ×</option></select><button id="cycle">连播</button><button id="reset">重置舞台</button></div></div>
+<div id="quick"><button id="fx">舞台特效</button><button id="four">四段连播</button><button id="clean">纯净画面</button><div id="marks"></div></div>
+</div></div>
+<aside class="panel mix">
+<div class="split"><h2>复合动作</h2><small>24 FPS　/　3.0 s</small></div><div id="sequences"></div><div id="desk"><button>动作与表情</button><button>眼睛与物理</button></div>
+<div id="presets">
+<div class="split"><h2>基础动作</h2><small>16 组</small></div>
+<div class="sync"><span id="modeNote">切换动作保留表情</span><button id="match" aria-label="随动作配表情" aria-pressed="false">随动作配表情 · 关</button></div><div class="actions" id="actions"></div><label id="gainBox">动作幅度<input type="range" id="gain" min="0" max="100" value="100"><output id="value">100%</output></label>
+<hr><div class="split"><h2>表情</h2><div class="row"><select id="apply" aria-label="表情应用对象"><option value="both">两人一起</option><option value="0">只改企鹅</option><option value="1">只改玲奈</option></select></div></div>
+<div id="faces"></div>
+<div class="row"><button id="blink">自动眨眼</button><button id="talk">节奏口型</button><button id="blush">叠加腮红</button></div>
+<p id="badges"></p></div>
+<div id="dynamics" hidden>
+<div class="split"><h2>五官控制</h2><select id="actor" aria-label="调整五官对象"><option value="both">两人一起</option><option value="0">只改企鹅</option><option value="1">只改玲奈</option></select></div>
+<div class="kit"><button id="follow">跟随指针</button><button id="autoEye">自动眨眼</button><button id="neutral">还原五官</button></div>
+<div class="dials" id="sliders">
+<label>左眼开度<input id="openL" type="range" min="0" max="100" value="100"><output id="valopenL"></output></label>
+<label>右眼开度<input id="openR" type="range" min="0" max="100" value="100"><output id="valopenR"></output></label>
+<label>视线左右<input id="gazeX" type="range" min="-100" max="100" value="0"><output id="valgazeX"></output></label>
+<label>视线上下<input id="gazeY" type="range" min="-100" max="100" value="0"><output id="valgazeY"></output></label>
+<label>眉形<input id="brow" type="range" min="-100" max="100" value="0"><output id="valbrow"></output></label>
+</div><p id="labnote">在角色区域移动鼠标或手指。手动调整视线时，改为固定注视。</p>
+<hr><div class="split"><h2>局部网格</h2><button id="mesh">显示网格</button></div>
+<div class="dials"><label>摆动强度<input id="physics" type="range" min="0" max="100" value="85"><output id="valphysics"></output></label></div>
+<div id="scope"><div class="split"><h3 id="scopeTitle">眨眼曲线</h3><span id="scopeData"></span></div><canvas id="curve" width="690" height="182" aria-label="时间曲线，可点击定位帧"></canvas><small id="mini">点击曲线定位时间点</small></div>
+</div>
+<hr><div class="split"><h2>组合</h2><small>保存动作、表情及当前帧</small></div>
+<div class="row" style="margin-top:10px"><button id="save">导出 JSON</button><button id="import">载入 JSON</button><input id="file" type="file" accept=".json" hidden><button id="framePng">导出选中角色 PNG</button></div>
+<p id="saved" aria-live="polite">在画面上点选角色，保存组合或导出透明帧。</p></aside></div>
+<section class="panel guide details"><div><div class="split"><h2 id="who">检查图层</h2><button id="resetLayers" class="clear">显示全部</button></div>
+<small>点击角色切换清单，取消勾选可隐藏部件。</small>
+<div id="layers" class="part-list"></div><div class="focus"><img id="preview" alt="当前图层缩略图"><div><h3 id="which"></h3><p id="coord"></p><p id="angle"></p></div></div>
+<div class="opts"><button id="solo">单看此层</button><button id="lock">冻结此层转动</button><button id="png">导出 PNG</button></div>
+<p id="note" style="font-size:12px;margin-top:8px"></p></div><div><div class="split"><h2>画面检查</h2><button id="raw">关闭补画</button></div>
+<div class="metrics"><div>当前动作<strong id="clipname"></strong></div><div>姿态阶段<strong id="phaseName"></strong></div><div>角色位置<strong id="pxPos"></strong></div><div>离地高度<strong id="pxUp"></strong></div></div>
+<p class="brief">数值按原图像素计。位置取角色整体相对原点的水平位移，离地高度取整体向上的位移。</p>
+</div></section></main><dialog id="gallery"><div class="split"><h2>未经拆分的原始素材</h2><div class="row"><button id="p0">企鹅装角色</button><button id="p1">星见玲奈</button><button id="close">关闭</button></div></div><img id="original" alt="上传的原始素材"></dialog>
+<dialog id="guide"><div class="split"><strong>实现文档</strong><div class="row">__LINK__<button id="docsClose">关闭文档</button></div></div><iframe title="动画技术与质量记录" id="reader"></iframe></dialog>
+<script>__MOTION__
+const packed=__PACKED__;
+__PAGE__
+</script></body></html>

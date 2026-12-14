@@ -1,0 +1,9 @@
+{
+  "name": "layer-motion-study",
+  "version": "0.6.1",
+  "private": true,
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.100",
+    "pngjs": "7.0.0"
+  }
+}

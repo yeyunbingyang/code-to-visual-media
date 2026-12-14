@@ -1,0 +1,35 @@
+{
+  "schema": "LayerLab/0.5",
+  "match": true,
+  "fx": true,
+  "settings": [
+    {
+      "openL": 100,
+      "openR": 100,
+      "gazeX": 0,
+      "gazeY": 0,
+      "brow": 0,
+      "fixed": false
+    },
+    {
+      "openL": 100,
+      "openR": 100,
+      "gazeX": 0,
+      "gazeY": 0,
+      "brow": 0,
+      "fixed": false
+    }
+  ],
+  "follow": true,
+  "physics": 85,
+  "action": 19,
+  "faces": [
+    0,
+    0
+  ],
+  "frame": 25,
+  "gain": 100,
+  "blink": true,
+  "blush": false,
+  "talk": false
+}

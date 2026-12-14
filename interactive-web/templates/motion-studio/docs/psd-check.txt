@@ -1,0 +1,12 @@
+psd/penguin_import_t003.psd
+0
+
+psd/penguin_material_separation_t003.psd
+0
+
+psd/reina_import_t004.psd
+0
+
+psd/reina_material_separation_t004.psd
+0
+

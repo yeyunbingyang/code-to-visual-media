@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2D 分层骨骼动画预演台 · Motion Studio v0.6.1</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #14171c;
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  }
+  #studio-frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #14171c;
+  }
+</style>
+</head>
+<body>
+<iframe
+  id="studio-frame"
+  title="2D 分层骨骼动画预演台（Motion Studio v0.6.1）"
+  src="Motion-Studio-v0.6.1.html"
+  allow="fullscreen"
+></iframe>
+<script>
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    const view = params.get("view");
+    const frame = document.getElementById("studio-frame");
+    if (view === "docs") {
+      frame.src = "Motion-Docs-v0.6.1.html";
+      document.title = "2D 分层骨骼动画预演台 · 实现文档 v0.6.1";
+    }
+    frame.addEventListener("load", function () {
+      try {
+        frame.contentWindow.focus();
+      } catch (err) {
+        // Ignore cross-origin focus errors under strict file:// policies.
+      }
+    });
+  })();
+</script>
+<script src="../../shared/portal-bridge.js?v=1.3.0" data-context-return></script>
+</body>
+</html>

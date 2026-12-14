@@ -1,0 +1,37 @@
+{
+  "penguin": {
+    "planted": null,
+    "combinations": 360,
+    "canvas_assembly_AE": 0,
+    "frames": 1440,
+    "maxerror": 2.220446049250313e-16,
+    "bounds_including_transparent_padding": [
+      2,
+      -36,
+      264,
+      238
+    ]
+  },
+  "reina": {
+    "planted": 1.1159603649352025e-27,
+    "combinations": 360,
+    "canvas_assembly_AE": 0,
+    "frames": 1440,
+    "maxerror": 2.220446049250313e-16,
+    "bounds_including_transparent_padding": [
+      70,
+      -132,
+      922,
+      1516
+    ]
+  },
+  "regression": {
+    "independent": 36,
+    "oldFiles": 8,
+    "invalidFiles": 7,
+    "manualPair": "4,9",
+    "clockCarry": true,
+    "reset": true
+  },
+  "ui": "Simulated events with Canvas. 20 actions, 18 faces, separate character targets, stepping, 4 cameras, layer toggles, baseline modes, JSON parameter roundtrip. Not a browser test."
+}

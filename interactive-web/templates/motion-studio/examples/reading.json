@@ -1,0 +1,13 @@
+{
+  "schema": "LayerLab/0.4",
+  "action": 7,
+  "faces": [
+    10,
+    15
+  ],
+  "blink": true,
+  "talk": false,
+  "blush": false,
+  "gain": 100,
+  "frame": 33
+}

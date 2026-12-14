@@ -26,6 +26,7 @@ Windows 双击 [start.bat](start.bat) 启动单端口本地服务，打开 **`ht
 | **等轴测古建长卷** | [isometric-scroll](templates/isometric-scroll/README.md)：正交等轴测真 3D 宋风古建、GLSL 水波与三时辰点灯光影 | 端口 `8778` · [index.html](templates/isometric-scroll/index.html) |
 | **像素风 · 3D 微缩剧场** | [hd2d-pixel-courseware](templates/Pixel%20Art/hd2d-pixel-courseware/README.md)：真三维空间与像素贴图（暖灯微缩剧场 / 像素博物实验室 / 夜幕战术沙盘） | 端口 `8781` · [index.html](templates/Pixel%20Art/hd2d-pixel-courseware/index.html) |
 | **像素风 · 2D 光照互动** | [pixel2d-lit-courseware](templates/Pixel%20Art/pixel2d-lit-courseware/README.md)：二维四通道实时光照教学（横版视差 / 竖井光影 / 室内实验舱） | 端口 `8783` · [index.html](templates/Pixel%20Art/pixel2d-lit-courseware/index.html) |
+| **2D 分层骨骼动画预演台** | [motion-studio](templates/motion-studio/README.md)：纯 JS + Canvas 2D 分层拆图骨骼研究方向（双角色 20 段动作、18 种表情、次级物理、眼球追踪与自动化拆图验收管线） | 端口 `8784` · [index.html](templates/motion-studio/index.html) |
 
 ## 待建设风格规划（4 项）
 

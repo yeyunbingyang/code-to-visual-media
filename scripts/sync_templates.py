@@ -35,7 +35,7 @@ def read_manifest(path):
     missing = set(FIELDS) - item.keys()
     require(not missing, f"缺少字段：{', '.join(sorted(missing))}")
     require(item["id"] == path.parent.name, "id 必须与目录名一致")
-    require(type(item["order"]) is int and 1 <= item["order"] <= 8, "order 必须是 1..8 的整数")
+    require(type(item["order"]) is int and 1 <= item["order"] <= 9, "order 必须是 1..9 的整数")
     require(item["direction"] == "courseware", "direction 必须是 courseware")
     require(item["status"] == "stable", "模板 status 必须是 stable")
     for field in ("seal", "title", "subtitle", "category", "categoryLabel", "thumb", "recipeVersion"):
@@ -97,8 +97,8 @@ def collect():
                 missing_guides.append(relative)
         except (ValueError, OSError, TypeError) as error:
             errors.append(f"{relative}：{error}")
-    if len(items) != 8:
-        errors.append(f"应有 8 份有效的模板清单，实际发现 {len(items)} 份")
+    if len(items) != 9:
+        errors.append(f"应有 9 份有效的模板清单，实际发现 {len(items)} 份")
     return sorted(items, key=lambda entry: entry[0]["order"]), errors, missing_guides
 
 

@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Motion Studio · 实现文档与质量报告</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:80px}body{margin:0;background:#faf9fc;color:#2b243a;font:16px/1.8 "PingFang SC","Microsoft YaHei",sans-serif}header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #e7e2ed}header div,main{max-width:1130px;margin:auto;padding:0 28px}header div{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:10px}header b{letter-spacing:1px}a{color:#593497;text-decoration:none}a:hover{text-decoration:underline}main{display:grid;grid-template-columns:182px minmax(0,1fr);gap:36px}nav{align-self:start;position:sticky;top:92px;padding:9px 0}nav a{display:block;padding:8px 0;font-size:15px}nav b{display:block;margin-bottom:10px;color:#77668a;font-size:14px}article{min-width:0;padding:32px 0 90px}h1,h2,h3{line-height:1.35;letter-spacing:-.02em}h1{margin:9px 0 12px;font-size:clamp(26px,4vw,36px)}h2{margin:40px 0 16px;font-size:24px}h3{font-size:19px}p{margin:9px 0 14px}small,figcaption,code{font-size:14px;color:#665c75}figure{margin:19px 0}img{display:block;width:100%;border-radius:15px;margin-bottom:9px}figcaption{text-align:center}details,aside{background:white;border:1px solid #e6e1ec;border-radius:12px;padding:14px 19px;margin:12px 0}summary{cursor:pointer;font-size:17px;font-weight:600}summary strong{color:#604399;margin-right:15px}code{overflow-wrap:anywhere;color:#694272}aside{background:#f0ebf8;border-left:4px solid #8d69bf}table{width:100%;border-spacing:0;font-size:15px;overflow-wrap:anywhere}td,th{text-align:left;vertical-align:top;border-bottom:1px solid #e1ddea;padding:11px 10px}td:first-child{width:26%;font-weight:bold}th{color:#514268;background:#eee9f5}.pass{color:#146452}ul{padding-left:21px}li{margin-bottom:9px}input{border:1px solid #d4cbe3;border-radius:10px;width:100%;background:white;font:inherit;padding:9px 13px;color:inherit}
+@media(max-width:760px){main{display:block;padding:0 15px}header div{padding:0 15px;min-height:50px}header b{font-size:14px}nav{display:flex;gap:14px;overflow:auto;position:static;white-space:nowrap;border-bottom:1px solid #e6e1ec}nav b{display:none}nav a{padding:3px 0}article{padding-top:16px}h2{font-size:21px;margin-top:27px}td,th{padding:9px 6px}details{padding:12px}summary strong{margin-right:7px}}
+</style><body><header><div><b>✦　MOTION STUDIO</b>__BACK__</div></header>
+<main><nav><b>项目实现记录</b><a href="#actions">动作与表情</a><a href="#front">正面基准</a><a href="#layers">图层与补画</a><a href="#motion">动作与五官</a><a href="#qa">质量报告</a><a href="#history">版本沿革</a><a href="#release">更新规则</a></nav>
+<article><small>制作记录　/　v__VERSION__　 ·　2026-12-13</small><h1 id="actions">动作与表情分开控制</h1>
+<p>点击「左右提脚」时，旧版会把玲奈切到左眨眼。原因是 <code>change()</code> 同时更改动作编号和两人的表情，再加上基础动作会沿用面部特写，抬脚可能完全在镜头外。</p>
+<aside><b>V0.6.1 默认关闭「随动作配表情」</b><br>切换动作会回到全身并开始播放。开启联动时，推荐表情会用于预览与当前帧导出。关闭联动会恢复原先手选的表情。手动点表情也会退出联动。</aside>
+<table><thead><tr><th>操作</th><th>预期结果</th></tr></thead><tbody>
+<tr><td>切换基础动作</td><td>全身播放，保留两人的表情、幅度、速度和可见图层。幅度为 0 时显示提示。选好动作后可再切换局部镜头。</td></tr>
+<tr><td>联动与单独编辑</td><td>联动开启时选「只改玲奈」并点表情，企鹅保持当前画面中的表情。自动眨眼、指针注视和节奏口型有单独开关。环顾四周与读书还包含视线运动。</td></tr>
+<tr><td>静态对照和重置</td><td>对照模式显示原画并保留已有组合。重置舞台则恢复玲奈正面、两人原画表情、100% 幅度和暂停状态。</td></tr>
+<tr><td>导入与导出</td><td>新 JSON 区分手选值、联动开关与预览模式，恢复后暂停。0.4–0.6 的基础动作文件沿用已保存的表情。PNG 导出完整透明角色，单层按钮只导出原始部件。</td></tr>
+</tbody></table>
+<figure><img alt="固定原画表情，单独比较八种身体姿势" src="__IMG_reina-basic__"><figcaption>固定原画表情、关闭自动眨眼，抽取八个基础动作中肢体位移最大的帧。</figcaption></figure>
+<h3>怎么确认脚真的抬起来了？</h3>
+<p>选「左右提脚」，保持 100% 幅度，依次点 F 1、F 19、F 55。先看画面左脚，再看右脚，另一只脚应停在原位。用「两人对照」可以同时比较两位角色。自动眨眼、跟随指针和节奏口型可独立关闭。</p>
+<h3>同次排查发现的问题</h3>
+<p>冻结玲奈大腿时，旧版小腿仍沿原来的路径走。现在用冻结后的实际端点定位膝盖和靴口。摆臂与提脚的幅度已加大。幅度降为零时，自动视线偏转和书本摆动也归零。</p>
+<p>连播切段会保留跨过边界的零碎帧。切到静态对照会停止连播。组合文件只保存动作和五官等参数，镜头、背景、鼠标位置和图层调试状态不会随文件恢复。旧版已被覆盖且没保存的手选表情无法追回。</p>
+<h2 id="front">从斜身立绘到正面角色</h2>
+<p>旧底图取自人物设定左侧。头部、衣领与鞋尖原本就朝向一侧，重置所有角度也无法修正。新版参照三视图的正面小图，用 AI 重新绘制完整站姿，并为新的轮廓重新绑定关节。</p>
+<figure><img alt="旧斜身图与新正面站姿，叠加水平校验线" src="__IMG_axis__"><figcaption>同高对照。青色线标记眼睛、双肩、髋、膝、靴口和鞋底。</figcaption></figure>
+<aside>正面指身体与面部朝向镜头。帽檐、发饰、腰表和腿部配饰保留不对称设计。新图的脸型、衣饰和配色与上传的原画有细节差异。中立姿势改为双手放下，读书时单独显示原设定中的书。</aside>
+<h2 id="layers">图层与补画</h2>
+<p>玲奈的 23 个部件由 1024 × 1536 正面底图切出，企鹅保留 12 个原有部件。每个部件在 <code>parts.json</code> 中记录裁剪位置、尺寸、父级和旋转支点。前景像素只归入一个部件。因为图层有重叠，绘制要从披风和后发开始，最后叠合脸和五官。</p>
+<p>原图中手臂挡住了部分后发。张开手时，底层要有连续的发丝。新版用独立后发补图填充被遮挡的区域，限制在原画的不透明范围内。眼睛下方按周围像素迭代插值，闭眼时能接上周围肤色。袖口、膝部和靴口单独留出重叠区。</p>
+<details><summary>查看玲奈的部件清单</summary><img loading="lazy" alt="玲奈 23 个部件" src="__IMG_reina-parts__"><p>工作 PSD 把补画独立保存，候选导入 PSD 保留一部件一层。蒙版、动态眼睛和辅助素材独立存在工程中。</p></details>
+<h2 id="motion">动作、五官与次级运动</h2>
+<p>预演台按 24 帧每秒播放。动作时钟每 72 帧循环一次。每个采样点先计算重心和落脚目标，再由父子变换定位各部件，最后叠加面部状态和次级运动。</p>
+<figure><img loading="lazy" alt="两人六种眼睛状态" src="__IMG_ocular__"><figcaption>正视、左看、右看、部分闭合、接近闭合与闭眼。</figcaption></figure>
+<table><thead><tr><th>模块</th><th>实际实现</th></tr></thead><tbody>
+<tr><td>五官</td><td>虹膜在眼睑围成的曲线中移动。闭眼时逐步缩小可见范围，保留虹膜原始尺寸。单眨眼、泪光等使用独立替换图或叠加图。节奏口型使用预设序列，未接入语音分析。</td></tr>
+<tr><td>双臂</td><td>左右袖围绕各自肩部旋转，手腕追加局部角度。施法时星阵跟随左手的世界坐标。当前手指没有独立骨骼。</td></tr>
+<tr><td>迈步与跳跃</td><td>按脚的支撑期、摆动期和腾空期分别求位置。正面站姿中，步伐朝镜头方向产生的腿部缩短只作用于大腿与小腿的纵向投影，靴子保持形状。跳跃采用抛物线，落地时腰、裙与身体短暂下沉。</td></tr>
+<tr><td>发丝和绳结</td><td>每秒 120 次求解两级弹簧，预先运行多个周期再记录一轮。根部固定，末梢权重较大。拖到同一帧能复现相同的摆动。</td></tr></tbody></table>
+<figure><img loading="lazy" alt="蓄力跃移、施法、碎步和腾跃关键姿态" src="__IMG_reina-choreo__"><figcaption>四段复合动作的无特效抽帧，左右方向均以观察者为准。</figcaption></figure>
+<h2 id="qa">质量报告</h2>
+__REPORT__
+<p>数值检查针对本项目定义的取样点和范围。静态比较采用经过透明通道整理的新底图，不能代表新图与上传的设定图逐像素相同。发丝和袖口的局部遮挡仍需近景复核。原生 Cubism 的导入与播放单独列为未验证。</p>
+<h2 id="history">版本沿革</h2>
+<input id="query" type="search" aria-label="查找实现与版本" placeholder="按版本或关键词筛选，如 0.3、网格、眨眼">
+<div id="records">__RELEASES__</div><p id="empty" hidden>没有匹配的版本记录。</p>
+<h2 id="release">更新规则</h2>
+<p>每版需要记录本次变化、实现方法、验证结果和受影响的源文件。构建工具读取同一份版本记录，生成网页文档和预演台内嵌文档。发布检查比对版本号、代码与测试结果的摘要，缺少当版记录、测试失败或实现改动后未更新记录时会中止正式打包。</p><small>版本数据位于 manual/releases.json，质量证据保存在 docs 目录。</small></article></main>
+<script>const q=document.querySelector('#query');q.oninput=()=>{let count=0;for(let d of document.querySelectorAll('#records details')){d.hidden=!d.textContent.toLowerCase().includes(q.value.toLowerCase().trim());if(!d.hidden)count++}document.querySelector('#empty').hidden=count>0}</script></body></html>

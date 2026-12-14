@@ -410,6 +410,53 @@ window.PROJECT_PRODUCTION_GUIDES = {
     ]
   },
 
+  "motion-studio": {
+    outputScope: "2D 分层角色骨骼动画研究方向模板；完整工程位于 interactive-web/templates/motion-studio/（:8784），包含离线单文件预演台、拆图源码、PSD 资产与自动化验收套件。",
+    techMap: [
+      {
+        stage: "01 · 素材拆图与层级",
+        title: "立绘正面化与部件切分",
+        items: ["source/ 原始立绘与正面重绘补图", "src/front.cjs 与 penguin-tools/ 自动拆图", "输出透明部件 PNG、parts.json 支点层级与工作 PSD"]
+      },
+      {
+        stage: "02 · 五官与表情图集",
+        title: "虹膜绑定与 18 种表情",
+        items: ["src/ocular.cjs 生成 eyes/rig.json", "src/expressions.cjs 生成 swap/atlas.json", "动作与表情默认解耦，支持手动组合或联动"]
+      },
+      {
+        stage: "03 · Canvas 2D 引擎",
+        title: "骨骼姿态、次级物理与编排",
+        items: ["engine/motion.js 关节层级与冻结端点传递", "engine/secondary.js 发丝/衣摆次级物理", "engine/ocular.js & face.js & choreo.js 20 段动作预演"]
+      },
+      {
+        stage: "04 · 构建与发布门禁",
+        title: "单文件打包与多维验收",
+        items: ["build.cjs 打包离线单文件 HTML / 静态站点", "tests/ 覆盖 1,440 帧骨架数值与栅格抽帧断言", "release-check.cjs 校验 releases.json 与 SHA256SUMS"]
+      }
+    ],
+    files: [
+      { path: "interactive-web/templates/motion-studio/index.html", role: "仓库统一入口页（挂载总入口返回桥，支持 ?view=docs 切换文档）", tag: "入口" },
+      { path: "interactive-web/templates/motion-studio/Motion-Studio-v0.6.1.html", role: "自包含单文件离线动画预演台", tag: "预演台" },
+      { path: "interactive-web/templates/motion-studio/Motion-Docs-v0.6.1.html", role: "离线实现说明、版本记录与质量复核报告", tag: "文档" },
+      { path: "interactive-web/templates/motion-studio/engine/motion.js", role: "2D 分层骨骼姿态、支点变换与冻结端点传递核心引擎", tag: "引擎" },
+      { path: "interactive-web/templates/motion-studio/engine/secondary.js", role: "发丝、衣摆与佩饰次级物理摆动计算", tag: "物理" },
+      { path: "interactive-web/templates/motion-studio/studio/ui.js", role: "双角色对照、动作/表情/镜头交互与 JSON 导入导出", tag: "界面" },
+      { path: "interactive-web/templates/motion-studio/build.cjs", role: "从源码与资产重建单文件离线 HTML 与站点包", tag: "构建" },
+      { path: "interactive-web/templates/motion-studio/motion-studio-制作说明与技术地图.html", role: "独立离线制作说明与技术地图", tag: "说明" }
+    ],
+    steps: [
+      { title: "直接运行离线预演台", detail: "通过总入口或 scripts/start.bat（8784）打开 index.html，体验双角色 20 段动作、18 种表情与 4 种镜头。" },
+      { title: "研究或修改 2D 引擎源码", detail: "按需调整 engine/*.js 与 studio/*.js 的骨骼幅度、次级物理阻尼或交互逻辑，运行 node build.cjs 重建 HTML。" },
+      { title: "扩展或重跑拆图管线", detail: "如需新增角色或重跑拆图，执行 npm install 后按 src/ 与 assets/*/parts.json 规范生成部件与表情图集。" },
+      { title: "执行自动化验收与浏览器复核", detail: "运行 bash test-release.sh 与 node release-check.cjs --selftest，并在 Chrome 双桌面宽下确认显示与交互。" }
+    ],
+    acceptance: [
+      "基础动作与表情默认解耦，切换动作或开启连播时自动回到全身镜头。",
+      "冻结大腿/小腿局部旋转时，下游关节随端点差同步传递，无肢体断裂。",
+      "常规与窄桌面窗口下预演台画面完整、控制栏不遮挡，返回总入口桥正常可用。"
+    ]
+  },
+
   "lemo-animi-studio": {
     outputScope: "引导工作台位于 video/templates/lemo-animi-studio/（:8777）；单部影片工程、素材、中间帧与成片必须生成在仓库之外（如 D:\\films\\<name>）。",
     techMap: [

@@ -1,5 +1,5 @@
 window.PROJECT_MAP_DATA = {
-  updatedAt: "2026-12-09",
+  updatedAt: "2026-12-14",
   mapPort: 8770,
   directions: [
     { id: "all", label: "全部模板", desc: "四大视觉媒体方向全景" },
@@ -18,6 +18,7 @@ window.PROJECT_MAP_DATA = {
     { label: "Blender GLB 工笔青绿沙盘", templateId: "gongbi-glb-sandbox" },
     { label: "HD-2D 像素真三维剧场", templateId: "hd2d-pixel-courseware" },
     { label: "2D 光照像素实验舱", templateId: "pixel2d-lit-courseware" },
+    { label: "2D 分层骨骼动画预演", templateId: "motion-studio" },
     { label: "8 种手工材质定格动画", templateId: "lemo-animi-studio" },
     { label: "99 种纯代码短片风格库", templateId: "lemo-opuscar-studio" },
     { label: "PMX / VMD 3D 角色展厅", templateId: "mmd-model-viewer" },
@@ -350,6 +351,42 @@ window.PROJECT_MAP_DATA = {
         "使用 pixel2d-lit-courseware 技能的“竖井光影剖面”方案，制作地下矿洞深度照明与光衰减互动实验。"
       ],
       prerequisites: "支持 WebGL/Canvas 的现代浏览器，单端口直达即开。"
+    },
+    {
+      id: "motion-studio",
+      seal: "骨",
+      name: "2D 分层骨骼动画预演台",
+      shortName: "2D 骨骼动画",
+      slug: "motion-studio",
+      direction: "courseware",
+      directionLabel: "互动网页",
+      launchMode: "direct",
+      supportsPortalReturn: true,
+      port: 8784,
+      previewImage: "interactive-web/shared/thumbnails/motion-studio.jpg",
+      previewCaption: "2D 分层骨骼动画预演台实拍：双角色（玲奈/企鹅）动作、表情、眼球追踪与次级物理实时预演",
+      summary: "面向 2D 分层角色动画研究方向的纯 JS + Canvas 预演台（Motion Studio v0.6.1），涵盖立绘自动拆图、PSD/PNG 层级绑定、次级物理、眼球追踪与多维自动化验收。",
+      techStack: ["纯 JS + Canvas 2D", "层级骨骼与次级物理", "眼球追踪与表情图集", "单文件打包与数值验收"],
+      techSummary: "通过 6 个轻量引擎模块驱动双角色分层 PNG 部件与支点层级，支持 20 段动作、18 种表情解耦组合、图层冻结、JSON 导入导出与单文件 HTML 构建。",
+      capabilities: [
+        "双角色（星见玲奈正面重绘 / 企鹅）单人及双人对照实时动画预演",
+        "20 段动作与 18 种表情完全解耦，支持 4 种镜头、自动眨眼、口型与指针跟随视线",
+        "支持图层局部旋转冻结、正面校验参考线及动作参数 JSON 导入导出",
+        "附带完整 Node.js 自动拆图脚本（@napi-rs/canvas）、PSD 资产、骨架数值与栅格验收套件"
+      ],
+      previewLinks: [
+        { label: "进入预演台", url: "interactive-web/templates/motion-studio/index.html" },
+        { label: "实现文档", url: "interactive-web/templates/motion-studio/index.html?view=docs" }
+      ],
+      startCommand: ".\\interactive-web\\templates\\motion-studio\\scripts\\start.bat",
+      readmePath: "interactive-web/templates/motion-studio/README.md",
+      primarySkill: "impeccable",
+      companionSkills: ["check"],
+      prompts: [
+        "阅读 interactive-web/templates/motion-studio/engine/ 下的 motion.js、secondary.js 与 ocular.js，总结这套 2D 分层骨骼与次级物理绑定的核心设计。",
+        "参考 interactive-web/templates/motion-studio 的 parts.json 与 swap/atlas.json 规范，为一个新的 2D 角色设计分层拆图清单与支点层级。"
+      ],
+      prerequisites: "现代浏览器单端口直达即开；如需重跑 Node.js 自动拆图或验收脚本，需在模板目录执行 npm install。"
     },
     {
       id: "lemo-animi-studio",

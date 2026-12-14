@@ -9,6 +9,7 @@
     "preview": "vite preview --host 127.0.0.1 --port 8765"
   },
   "dependencies": {
+    "mp4-muxer": "^5.2.2",
     "three": "0.160.0"
   },
   "devDependencies": {

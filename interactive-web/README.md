@@ -9,7 +9,7 @@ Windows 双击 [start.bat](start.bat) 启动单端口本地服务，打开 **`ht
 ## 目录结构
 
 - `index.html` / `start.bat`：**三维可视化课件 · 统一总入口**与单端口一键启动脚本（端口 `8769`）
-- `docs/`：[课件方法论](docs/README.md) · [空间内容展示通用语言](docs/CONTEXT.md) · [模板正交分层与组合架构规范](docs/ARCHITECTURE.md)
+- `docs/`：[课件方法论](docs/README.md) · [2D 交互网页研究资料](docs/2d-interactive-web.md) · [空间内容展示通用语言](docs/CONTEXT.md) · [模板正交分层与组合架构规范](docs/ARCHITECTURE.md)
 - `shared/`：零构建公共底座（东方策展 UI 外壳 `curatorial-shell.css`、跨模板材质预设 `material-presets.js`、全量模板注册与返回桥 `portal-bridge.js`、实景缩略图库 `thumbnails/` 与直嵌模块契约 `module-contract.js`）
 - `templates/`：七大空间交互形态可运行模板
 - `instances/`：[拱桥市集](instances/archway-market-3d/index.html) · [风栖渡 · 山河绘卷](instances/windward/index.html)（[离线制作说明](instances/windward/windward-制作说明与技术地图.html)） · [三维总览展台](templates/Hybrid%20Spatial%20Canvas/spatial-canvas-engine/index.html?space=template-gallery#archway-market-3d)

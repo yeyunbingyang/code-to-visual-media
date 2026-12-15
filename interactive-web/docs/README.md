@@ -4,6 +4,7 @@
 
 ## 核心文档
 
+- [2D 交互网页制作 · 研究资料](2d-interactive-web.md) · 收录 2D 交互图解、一页式讲解页与确定性 HTML/SVG 编译方案（如 Archify）。
 - [空间内容展示通用语言](CONTEXT.md) · 定义空间模板、课件、面板模块、面板实例、组件、主线、分支与面板连接。
 - [Spatial Canvas Engine 实现架构](../templates/Hybrid%20Spatial%20Canvas/spatial-canvas-engine/docs/ARCHITECTURE.md)
 - [课件配置字段说明](../templates/Hybrid%20Spatial%20Canvas/spatial-canvas-engine/docs/COURSEWARE_SCHEMA.md)

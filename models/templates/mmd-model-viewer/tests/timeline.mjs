@@ -66,8 +66,10 @@ export async function verifyTimeline(page, output) {
   await press('下一帧');
   await ready();
   await press('放大时间轴');
+  await tl.getByText('200%', { exact: true }).waitFor();
   assert.ok(await tl.locator('.tl-scroll').evaluate((el) => el.scrollWidth > el.clientWidth));
   await press('缩小时间轴');
+  await tl.getByText('100%', { exact: true }).waitFor();
   const bar = tl.locator('.tl-resize');
   const box = await bar.boundingBox();
   await page.mouse.move(box.x + 300, box.y + 5);

@@ -6,7 +6,7 @@
 
 ## 镜头与空间
 
-另见 [MMD 角色展厅](../../../../../models/templates/mmd-model-viewer/README.md)。展厅沿用三视图和减少动态效果设置。原播放条与可收起的演员时间轴共用工程时间。Reze 主视口按片段入点、出点与过渡权重采样 VMD，再应用骨骼与表情关键帧。开启头发与衣物物理后按 120 Hz 推进，回跳从零重演。骨骼编辑共用 Reze 场景，独立兼容页使用 Three.js。详见 [P1 记录](../../../../../models/templates/mmd-model-viewer/docs/P1.md)。
+另见 [MMD 角色展厅](../../../../../models/templates/mmd-model-viewer/README.md)。原播放条与演员时间轴共用工程时间。Reze 按片段入点、出点与过渡权重采样 VMD，再应用骨骼与表情关键帧。开启物理后按 120 Hz 推进，回跳从零重演。独立兼容页使用 Three.js。摄影预览与逐帧输出共用切点和灯光轨，切镜不重置演员与音轨。平视、地面、鸟瞰切回观察，减少动态效果时直接定位。详见 [P1 记录](../../../../../models/templates/mmd-model-viewer/docs/P1.md) 和 [P2 记录](../../../../../models/templates/mmd-model-viewer/docs/P2.md)。
 
 | 动画 | 状态 | 入口与验收 |
 |---|---|---|

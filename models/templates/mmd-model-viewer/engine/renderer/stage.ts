@@ -1,5 +1,6 @@
 import {
   Engine,
+  PmxLoader,
   type Model,
   type AnimationClip,
   Quat,
@@ -9,6 +10,7 @@ import {
 } from 'reze-engine';
 import { createBackground, STAGE_PRESETS } from '../../src/scene/presets.js';
 import { Camera } from './camera';
+import { StudioLighting } from './studio';
 import type { Actor, Motion, Project, Triple } from '../core/project';
 import { ActorAnimation, radians, signature, slot, sources } from './animation';
 import { unmapped } from '../core/project';
@@ -50,6 +52,7 @@ function describe(model: Model, key: string, actor: Actor) {
     bones,
     names,
     missingTextures: [] as string[],
+    texturePaths: [] as string[],
     geometry: { attributes: { position: { count: v.length / 8 } } },
     skeleton,
     material: model.getMaterials(),
@@ -65,6 +68,7 @@ function describe(model: Model, key: string, actor: Actor) {
 export type Instance = ReturnType<typeof describe>;
 
 export class Stage {
+  studio: StudioLighting;
   engine: StudioEngine;
   readonly replay = new Replay();
   private loop = true;
@@ -82,6 +86,7 @@ export class Stage {
     this.canvas.style.cssText = 'position:absolute;inset:0';
     document.getElementById('viewport')!.append(this.canvas);
     this.engine = new Engine(this.canvas, { onGizmoDrag: (event) => this.onDrag?.(event) }) as StudioEngine;
+    this.studio = new StudioLighting(this.engine);
   }
   async init(lost: () => void) {
     const e = this.engine;
@@ -100,7 +105,25 @@ export class Stage {
   async load(actor: Actor) {
     const key = crypto.randomUUID();
     try {
-      const model = await this.engine.loadModel(key, modelUrl(actor.asset.pmx));
+      const pmx = actor.asset.pmx;
+      const root = pmx.match(/^_local\/bundle-[a-f0-9-]{36}\/data\//)?.[0];
+      const reader = {
+        async readBinary(name: string) {
+          const path = normalizeAssetPath(name);
+          if (!root || !path.startsWith(root) || path.split('/').some((part) => !part || part === '..'))
+            throw Error('模型贴图超出迁移包范围');
+          const res = await fetch(modelUrl(path), { redirect: 'error' });
+          if (!res.ok) throw Error('缺少迁移包素材');
+          return res.arrayBuffer();
+        },
+      };
+      const model = root
+        ? await PmxLoader.loadFromReader(reader, pmx)
+        : await this.engine.loadModel(key, modelUrl(pmx));
+      if (root) {
+        model.setName(key);
+        await this.engine.addModel(model, pmx, key, reader);
+      }
       model.setVisible(false);
       await this.engine.autoStyleGroups(key);
       const item = describe(model, key, actor);
@@ -119,6 +142,8 @@ export class Stage {
       const paths = [...used]
         .filter((n) => textures[n]?.path)
         .map((n) => normalizeAssetPath(dir + textures[n].path));
+      if (root && paths.some((path) => !path.startsWith(root))) throw Error('模型贴图超出迁移包范围');
+      item.texturePaths = paths;
       const response = await fetch('/api/textures', { method: 'POST', body: JSON.stringify(paths) });
       if (!response.ok) throw Error('无法检查模型贴图');
       item.missingTextures = await response.json();

@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { validateFilm } from './production.mjs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 
@@ -63,10 +64,12 @@ function validTimeline(a) {
 }
 
 export function validate(p) {
+  validateFilm(p?.production);
   if (p?.version !== 1) throw Error('不支持的工程版本，请用匹配的版本打开');
   const light = p.light;
   if (
     !uuid.test(p.id) ||
+    (p.loop !== undefined && typeof p.loop !== 'boolean') ||
     !text(p.title) ||
     !Array.isArray(p.actors) ||
     new Set(p.actors.map((a) => a.id)).size !== p.actors.length ||
@@ -95,6 +98,9 @@ export function validate(p) {
         ([frame, pose]) => frameKey(frame) && record(pose) && Object.values(pose).every(triple)
       ) ||
       !record(a.morphs) ||
+      (a.finishes !== undefined &&
+        (!record(a.finishes) ||
+          !Object.values(a.finishes).every((v) => ['warm', 'cool', 'matte', 'silver'].includes(v)))) ||
       !Object.values(a.morphs).every(Number.isFinite) ||
       (a.motion !== null && !motion(a.motion)) ||
       !validTimeline(a)

@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { openStore, resolveAsset, catalog } from './store.mjs';
+import { outputStore, saveMedia } from './production.mjs';
+import { exportScene, importScene, localCatalog } from './exchange.mjs';
 
 process.env.NEXT_TELEMETRY_DISABLED = '1';
 const dev = process.argv.includes('--dev');
@@ -26,6 +28,7 @@ const open = () => {
     }).unref();
 };
 const store = openStore(home);
+const outputs = outputStore(home);
 const mime = {
   '.json': 'application/json',
   '.png': 'image/png',
@@ -46,12 +49,12 @@ function serve(res, root, name) {
     .on('error', () => res.destroy())
     .pipe(res);
 }
-async function body(req) {
+async function body(req, limit = 32) {
   const chunks = [];
   let length = 0;
   for await (const chunk of req) {
     length += chunk.length;
-    if (length > 32 * 1024 * 1024) throw Error('文件超过 32 MB');
+    if (length > limit * 1024 * 1024) throw Error('文件超过 ' + limit + ' MB');
     chunks.push(chunk);
   }
   return Buffer.concat(chunks);
@@ -69,19 +72,38 @@ const server = createServer(async (req, res) => {
     const url = new URL(req.url, origin);
     const route = decodeURIComponent(url.pathname);
     if (route === '/api/status') return json({ app: identity });
-    if (route === '/api/catalog') {
-      try {
-        return json(catalog(library));
-      } catch (err) {
-        if (err.code === 'ENOENT') return json([]);
-        throw err;
+    if (req.method === 'POST' && req.headers.origin === origin) {
+      const param = (k) => url.searchParams.get(k);
+      if (route === '/api/media') return json(saveMedia(home, param('name') || '', await body(req, 96)));
+      if (route === '/api/output/start') return json(outputs.start(param('format'), Number(param('total'))));
+      if (route === '/api/output/write')
+        return json(outputs.write(param('id'), Number(param('index')), await body(req, 384)));
+      if (route === '/api/output/cancel') {
+        outputs.stop(param('id'));
+        return json({ ok: true });
       }
+      if (route === '/api/exchange/import') return json(importScene(home, await body(req, 384)));
+      if (route === '/api/exchange/export') {
+        const zip = exportScene(home, library, JSON.parse((await body(req)).toString()));
+        res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Length': zip.length });
+        return res.end(zip);
+      }
+    }
+    if (route === '/api/catalog') {
+      let original = [];
+      try {
+        original = catalog(library);
+      } catch (err) {
+        if (err.code !== 'ENOENT') throw err;
+      }
+      return json([...original, ...localCatalog(home)]);
     }
     if (route === '/api/textures' && req.method === 'POST' && req.headers.origin === origin) {
       const names = JSON.parse((await body(req)).toString());
       const missing = names.filter((name) => {
         try {
-          resolveAsset(library, name);
+          if (name.startsWith('_local/')) resolveAsset(path.join(home, 'assets'), name.slice(7));
+          else resolveAsset(library, name);
           return false;
         } catch {
           return true;

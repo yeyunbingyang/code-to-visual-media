@@ -1,3 +1,4 @@
+import type { Production } from './production';
 export type Triple = [number, number, number];
 export type Asset = { pmx: string; character: string; version: string; hash: string };
 export type Motion = { name: string; vmd: string; legLength?: number };
@@ -22,6 +23,7 @@ export type Actor = {
   curves?: Partial<Record<Lane, Record<number, Curve>>>;
   keys: Record<number, Pose>;
   morphs: Record<string, number>;
+  finishes?: Record<string, 'warm' | 'cool' | 'matte' | 'silver'>;
 };
 export type Project = {
   version: 1;
@@ -36,6 +38,8 @@ export type Project = {
     shadowEnabled: boolean;
   };
   physics: boolean;
+  loop?: boolean;
+  production?: Production;
 };
 
 export function createActor(asset: Asset, others: Actor[] = []): Actor {

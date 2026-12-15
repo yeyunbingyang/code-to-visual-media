@@ -32,6 +32,42 @@ module.exports = function transformGizmo(source) {
     'inst.model.rotation.multiply(parentWorldRot).conjugate()',
     1
   );
+  // 只让被覆写的材质退出自动分组。还原时重新挂回已编译的组，不改其他材质。
+  replace(
+    'assignDrawCallGroups(inst, claimed) {',
+    `
+    setStudioMaterials(key, names) {
+      const inst = this.modelInstances.get(key);
+      const groups = this.currentClaims(inst);
+      for (const name of names) groups.delete(name);
+      this.assignDrawCallGroups(inst, groups);
+      this.bundlesDirty = true;
+    }
+    assignDrawCallGroups(inst, claimed) {`,
+    1
+  );
+  // 材质表情仍以修改后的底色与高光为基准，表情不会重置预设。
+  replace(
+    'if (patch.diffuse) {',
+    `
+    const target = inst.materialMorphByIndex?.get(index);
+    if (target) {
+      if (patch.diffuse) target.base.set(patch.diffuse, 0);
+      if (patch.ambient) target.base.set(patch.ambient, 4);
+      if (patch.specularPower !== undefined) target.base[7] = patch.specularPower;
+      if (patch.specular) target.base.set(patch.specular, 8);
+      this.applyMaterialMorphs(inst);
+      return true;
+    }
+    if (patch.diffuse) {`,
+    1
+  );
+  // 绿幕及透明输出只隐藏天空，保留环境照明。
+  replace(
+    'const showingWorld = this.backdropEquirectView === null && this.worldEquirectView !== null;',
+    'const showingWorld = !this.studioCutout && this.backdropEquirectView === null && this.worldEquirectView !== null;',
+    2
+  );
   // 引擎公开的 resetPhysics 不清空接触历史。复用原厂初始化，保留重力、地面与付与骨阻尼。
   const start = source.indexOf('const rbs = model.getRigidbodies();');
   const end = source.indexOf('// Its ObjectLight:', start);

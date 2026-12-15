@@ -161,6 +161,10 @@ export function createMotionPanel({ motionPlayer, isBoneEditing }) {
   }
 
   function syncPlayerState(state) {
+    if (typeof state.loopEnabled === 'boolean') {
+      loopEnabled = state.loopEnabled;
+      loopBtn.classList.toggle('active', loopEnabled);
+    }
     const disabled = !state.hasMotion || isBoneEditing();
     playBtn.disabled = disabled;
     prevBtn.disabled = !hasModel || motions.length <= 1 || isBoneEditing();

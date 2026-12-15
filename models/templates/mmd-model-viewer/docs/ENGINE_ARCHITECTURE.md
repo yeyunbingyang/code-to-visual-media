@@ -37,7 +37,10 @@
 | `engine/camera/`、`engine/lighting/` | 观察相机、摄影机、切换轨、跟随、灯光、环境和后期参数 |
 | `engine/audio/`、`engine/physics/` | 音乐解码、波形、LRC 与口型，固定步长模拟、重置和追帧 |
 | `engine/renderer/` | 封装 Reze 的 PMX、蒙皮、IK、材质、物理、拾取、绘制与销毁。统一处理坐标方向和单位 |
-| `engine/export/` | 冻结工程快照，逐帧求值，驱动 WebCodecs、Mediabunny 及 PNG 输出，管理进度、取消和清理 |
+| `engine/core/production.ts` | 用 30 帧时间轴上的切点与灯光键求值。工程的可选 production 字段保存摄影、环境、媒体和输出参数，旧工程使用默认值 |
+| `engine/renderer/studio.ts` | 预览与成片共用机位、三点布光、材质和后期。轨道相机转 VMD 时补偿负距离对应的半周偏航 |
+| `engine/renderer/output.ts`、`server/production.mjs` | 锁定编辑，按绝对帧号推进。WebCodecs 编码 H.264 与 AAC，复用 mp4-muxer 封装。服务端将完成的 MP4 或 PNG 目录改名到 exports，取消则清理临时任务 |
+| `engine/renderer/exchange.ts`、`server/exchange.mjs` | 用 fflate 读写场景 ZIP，标准场景和本工具扩展分离。独立工程副本共用校验通过的同包素材，包内 PMX 只从自己的素材目录读贴图 |
 | `lib/`、`server/` | 分别存放有来源记录的上游改造逻辑和 Node.js 工程、素材、缓存及恢复服务 |
 | `legacy/`、`scripts/`、`tests/`、`docs/` | 独立兼容展厅、一键启动与构建、回归样例与测试、设计及制作说明 |
 

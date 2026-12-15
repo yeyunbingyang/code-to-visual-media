@@ -131,7 +131,13 @@ function Pending({ c }: { c: Controller }) {
       }}
     >
       <strong>第 {c.frame} 帧有未记录的修改</strong>
-      <p>是否将预览写入「{c.actor?.name}」的关键帧？</p>
+      <p>
+        是否记录当前
+        {[c.proposed && '机位', c.lighting && '灯光', (c.draft.keys || c.draft.expressions) && c.actor?.name]
+          .filter(Boolean)
+          .join('、')}
+        预览？
+      </p>
       <div>
         <button className="btn" onClick={() => c.resolve('cancel')}>
           取消
@@ -453,6 +459,40 @@ export default function Timeline({ c }: { c: Controller }) {
                           </div>
                         </div>
                       ))}
+                    </div>
+                  );
+                })}
+                {(['switches', 'lamps'] as const).map((lane) => {
+                  const track = c.film[lane];
+                  const title = lane === 'switches' ? '切镜' : '灯光';
+                  if (!Object.keys(track).length) return null;
+                  return (
+                    <div className="tl-row sub" key={lane}>
+                      <button
+                        onClick={() => {
+                          if (lane === 'switches') {
+                            c.photography = true;
+                            c.change();
+                          } else c.openPanel('light');
+                        }}
+                      >
+                        {title}
+                      </button>
+                      <div className="tl-bed" onPointerDown={scrub} onPointerMove={scrub}>
+                        {Object.keys(track)
+                          .map(Number)
+                          .map((f) => (
+                            <button
+                              key={f}
+                              className="tl-key"
+                              aria-label={title + '第' + f + '帧'}
+                              style={{ left: percent(f) }}
+                              onClick={() => c.seek(f)}
+                            >
+                              ◆
+                            </button>
+                          ))}
+                      </div>
                     </div>
                   );
                 })}

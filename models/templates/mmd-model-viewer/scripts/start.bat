@@ -8,12 +8,13 @@ set "TMP=%TEMP%"
 set "npm_config_cache=%TEMP%\npm"
 if not exist "%TEMP%" mkdir "%TEMP%"
 if not exist "%TEMP%" goto fail
-if not exist "node_modules\next\package.json" (
-  call npm ci --no-audit --no-fund || goto fail
-  goto build
-)
+if not exist "node_modules\next\package.json" goto install
+if not exist "node_modules\fflate\package.json" goto install
 if not exist ".next\BUILD_ID" goto build
 if exist "dist\index.html" goto run
+goto build
+:install
+call npm ci --no-audit --no-fund || goto fail
 :build
 call npm run build || goto fail
 :run

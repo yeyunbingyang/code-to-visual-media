@@ -1,0 +1,165 @@
+.production-controls:not(dialog),
+dialog.production-controls[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text);
+}
+.production-controls > * {
+  flex-shrink: 0;
+}
+.film-panel {
+  position: absolute;
+  right: 86px;
+  top: 64px;
+  z-index: 32;
+  width: 286px;
+  padding: 14px;
+  max-height: calc(100dvh - 188px);
+  overflow-y: auto;
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-float);
+}
+.editing-time .film-panel {
+  max-height: calc(var(--stage-h) - 76px);
+}
+.zen-mode .film-panel,
+.app-shell:has(.film-panel) .face-pip {
+  visibility: hidden;
+}
+.film-row,
+.film-range span,
+.film-file,
+.film-tabs,
+.film-marks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.film-tabs {
+  background: var(--surface-sub);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+.film-tabs button,
+.film-marks button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--text-muted);
+  padding: 6px 10px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+.film-tabs button {
+  flex: 1;
+}
+.film-tabs button[aria-pressed='true'],
+.film-marks button {
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+.film-tabs button:hover,
+.film-marks button:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+.film-marks {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  max-height: 84px;
+  overflow: auto;
+  color: var(--text-muted);
+}
+.film-title {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  font-weight: 600;
+}
+.film-light-switch {
+  order: -1;
+}
+#view-light.advanced > :not(.film-light-switch):not(.production-controls) {
+  display: none;
+}
+.film-range {
+  flex: 1;
+  min-width: 0;
+}
+.film-range input {
+  display: block;
+  width: 100%;
+  margin: 6px 0 0;
+}
+.production-controls input {
+  accent-color: var(--gold);
+}
+.production-controls select,
+.film-row input:not([type='range'], [type='checkbox']) {
+  max-width: 100%;
+  min-height: 30px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-sub);
+  color: var(--text);
+  font-size: 13px;
+  border-radius: 7px;
+  padding: 3px 6px;
+}
+.production-controls option {
+  background: var(--bg-canvas);
+}
+.film-row input[type='number'] {
+  width: 63px;
+  margin-left: 4px;
+}
+.film-file span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-muted);
+}
+.film-file button {
+  flex-shrink: 0;
+}
+.film-result {
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  user-select: text;
+}
+.film-summary,
+.film-range output {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.film-summary {
+  text-align: center;
+  padding: 9px 0;
+  border-top: 1px solid var(--border);
+}
+dialog.production-controls progress {
+  width: 100%;
+  accent-color: var(--gold);
+}
+.film-panel .btn-row:has(> :nth-child(3)) {
+  grid-template-columns: repeat(3, 1fr);
+}
+.app-shell.film-monitor .viewport {
+  width: min(100vw, calc(var(--stage-h, 100dvh) * var(--film-aspect)));
+  height: min(var(--stage-h, 100dvh), calc(100vw / var(--film-aspect)));
+  top: calc(var(--stage-h, 100dvh) * 0.5);
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+@media (max-width: 1100px) {
+  .film-panel {
+    right: 80px;
+    width: 266px;
+    padding: 12px;
+  }
+}

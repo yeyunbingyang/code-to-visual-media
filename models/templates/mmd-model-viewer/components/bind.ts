@@ -2,7 +2,7 @@ import { createCharacterPanel } from '../src/ui/character-panel.js';
 import { createStagePanel } from '../src/ui/stage-panel.js';
 import { createMorphPanel } from '../src/ui/morph-panel.js';
 import { createMotionPanel } from '../src/ui/motion-panel.js';
-import { presetFor, Stage } from '../engine/renderer/stage';
+import { modelUrl, presetFor, Stage } from '../engine/renderer/stage';
 import { bindBones } from '../engine/renderer/bones';
 import { Controller, request } from '../engine/core/controller';
 import { FPS, lerp, sample, sampleFrame } from '../engine/core/timeline';
@@ -13,8 +13,14 @@ const all = (selector: string) => document.querySelectorAll<HTMLElement>(selecto
 
 export async function bind(c: Controller, signal: AbortSignal) {
   const stage = (c.stage = new Stage());
-  const lost = () => {
+  const audio = new Audio();
+  const stop = () => {
+    audio.pause();
     c.playing = false;
+    c.cancelOutput?.abort();
+  };
+  const lost = () => {
+    stop();
     c.ready = false;
     c.fail('WebGPU 设备已断开，已尝试保存恢复副本，请重新加载');
     $('engineStatus').textContent = '设备已断开';
@@ -135,6 +141,7 @@ export async function bind(c: Controller, signal: AbortSignal) {
       void c.motion(m);
     },
     seek(t: number) {
+      if (c.exporting) return false;
       if (c.guard(() => player.seek(t))) {
         playerState();
         return false;
@@ -148,8 +155,8 @@ export async function bind(c: Controller, signal: AbortSignal) {
       c.change();
     },
     setLoop(value: boolean) {
-      c.loop = value;
-      c.change();
+      c.edit({ loop: value }, '调整动作循环');
+      playerState();
     },
     async importFile(file: File) {
       try {
@@ -177,6 +184,7 @@ export async function bind(c: Controller, signal: AbortSignal) {
     if (bones.isOpen()) bones.refresh();
     c.change();
     motions.syncPlayerState({
+      loopEnabled: c.loop,
       hasMotion: !!c.instance && (!!c.motions.length || !!c.duration),
       hasAction: c.duration > 0,
       duration: c.duration,
@@ -252,8 +260,26 @@ export async function bind(c: Controller, signal: AbortSignal) {
     motions.selectForActor(a?.motion, Boolean(i && !a?.locked));
     playerState();
   };
-  all('[data-view]').forEach((b) => (b.onclick = () => stage.camera.view(b.dataset.view!)));
-  $('utilResetBtn').onclick = () => stage.camera.frame([...stage.items.values()]);
+  function observe() {
+    if (!c.monitor || c.exporting) return;
+    c.monitor = false;
+    stage.studio.camera(c.time, false);
+    c.change();
+  }
+  stage.canvas.addEventListener('pointerdown', observe, { signal });
+  stage.canvas.addEventListener('wheel', observe, { signal });
+  $('axisGizmoCanvas').addEventListener('pointerdown', observe, { signal });
+  all('[data-view]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        observe();
+        stage.camera.view(b.dataset.view!);
+      })
+  );
+  $('utilResetBtn').onclick = () => {
+    observe();
+    stage.camera.frame([...stage.items.values()]);
+  };
   $('utilFullBtn').onclick = () =>
     void (document.fullscreenElement ? document.exitFullscreen() : shell.requestFullscreen()).catch(c.fail);
   function zen() {
@@ -263,19 +289,35 @@ export async function bind(c: Controller, signal: AbortSignal) {
     faceSync();
   }
   $('utilZenBtn').onclick = $('zenRestoreBtn').onclick = zen;
-  $('quickSnapBtn').onclick = $('shutterBtn').onclick = () => {
-    if (!c.instance || replaying) return;
+  $('quickSnapBtn').onclick = () => {
+    c.menu = false;
+    c.photography = !c.photography;
+    c.change();
+  };
+  let capturePending = false;
+  // 视口快门包含当前预览，不移动时间也不写轨道。成片导出单独确认未记录的修改。
+  $('shutterBtn').onclick = () => {
+    if (!c.instance || replaying || !c.canEdit) return;
+    capturePending = true;
+  };
+  function capture() {
+    capturePending = false;
     const a = document.createElement('a');
     a.href = stage.capture();
     a.download = (c.actor?.name || '场景') + '-' + Date.now() + '.png';
     a.click();
     $('captureFlash').classList.add('active');
     setTimeout(() => $('captureFlash').classList.remove('active'), 90);
-  };
+  }
   document.addEventListener(
     'keydown',
     (ev) => {
+      if (c.exporting) {
+        if (ev.key === 'Escape') c.cancelOutput?.abort();
+        return;
+      }
       if (ev.key === 'Escape') {
+        if (!c.ask) c.photography = false;
         c.menu = false;
         c.change();
         return;
@@ -297,7 +339,10 @@ export async function bind(c: Controller, signal: AbortSignal) {
         return;
       }
       if (c.menu || ev.altKey) return;
-      if (['1', '2', '3'].includes(k)) stage.camera.view(['front', 'ground', 'top'][Number(k) - 1]);
+      if (['1', '2', '3'].includes(k)) {
+        observe();
+        stage.camera.view(['front', 'ground', 'top'][Number(k) - 1]);
+      }
       if (k === 'r') $('utilResetBtn').click();
       if (k === 'f') $('quickFaceBtn').click();
       if (k === 'h') zen();
@@ -330,10 +375,43 @@ export async function bind(c: Controller, signal: AbortSignal) {
     { signal }
   );
   await c.boot();
+  let track = '';
+  signal.addEventListener('abort', () => {
+    audio.pause();
+    audio.removeAttribute('src');
+  });
+  function syncMusic() {
+    const path = c.film.music?.path ?? '';
+    if (path !== track) {
+      audio.pause();
+      track = path;
+      if (track) audio.src = modelUrl(track);
+      else audio.removeAttribute('src');
+    }
+    if (!track || !c.playing || c.exporting || replaying || c.time >= audio.duration) {
+      audio.pause();
+      return;
+    }
+    if (audio.paused || Math.abs(audio.currentTime - c.time) > 0.08) audio.currentTime = c.time;
+    audio.playbackRate = c.speed;
+    if (audio.paused)
+      void audio.play().catch(() => {
+        if (c.playing) {
+          c.playing = false;
+          playerState();
+          c.fail('音轨不可播放，请重新选择音乐');
+        }
+      });
+  }
   let lastPip = 0,
     reportAt = 0;
   const render = (now: number) => {
     if (signal.aborted || !c.ready) return;
+    if (c.exporting) {
+      audio.pause();
+      requestAnimationFrame(render);
+      return;
+    }
     try {
       if (!replaying && c.playing && c.duration) {
         if (c.advance(now, c.duration)) stage.replay.invalidate();
@@ -348,6 +426,7 @@ export async function bind(c: Controller, signal: AbortSignal) {
       if (!ready || replaying) {
         setPending(!ready);
         if (replaying) {
+          audio.pause();
           $('motionStatus').textContent = '正在重演物理';
           requestAnimationFrame(render);
           return;
@@ -355,11 +434,14 @@ export async function bind(c: Controller, signal: AbortSignal) {
         c.reanchor();
         playerState();
       }
+      syncMusic();
+      stage.studio.evaluate(c.project.light, c.time, c.lighting);
       const i = c.instance;
       const avatar = i?.asset.pmx;
       if (i && avatar && canFace() && (!avatars.has(avatar) || (!face.hidden && now - lastPip > 50))) {
         // 首次采样前先更新骨骼世界矩阵，避免将尚未定位的地面截作头像。
         if (!avatars.has(avatar)) stage.draw();
+        stage.studio.camera(c.time, false);
         stage.face(i, pip);
         lastPip = now;
         if (!avatars.has(avatar)) {
@@ -370,7 +452,9 @@ export async function bind(c: Controller, signal: AbortSignal) {
           avatars.add(avatar);
         }
       }
+      stage.studio.camera(c.time, c.monitor);
       stage.draw();
+      if (capturePending) capture();
       if (i && c.panel === 'morph') morph.syncWeight(i.model.getMorphWeights());
       bones.update();
       c.tick();
@@ -382,6 +466,7 @@ export async function bind(c: Controller, signal: AbortSignal) {
       }
       requestAnimationFrame(render);
     } catch (err) {
+      stop();
       c.ready = false;
       c.fail(err);
       void c.saveDraft();

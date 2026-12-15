@@ -1,5 +1,6 @@
 import { SceneHistory } from '../../lib/scene-history';
 import { Playback } from './playback';
+import { defaults, type Production, type Rig, type Shot } from './production';
 import { Stage, type Instance } from '../renderer/stage';
 import {
   createActor,
@@ -57,6 +58,29 @@ export class Controller extends Playback {
   sync = () => {};
   beforeChange = () => {};
   timeline = false;
+  photography = false;
+  monitor = false;
+  proposed?: Shot;
+  shotName = '全景';
+  lighting?: Rig;
+  exporting = false;
+  cancelOutput?: AbortController;
+  get film() {
+    return this.project.production ?? defaults;
+  }
+  configure(patch: Partial<Production>, label = '调整成片设置') {
+    this.edit({ production: { ...this.film, ...patch } }, label);
+    this.refreshTime();
+  }
+  recordStudio() {
+    if (!this.canEdit) return;
+    const patch: Partial<Production> = {};
+    if (this.proposed) patch.cameras = { ...this.film.cameras, [this.shotName]: this.proposed };
+    if (this.lighting) patch.lamps = { ...this.film.lamps, [this.frame]: this.lighting };
+    this.proposed = undefined;
+    this.lighting = undefined;
+    if (patch.cameras || patch.lamps) this.configure(patch, '记录机位与灯光');
+  }
   seeking = false;
   auto = false;
   lane: Lane = 'keys';
@@ -76,7 +100,7 @@ export class Controller extends Playback {
     return this.instance?.animation.draft ?? {};
   }
   get pending() {
-    return Boolean(this.draft.keys || this.draft.expressions);
+    return Boolean(this.proposed || this.lighting || this.draft.keys || this.draft.expressions);
   }
   guard(run: () => void) {
     if (!this.pending) return false;
@@ -95,6 +119,8 @@ export class Controller extends Playback {
     this.change();
   }
   discard() {
+    this.proposed = undefined;
+    this.lighting = undefined;
     this.instance?.animation.clearPreview();
     this.stage.replay.invalidate();
     this.sync();
@@ -112,6 +138,7 @@ export class Controller extends Playback {
     this.refreshTime();
   }
   commitDraft() {
+    this.recordStudio();
     if (!this.canEdit || !this.actor || this.actor.locked || !this.instance || !this.pending) return;
     const patch = record(this.actor, this.frame, this.draft);
     this.instance.animation.clearPreview();
@@ -168,7 +195,7 @@ export class Controller extends Playback {
   }
   duration = 0;
   get canEdit() {
-    return !this.busy && !this.saving && this.ready;
+    return !this.busy && !this.saving && !this.exporting && this.ready;
   }
   fail = (err: unknown) => {
     this.error = err instanceof Error ? err.message : String(err);
@@ -203,7 +230,7 @@ export class Controller extends Playback {
     selected = this.selected,
     mode: 'edit' | 'open' | 'undo' | 'redo' = 'edit'
   ) {
-    if (this.saving || !this.ready) return false;
+    if (this.saving || this.exporting || !this.ready) return false;
     const task = ++this.ticket,
       pending: Instance[] = [];
     const commitMotions: Array<() => void> = [];
@@ -215,6 +242,13 @@ export class Controller extends Playback {
     this.note = '';
     this.change();
     try {
+      try {
+        await this.stage.studio.prepareEnvironment(next.production?.hdr);
+      } catch (err) {
+        if (mode === 'edit' && next.production?.hdr?.path !== this.film.hdr?.path) throw err;
+        missing.set('hdr', '环境文件不可用，请在灯光面板重新导入 HDR 或移除');
+      }
+      if (task !== this.ticket) return false;
       for (const a of next.actors) {
         const previous = this.stage.items.get(a.id);
         if (!this.catalog.some((item) => item.hash === a.asset.hash && item.pmx === a.asset.pmx)) {
@@ -268,12 +302,16 @@ export class Controller extends Playback {
       this.stage.replay.invalidate();
       pending.length = 0;
       this.missing = missing;
+      if (missing.has('hdr')) this.error = missing.get('hdr')!;
       let changed = true;
       if (mode === 'open' || !label) this.history.reset(next);
       else if (mode === 'undo') this.history.undo();
       else if (mode === 'redo') this.history.redo();
       else changed = Boolean(this.history.jump(next, label));
       this.project = next;
+      this.lighting = undefined;
+      this.proposed = undefined;
+      if (mode === 'open' || !Object.keys(this.film.cameras).length) this.monitor = false;
       if (mode === 'open' || selected !== this.selected) this.cut = 0;
       this.selected = next.actors.some((a) => a.id === selected) ? selected : next.actors[0]?.id || '';
       this.present();
@@ -302,14 +340,17 @@ export class Controller extends Playback {
     }
   }
   present() {
+    this.loop = this.project.loop ?? true;
     this.stage.light(this.project.light, this.project.physics);
     // 仅在工程变化时更新播放范围，避免每次绘制都扫描全部关键帧。
-    this.duration = 0;
+    this.duration = this.project.production ? this.film.seconds : 0;
+    this.stage.studio.install(this.film);
     for (const a of this.project.actors) {
       this.duration = Math.max(this.duration, lastFrame(a) / FPS);
       const item = this.stage.items.get(a.id);
       if (!item) continue;
       this.stage.place(item, a);
+      this.stage.studio.materials(item, a.finishes);
       this.duration = Math.max(this.duration, item.duration);
       item.names.forEach((name, n) => (item.morphTargetInfluences[n] = a.morphs[name] || 0));
     }

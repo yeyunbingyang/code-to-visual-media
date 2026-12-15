@@ -6,6 +6,7 @@ import type { Controller } from '../engine/core/controller';
 import Scene from './Scene';
 import ProjectMenu from './ProjectMenu';
 import Timeline from './Timeline';
+import { ProductionTools } from './Production';
 
 const labels: Record<string, string> = {
   model: '角色库',
@@ -49,6 +50,7 @@ export default function Studio() {
   return (
     <>
       {c.ready && <Timeline c={c} />}
+      {c.ready && <ProductionTools c={c} />}
       {createPortal(
         tabs.map((key) => (
           <button

@@ -10,9 +10,11 @@
     "preview": "node server/start.mjs --no-open",
     "test": "node --test tests/*.test.mjs src/scene/*.test.js",
     "test:browser": "node tests/browser.mjs",
+    "test:production": "node tests/production.mjs",
     "classic": "vite --host 127.0.0.1 --port 8766"
   },
   "dependencies": {
+    "fflate": "0.8.2",
     "mp4-muxer": "^5.2.2",
     "next": "^16.5.1",
     "react": "^19.3.1",

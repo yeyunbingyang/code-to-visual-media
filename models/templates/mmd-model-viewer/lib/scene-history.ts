@@ -14,7 +14,7 @@ type HistoryStep = {
 };
 
 function changedParts(a: SceneSnapshot, b: SceneSnapshot) {
-  return (Object.keys(a) as (keyof SceneSnapshot)[]).filter(
+  return (Object.keys({ ...a, ...b }) as (keyof SceneSnapshot)[]).filter(
     (key) => a[key] !== b[key] && JSON.stringify(a[key]) !== JSON.stringify(b[key])
   );
 }

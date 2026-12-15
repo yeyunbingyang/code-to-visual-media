@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Controller } from '../engine/core/controller';
 import { History } from './Scene';
+import { Exchange } from './Production';
 
 export default function ProjectMenu({ c }: { c: Controller }) {
   const box = useRef<HTMLElement>(null);
@@ -47,6 +48,7 @@ export default function ProjectMenu({ c }: { c: Controller }) {
         </button>
       </div>
       <History c={c} />
+      <Exchange c={c} />
       <small role="status">{c.note || 'Ctrl+S 保存工程'}</small>
       <b className="block-title">打开工程与恢复副本</b>
       <div className="recent-projects">

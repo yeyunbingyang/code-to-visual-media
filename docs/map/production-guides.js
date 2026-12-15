@@ -572,7 +572,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       acceptance: ["浏览、解析、刷新不触发下载或互动，不自动翻页。", "重启能复用缓存，账号、互动状态与下载地址不缓存。", "保留原有互动，不自动关注、支付或处理验证码。", "文件非空且写入完成才报告成功，不解压、不覆盖同名包。"]
   },
   "mmd-model-viewer": {
-    outputScope: "Next.js 本地工作台位于 models/templates/mmd-model-viewer/（端口 8765）。共享素材放在 models/assets/mmd-library/，工程与恢复副本默认保存在 X:/MMD-Studio/。P0 支持多演员工程、骨骼 VMD 与 PNG，首版有声 MP4 仍待后续实施。",
+    outputScope: "Next.js 本地工作台位于 models/templates/mmd-model-viewer/（端口 8765）。共享素材放在 models/assets/mmd-library/，工程与恢复副本默认保存在 X:/MMD-Studio/。有声 MP4、PNG 序列和成片抓拍写入 exports/。",
     techMap: [
       {
         stage: "01 · 本地模型库",
@@ -591,8 +591,8 @@ window.PROJECT_PRODUCTION_GUIDES = {
       },
       {
         stage: "04 · 导出与验收",
-        title: "工程恢复与导出",
-        items: ["更多菜单保存、另存或恢复工程", "右侧快门抓拍 PNG，骨骼面板导出 VMD", "Chrome 常规与窄桌面验收及重开核对"]
+        title: "影棚、摄影与导出",
+        items: ["三点布光、HDR、地面反射、材质、调色和景深", "记录三机位并切镜，选择音乐，按帧输出有声 MP4、绿幕或透明 PNG", "重开工程、双向迁移、解码核对帧数与音画同步"]
       }
     ],
     files: [
@@ -604,7 +604,10 @@ window.PROJECT_PRODUCTION_GUIDES = {
       { path: "engine/core/timeline.ts · engine/renderer/animation.ts", role: "源区间、片段混合、骨骼和表情采样与 Reze 对接", tag: "求值" },
       { path: "lib/scene-history.ts · lib/README.md", role: "Reze Design 历史模块改造、来源与许可", tag: "历史" },
       { path: "index.html · src/main.js", role: "独立的 Three.js 兼容展厅", tag: "兼容" },
-      { path: "docs/P0.md · docs/P1.md · tests/", role: "工程、时间轴与物理回跳实测、限制与复查方法", tag: "验证" },
+      { path: "components/Production.tsx · app/production.css · engine/core/production.ts", role: "摄影、灯光和调色面板，切镜与布光求值", tag: "摄影" },
+      { path: "engine/renderer/studio.ts · output.ts · server/production.mjs", role: "影棚、WebCodecs 编码、逐帧写入与取消清理", tag: "输出" },
+      { path: "engine/renderer/exchange.ts · server/exchange.mjs", role: "标准场景、合成镜头 VMD 和扩展数据迁移", tag: "交换" },
+      { path: "docs/P0.md · docs/P1.md · docs/P2.md · tests/", role: "工程、时间轴、物理、迁移、解码实测与复查方法", tag: "验证" },
       { path: "public/reze-engine-LICENSE.txt", role: "构建时随应用保留的引擎 MIT 许可", tag: "许可" },
       { path: "docs/REQUIREMENTS.md", role: "首版需求、原界面入口和编辑规则", tag: "规划" },
       { path: "docs/ENGINE_ARCHITECTURE.md", role: "当前双引擎与自研场景动画引擎的迁移设计", tag: "架构" },
@@ -620,6 +623,8 @@ window.PROJECT_PRODUCTION_GUIDES = {
       { title: "安排演员与动作", detail: "在模型面板切到场景，选择版本并加入第二人。选中各自的演员再分配动作。点击角色库头像将替换当前演员。" },
       { title: "剪辑与记录", detail: "从动作面板展开时间轴，添加片段后填写源入点、出点和过渡帧数。在骨骼或表情轨调整预览，点菱形记录，移动关键帧并选择出帧插值。原始 VMD 保持只读。" },
       { title: "调校影棚与保存工程", detail: "选择影棚，按 F 查看表情，在显示面板开启物理，回跳后等快门恢复再抓拍。在骨骼面板记录姿势。使用右上角更多菜单保存，重开验证两人的位置及动作。" },
+      { title: "摄影与声音", detail: "灯光面板记录三点布光，按需导入 HDR。右侧摄影页采用当前视角并记录机位，定位后插入切点，选择音乐并预览。输出页设置画幅、帧率、时长和背景。按 Esc 可取消导出。" },
+      { title: "迁移与回读", detail: "经更多菜单导出含素材的迁移包，保留原包。上游读取首段源动作和合成机位。剪辑、材质与灯光轨由本工具从原包恢复。标准包暂限直接包含 PMX 的演员场景。" },
       { title: "抓拍导出与双窗宽验收", detail: "使用右侧快门抓拍纯场景 PNG。骨骼面板可导出 VMD。按 H 核对纯净视图，检查窄屏下悬浮坞无遮挡。" }
     ],
     acceptance: [
@@ -628,6 +633,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       "重开工程核对两人的站位与动作。自动恢复和备份按副本打开，素材缺失时保留编辑记录。",
       "物理开启后按 0.5、2、0.5 秒回跳。检查画面和刚体数据，暂停与特写重绘不能推进时间。",
       "核对混合中点两段等权，逐帧检查插值端点、取消预览、自动记录的单步撤销和保存重开。时间轴收起须保留游标和预览。",
+      "30 秒有声 MP4 在 24、30、60 fps 应分别解码 720、900、1800 帧，片头片尾音画偏差不超过一帧。检查透明角点、绿幕、编号、取消与旧成片保护。",
       "表情画中画、3D 方向轴球与底部播放坞在常规和 1024px 窄屏下互不重叠。",
       "大体积 PMX / VMD 二进制素材仅放本地忽略目录，不误提交进 Git。"
     ]

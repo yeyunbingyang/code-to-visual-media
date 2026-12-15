@@ -4,7 +4,7 @@ import path from 'node:path';
 
 // 仅给隔离测试页的本地响应加一个读取入口，正常构建不暴露控制器或工程数据。
 export async function observeEditor(page) {
-  await page.route('**/_next/static/chunks/*.js', async (route) => {
+  await page.route('**/_next/static/chunks/**/*.js', async (route) => {
     const response = await route.fetch();
     const body = (await response.text()).replace(
       /present\(\)\{(?=[^{}]*this\.stage\.light\()/,

@@ -441,7 +441,7 @@ export default function Page() {
           </div>
         </section>
         <aside className="right-quick-pill" aria-label="快捷摄影栏">
-          <button id="quickSnapBtn" className="quick-vert-btn" type="button" title="导出高清 PNG 截图">
+          <button id="quickSnapBtn" className="quick-vert-btn" type="button" title="摄影机、调色与输出">
             <svg
               className="icon-svg"
               viewBox="0 0 16 16"

@@ -495,14 +495,15 @@ window.PROJECT_MAP_DATA = {
       port: 8765,
       previewImage: "docs/map/previews/mmd-model-viewer.jpg",
       previewCaption: "3D 角色展厅实拍：暗炭香槟金四象限工作台、角色头像与 VMD 播放条",
-      summary: "保留暗炭香槟金界面的本地 PMX / VMD 动画工作台，支持多演员场景、角色动作与姿势编辑、工程保存和自动恢复。",
+      summary: "保留暗炭香槟金界面的本地 PMX / VMD 动画工作台，支持演员多轨时间轴、动作裁切与过渡、骨骼和表情编辑、工程保存及自动恢复。",
       techStack: ["Next.js", "React", "TypeScript", "Node.js", "reze-engine 0.78.0", "WebGPU", "Three.js 兼容展厅"],
       techSummary: "主编辑器由 Reze 独立绘制主视口、头像、特写与骨骼。自研场景控制器管理演员、动作与变换。Node.js 保存工程，Three.js 只在独立兼容页初始化。物理按 120 Hz 推进，回跳从零重演。详见模板 docs/P0.md 与 docs/P1.md。",
       capabilities: [
         "模型面板加入演员、独立变换与换角，使用右上角更多菜单保存、另存、备份和恢复工程",
         "从同一 Reze 场景提取人脸头像和特写，WebGPU 不可用时提供兼容展厅入口",
         "行式表情滑块联动右上角透明画中画特写（按 F 开关）",
-        "支持按演员分配本地 .vmd、0.25x–1.5x 倍速播放，以及 30fps 骨骼关键帧编辑与 VMD 导出",
+        "动作面板展开时间轴，按演员裁切 VMD 片段并设置过渡。30 fps 骨骼和表情轨支持手动或自动记录、插值、撤销与重做",
+        "收起时间轴保留原播放条，支持变速、循环与手动骨骼 VMD 导出",
         "暗夜棚/柔光棚/轮廓光预设、右下角 3D 方向轴球三视图、纯净模式（H）与高清 PNG 抓拍"
       ],
       previewLinks: [

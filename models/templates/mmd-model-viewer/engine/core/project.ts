@@ -2,6 +2,11 @@ export type Triple = [number, number, number];
 export type Asset = { pmx: string; character: string; version: string; hash: string };
 export type Motion = { name: string; vmd: string; legLength?: number };
 export type Pose = Record<string, Triple>;
+export type Cut = { motion: Motion; frames: number; from: number; to: number; fade: number };
+export type Curve = 'linear' | 'hold' | [number, number, number, number];
+export type Lane = 'keys' | 'expressions';
+export type Expression = Record<string, number>;
+export type Draft = { keys?: Pose; expressions?: Expression };
 export type Actor = {
   id: string;
   name: string;
@@ -12,6 +17,9 @@ export type Actor = {
   visible: boolean;
   locked: boolean;
   motion: Motion | null;
+  cuts?: Cut[];
+  expressions?: Record<number, Expression>;
+  curves?: Partial<Record<Lane, Record<number, Curve>>>;
   keys: Record<number, Pose>;
   morphs: Record<string, number>;
 };
@@ -85,5 +93,7 @@ export function unmapped(actor: Actor, bones: Set<string>, morphs: Set<string>) 
   for (const pose of Object.values(actor.keys))
     for (const name of Object.keys(pose)) if (!bones.has(name)) missing.add('骨骼 ' + name);
   for (const name of Object.keys(actor.morphs)) if (!morphs.has(name)) missing.add('表情 ' + name);
+  for (const weights of Object.values(actor.expressions ?? {}))
+    for (const name of Object.keys(weights)) if (!morphs.has(name)) missing.add('表情 ' + name);
   return [...missing];
 }

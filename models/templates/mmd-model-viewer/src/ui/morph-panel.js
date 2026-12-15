@@ -107,7 +107,9 @@ export function createMorphPanel({ getCurrentMesh, hasFaceRig, onFaceStateChange
     onFaceStateChange?.({ faceOpen, faceHover });
   }
 
+  let syncWeight = () => {};
   function build(mesh) {
+    syncWeight = () => {};
     host.replaceChildren();
     toggleFaceBtn = null;
     faceHover = false;
@@ -117,7 +119,7 @@ export function createMorphPanel({ getCurrentMesh, hasFaceRig, onFaceStateChange
       index,
       label: morphLabel(name)
     }));
-    const influences = mesh?.morphTargetInfluences || [];
+    const influences = mesh?.onHoverExpression ? mesh.morphTargetInfluences.slice() : mesh?.morphTargetInfluences || [];
 
     if (!entries.length) {
       const empty = document.createElement('div');
@@ -192,12 +194,20 @@ export function createMorphPanel({ getCurrentMesh, hasFaceRig, onFaceStateChange
     actions.append(clearBtn, faceToggle);
     footer.append(strengthHead, range, actions);
 
-    let selected = entries.find(entry => influences[entry.index] > 0) || null;
+    let selected = entries.find(entry=>entry.name===mesh.animation?.selectedExpression) || entries.find(entry => influences[entry.index] > 0) || null;
     if (selected) {
       range.value = String(influences[selected.index]);
       range.disabled = false;
     }
     let hovered = null;
+    syncWeight = weights => {
+      if (!selected || hovered || range.matches(':active')) return;
+      const value = Math.round(weights[selected.index] * 100) / 100;
+      if(Number(range.value) !== value) {
+        range.value = String(value);
+        updateSelectionUI();
+      }
+    };
 
     function applyExpression() {
       influences.fill(0);
@@ -216,6 +226,7 @@ export function createMorphPanel({ getCurrentMesh, hasFaceRig, onFaceStateChange
       }
 
       faceHover = Boolean(hovered);
+      mesh.onHoverExpression?.(hovered?.name ?? null);
       notifyFace(badgeLabel, badgePct);
     }
 
@@ -308,17 +319,19 @@ export function createMorphPanel({ getCurrentMesh, hasFaceRig, onFaceStateChange
     range.addEventListener('input', () => {
       hovered = null;
       updateSelectionUI();
+      if (selected) mesh.onExpression?.(selected.name, Number(range.value), false);
     });
     range.addEventListener('change', () => {
       if (selected) mesh.onExpression?.(selected.name, Number(range.value));
     });
     clearBtn.addEventListener('click', () => {
+      const name = selected?.name;
       selected = null;
       hovered = null;
       range.value = '0';
       range.disabled = true;
       updateSelectionUI();
-      mesh.onExpression?.(null, 0);
+      mesh.onExpression?.(name ?? null, 0);
     });
     faceToggle.addEventListener('click', () => {
       faceOpen = !faceOpen;
@@ -331,6 +344,7 @@ export function createMorphPanel({ getCurrentMesh, hasFaceRig, onFaceStateChange
   }
 
   return {
+    syncWeight: weights => syncWeight(weights),
     build,
     reset,
     setFaceOpen,

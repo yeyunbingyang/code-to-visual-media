@@ -50,7 +50,7 @@
     <header>
       <div>
         <h1>MMD 3D 角色展厅（<code>mmd-model-viewer</code>）</h1>
-        <p>保留暗炭香槟金界面的本地 PMX / VMD 动画工作台，支持多演员场景、角色动作与姿势编辑、工程保存和自动恢复。</p>
+        <p>保留暗炭香槟金界面的本地 PMX / VMD 动画工作台，支持演员多轨时间轴、动作裁切与过渡、骨骼和表情编辑、工程保存及自动恢复。</p>
         <div class="meta">
           <span class="pill">方向：3D 模型与展厅</span>
           <span class="pill">主用技能：impeccable</span>
@@ -81,7 +81,7 @@
           <div class="stage">
             <div class="stage-tag">03 · 场景与演员</div>
             <h3>多演员独立编辑</h3>
-            <ul><li>模型面板切换角色库与场景，管理站位与锁定</li><li>分别选择动作与表情，按 F 查看特写</li><li>30fps 骨骼姿势记录与预览</li></ul>
+            <ul><li>模型面板切换角色库与场景，管理站位与锁定</li><li>动作面板展开多轨时间轴，裁切 VMD 并设置双段混合</li><li>30 fps 骨骼和表情关键帧支持线性、保持与贝塞尔插值</li></ul>
           </div>
           <div class="stage">
             <div class="stage-tag">04 · 导出与验收</div>
@@ -115,6 +115,16 @@
             <td>演员实例、编辑命令、WebGPU 渲染、相机与姿势</td>
           </tr>
           <tr>
+            <td><span class="tag">剪辑</span></td>
+            <td><code>components/Timeline.tsx · app/timeline.css</code></td>
+            <td>底部可调高度时间轴、片段参数和曲线手柄</td>
+          </tr>
+          <tr>
+            <td><span class="tag">求值</span></td>
+            <td><code>engine/core/timeline.ts · engine/renderer/animation.ts</code></td>
+            <td>源区间、片段混合、骨骼和表情采样与 Reze 对接</td>
+          </tr>
+          <tr>
             <td><span class="tag">历史</span></td>
             <td><code>lib/scene-history.ts · lib/README.md</code></td>
             <td>Reze Design 历史模块改造、来源与许可</td>
@@ -127,7 +137,7 @@
           <tr>
             <td><span class="tag">验证</span></td>
             <td><code>docs/P0.md · docs/P1.md · tests/</code></td>
-            <td>P0 与物理回跳实测、限制与复查方法</td>
+            <td>工程、时间轴与物理回跳实测、限制与复查方法</td>
           </tr>
           <tr>
             <td><span class="tag">许可</span></td>
@@ -175,11 +185,11 @@
     <div class="two-col">
       <section class="panel">
         <h2 style="margin-top:0">三、标准制作流程</h2>
-        <ol><li><strong>准备本地 PMX / VMD 素材库</strong><p>将模型与动作放入 models/assets/mmd-library/ 并维护 catalog.json 清单。</p></li><li><strong>启动本地应用</strong><p>安装 Node.js 后双击 scripts/start.bat。首次构建后自动打开 http://127.0.0.1:8765/。WebGPU 不可用时可打开 /?classic。</p></li><li><strong>安排演员与动作</strong><p>在模型面板切到场景，选择版本并加入第二人。选中各自的演员再分配动作。点击角色库头像将替换当前演员。</p></li><li><strong>调校影棚与保存工程</strong><p>选择影棚，按 F 查看表情，在显示面板开启物理，回跳后等快门恢复再抓拍。在骨骼面板记录姿势。使用右上角更多菜单保存，重开验证两人的位置及动作。</p></li><li><strong>抓拍导出与双窗宽验收</strong><p>使用右侧快门抓拍纯场景 PNG。骨骼面板可导出 VMD。按 H 核对纯净视图，检查窄屏下悬浮坞无遮挡。</p></li></ol>
+        <ol><li><strong>准备本地 PMX / VMD 素材库</strong><p>将模型与动作放入 models/assets/mmd-library/ 并维护 catalog.json 清单。</p></li><li><strong>启动本地应用</strong><p>安装 Node.js 后双击 scripts/start.bat。首次构建后自动打开 http://127.0.0.1:8765/。WebGPU 不可用时可打开 /?classic。</p></li><li><strong>安排演员与动作</strong><p>在模型面板切到场景，选择版本并加入第二人。选中各自的演员再分配动作。点击角色库头像将替换当前演员。</p></li><li><strong>剪辑与记录</strong><p>从动作面板展开时间轴，添加片段后填写源入点、出点和过渡帧数。在骨骼或表情轨调整预览，点菱形记录，移动关键帧并选择出帧插值。原始 VMD 保持只读。</p></li><li><strong>调校影棚与保存工程</strong><p>选择影棚，按 F 查看表情，在显示面板开启物理，回跳后等快门恢复再抓拍。在骨骼面板记录姿势。使用右上角更多菜单保存，重开验证两人的位置及动作。</p></li><li><strong>抓拍导出与双窗宽验收</strong><p>使用右侧快门抓拍纯场景 PNG。骨骼面板可导出 VMD。按 H 核对纯净视图，检查窄屏下悬浮坞无遮挡。</p></li></ol>
       </section>
       <section class="panel">
         <h2 style="margin-top:0">四、验收红线与质检项</h2>
-        <ul class="accept"><li>完全离线运行，首次载入可正确生成并缓存角色 3D 人脸头像。</li><li>核对平视、地面和鸟瞰，开启减少动态效果时直接切换。快速换角只改变所选演员，撤销后可恢复。验证独立兼容页。</li><li>重开工程核对两人的站位与动作。自动恢复和备份按副本打开，素材缺失时保留编辑记录。</li><li>物理开启后按 0.5、2、0.5 秒回跳。检查画面和刚体数据，暂停与特写重绘不能推进时间。</li><li>表情画中画、3D 方向轴球与底部播放坞在常规和 1024px 窄屏下互不重叠。</li><li>大体积 PMX / VMD 二进制素材仅放本地忽略目录，不误提交进 Git。</li></ul>
+        <ul class="accept"><li>完全离线运行，首次载入可正确生成并缓存角色 3D 人脸头像。</li><li>核对平视、地面和鸟瞰，开启减少动态效果时直接切换。快速换角只改变所选演员，撤销后可恢复。验证独立兼容页。</li><li>重开工程核对两人的站位与动作。自动恢复和备份按副本打开，素材缺失时保留编辑记录。</li><li>物理开启后按 0.5、2、0.5 秒回跳。检查画面和刚体数据，暂停与特写重绘不能推进时间。</li><li>核对混合中点两段等权，逐帧检查插值端点、取消预览、自动记录的单步撤销和保存重开。时间轴收起须保留游标和预览。</li><li>表情画中画、3D 方向轴球与底部播放坞在常规和 1024px 窄屏下互不重叠。</li><li>大体积 PMX / VMD 二进制素材仅放本地忽略目录，不误提交进 Git。</li></ul>
       </section>
     </div>
 

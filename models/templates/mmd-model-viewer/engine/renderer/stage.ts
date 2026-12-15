@@ -1,9 +1,19 @@
-import { Engine, type Model, Quat, Vec3, normalizeAssetPath, type GizmoDragEvent } from 'reze-engine';
+import {
+  Engine,
+  type Model,
+  type AnimationClip,
+  Quat,
+  Vec3,
+  normalizeAssetPath,
+  type GizmoDragEvent,
+} from 'reze-engine';
 import { createBackground, STAGE_PRESETS } from '../../src/scene/presets.js';
 import { Camera } from './camera';
-import type { Actor, Project, Triple } from '../core/project';
+import type { Actor, Motion, Project, Triple } from '../core/project';
+import { ActorAnimation, radians, signature, slot, sources } from './animation';
 import { unmapped } from '../core/project';
 import { PHYSICS_HZ, Replay, tickAt } from '../core/playback';
+import { localTime } from '../core/timeline';
 
 // 由 scripts/reze-gizmo.cjs 在主程序构建时从 Reze 的绘制流程分离。
 type StudioEngine = Engine & {
@@ -13,8 +23,6 @@ type StudioEngine = Engine & {
 
 export const modelUrl = (path: string) =>
   new URL('/models/' + path.split('/').map(encodeURIComponent).join('/'), location.origin).href;
-export const radians = ([x, y, z]: Triple) =>
-  Quat.fromEulerOrder((x * Math.PI) / 180, (y * Math.PI) / 180, (z * Math.PI) / 180, 'XYZ');
 const tint = (hex: number) =>
   new Vec3(...([16, 8, 0].map((shift) => (((hex >> shift) & 255) / 255) ** 2.2) as Triple));
 export const presetFor = (id: string) => STAGE_PRESETS[id as keyof typeof STAGE_PRESETS];
@@ -48,8 +56,9 @@ function describe(model: Model, key: string, actor: Actor) {
     morphTargetDictionary: Object.fromEntries(names.map((n, i) => [n, i])),
     morphTargetInfluences: names.map((n) => actor.morphs[n] || 0),
     previous: names.map(() => 0),
-    clip: { name: 'motion', time: 0, weight: 1 },
-    motion: '',
+    animation: new ActorAnimation(model, actor),
+    prepared: undefined as { motion: Motion; clip: AnimationClip } | undefined,
+    motion: '[]',
     duration: 0,
   };
 }
@@ -119,56 +128,71 @@ export class Stage {
       throw error;
     }
   }
-  async prepareMotion(i: Instance, a: Actor) {
-    const vmd = a.motion?.vmd ?? '';
+  async loadMotion(i: Instance, motion: Motion) {
+    const vmd = motion.vmd;
     const model = i.model;
-    if (vmd) {
-      // 独立的待提交槽不会改变正在播放的动作。
-      await model.loadVmd('pending', modelUrl(vmd));
-      const clip = model.getClip('pending')!;
-      if (a.motion?.legLength) {
-        const lengths = ['右ひざ', '右足首'].map(
-          (name) => i.skeleton.bones.find((b) => b.name === name)?.bindTranslation
-        );
-        if (lengths[0] && lengths[1]) {
-          const scale = (Math.hypot(...lengths[0]) + Math.hypot(...lengths[1])) / a.motion.legLength;
-          for (const frames of clip.boneTracks.values())
-            for (const { translation: v } of frames) {
-              v.x *= scale;
-              v.y *= scale;
-              v.z *= scale;
-            }
-        }
+    const cached = sources(i.animation.actor).findIndex(
+      (m) => m.vmd === vmd && m.legLength === motion.legLength
+    );
+    if (cached >= 0 && i.animation.sources[cached]) return i.animation.sources[cached];
+    if (i.prepared?.motion === motion) return i.prepared.clip;
+    await model.loadVmd('pending', modelUrl(vmd));
+    const clip = model.getClip('pending')!;
+    if (motion.legLength) {
+      const lengths = ['右ひざ', '右足首'].map(
+        (name) => i.skeleton.bones.find((b) => b.name === name)?.bindTranslation
+      );
+      if (lengths[0] && lengths[1]) {
+        const scale = (Math.hypot(...lengths[0]) + Math.hypot(...lengths[1])) / motion.legLength;
+        for (const frames of clip.boneTracks.values())
+          for (const { translation: v } of frames) {
+            v.x *= scale;
+            v.y *= scale;
+            v.z *= scale;
+          }
       }
-      return clip;
     }
-    return null;
+    i.prepared = { motion, clip };
+    return clip;
   }
-  commitMotion(i: Instance, vmd: string, clip: ReturnType<Model['getClip']>) {
-    const model = i.model;
-    i.duration = clip ? clip.frameCount / 30 : 0;
-    model.clearAnimation();
-    model.resetAllBones();
-    model.resetAllMorphs();
-    i.previous.fill(0);
-    i.motion = clip ? vmd : '';
-    if (clip) {
-      model.loadClip('motion', clip);
-      model.setBlendPose([i.clip]);
+  async prepareMotion(i: Instance, a: Actor) {
+    const clips: AnimationClip[] = [];
+    for (const motion of sources(a)) {
+      const clip = await this.loadMotion(i, motion);
+      if (a.cuts && a.cuts[clips.length].frames !== clip.frameCount)
+        throw Error('动作长度已变化，请重新选择素材');
+      clips.push(clip);
     }
+    return clips;
+  }
+  commitMotion(i: Instance, a: Actor, clips: AnimationClip[]) {
+    const model = i.model;
+    model.clearAnimation();
+    i.prepared = undefined;
+    for (let n = clips.length; n < i.animation.sources.length; n++)
+      model.loadClip(slot(n), { boneTracks: new Map(), morphTracks: new Map(), frameCount: 0 });
+    clips.forEach((clip, n) => model.loadClip(slot(n), clip));
+    i.animation.bind(a, clips);
+    i.duration = i.animation.duration;
+    i.previous.fill(0);
+    i.motion = clips.length ? signature(a) : '[]';
   }
   missing(i: Instance, a: Actor) {
     const bones = new Set(i.bones),
       morphs = new Set(i.names);
     const missing = unmapped(a, bones, morphs);
-    const clip = i.model.getClip('motion');
-    if (clip) {
+    for (const clip of i.animation.sources) {
       for (const name of clip.boneTracks.keys()) if (!bones.has(name)) missing.push('动作 ' + name);
       for (const name of clip.morphTracks.keys()) if (!morphs.has(name)) missing.push('表情 ' + name);
     }
     return [...new Set(missing)];
   }
   place(i: Instance, a: Actor) {
+    if (i.animation.bind(a)) {
+      i.duration = i.animation.duration;
+      i.previous.fill(0);
+      this.replay.invalidate();
+    }
     this.engine.setModelPhysicsWhileHidden(i.key, true);
     const rotation = radians(a.rotation),
       offset = Quat.rotateVec(rotation, i.offset);
@@ -273,7 +297,7 @@ export class Stage {
     for (const i of this.items.values()) {
       const length = tickAt(i.duration);
       const local = this.loop && length ? tick % length : Math.min(tick, length);
-      i.clip.time = local / PHYSICS_HZ;
+      i.animation.at(tick / PHYSICS_HZ, local / PHYSICS_HZ);
       // 短动作独立循环，仅重建这一位演员的刚体。待机演员仍随工程推进。
       if (!tick || (length && this.loop && !local)) this.restarts.add(i.model);
     }
@@ -287,7 +311,7 @@ export class Stage {
       this.replay.invalidate();
     }
     for (const i of this.items.values()) {
-      if (!simulate && i.duration) i.clip.time = loop ? time % i.duration : Math.min(time, i.duration);
+      if (!simulate) i.animation.at(time, localTime(time, i.duration, loop));
       let refresh = false;
       for (let n = 0; n < i.names.length; n++) {
         const weight = i.morphTargetInfluences[n];
@@ -299,7 +323,8 @@ export class Stage {
           // 纯顶点、UV 和材质变化无须重演。组合、骨骼和动作控制的通道按完整流程求值。
           if (
             (type === 1 || (type >= 3 && type <= 8)) &&
-            !i.model.getClip('motion')?.morphTracks.has(i.names[n])
+            !i.animation.motionMorphs.has(i.names[n]) &&
+            !i.animation.tracks.expressions.has(i.names[n])
           )
             refresh = true;
           else this.replay.invalidate();

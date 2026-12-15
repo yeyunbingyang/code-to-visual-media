@@ -12,6 +12,55 @@ const relative = (v) =>
   !v.includes('\\') &&
   v.split('/').every((part) => part && part !== '..' && part !== '.');
 const hash = (data) => createHash('sha256').update(data).digest('hex');
+const motion = (m) =>
+  text(m?.name) &&
+  relative(m.vmd) &&
+  /\.vmd$/i.test(m.vmd) &&
+  (m.legLength === undefined || (Number.isFinite(m.legLength) && m.legLength > 0));
+const frameNumber = (v) => Number.isSafeInteger(v) && v >= 0 && v <= 0xffffffff;
+const frameKey = (key) => frameNumber(+key) && String(+key) === key;
+const weight = (n) => Number.isFinite(n) && n >= 0 && n <= 1;
+function validTimeline(a) {
+  if (a.cuts !== undefined) {
+    if (!Array.isArray(a.cuts) || (a.cuts[0]?.motion?.vmd ?? null) !== (a.motion?.vmd ?? null)) return false;
+    let free = 0;
+    for (const cut of a.cuts) {
+      if (
+        !motion(cut?.motion) ||
+        ![cut.from, cut.to, cut.fade, cut.frames].every(frameNumber) ||
+        cut.from >= cut.to ||
+        cut.to > cut.frames ||
+        cut.fade >= cut.to - cut.from ||
+        cut.fade > Math.max(0, free - 1)
+      )
+        return false;
+      free = cut.to - cut.from - cut.fade;
+    }
+  }
+  if (
+    a.expressions !== undefined &&
+    (!record(a.expressions) ||
+      !Object.entries(a.expressions).every(
+        ([f, values]) => frameKey(f) && record(values) && Object.values(values).every(weight)
+      ))
+  )
+    return false;
+  return (
+    a.curves === undefined ||
+    (record(a.curves) &&
+      Object.entries(a.curves).every(
+        ([lane, keys]) =>
+          ['keys', 'expressions'].includes(lane) &&
+          record(keys) &&
+          Object.entries(keys).every(
+            ([f, c]) =>
+              frameKey(f) &&
+              a[lane]?.[f] &&
+              (c === 'hold' || c === 'linear' || (Array.isArray(c) && c.length === 4 && c.every(weight)))
+          )
+      ))
+  );
+}
 
 export function validate(p) {
   if (p?.version !== 1) throw Error('不支持的工程版本，请用匹配的版本打开');
@@ -43,12 +92,12 @@ export function validate(p) {
       typeof a.locked !== 'boolean' ||
       !record(a.keys) ||
       !Object.entries(a.keys).every(
-        ([frame, pose]) => /^\d+$/.test(frame) && record(pose) && Object.values(pose).every(triple)
+        ([frame, pose]) => frameKey(frame) && record(pose) && Object.values(pose).every(triple)
       ) ||
       !record(a.morphs) ||
       !Object.values(a.morphs).every(Number.isFinite) ||
-      (a.motion !== null &&
-        (!text(a.motion?.name) || !relative(a.motion.vmd) || !/\.vmd$/i.test(a.motion.vmd)))
+      (a.motion !== null && !motion(a.motion)) ||
+      !validTimeline(a)
     )
       throw Error('演员数据无效，请检查素材引用和变换');
   }

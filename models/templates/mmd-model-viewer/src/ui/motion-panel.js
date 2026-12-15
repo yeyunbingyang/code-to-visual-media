@@ -108,8 +108,7 @@ export function createMotionPanel({ motionPlayer, isBoneEditing }) {
 
   scrubber.addEventListener('input', () => {
     const val = Number(scrubber.value);
-    motionPlayer.seek(val);
-    curTimeEl.textContent = formatTime(val);
+    if (motionPlayer.seek(val) !== false) curTimeEl.textContent = formatTime(val);
   });
 
   speedBtn.addEventListener('click', () => {

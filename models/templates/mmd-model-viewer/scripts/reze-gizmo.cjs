@@ -5,6 +5,13 @@ module.exports = function transformGizmo(source) {
     if (source.split(from).length - 1 !== count) throw Error('请复核 Reze 适配点 ' + from.slice(0, 80));
     source = source.replaceAll(from, to);
   };
+  if (this.resourcePath.endsWith('model.js')) {
+    // 清理上一段独有的通道。手动修正在动作混合之后、IK 与物理之前生效。
+    replace('this.undoBoneMorphs();', 'this.undoBoneMorphs(); this.studioLayer?.before();', 1);
+    const offsets = 'for (const [idx, offset] of this.boneRotationOffsets) {';
+    replace(offsets, 'this.studioLayer?.after(); ' + offsets, 1);
+    return source;
+  }
   replace(
     'const bonePos = boneMat.getPosition();',
     `

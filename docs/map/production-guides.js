@@ -587,7 +587,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       {
         stage: "03 · 场景与演员",
         title: "多演员独立编辑",
-        items: ["模型面板切换角色库与场景，管理站位与锁定", "分别选择动作与表情，按 F 查看特写", "30fps 骨骼姿势记录与预览"]
+        items: ["模型面板切换角色库与场景，管理站位与锁定", "动作面板展开多轨时间轴，裁切 VMD 并设置双段混合", "30 fps 骨骼和表情关键帧支持线性、保持与贝塞尔插值"]
       },
       {
         stage: "04 · 导出与验收",
@@ -600,9 +600,11 @@ window.PROJECT_PRODUCTION_GUIDES = {
       { path: "app/page.tsx · components/", role: "原展厅控件、场景编辑与工程菜单", tag: "入口" },
       { path: "server/start.mjs · server/store.mjs", role: "回环服务、素材映射、原子保存与会话恢复", tag: "工程" },
       { path: "engine/core/ · engine/renderer/", role: "演员实例、编辑命令、WebGPU 渲染、相机与姿势", tag: "引擎" },
+      { path: "components/Timeline.tsx · app/timeline.css", role: "底部可调高度时间轴、片段参数和曲线手柄", tag: "剪辑" },
+      { path: "engine/core/timeline.ts · engine/renderer/animation.ts", role: "源区间、片段混合、骨骼和表情采样与 Reze 对接", tag: "求值" },
       { path: "lib/scene-history.ts · lib/README.md", role: "Reze Design 历史模块改造、来源与许可", tag: "历史" },
       { path: "index.html · src/main.js", role: "独立的 Three.js 兼容展厅", tag: "兼容" },
-      { path: "docs/P0.md · docs/P1.md · tests/", role: "P0 与物理回跳实测、限制与复查方法", tag: "验证" },
+      { path: "docs/P0.md · docs/P1.md · tests/", role: "工程、时间轴与物理回跳实测、限制与复查方法", tag: "验证" },
       { path: "public/reze-engine-LICENSE.txt", role: "构建时随应用保留的引擎 MIT 许可", tag: "许可" },
       { path: "docs/REQUIREMENTS.md", role: "首版需求、原界面入口和编辑规则", tag: "规划" },
       { path: "docs/ENGINE_ARCHITECTURE.md", role: "当前双引擎与自研场景动画引擎的迁移设计", tag: "架构" },
@@ -616,6 +618,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       { title: "准备本地 PMX / VMD 素材库", detail: "将模型与动作放入 models/assets/mmd-library/ 并维护 catalog.json 清单。" },
       { title: "启动本地应用", detail: "安装 Node.js 后双击 scripts/start.bat。首次构建后自动打开 http://127.0.0.1:8765/。WebGPU 不可用时可打开 /?classic。" },
       { title: "安排演员与动作", detail: "在模型面板切到场景，选择版本并加入第二人。选中各自的演员再分配动作。点击角色库头像将替换当前演员。" },
+      { title: "剪辑与记录", detail: "从动作面板展开时间轴，添加片段后填写源入点、出点和过渡帧数。在骨骼或表情轨调整预览，点菱形记录，移动关键帧并选择出帧插值。原始 VMD 保持只读。" },
       { title: "调校影棚与保存工程", detail: "选择影棚，按 F 查看表情，在显示面板开启物理，回跳后等快门恢复再抓拍。在骨骼面板记录姿势。使用右上角更多菜单保存，重开验证两人的位置及动作。" },
       { title: "抓拍导出与双窗宽验收", detail: "使用右侧快门抓拍纯场景 PNG。骨骼面板可导出 VMD。按 H 核对纯净视图，检查窄屏下悬浮坞无遮挡。" }
     ],
@@ -624,6 +627,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       "核对平视、地面和鸟瞰，开启减少动态效果时直接切换。快速换角只改变所选演员，撤销后可恢复。验证独立兼容页。",
       "重开工程核对两人的站位与动作。自动恢复和备份按副本打开，素材缺失时保留编辑记录。",
       "物理开启后按 0.5、2、0.5 秒回跳。检查画面和刚体数据，暂停与特写重绘不能推进时间。",
+      "核对混合中点两段等权，逐帧检查插值端点、取消预览、自动记录的单步撤销和保存重开。时间轴收起须保留游标和预览。",
       "表情画中画、3D 方向轴球与底部播放坞在常规和 1024px 窄屏下互不重叠。",
       "大体积 PMX / VMD 二进制素材仅放本地忽略目录，不误提交进 Git。"
     ]

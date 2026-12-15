@@ -1,0 +1,377 @@
+/* 展开后只调整工作区边界。六模块、摄影工具与收起时的视口沿用展厅。 */
+.editing-time .transport-bar,
+.zen-mode .timeline {
+  display: none;
+}
+.editing-time:not(.zen-mode) {
+  --timeline-bottom: 72px;
+  --stage-h: calc(100dvh - var(--timeline-h) - var(--timeline-bottom) - 10px);
+}
+.editing-time:not(.zen-mode) .viewport {
+  height: var(--stage-h);
+}
+.editing-time:not(.zen-mode) .left-panel,
+.editing-time:not(.zen-mode) .axis-gizmo-wrap {
+  bottom: calc(100dvh - var(--stage-h));
+}
+.editing-time:not(.zen-mode) .right-quick-pill {
+  top: calc(var(--stage-h) * 0.5);
+}
+.editing-time:not(.zen-mode) .face-pip {
+  right: 104px;
+  width: clamp(136px, 16vw, 204px);
+}
+.tl-open {
+  flex: none;
+  order: -1;
+}
+.timeline,
+.pending-keys,
+.curve-editor {
+  color: var(--text);
+  background: var(--surface-strong);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-md);
+}
+.timeline {
+  --labels: 124px;
+  --accent: var(--gold);
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: var(--timeline-bottom);
+  height: var(--timeline-h);
+  z-index: 25;
+  display: grid;
+  grid-template-rows: 10px 41px minmax(0, 1fr) 46px;
+  user-select: none;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(18px);
+}
+:root[data-theme='light'] .timeline {
+  --accent: #77520c;
+}
+.tl-resize {
+  cursor: ns-resize;
+  touch-action: none;
+  display: grid;
+  place-items: center;
+}
+.tl-resize::after {
+  content: '';
+  width: 52px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+.tl-resize:hover::after {
+  background: var(--accent);
+}
+.timeline :is(header, footer, fieldset, .curve-editor div),
+.pending-keys div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.timeline :is(header, footer) {
+  padding: 0 12px;
+  overflow-x: auto;
+}
+.timeline header {
+  padding-bottom: 6px;
+}
+.timeline footer {
+  border-top: 1px solid var(--border);
+}
+.timeline fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: max-content;
+}
+.timeline label {
+  color: var(--text-muted);
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.timeline :is(button, select, input) {
+  background: transparent;
+  border: 1px solid transparent;
+  min-height: 28px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  font: inherit;
+  color: var(--text);
+  cursor: pointer;
+  flex: none;
+}
+.timeline :is(select, input) {
+  background: var(--surface-sub);
+  border-color: var(--border-strong);
+}
+.timeline select {
+  max-width: 150px;
+}
+.timeline option {
+  background: var(--bg-canvas);
+}
+.timeline input {
+  width: 68px;
+  cursor: text;
+  padding-right: 2px;
+}
+.timeline button:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+.timeline :disabled {
+  cursor: default;
+  opacity: 0.48;
+}
+.timeline button[aria-pressed='true'],
+.timeline button.tl-record {
+  color: var(--accent);
+  background: var(--gold-soft);
+  border-color: var(--gold-border);
+}
+.timeline button.tl-play,
+.timeline button.tl-play:hover:not(:disabled) {
+  border-radius: 50%;
+  background: var(--pill-active-bg);
+  color: var(--pill-active-ink);
+  width: 30px;
+  height: 30px;
+}
+.timeline header button[aria-label$='帧'] {
+  font: 22px/1 var(--font-ui);
+}
+.timeline output {
+  font:
+    600 14px/1 Consolas,
+    monospace;
+  color: var(--accent);
+}
+.timeline i {
+  border-left: 1px solid var(--border-strong);
+  height: 18px;
+  margin: 0 4px;
+}
+.tl-space {
+  flex: 1;
+}
+.tl-scroll {
+  overflow: auto;
+  border-top: 1px solid var(--border);
+  overscroll-behavior: contain;
+}
+.tl-grid {
+  min-height: 100%;
+  position: relative;
+}
+.tl-row {
+  display: grid;
+  grid-template-columns: var(--labels) minmax(0, 1fr);
+  height: 34px;
+  border-bottom: 1px solid var(--border);
+}
+.tl-row.sub {
+  height: 29px;
+}
+.tl-row > button,
+.tl-ruler > span {
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  text-align: left;
+  background: var(--bg-canvas);
+  padding: 4px 14px;
+  border-radius: 0;
+  border-right: 1px solid var(--border-strong);
+}
+.tl-row.sub > button {
+  padding-left: 28px;
+  color: var(--text-muted);
+}
+.tl-current .tl-row:not(.sub) > button {
+  color: var(--accent);
+  font-weight: 600;
+}
+.tl-row > button[aria-pressed='true'],
+.tl-row > button:hover:not(:disabled) {
+  background: var(--bg-canvas);
+  color: var(--accent);
+}
+.tl-ruler {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--bg-canvas);
+  height: 27px;
+  color: var(--text-muted);
+}
+.tl-bed {
+  position: relative;
+  cursor: crosshair;
+  touch-action: none;
+  background: linear-gradient(to right, var(--border) 1px, transparent 1px) 0 0 / var(--unit) 100%;
+}
+.tl-ruler .tl-bed {
+  background-image:
+    linear-gradient(to right, var(--border-strong) 1px, transparent 1px),
+    linear-gradient(to right, var(--border-strong) 1px, transparent 1px);
+  background-size:
+    var(--unit) 100%,
+    calc(var(--unit) / 5) 6px;
+  background-position: left bottom;
+  background-repeat: repeat-x;
+}
+.tl-ruler .tl-bed span {
+  position: absolute;
+  top: 2px;
+  padding-left: 6px;
+  pointer-events: none;
+}
+.tl-bed .tl-clip {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  border-radius: 5px;
+  min-height: 0;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl-clip em {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: repeating-linear-gradient(120deg, var(--gold-border) 0 1px, transparent 1px 6px);
+  border-right: 1px solid var(--gold-border);
+}
+.tl-clip span {
+  position: relative;
+}
+.tl-clip[aria-pressed='true'] em {
+  background-color: var(--gold-soft);
+}
+.tl-bed .tl-key {
+  font-size: 16px;
+}
+.tl-bed .tl-key {
+  position: absolute;
+  transform: translateX(-50%);
+  min-width: 18px;
+  padding: 0;
+  cursor: ew-resize;
+  touch-action: none;
+  color: var(--text-muted);
+  z-index: 2;
+}
+.tl-bed .tl-key:hover {
+  z-index: 3;
+}
+.tl-row .tl-bed {
+  margin-inline: 10px;
+}
+.tl-grid .tl-cursor {
+  margin-inline: 10px;
+}
+.tl-bed .tl-key[aria-pressed='true'] {
+  background: none;
+  border-color: transparent;
+  color: var(--accent);
+}
+.tl-cursor {
+  position: absolute;
+  inset: 0 0 0 var(--labels);
+  pointer-events: none;
+  z-index: 4;
+}
+.tl-cursor div {
+  position: absolute;
+  width: 1px;
+  background: var(--gold);
+  height: 100%;
+}
+.tl-cursor div::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 27px;
+  border-top: 6px solid var(--gold);
+  border-inline: 4.5px solid transparent;
+}
+.curve-editor {
+  position: absolute;
+  z-index: 10;
+  bottom: 46px;
+  left: min(25%, 280px);
+  width: 312px;
+  display: grid;
+  justify-items: center;
+  padding: 10px;
+}
+.curve-editor svg {
+  width: 220px;
+  height: 140px;
+  touch-action: none;
+}
+.curve-editor circle {
+  cursor: grab;
+}
+.curve-editor input {
+  width: 48px;
+  padding-left: 3px;
+}
+.curve-editor label {
+  gap: 2px;
+}
+.pending-keys {
+  width: min(360px, 92vw);
+  padding: 20px;
+}
+.pending-keys::backdrop {
+  background: rgba(0, 0, 0, 0.42);
+}
+.pending-keys p {
+  color: var(--text-muted);
+}
+.pending-keys div {
+  justify-content: flex-end;
+}
+@media (max-width: 1160px) {
+  .timeline {
+    left: 10px;
+    right: 10px;
+  }
+  .timeline :is(header, footer, fieldset) {
+    gap: 4px;
+  }
+  .timeline :is(header, footer) {
+    padding-inline: 8px;
+  }
+  .timeline :is(header, footer) button {
+    padding-inline: 6px;
+  }
+  .timeline select {
+    max-width: 116px;
+  }
+  .timeline input {
+    width: 60px;
+  }
+  .timeline .curve-editor input {
+    width: 48px;
+  }
+  .editing-time:not(.zen-mode) .face-pip {
+    right: 85px;
+    width: 145px;
+  }
+}

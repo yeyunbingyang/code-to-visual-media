@@ -1,7 +1,19 @@
 import { SceneHistory } from '../../lib/scene-history';
 import { Playback } from './playback';
 import { Stage, type Instance } from '../renderer/stage';
-import { createActor, newProject, type Actor, type Asset, type Motion, type Project } from './project';
+import {
+  createActor,
+  newProject,
+  type Actor,
+  type Asset,
+  type Motion,
+  type Project,
+  type Draft,
+  type Cut,
+  type Lane,
+} from './project';
+import { FPS, frameAt, fullCut, lastFrame, record, sequence } from './timeline';
+import { signature } from '../renderer/animation';
 
 export type Row = {
   id: string;
@@ -44,15 +56,117 @@ export class Controller extends Playback {
   change = () => {};
   sync = () => {};
   beforeChange = () => {};
+  timeline = false;
+  seeking = false;
+  auto = false;
+  lane: Lane = 'keys';
+  cut = 0;
+  ask?: () => void;
+  refreshTime = () => {};
+  tick = () => {};
+  seek = (frame: number) => {};
+  recordCurrent = () => {};
+  get frame() {
+    return frameAt(this.time);
+  }
+  get maxFrame() {
+    return Math.max(18000, frameAt(this.duration));
+  }
+  get draft() {
+    return this.instance?.animation.draft ?? {};
+  }
+  get pending() {
+    return Boolean(this.draft.keys || this.draft.expressions);
+  }
+  guard(run: () => void) {
+    if (!this.pending) return false;
+    this.ask = run;
+    this.change();
+    return true;
+  }
+  resolve(decision: 'record' | 'discard' | 'cancel') {
+    const next = this.ask;
+    this.ask = undefined;
+    if (decision !== 'cancel') {
+      if (decision === 'record') this.commitDraft();
+      else this.discard();
+      next?.();
+    }
+    this.change();
+  }
+  discard() {
+    this.instance?.animation.clearPreview();
+    this.stage.replay.invalidate();
+    this.sync();
+  }
+  preview(patch: Draft, finish = true) {
+    if (!this.canEdit || !this.instance || this.actor?.locked) return;
+    this.playing = false;
+    const layer = this.instance.animation;
+    if (patch.keys) layer.draft.keys = { ...layer.draft.keys, ...patch.keys };
+    if (patch.expressions) layer.draft.expressions = { ...layer.draft.expressions, ...patch.expressions };
+    this.lane = patch.keys ? 'keys' : 'expressions';
+    this.stage.replay.invalidate();
+    if (finish && this.auto) this.commitDraft();
+    else this.change();
+    this.refreshTime();
+  }
+  commitDraft() {
+    if (!this.canEdit || !this.actor || this.actor.locked || !this.instance || !this.pending) return;
+    const patch = record(this.actor, this.frame, this.draft);
+    this.instance.animation.clearPreview();
+    this.update(patch, '记录关键帧');
+    this.stage.replay.invalidate();
+    this.change();
+    this.refreshTime();
+  }
+  get cuts(): Cut[] {
+    if (!this.actor?.motion) return [];
+    return this.actor.cuts ?? [fullCut(this.actor.motion, frameAt(this.instance?.duration ?? 0))];
+  }
+  changeCuts(cuts: Cut[], index: number, label: string) {
+    if (
+      !this.canEdit ||
+      !this.actor ||
+      this.actor.locked ||
+      this.guard(() => this.changeCuts(cuts, index, label))
+    )
+      return;
+    this.playing = false;
+    this.cut = Math.max(0, Math.min(index, cuts.length - 1));
+    const actors = this.project.actors.map((a) => (a === this.actor ? { ...a, ...sequence(cuts) } : a));
+    void this.apply({ ...this.project, actors }, label);
+  }
+  async append(motion: Motion) {
+    if (!this.canEdit || this.actor?.locked || !this.instance || this.guard(() => void this.append(motion)))
+      return;
+    const i = this.instance;
+    const cuts = this.cuts;
+    if (cuts.some((c) => !c.frames)) return this.fail('原动作缺失或只有静态帧，请先恢复素材或在动作库中替换');
+    this.busy = true;
+    this.change();
+    try {
+      const clip = await this.stage.loadMotion(i, motion);
+      if (!clip.frameCount) throw Error('该动作只有静态帧，不能作为有时长的片段');
+      if (i !== this.instance) {
+        this.busy = false;
+        this.change();
+        return;
+      }
+      this.busy = false;
+      this.changeCuts([...cuts, { ...fullCut(motion, clip.frameCount), fade: 12 }], cuts.length, '添加片段');
+    } catch (err) {
+      this.busy = false;
+      this.fail(err);
+    }
+  }
   get actor() {
     return this.project.actors.find((a) => a.id === this.selected);
   }
   get instance() {
     return this.stage?.items.get(this.selected);
   }
-  get duration() {
-    return Math.max(0, ...Array.from(this.stage.items.values(), (i) => i.duration));
-  }
+  duration = 0;
   get canEdit() {
     return !this.busy && !this.saving && this.ready;
   }
@@ -117,15 +231,15 @@ export class Controller extends Playback {
         if (item.missingTextures.length)
           missing.set(a.id, '贴图缺失，补齐后重新关联。' + item.missingTextures.join('、'));
         if (task !== this.ticket) return false;
-        if (item.motion !== (a.motion?.vmd ?? '')) {
+        if (item.motion !== signature(a)) {
           try {
             const clip = await this.stage.prepareMotion(item, a);
-            const commit = () => this.stage.commitMotion(item, a.motion?.vmd ?? '', clip);
+            const commit = () => this.stage.commitMotion(item, a, clip);
             if (fresh) commit();
             else commitMotions.push(commit);
           } catch (err) {
             if (mode === 'edit' && !this.missing.has(a.id)) throw err;
-            commitMotions.push(() => this.stage.commitMotion(item, '', null));
+            commitMotions.push(() => this.stage.commitMotion(item, a, []));
             missing.set(a.id, '动作缺失，请在「动作」中重新选择');
           }
         }
@@ -141,7 +255,13 @@ export class Controller extends Playback {
         resolved.set(a.id, item);
       }
       const reframe = pending.length > 0 || old.actors.length !== next.actors.length || mode === 'open';
-      this.beforeChange();
+      if (
+        reframe ||
+        selected !== this.selected ||
+        !resolved.has(selected) ||
+        next.actors.find((a) => a.id === selected)?.locked
+      )
+        this.beforeChange();
       for (const commit of commitMotions) commit();
       for (const [id, i] of this.stage.items) if (resolved.get(id) !== i) this.stage.remove(i);
       this.stage.items = resolved;
@@ -154,6 +274,7 @@ export class Controller extends Playback {
       else if (mode === 'redo') this.history.redo();
       else changed = Boolean(this.history.jump(next, label));
       this.project = next;
+      if (mode === 'open' || selected !== this.selected) this.cut = 0;
       this.selected = next.actors.some((a) => a.id === selected) ? selected : next.actors[0]?.id || '';
       this.present();
       if (reframe) this.stage.camera.frame([...resolved.values()]);
@@ -182,10 +303,14 @@ export class Controller extends Playback {
   }
   present() {
     this.stage.light(this.project.light, this.project.physics);
+    // 仅在工程变化时更新播放范围，避免每次绘制都扫描全部关键帧。
+    this.duration = 0;
     for (const a of this.project.actors) {
+      this.duration = Math.max(this.duration, lastFrame(a) / FPS);
       const item = this.stage.items.get(a.id);
       if (!item) continue;
       this.stage.place(item, a);
+      this.duration = Math.max(this.duration, item.duration);
       item.names.forEach((name, n) => (item.morphTargetInfluences[n] = a.morphs[name] || 0));
     }
   }
@@ -213,13 +338,15 @@ export class Controller extends Playback {
     );
   }
   select(id: string) {
-    if (!this.canEdit) return;
+    if (!this.canEdit || this.guard(() => this.select(id))) return;
     this.beforeChange();
     this.selected = id;
+    this.cut = 0;
     this.sync();
     this.change();
   }
   async choose(asset: Asset, add = false) {
+    if (this.guard(() => void this.choose(asset, add))) return;
     const a = this.actor;
     if (!a || add) {
       if (!this.canEdit) return;
@@ -236,7 +363,7 @@ export class Controller extends Playback {
     this.change();
   }
   undo(redo = false) {
-    if (!this.canEdit) return;
+    if (!this.canEdit || this.guard(() => this.undo(redo))) return;
     const next = redo ? this.history.peekRedo()?.after : this.history.peekUndo()?.before;
     if (next)
       void this.apply(
@@ -247,12 +374,23 @@ export class Controller extends Playback {
       );
   }
   async motion(m: Motion) {
+    if (this.guard(() => void this.motion(m))) return;
     if (!this.actor || this.actor.locked || !this.canEdit) {
       this.sync();
       return;
     }
-    const actors = this.project.actors.map((a) => (a.id === this.selected ? { ...a, motion: m } : a));
+    if (
+      this.actor.cuts?.length &&
+      !confirm('将替换当前演员的片段序列。要保留序列，请取消后使用时间轴的「添加片段」。')
+    ) {
+      this.sync();
+      return;
+    }
+    const actors = this.project.actors.map((a) =>
+      a.id === this.selected ? { ...a, motion: m, cuts: undefined } : a
+    );
     if (await this.apply({ ...this.project, actors }, '分配动作')) {
+      this.cut = 0;
       this.time = 0;
       this.playing = true;
       this.sync();
@@ -281,7 +419,7 @@ export class Controller extends Playback {
     return this.writing;
   }
   async save(as = false) {
-    if (!this.canEdit) return;
+    if (!this.canEdit || this.guard(() => void this.save(as))) return;
     const title = as || !this.revision ? prompt('工程名称', this.project.title)?.trim() : this.project.title;
     if (!title) return;
     if (title.length > 512) return this.fail('工程名称过长，请缩短名称后重试');
@@ -309,6 +447,7 @@ export class Controller extends Playback {
     }
   }
   async open(row?: Row) {
+    if (this.guard(() => void this.open(row))) return;
     if (!this.canEdit || (this.dirty && !confirm('切换工程？当前未正式保存的内容将保留为恢复副本。'))) return;
     try {
       this.saving = true;

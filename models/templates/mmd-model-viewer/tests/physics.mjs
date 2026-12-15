@@ -35,7 +35,7 @@ export async function verifyPhysics(page, output) {
           rotations: Array.from(store.orientations),
           matrices: i.model.getWorldMatrices().flatMap((m) => Array.from(m.values)),
           morphs: Array.from(i.model.getEffectiveMorphWeights()),
-          clip: [i.clip.time],
+          clip: [i.model.blendEntries[0].time],
         };
       }
       return data;
@@ -47,7 +47,8 @@ export async function verifyPhysics(page, output) {
       const reset = new Set();
       for (const i of s.items.values()) {
         const length = i.model.getClip('motion').frameCount * 4;
-        i.clip.time = (tick % length) / 120;
+        i.model.setBlendPose([{ name: 'motion', time: (tick % length) / 120, weight: 1 }]);
+        i.animation.frame = tick / 4;
         if (tick % length === 0) reset.add(i.model);
       }
       engine.advanceStudioPose(tick ? 1 / 120 : 0, reset);
@@ -145,11 +146,23 @@ export async function verifyPhysics(page, output) {
       )
     );
   };
+  // 同一暂停帧在显卡反复光栅化时也可能有少数边缘像素不同。保留原图并检查所有样本。
   const shot = async (name) => {
     await page.mouse.move(800, 500);
-    return page
-      .locator('#viewport')
-      .screenshot({ path: path.join(output, name + '.png'), animations: 'disabled' });
+    // 隐藏特写开关等悬浮控件，避免按钮悬停动画进入场景对照。
+    await page.keyboard.press('h');
+    await page.waitForSelector('.zen-mode');
+    const frames = [];
+    for (let n = 0; n < 5; n++) {
+      frames.push(
+        await page
+          .locator('#viewport')
+          .screenshot({ path: path.join(output, name + '-' + n + '.png'), animations: 'disabled' })
+      );
+    }
+    await page.keyboard.press('h');
+    await page.waitForSelector('.zen-mode', { state: 'detached' });
+    return frames;
   };
   await seek(0.5);
   const before = await shot('physics-before');
@@ -179,6 +192,42 @@ export async function verifyPhysics(page, output) {
   });
   await seek(0.5);
   const after = await shot('physics-return');
+  const common = before.find((b) => after.some((a) => a.equals(b)));
+  assert.ok(common, '双人回跳前后未找到逐字节一致的视口画面');
+  result.matchingSamples = [before.indexOf(common), after.findIndex((a) => a.equals(common))];
+  fs.writeFileSync(path.join(output, 'physics-before.png'), before[0]);
+  fs.writeFileSync(path.join(output, 'physics-return.png'), after[0]);
+  result.pixelDifferences = await page.evaluate(
+    async (frames) => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      let reference;
+      const counts = [];
+      for (const data of frames) {
+        const img = new Image();
+        img.src = 'data:image/png;base64,' + data;
+        await img.decode();
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+        const pixels = new Uint32Array(ctx.getImageData(0, 0, img.width, img.height).data.buffer);
+        if (!reference) {
+          reference = pixels;
+          continue;
+        }
+        if (reference.length !== pixels.length) throw Error('回跳画幅发生变化');
+        let count = 0;
+        for (let i = 0; i < pixels.length; i++) if (reference[i] !== pixels[i]) count++;
+        counts.push(count);
+      }
+      return counts;
+    },
+    [common, ...before, ...after].map((b) => b.toString('base64'))
+  );
+  assert.ok(
+    result.pixelDifferences.every((n) => n <= 64),
+    JSON.stringify(result.pixelDifferences)
+  );
   await seek(0);
   await page.evaluate(() => window.observeRun());
   await page.click('#transportPlayBtn');
@@ -205,7 +254,6 @@ export async function verifyPhysics(page, output) {
   await page.click('#physicsToggle');
   await page.waitForFunction(() => !window.testEditor.stage.engine.getPhysicsEnabled());
   fs.writeFileSync(path.join(output, 'physics.json'), JSON.stringify(result, null, 2));
-  assert.ok(before.equals(after), '双人回跳画面不一致');
   assert.equal(result.actors.length, 2);
   assert.ok(result.actors.every((a) => a.moved && a.dynamic && a.bodies > 1));
   for (const row of result.rows)

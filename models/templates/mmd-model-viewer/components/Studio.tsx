@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import type { Controller } from '../engine/core/controller';
 import Scene from './Scene';
 import ProjectMenu from './ProjectMenu';
+import Timeline from './Timeline';
 
 const labels: Record<string, string> = {
   model: '角色库',
@@ -47,6 +48,7 @@ export default function Studio() {
       : [c.panel];
   return (
     <>
+      {c.ready && <Timeline c={c} />}
       {createPortal(
         tabs.map((key) => (
           <button

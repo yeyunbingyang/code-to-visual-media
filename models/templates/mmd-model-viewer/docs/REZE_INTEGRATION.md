@@ -30,9 +30,9 @@
 | 刚体物理 | 基础开关 | Reze 物理 | [P1 进展](P1.md) · 按 120 Hz 调度，回跳重建求解器，分批重演，短动作独立循环 | R05 / A06 |
 | 骨骼、姿势和 IK | Three.js 编辑 | Reze 拾取与求解、`animation` | 原关节操作迁移，姿势叠加与骨骼 VMD 往返 | R05 / A07 |
 | 表情及特写 | 已有滑块与画中画 | `dial-keys`、Reze 表情 | 保留悬停和锁定，增加组合、修正轨及冲突处理 | R05 / A07、A08 |
-| 多轨时间轴 | 单条播放与多轨草稿 | `use-timeline-view`、`use-clip-ops` | 原底坞展开，统一时间、缩放、定位、逐帧与记录 | R06 / A03、A06、A07 |
-| 曲线 | 缺 | `animation`、`dial-keys` | 贝塞尔手柄、线性、保持与边界采样 | R06 / A07 |
-| 动作片段与混合 | 单动作试播 | `clip`、`use-scene-clips` | 每演员独立片段、裁切、混合权重和手动修正 | R05、R06 / A06、A07 |
+| 多轨时间轴 | 单条播放与多轨草稿 | `use-timeline-view`、`use-clip-ops` | [已接入演员轨](P1.md)，原底坞展开，统一时间、缩放、定位、逐帧与记录 | R06 / A03、A06、A07 |
+| 曲线 | 缺 | `animation`、`dial-keys` | [已接入](P1.md)贝塞尔手柄、线性、保持与边界采样 | R06 / A07 |
+| 动作片段与混合 | 单动作试播 | `clip`、`use-scene-clips` | [已接入](P1.md)每演员独立片段、裁切、双段混合和手动修正，由 Reze 的 `setBlendPose` 执行混合 | R05、R06 / A06、A07 |
 | 摄影机动画 | 自由观察 | `scene`、Reze 相机 | 多机位、构图、跟随、采用当前视角、独立切换轨 | R08 / A09、A10 |
 | 镜头 VMD | 缺 | Reze 相机动画 | 按工程时间显式采样、可编辑导入、合成输出 | R08 / A10 |
 | 音频同步 | 缺 | `media-clock`、`use-audio-clock`、`audio-analysis` | Web Audio 本地解码、波形、时间锚定与跨切镜播放 | R07 / A08、A09 |

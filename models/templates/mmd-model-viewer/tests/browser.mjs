@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { once } from 'node:events';
 import { observeEditor, verifyPhysics } from './physics.mjs';
+import { verifyTimeline } from './timeline.mjs';
 
 const root = process.env.MMD_TEST_HOME || 'X:/mmd-qa/p1';
 fs.mkdirSync(root, { recursive: true });
@@ -144,6 +145,7 @@ try {
   await click('.actor-list button:nth-child(2)');
   await click('[data-module=bone]');
   await click('#editBones');
+  await page.fill('#boneFrame', '0');
   await page.fill('#boneX', '25');
   await click('#saveBoneFrame');
   await shot('bone');
@@ -169,6 +171,7 @@ try {
   await page.locator('.project-row').filter({ hasText: '工程 ·' }).first().click();
   await stable(2);
   await verifyPhysics(page, output);
+  await verifyTimeline(page, output);
   await click('[data-module=model]');
   await button('场景 2');
   await click('.actor-list button:nth-child(2)');

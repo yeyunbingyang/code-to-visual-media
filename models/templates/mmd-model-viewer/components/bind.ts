@@ -5,6 +5,7 @@ import { createMotionPanel } from '../src/ui/motion-panel.js';
 import { presetFor, Stage } from '../engine/renderer/stage';
 import { bindBones } from '../engine/renderer/bones';
 import { Controller, request } from '../engine/core/controller';
+import { FPS, lerp, sample, sampleFrame } from '../engine/core/timeline';
 import type { Motion, Project } from '../engine/core/project';
 
 const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
@@ -114,56 +115,82 @@ export async function bind(c: Controller, signal: AbortSignal) {
   c.beforeChange = bones.close;
   let replaying = false;
   function setPending(pending: boolean) {
+    if (c.seeking !== pending) {
+      c.seeking = pending;
+      c.change();
+    }
     replaying = pending;
     $('shutterBtn').disabled = $('quickSnapBtn').disabled = pending;
   }
   const player = {
     toggle() {
-      if (!c.canEdit || bones.isOpen()) return;
+      if (!c.canEdit || c.guard(() => player.toggle())) return;
       if (!c.duration && c.motions[0]) return void c.motion(c.motions[0]);
       if (c.time >= c.duration) c.time = 0;
       c.playing = !c.playing;
       playerState();
     },
-    loadAndPlay: (m: Motion) => void c.motion(m),
+    loadAndPlay: (m: Motion) => {
+      if (c.pending) motions.selectForActor(c.actor?.motion, !!c.instance && !c.actor?.locked);
+      void c.motion(m);
+    },
     seek(t: number) {
+      if (c.guard(() => player.seek(t))) {
+        playerState();
+        return false;
+      }
       c.time = t;
       setPending(true);
       playerState();
     },
     setTimeScale(rate: number) {
       c.speed = rate;
+      c.change();
     },
     setLoop(value: boolean) {
       c.loop = value;
+      c.change();
     },
     async importFile(file: File) {
       try {
         if (!c.actor || c.actor.locked || !c.canEdit) return c.fail('请先选中可编辑的演员');
         const id = c.selected;
         const { vmd } = await request<{ vmd: string }>('/api/motions', file);
-        if (c.selected === id) await c.motion({ name: file.name.replace(/\.vmd$/i, ''), vmd });
+        if (c.selected === id) {
+          const motion = { name: file.name.replace(/\.vmd$/i, ''), vmd };
+          if (c.timeline) await c.append(motion);
+          else await c.motion(motion);
+        }
       } catch (err) {
         c.fail(err);
       }
     },
   };
-  const motions = createMotionPanel({ motionPlayer: player, isBoneEditing: bones.isOpen });
+  const motions = createMotionPanel({ motionPlayer: player, isBoneEditing: () => false });
+  c.refreshTime = playerState;
+  c.seek = (frame) => {
+    if (!Number.isFinite(frame) || c.guard(() => c.seek(frame))) return;
+    c.playing = false;
+    player.seek(Math.max(0, Math.min(c.maxFrame, Math.round(frame))) / FPS);
+  };
   function playerState() {
+    if (bones.isOpen()) bones.refresh();
+    c.change();
     motions.syncPlayerState({
       hasMotion: !!c.instance && (!!c.motions.length || !!c.duration),
       hasAction: c.duration > 0,
       duration: c.duration,
-      clipDuration: c.instance?.duration ?? 0,
+      clipDuration: (c.instance?.animation.sources[0]?.frameCount ?? 0) / FPS,
       currentTime: c.time,
       isPlaying: c.playing,
-      statusText: bones.isOpen()
-        ? '正在编辑骨骼'
-        : c.playing
-          ? '正在播放'
-          : c.duration
-            ? '已暂停'
-            : '选择动作开始播放',
+      statusText:
+        bones.isOpen() && !c.playing
+          ? '正在编辑骨骼'
+          : c.playing
+            ? '正在播放'
+            : c.duration
+              ? '已暂停'
+              : '选择动作开始播放',
       motionName: c.actor?.motion?.name,
     });
   }
@@ -195,8 +222,28 @@ export async function bind(c: Controller, signal: AbortSignal) {
     lights.syncUI();
     if (i) {
       Object.assign(i, {
-        onExpression: (name: string | null, value: number) => {
-          c.update({ morphs: name ? { [name]: value } : {} }, '调整表情');
+        onExpression: (name: string | null, value: number, finish = true) => {
+          if (name) {
+            i.animation.selectedExpression = name;
+            c.preview({ expressions: { [name]: value } }, finish);
+          }
+        },
+        onHoverExpression: (name: string | null) => {
+          const layer = i.animation;
+          const prev = Object.keys(layer.hover)[0];
+          if ((prev ?? null) === name) return;
+          layer.hover = name ? { [name]: 1 } : {};
+          const weights = sample(layer.tracks.expressions, sampleFrame(c.time), lerp);
+          for (const key of [prev, name]) {
+            if (!key) continue;
+            const type = i.model.getMorphing().morphs[i.names.indexOf(key)]?.type;
+            if (type !== 1 || layer.motionMorphs.has(key)) stage.replay.invalidate();
+            i.model.setMorphWeight(
+              key,
+              layer.hover[key] ?? layer.draft.expressions?.[key] ?? weights[key] ?? a?.morphs[key] ?? 0
+            );
+          }
+          if (stage.engine.getPhysicsEnabled()) stage.engine.refreshStudioMorphs(i.key);
         },
       });
       morph.build(i);
@@ -233,7 +280,14 @@ export async function bind(c: Controller, signal: AbortSignal) {
         c.change();
         return;
       }
-      if ((ev.target as HTMLElement)?.matches('input,textarea,select,[contenteditable]')) return;
+      if (
+        c.ask ||
+        (ev.target as HTMLElement)?.matches(
+          'input:not([type=checkbox]):not([type=range]),textarea,select,[contenteditable]'
+        )
+      )
+        return;
+      if (ev.key === ' ' && (ev.target as HTMLElement)?.matches('input')) return;
       const k = ev.key.toLowerCase();
       if (ev.ctrlKey || ev.metaKey) {
         if (!['s', 'z', 'y'].includes(k)) return;
@@ -261,7 +315,7 @@ export async function bind(c: Controller, signal: AbortSignal) {
   window.addEventListener(
     'beforeunload',
     (event) => {
-      if (c.dirty) {
+      if (c.dirty || c.pending) {
         event.preventDefault();
         event.returnValue = true;
       }
@@ -276,20 +330,16 @@ export async function bind(c: Controller, signal: AbortSignal) {
     { signal }
   );
   await c.boot();
-  let last = performance.now(),
-    lastPip = 0,
+  let lastPip = 0,
     reportAt = 0;
   const render = (now: number) => {
     if (signal.aborted || !c.ready) return;
     try {
-      const dt = Math.max(0, (now - last) / 1000);
-      last = now;
       if (!replaying && c.playing && c.duration) {
         if (c.advance(now, c.duration)) stage.replay.invalidate();
         if (!c.playing) playerState();
         motions.syncTick({ currentTime: c.time, duration: c.duration });
       }
-      bones.update(dt);
       // 长距离回跳分批执行。中间帧不绘制，拖动改变目标后直接以最新位置为准。
       // 连续播放时的短追帧不受重演预算限制，避免高倍速下每次超时都重置时钟。
       const continuous = !replaying && c.playing && stage.replay.isShortAdvance(c.time);
@@ -321,6 +371,9 @@ export async function bind(c: Controller, signal: AbortSignal) {
         }
       }
       stage.draw();
+      if (i && c.panel === 'morph') morph.syncWeight(i.model.getMorphWeights());
+      bones.update();
+      c.tick();
       if (now >= reportAt) {
         reportAt = now + 800;
         const error = stage.engine.gpuReport().errors[0];

@@ -1,4 +1,4 @@
-import { Vec3, parseHDR, type Engine, type HdrImage } from 'reze-engine';
+import { CameraAnimation, Vec3, parseHDR, type Engine, type HdrImage } from 'reze-engine';
 import {
   defaults,
   lightAt,
@@ -8,7 +8,7 @@ import {
   type Media,
   type Production,
 } from '../core/production';
-import type { Actor, Project, Triple } from '../core/project';
+import type { Actor, Project, Triple, Anchor } from '../core/project';
 import type { Instance } from './stage';
 import { STAGE_PRESETS } from '../../src/scene/presets.js';
 import { checkHDR } from '../core/hdr.mjs';
@@ -41,10 +41,13 @@ export class StudioLighting {
   private loaded?: string;
   private prepared?: { path: string; image: HdrImage };
   private last = '';
-  private lastCamera?: Shot;
+  private tracks = new WeakMap<Record<number, Shot>, CameraAnimation>();
   private applied = new WeakMap<Instance, Actor['finishes']>();
   production = defaults;
-  constructor(private e: Engine) {}
+  constructor(
+    private e: Engine,
+    private point: (ref: Anchor) => Triple | undefined
+  ) {}
   async prepareEnvironment(media?: Media) {
     if (!media || this.loaded === media.path || this.prepared?.path === media.path) return;
     const response = await fetch('/models/' + media.path);
@@ -64,11 +67,38 @@ export class StudioLighting {
     }
     this.last = '';
   }
-  camera(time: number, monitor: boolean) {
-    const s = monitor ? this.production.cameras[shotAt(this.production, time)] : undefined;
-    if (s === this.lastCamera) return;
-    this.e.setCameraPose(s ? pose(s) : null);
-    this.lastCamera = s;
+  sample(time: number, name = shotAt(this.production, time), draft?: Shot) {
+    const p = this.production,
+      track = p.moves?.[name],
+      s = draft ?? p.cameras[name];
+    if (!s) return null;
+    let value = pose(s);
+    if (track && !draft) {
+      let animation = this.tracks.get(track);
+      if (!animation) {
+        animation = new CameraAnimation(
+          Object.entries(track).map(([key, k]) => ({
+            ...pose(k),
+            frame: +key,
+            fov: (k.fov * 180) / Math.PI,
+            interpolation: k.interpolation ? Uint8Array.from(k.interpolation) : undefined,
+          }))
+        );
+        this.tracks.set(track, animation);
+      }
+      value = animation.sample(time) ?? value;
+    }
+    const ref = p.follow?.[name],
+      v = ref && this.point(ref);
+    if (!ref || !v) return value;
+    const t = value.target;
+    return {
+      ...value,
+      target: new Vec3(t.x + v[0] - ref.origin[0], t.y + v[1] - ref.origin[1], t.z + v[2] - ref.origin[2]),
+    };
+  }
+  camera(time: number, monitor: boolean, draft?: Shot, name?: string) {
+    this.e.setCameraPose(monitor ? this.sample(time, draft ? name : undefined, draft) : null);
   }
   evaluate(state: Project['light'], time: number, draft?: Rig, cutout = false) {
     const p = this.production,

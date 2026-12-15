@@ -6,6 +6,8 @@
 
 ## 镜头与空间
 
+MMD 工作台支持 PMX 和静态 GLB 舞台、演员骨骼挂接和连续运镜。用 `npm run test:space` 核对平视、地面、鸟瞰与减少动态效果下的接触关系。相机跟随使用当帧骨骼世界位移，三分线仅用于预览，运镜和切点可合成为镜头 VMD。
+
 另见 [MMD 角色展厅](../../../../../models/templates/mmd-model-viewer/README.md)。原播放条与演员时间轴共用工程时间。Reze 按片段入点、出点与过渡权重采样 VMD，再应用骨骼与表情关键帧。开启物理后按 120 Hz 推进，回跳从零重演。独立兼容页使用 Three.js。摄影预览与逐帧输出共用切点和灯光轨，切镜不重置演员与音轨。平视、地面、鸟瞰切回观察，减少动态效果时直接定位。详见 [P1 记录](../../../../../models/templates/mmd-model-viewer/docs/P1.md) 和 [P2 记录](../../../../../models/templates/mmd-model-viewer/docs/P2.md)。
 
 | 动画 | 状态 | 入口与验收 |

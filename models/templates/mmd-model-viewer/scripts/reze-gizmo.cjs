@@ -12,6 +12,12 @@ module.exports = function transformGizmo(source) {
     replace(offsets, 'this.studioLayer?.after(); ' + offsets, 1);
     return source;
   }
+  // 隐藏舞台时恢复原影棚地面。
+  replace(
+    'if (inst.isStage)\n                return true;',
+    'if (inst.isStage && inst.model.visible)\n                return true;',
+    1
+  );
   replace(
     'const bonePos = boneMat.getPosition();',
     `

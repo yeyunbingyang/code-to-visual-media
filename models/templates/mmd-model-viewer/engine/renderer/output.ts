@@ -144,7 +144,8 @@ export async function exportFilm(
 ) {
   const p = c.film;
   if (!c.canEdit || !Object.keys(p.cameras).length) throw Error('请先采用当前视角并记录机位');
-  if (c.missing.size || !c.stage.items.size) throw Error('请先补齐场景模型、动作与贴图');
+  if (c.missing.size || (!c.stage.items.size && !c.stage.objects.size))
+    throw Error('请先补齐场景模型、动作与贴图');
   if (kind === 'mp4' && p.background === 'alpha') throw Error('透明背景请选择 PNG 序列');
   const { width, height, frames } = dimensions(p);
   const count = kind === 'still' ? 1 : frames;

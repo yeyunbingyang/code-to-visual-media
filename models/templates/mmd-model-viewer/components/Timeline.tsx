@@ -462,15 +462,16 @@ export default function Timeline({ c }: { c: Controller }) {
                     </div>
                   );
                 })}
-                {(['switches', 'lamps'] as const).map((lane) => {
-                  const track = c.film[lane];
-                  const title = lane === 'switches' ? '切镜' : '灯光';
+                {['switches', 'lamps', ...Object.keys(c.film.moves ?? {})].map((lane) => {
+                  const track = lane === 'switches' || lane === 'lamps' ? c.film[lane] : c.film.moves![lane];
+                  const title = lane === 'switches' ? '切镜' : lane === 'lamps' ? '灯光' : lane + '运镜';
                   if (!Object.keys(track).length) return null;
                   return (
                     <div className="tl-row sub" key={lane}>
                       <button
                         onClick={() => {
-                          if (lane === 'switches') {
+                          if (lane !== 'lamps') {
+                            if (lane !== 'switches' && !c.proposed) c.shotName = lane;
                             c.photography = true;
                             c.change();
                           } else c.openPanel('light');

@@ -41,7 +41,8 @@ export function localCatalog(home) {
 export function exportScene(home, library, { project, paths, camera }) {
   const p = validate(project),
     film = p.production;
-  if (paths.length !== p.actors.length) throw Error('演员与贴图清单不匹配');
+  const all = [...p.actors, ...(p.objects ?? [])];
+  if (paths.length !== all.length) throw Error('场景与贴图清单不匹配');
   const files = Object.create(null),
     lookup = Object.create(null);
   let bytes = 0;
@@ -61,7 +62,7 @@ export function exportScene(home, library, { project, paths, camera }) {
     lookup[name] = dest;
     return dest;
   };
-  const models = p.actors.map((a, i) => {
+  const models = all.map((a, i) => {
     const name = a.asset.pmx;
     const root = path.posix.dirname(name) + '/';
     const model = add(name, 'models/' + i + '/' + path.posix.basename(name));
@@ -74,6 +75,7 @@ export function exportScene(home, library, { project, paths, camera }) {
     const clips = motions.map((m, n) => add(m.vmd, 'motions/' + i + '-' + n + '.vmd'));
     return {
       id: a.id,
+      ...(a.kind ? { [a.kind]: true, attach: a.attach } : {}),
       model,
       animation: clips[0] ?? null,
       transform: { position: a.position, rotation: a.rotation, scale: a.scale },
@@ -143,6 +145,9 @@ export function importScene(home, input) {
     if (legacy.kind !== 'reze-design/scene-config' || legacy.version > 2) throw Error('无法识别旧场景配置');
     return { legacy };
   }
+  return storeScene(home, input, readFiles(input));
+}
+export function readFiles(input) {
   let total = 0,
     entries = 0,
     packed = 0;
@@ -164,6 +169,9 @@ export function importScene(home, input) {
       return supported.test(name) || ['scene.json', 'mmd-studio.json'].includes(name);
     },
   });
+  return files;
+}
+export function storeScene(home, input, files) {
   const read = (name) => {
     const file = files[safe(name)];
     if (!(file instanceof Uint8Array)) throw Error('工程包缺少 ' + name);
@@ -184,10 +192,10 @@ export function importScene(home, input) {
     if (!/\.vmd$/i.test(name)) throw Error('动作或镜头文件需要 VMD 格式');
     return asset(name);
   };
-  const model = (name, character, version) => {
+  const model = (name, character, version, actor = true) => {
     if (!/\.pmx$/i.test(name)) throw Error('当前支持直接打包的 PMX 角色，请先展开嵌套模型包');
     const a = { pmx: asset(name), hash: digest(read(name)), character, version };
-    if (!catalog.some((x) => x.pmx === a.pmx)) catalog.push(a);
+    if (actor && !catalog.some((x) => x.pmx === a.pmx)) catalog.push(a);
     return a;
   };
   let result;
@@ -206,6 +214,8 @@ export function importScene(home, input) {
       if (a.motion) a.motion.vmd = motion(mapped(a.motion.vmd));
       for (const cut of a.cuts ?? []) cut.motion.vmd = motion(mapped(cut.motion.vmd));
     }
+    for (const o of project.objects ?? [])
+      o.asset = model(mapped(o.asset.pmx), o.asset.character, o.asset.version, false);
     for (const field of ['hdr', 'music']) {
       const m = project.production?.[field];
       if (m) project.production[field] = saveMedia(home, m.name, read(mapped(m.path)));
@@ -213,24 +223,49 @@ export function importScene(home, input) {
     result = { project: validate({ ...project, id: randomUUID() }) };
   } else {
     const { assets, settings } = doc;
-    const models = assets.models.map((m, i) => {
-      if (m.stage || m.prop) throw Error('包内包含舞台或道具，当前不能无损导入，请另存仅含演员的副本');
+    const cast = assets.models.filter((m) => !m.stage && !m.prop);
+    const models = cast.map((m, i) => {
       const name =
         path.posix
           .basename(m.model)
           .replace(/\.pmx$/i, '')
           .slice(0, 64) || '演员' + i;
       return {
+        id: randomUUID(),
         asset: model(m.model, name, '导入版'),
         transform: m.transform,
         motion: m.animation ? { name: path.posix.basename(m.animation), vmd: motion(m.animation) } : null,
       };
     });
-    if (!models.length) throw Error('包内没有 PMX 角色');
+    const objects = assets.models
+      .filter((m) => m.stage || m.prop)
+      .map((m) => {
+        const name =
+          path.posix
+            .basename(m.model)
+            .replace(/\.pmx$/i, '')
+            .slice(0, 64) || '物件';
+        const parent = m.attach && models[cast.findIndex((a) => a.id === m.attach.model)];
+        if (m.attach && !parent) throw Error('道具未找到挂接演员');
+        return {
+          id: randomUUID(),
+          name,
+          kind: m.stage ? 'stage' : 'prop',
+          asset: model(m.model, name, '导入版', false),
+          position: m.transform?.position ?? [0, 0, 0],
+          rotation: m.transform?.rotation ?? [0, 0, 0],
+          scale: m.transform?.scale ?? 1,
+          visible: true,
+          locked: false,
+          attach: parent ? { model: parent.id, bone: m.attach.bone } : undefined,
+        };
+      });
+    if (!models.length && !objects.length) throw Error('包内没有 PMX 角色或舞台');
     const media = (n) => (n ? saveMedia(home, path.posix.basename(n), read(n)) : undefined);
     result = {
       standard: {
         title: doc.name,
+        objects,
         models,
         settings: settings ?? {},
         camera: assets.cameraAnimation ? motion(assets.cameraAnimation) : undefined,

@@ -1,4 +1,4 @@
-import type { Triple } from './project';
+import type { Triple, Anchor } from './project';
 import { sampleFrame, lerp } from './timeline.ts';
 
 export type Shot = {
@@ -8,6 +8,7 @@ export type Shot = {
   distance: number;
   fov: number;
   roll?: number;
+  interpolation?: number[];
 };
 export type Lamp = { pos: Triple; color: string; power: number };
 export type Rig = { key: Lamp; fill: Lamp; rim: Lamp };
@@ -15,6 +16,8 @@ export type Track<T> = Record<number, T>;
 export type Media = { path: string; name: string };
 export type Production = {
   cameras: Record<string, Shot>;
+  moves?: Record<string, Track<Shot>>;
+  follow?: Record<string, Anchor & { origin: Triple }>;
   switches: Track<string>;
   rig?: Rig;
   lamps: Track<Rig>;

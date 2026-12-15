@@ -16,19 +16,29 @@ const media = (m, ext) =>
     m.name.length <= 512 &&
     /^_local\/[\da-f]{64}\.\w+$/.test(m.path) &&
     ext.test(m.path));
+const shot = (s) =>
+  triple(s?.target) &&
+  [s.alpha, s.beta, s.roll ?? 0].every(Number.isFinite) &&
+  between(s.distance, 0.001, 1e5) &&
+  between(s.fov, 0.001, 3.14) &&
+  (s.interpolation === undefined ||
+    (Array.isArray(s.interpolation) &&
+      s.interpolation.length === 24 &&
+      s.interpolation.every((v) => Number.isInteger(v) && between(v, 0, 127))));
 export function validateFilm(p) {
   if (p === undefined) return;
   if (
     !record(p) ||
     !record(p.cameras) ||
-    !Object.entries(p.cameras).every(
-      ([name, s]) =>
-        ['全景', '特写', '中景'].includes(name) &&
-        triple(s?.target) &&
-        [s.alpha, s.beta, s.roll ?? 0].every(Number.isFinite) &&
-        between(s.distance, 0.001, 1e5) &&
-        between(s.fov, 0.001, 3.14)
-    ) ||
+    !Object.entries(p.cameras).every(([name, s]) => ['全景', '特写', '中景'].includes(name) && shot(s)) ||
+    (p.moves !== undefined &&
+      (!record(p.moves) ||
+        !Object.entries(p.moves).every(([name, t]) => Object.hasOwn(p.cameras, name) && track(t, shot)))) ||
+    (p.follow !== undefined &&
+      (!record(p.follow) ||
+        !Object.entries(p.follow).every(
+          ([name, r]) => Object.hasOwn(p.cameras, name) && triple(r?.origin)
+        ))) ||
     !track(p.switches, (k) => typeof k === 'string' && Object.hasOwn(p.cameras, k)) ||
     !track(p.lamps, rig) ||
     (p.rig !== undefined && !rig(p.rig)) ||

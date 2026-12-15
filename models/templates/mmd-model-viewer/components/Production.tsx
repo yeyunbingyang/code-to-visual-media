@@ -14,6 +14,7 @@ import {
 import { baseRig, observe } from '../engine/renderer/studio';
 import { pack, unpack } from '../engine/renderer/exchange';
 import { exportFilm } from '../engine/renderer/output';
+import { CameraMotion, relativeShot } from './CameraMotion';
 
 type Props = { c: Controller };
 function Upload({
@@ -55,8 +56,8 @@ export function Exchange({ c }: Props) {
     if (
       !confirm(
         file
-          ? '导入为独立副本。标准包支持 PMX、基础动作、固定机位与影棚。连续运镜、材质、特效需重设。旧配置沿用当前素材。继续？'
-          : '迁移包将包含本地模型、贴图、动作、环境和音轨。Reze 读取每人首段源动作和合成机位，独立机位、剪辑、手动键、灯光轨及材质由本工具恢复。继续？'
+          ? '导入为独立副本。标准包支持 PMX、舞台、道具、基础动作与合成镜头。材质、特效需重设。旧配置沿用当前素材。继续？'
+          : '迁移包包含本地模型、舞台、道具、贴图、动作、环境和音轨。Reze 读取首段源动作和合成机位，隐藏物件也会显示。名称、锁定、独立机位、剪辑与灯光轨由本工具恢复。继续？'
       )
     )
       return;
@@ -342,7 +343,7 @@ function Cameras({ c }: Props) {
           disabled={c.monitor}
           onClick={() => {
             c.playing = false;
-            c.proposed = observe(c.stage.engine);
+            c.proposed = relativeShot(c, observe(c.stage.engine));
             c.refreshTime();
           }}
         >
@@ -403,6 +404,7 @@ function Cameras({ c }: Props) {
           </button>
         ))}
       </div>
+      <CameraMotion c={c} />
       <MediaPicker c={c} type="music" />
     </>
   );
@@ -585,8 +587,9 @@ export function ProductionTools({ c }: Props) {
   const light = document.getElementById('view-light')!;
   useEffect(() => {
     shell.classList.toggle('film-monitor', c.monitor);
+    shell.classList.toggle('film-guides', c.guides);
     shell.style.setProperty('--film-aspect', c.film.portrait ? '0.5625' : '1.77777778');
-  }, [shell, c.monitor, c.film.portrait]);
+  }, [shell, c.monitor, c.film.portrait, c.guides]);
   useEffect(() => {
     if (!c.playing || !(c.photography || (advanced && c.panel === 'light'))) return;
     const timer = setInterval(() => c.change(), 120);

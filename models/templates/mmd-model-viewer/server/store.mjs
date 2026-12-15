@@ -78,6 +78,36 @@ export function validate(p) {
     ![light.gridVisible, light.shadowEnabled, p.physics].every((v) => typeof v === 'boolean')
   )
     throw Error('工程结构不完整');
+  const actors = new Set(p.actors.map((a) => a.id));
+  const ids = new Set(actors);
+  const anchor = (r) => actors.has(r?.model) && text(r.bone);
+  const objects = p.objects === undefined ? [] : p.objects;
+  if (!Array.isArray(objects) || objects.filter((o) => o.kind === 'stage').length > 1)
+    throw Error('每个工程共用一座舞台');
+  for (const o of objects) {
+    if (
+      !uuid.test(o.id) ||
+      ids.has(o.id) ||
+      !['stage', 'prop'].includes(o.kind) ||
+      !text(o.name) ||
+      !relative(o.asset?.pmx) ||
+      !/\.pmx$/i.test(o.asset.pmx) ||
+      !text(o.asset.character) ||
+      !text(o.asset.version) ||
+      !/^[a-f0-9]{64}$/.test(o.asset.hash) ||
+      !triple(o.position) ||
+      !triple(o.rotation) ||
+      !Number.isFinite(o.scale) ||
+      o.scale <= 0 ||
+      typeof o.visible !== 'boolean' ||
+      typeof o.locked !== 'boolean' ||
+      (o.attach !== undefined && (o.kind !== 'prop' || !anchor(o.attach)))
+    )
+      throw Error('舞台、道具或挂接目标无效');
+    ids.add(o.id);
+  }
+  for (const r of Object.values(p.production?.follow ?? {}))
+    if (!anchor(r) || !triple(r.origin)) throw Error('跟随机位目标无效');
   for (const a of p.actors) {
     if (
       !uuid.test(a.id) ||

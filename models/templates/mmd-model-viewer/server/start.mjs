@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { openStore, resolveAsset, catalog } from './store.mjs';
 import { outputStore, saveMedia } from './production.mjs';
 import { exportScene, importScene, localCatalog } from './exchange.mjs';
+import { importSpace } from './space.mjs';
 
 process.env.NEXT_TELEMETRY_DISABLED = '1';
 const dev = process.argv.includes('--dev');
@@ -74,6 +75,10 @@ const server = createServer(async (req, res) => {
     if (route === '/api/status') return json({ app: identity });
     if (req.method === 'POST' && req.headers.origin === origin) {
       const param = (k) => url.searchParams.get(k);
+      if (route === '/api/space')
+        return json(
+          importSpace(home, param('kind'), param('name') || '', await body(req, 128), param('sample'))
+        );
       if (route === '/api/media') return json(saveMedia(home, param('name') || '', await body(req, 96)));
       if (route === '/api/output/start') return json(outputs.start(param('format'), Number(param('total'))));
       if (route === '/api/output/write')

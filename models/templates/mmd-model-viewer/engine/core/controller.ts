@@ -60,6 +60,7 @@ export class Controller extends Playback {
   timeline = false;
   photography = false;
   monitor = false;
+  guides = false;
   proposed?: Shot;
   shotName = '全景';
   lighting?: Rig;
@@ -75,7 +76,14 @@ export class Controller extends Playback {
   recordStudio() {
     if (!this.canEdit) return;
     const patch: Partial<Production> = {};
-    if (this.proposed) patch.cameras = { ...this.film.cameras, [this.shotName]: this.proposed };
+    if (this.proposed) {
+      const name = this.shotName,
+        p = this.film,
+        old = p.cameras[name];
+      const track = p.moves?.[name] ?? (old ? { 0: old } : {});
+      patch.cameras = { ...p.cameras, [name]: this.proposed };
+      patch.moves = { ...p.moves, [name]: { ...track, [this.frame]: this.proposed } };
+    }
     if (this.lighting) patch.lamps = { ...this.film.lamps, [this.frame]: this.lighting };
     this.proposed = undefined;
     this.lighting = undefined;
@@ -289,6 +297,46 @@ export class Controller extends Playback {
         resolved.set(a.id, item);
       }
       const reframe = pending.length > 0 || old.actors.length !== next.actors.length || mode === 'open';
+      const objects = new Map<string, Instance>();
+      const refs = [
+        ...(next.objects ?? []).map((o) => o.attach),
+        ...Object.values(next.production?.follow ?? {}),
+      ];
+      for (const r of refs) {
+        if (!r) continue;
+        if (!next.actors.some((a) => a.id === r.model)) {
+          const names = (next.objects ?? []).filter((o) => o.attach?.model === r.model).map((o) => o.name);
+          for (const [name, ref] of Object.entries(next.production?.follow ?? {}))
+            if (ref.model === r.model) names.push(name + '机位');
+          throw Error('删除前请先解除挂接或跟随 · ' + names.join('、'));
+        }
+        if (resolved.has(r.model) && !resolved.get(r.model)!.bones.has(r.bone))
+          throw Error('演员缺少挂接或跟随骨骼 ' + r.bone);
+      }
+      for (const o of next.objects ?? []) {
+        const previous = this.stage.objects.get(o.id);
+        let item = previous;
+        if (
+          mode === 'open' ||
+          !item ||
+          item.asset.pmx !== o.asset.pmx ||
+          item.asset.hash !== o.asset.hash ||
+          item.missingTextures.length
+        ) {
+          try {
+            item = await this.stage.load(createActor(o.asset), o.kind);
+            pending.push(item);
+          } catch (err) {
+            if (mode === 'edit' && !this.missing.has(o.id)) throw err;
+            missing.set(o.id, '场景素材缺失，请重新关联');
+            continue;
+          }
+        }
+        if (task !== this.ticket) return false;
+        objects.set(o.id, item);
+        if (item.missingTextures.length) missing.set(o.id, '缺少贴图 ' + item.missingTextures.join('、'));
+      }
+      if (task !== this.ticket) return false;
       if (
         reframe ||
         selected !== this.selected ||
@@ -297,6 +345,8 @@ export class Controller extends Playback {
       )
         this.beforeChange();
       for (const commit of commitMotions) commit();
+      for (const [id, i] of this.stage.objects) if (objects.get(id) !== i) this.stage.remove(i);
+      this.stage.objects = objects;
       for (const [id, i] of this.stage.items) if (resolved.get(id) !== i) this.stage.remove(i);
       this.stage.items = resolved;
       this.stage.replay.invalidate();
@@ -345,6 +395,8 @@ export class Controller extends Playback {
     // 仅在工程变化时更新播放范围，避免每次绘制都扫描全部关键帧。
     this.duration = this.project.production ? this.film.seconds : 0;
     this.stage.studio.install(this.film);
+    for (const track of [this.film.switches, this.film.lamps, ...Object.values(this.film.moves ?? {})])
+      for (const f in track) this.duration = Math.max(this.duration, +f / FPS);
     for (const a of this.project.actors) {
       this.duration = Math.max(this.duration, lastFrame(a) / FPS);
       const item = this.stage.items.get(a.id);
@@ -354,6 +406,7 @@ export class Controller extends Playback {
       this.duration = Math.max(this.duration, item.duration);
       item.names.forEach((name, n) => (item.morphTargetInfluences[n] = a.morphs[name] || 0));
     }
+    for (const o of this.project.objects ?? []) this.stage.placeObject(o);
   }
   mark() {
     this.dirty = true;
@@ -368,6 +421,7 @@ export class Controller extends Playback {
     if (this.history.inTransaction) this.history.observe(next);
     else if (!this.history.jump(next, label)) return;
     this.project = next;
+    if (patch.objects || patch.actors) this.stage.replay.invalidate();
     this.present();
     this.mark();
   }

@@ -11,7 +11,7 @@ import {
 import { createBackground, STAGE_PRESETS } from '../../src/scene/presets.js';
 import { Camera } from './camera';
 import { StudioLighting } from './studio';
-import type { Actor, Motion, Project, Triple } from '../core/project';
+import type { Actor, Motion, Project, Triple, SceneObject, Anchor } from '../core/project';
 import { ActorAnimation, radians, signature, slot, sources } from './animation';
 import { unmapped } from '../core/project';
 import { PHYSICS_HZ, Replay, tickAt } from '../core/playback';
@@ -75,6 +75,7 @@ export class Stage {
   private restarts = new Set<Model>();
   camera!: Camera;
   items = new Map<string, Instance>();
+  objects = new Map<string, Instance>();
   canvas = document.createElement('canvas');
   background!: HTMLCanvasElement;
   device?: GPUDevice;
@@ -86,7 +87,7 @@ export class Stage {
     this.canvas.style.cssText = 'position:absolute;inset:0';
     document.getElementById('viewport')!.append(this.canvas);
     this.engine = new Engine(this.canvas, { onGizmoDrag: (event) => this.onDrag?.(event) }) as StudioEngine;
-    this.studio = new StudioLighting(this.engine);
+    this.studio = new StudioLighting(this.engine, (r) => this.point(r));
   }
   async init(lost: () => void) {
     const e = this.engine;
@@ -102,7 +103,7 @@ export class Stage {
     this.canvas.onpointerdown = this.camera.cancel;
     this.canvas.onwheel = this.camera.cancel;
   }
-  async load(actor: Actor) {
+  async load(actor: Actor, kind?: SceneObject['kind']) {
     const key = crypto.randomUUID();
     try {
       const pmx = actor.asset.pmx;
@@ -114,18 +115,27 @@ export class Stage {
             throw Error('模型贴图超出迁移包范围');
           const res = await fetch(modelUrl(path), { redirect: 'error' });
           if (!res.ok) throw Error('缺少迁移包素材');
-          return res.arrayBuffer();
+          const data = await res.arrayBuffer();
+          if (kind && path === pmx) {
+            const digest = await crypto.subtle.digest('SHA-256', data);
+            const hash = Array.from(new Uint8Array(digest), (v) => v.toString(16).padStart(2, '0')).join('');
+            if (hash !== actor.asset.hash) throw Error('舞台或道具已改变，请重新关联素材');
+          }
+          return data;
         },
       };
+      if (kind && !root) throw Error('场景素材必须来自本地导入包');
       const model = root
         ? await PmxLoader.loadFromReader(reader, pmx)
         : await this.engine.loadModel(key, modelUrl(pmx));
       if (root) {
         model.setName(key);
-        await this.engine.addModel(model, pmx, key, reader);
+        if (kind === 'stage') await this.engine.addStage(model, pmx, { name: key, assetReader: reader });
+        else if (kind === 'prop') await this.engine.addProp(model, pmx, { name: key, assetReader: reader });
+        else await this.engine.addModel(model, pmx, key, reader);
       }
       model.setVisible(false);
-      await this.engine.autoStyleGroups(key);
+      if (!kind) await this.engine.autoStyleGroups(key);
       const item = describe(model, key, actor);
       const dir = actor.asset.pmx.slice(0, actor.asset.pmx.lastIndexOf('/') + 1);
       const textures = model.getTextures();
@@ -230,6 +240,25 @@ export class Stage {
       visible: a.visible,
     });
   }
+  point(ref: Anchor): Triple | undefined {
+    const m = this.items.get(ref.model)?.model;
+    const local = m?.getBoneWorldPosition(ref.bone);
+    if (!local || !m) return;
+    const v = Quat.rotateVec(m.rotation, local);
+    return [m.position.x + m.scale * v.x, m.position.y + m.scale * v.y, m.position.z + m.scale * v.z];
+  }
+  placeObject(o: SceneObject) {
+    const i = this.objects.get(o.id);
+    if (!i) return;
+    const parent = o.attach && this.items.get(o.attach.model);
+    const transform = { position: new Vec3(...o.position), rotation: radians(o.rotation) };
+    this.engine.setModelParent(i.key, parent?.key ?? null, o.attach?.bone, transform);
+    this.engine.setModelTransform(i.key, {
+      ...transform,
+      scale: o.scale,
+      visible: o.visible && (!o.attach || !!parent?.model.visible),
+    });
+  }
   remove(i: Instance) {
     this.restarts.delete(i.model);
     this.engine.removeModel(i.key);
@@ -326,6 +355,7 @@ export class Stage {
       // 短动作独立循环，仅重建这一位演员的刚体。待机演员仍随工程推进。
       if (!tick || (length && this.loop && !local)) this.restarts.add(i.model);
     }
+    if (!tick) for (const i of this.objects.values()) this.restarts.add(i.model);
     this.engine.advanceStudioPose(tick ? 1 / PHYSICS_HZ : 0, this.restarts);
   };
   evaluate(time: number, loop: boolean, editing: boolean, deadline = Infinity) {
@@ -357,6 +387,8 @@ export class Stage {
       }
       if (refresh) this.engine.refreshStudioMorphs(i.key);
     }
+    // 先取得这一帧的骨骼位置，再将摄影机交给主视口或离线输出。
+    if (!simulate && this.studio.production.follow) this.engine.advanceStudioPose(0, new Set());
     return !simulate || this.replay.seek(time, this.step, deadline);
   }
   draw() {
@@ -376,6 +408,8 @@ export class Stage {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    for (const i of this.objects.values()) this.remove(i);
+    this.objects.clear();
     for (const i of this.items.values()) this.remove(i);
     this.items.clear();
     this.engine.dispose();

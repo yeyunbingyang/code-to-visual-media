@@ -149,6 +149,63 @@ dialog.production-controls progress {
 .film-panel .btn-row:has(> :nth-child(3)) {
   grid-template-columns: repeat(3, 1fr);
 }
+.space-tools summary {
+  cursor: pointer;
+  color: var(--text);
+  font-size: 13px;
+  padding: 6px 0;
+}
+.space-tools fieldset {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  display: grid;
+  gap: 9px;
+}
+.space-tools > fieldset {
+  padding-top: 8px;
+}
+.film-panel .space-tools .btn-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.film-panel .space-tools .btn {
+  min-width: 0;
+  padding-inline: 4px;
+}
+.space-tools .btn-row > :only-child {
+  grid-column: 1/-1;
+}
+.space-tools .field-select {
+  width: 100%;
+  min-width: 0;
+}
+.space-upload {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+.space-upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.space-upload:focus-within {
+  outline: 2px solid var(--gold);
+}
+.film-guides.film-monitor .viewport::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, transparent calc(100% - 1px), #ffffff69 0) 0 0/33.333333% 100%,
+    linear-gradient(to bottom, transparent calc(100% - 1px), #ffffff69 0) 0 0/100% 33.333333%;
+}
 .app-shell.film-monitor .viewport {
   width: min(100vw, calc(var(--stage-h, 100dvh) * var(--film-aspect)));
   height: min(var(--stage-h, 100dvh), calc(100vw / var(--film-aspect)));

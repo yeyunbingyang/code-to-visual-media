@@ -25,7 +25,16 @@ export type Actor = {
   morphs: Record<string, number>;
   finishes?: Record<string, 'warm' | 'cool' | 'matte' | 'silver'>;
 };
+export type Anchor = { model: string; bone: string };
+export type SceneObject = Pick<
+  Actor,
+  'id' | 'name' | 'asset' | 'position' | 'rotation' | 'scale' | 'locked' | 'visible'
+> & {
+  kind: 'stage' | 'prop';
+  attach?: Anchor;
+};
 export type Project = {
+  objects?: SceneObject[];
   version: 1;
   id: string;
   title: string;

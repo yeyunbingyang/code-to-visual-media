@@ -452,7 +452,7 @@ export async function bind(c: Controller, signal: AbortSignal) {
           avatars.add(avatar);
         }
       }
-      stage.studio.camera(c.time, c.monitor);
+      stage.studio.camera(c.time, c.monitor, c.proposed, c.shotName);
       stage.draw();
       if (capturePending) capture();
       if (i && c.panel === 'morph') morph.syncWeight(i.model.getMorphWeights());

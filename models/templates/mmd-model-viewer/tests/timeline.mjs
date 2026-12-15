@@ -67,9 +67,17 @@ export async function verifyTimeline(page, output) {
   await ready();
   await press('放大时间轴');
   await tl.getByText('200%', { exact: true }).waitFor();
-  assert.ok(await tl.locator('.tl-scroll').evaluate((el) => el.scrollWidth > el.clientWidth));
+  // 标签先于布局更新。直接等可滚动区域到达目标宽度，避免按固定绘制次数猜测。
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.timeline .tl-scroll');
+    return el && el.clientWidth > 124 && Math.abs(el.scrollWidth - (2 * el.clientWidth - 124)) <= 1;
+  });
   await press('缩小时间轴');
   await tl.getByText('100%', { exact: true }).waitFor();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.timeline .tl-scroll');
+    return el && el.clientWidth > 124 && el.scrollWidth <= el.clientWidth + 1;
+  });
   const bar = tl.locator('.tl-resize');
   const box = await bar.boundingBox();
   await page.mouse.move(box.x + 300, box.y + 5);

@@ -22,6 +22,41 @@ const frameNumber = (v) => Number.isSafeInteger(v) && v >= 0 && v <= 0xffffffff;
 const frameKey = (key) => frameNumber(+key) && String(+key) === key;
 const weight = (n) => Number.isFinite(n) && n >= 0 && n <= 1;
 function validTimeline(a) {
+  if (
+    a.mouthEdits !== undefined &&
+    (!Array.isArray(a.mouthEdits) ||
+      a.mouthEdits.length > 5 ||
+      !a.mouthEdits.every((n) => ['あ', 'い', 'う', 'え', 'お'].includes(n)))
+  )
+    return false;
+  if (a.voice !== undefined) {
+    const v = a.voice;
+    if (
+      !text(v?.name) ||
+      (v.source != null && (!relative(v.source) || !/^_local\/[a-f0-9]{64}\.\w+$/.test(v.source))) ||
+      !Array.isArray(v.lyrics) ||
+      !v.lyrics.length ||
+      v.lyrics.length > 4000 ||
+      !v.lyrics.some((c) => c?.text) ||
+      !v.lyrics.every(
+        (c, i) =>
+          frameNumber(c?.frame) &&
+          c.frame <= 36000 &&
+          (!i || v.lyrics[i - 1].frame < c.frame) &&
+          typeof c.text === 'string' &&
+          c.text.length <= 512
+      ) ||
+      !record(v.keys) ||
+      !Object.entries(v.keys).every(
+        ([f, values]) =>
+          frameKey(f) &&
+          +f <= 36000 &&
+          record(values) &&
+          Object.entries(values).every(([k, n]) => ['あ', 'い', 'う', 'え', 'お'].includes(k) && weight(n))
+      )
+    )
+      return false;
+  }
   if (a.cuts !== undefined) {
     if (!Array.isArray(a.cuts) || (a.cuts[0]?.motion?.vmd ?? null) !== (a.motion?.vmd ?? null)) return false;
     let free = 0;

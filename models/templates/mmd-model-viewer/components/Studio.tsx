@@ -6,6 +6,7 @@ import type { Controller } from '../engine/core/controller';
 import Scene from './Scene';
 import ProjectMenu from './ProjectMenu';
 import Timeline from './Timeline';
+import { VoicePanel } from './Voice';
 import { ProductionTools } from './Production';
 
 const labels: Record<string, string> = {
@@ -50,6 +51,7 @@ export default function Studio() {
   return (
     <>
       {c.ready && <Timeline c={c} />}
+      {c.ready && createPortal(<VoicePanel c={c} />, document.getElementById('view-morph')!)}
       {c.ready && <ProductionTools c={c} />}
       {createPortal(
         tabs.map((key) => (

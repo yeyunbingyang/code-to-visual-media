@@ -12,12 +12,14 @@
     "test:browser": "node tests/browser.mjs",
     "test:production": "node tests/production.mjs",
     "test:space": "node tests/space.mjs",
-    "classic": "vite --host 127.0.0.1 --port 8766"
+    "classic": "vite --host 127.0.0.1 --port 8766",
+    "test:voice": "node tests/production.mjs --voice"
   },
   "dependencies": {
     "fflate": "0.8.2",
     "mp4-muxer": "^5.2.2",
     "next": "^16.5.1",
+    "pinyin-pro": "3.29.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "reze-engine": "0.78.0",

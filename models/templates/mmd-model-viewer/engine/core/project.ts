@@ -9,6 +9,8 @@ export type Lane = 'keys' | 'expressions';
 export type Expression = Record<string, number>;
 export type Draft = { keys?: Pose; expressions?: Expression };
 export type Actor = {
+  voice?: import('../audio/voice').Voice;
+  mouthEdits?: string[];
   id: string;
   name: string;
   asset: Asset;
@@ -108,5 +110,7 @@ export function unmapped(actor: Actor, bones: Set<string>, morphs: Set<string>) 
   for (const name of Object.keys(actor.morphs)) if (!morphs.has(name)) missing.add('表情 ' + name);
   for (const weights of Object.values(actor.expressions ?? {}))
     for (const name of Object.keys(weights)) if (!morphs.has(name)) missing.add('表情 ' + name);
+  for (const values of Object.values(actor.voice?.keys ?? {}))
+    for (const name of Object.keys(values)) if (!morphs.has(name)) missing.add('口型 ' + name);
   return [...missing];
 }

@@ -35,8 +35,8 @@
 | 动作片段与混合 | 单动作试播 | `clip`、`use-scene-clips` | [已接入](P1.md)每演员独立片段、裁切、双段混合和手动修正，由 Reze 的 `setBlendPose` 执行混合 | R05、R06 / A06、A07 |
 | 摄影机动画 | 自由观察 | `scene`、Reze 相机 | 已接入三条独立运镜轨、构图线、骨骼位移跟随与独立切换轨 | R08 / A09、A10 |
 | 镜头 VMD | 缺 | Reze `CameraAnimation`、`VMDWriter` | 已接入绝对时间采样、可编辑导入、稀疏曲线与合成输出 | R08 / A10 |
-| 音频同步 | 缺 | `media-clock`、`use-audio-clock`、`audio-analysis` | Web Audio 本地解码、波形、时间锚定与跨切镜播放 | R07 / A08、A09 |
-| 歌词口型 | 缺 | `lipsync` | LRC 指定演员、可修正口型轨及表情 VMD 输出 | R07 / A08 |
+| 音频同步 | 缺 | `media-clock`、`use-audio-clock`、`audio-analysis` | 已接入本地音频解码、峰值波形定位与跨切镜播放，未引入上游播放器 | R07 / A08、A09 |
+| 歌词口型 | 缺 | `lipsync` | 自研 LRC 分句与演员口型轨，结合本地拼音和音量生成五元音，支持手动修正和 VMD 回读，见 [P2](P2.md) | R07 / A08 |
 
 ## P2 · 影棚、迁移和成片
 

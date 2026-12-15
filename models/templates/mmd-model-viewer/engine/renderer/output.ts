@@ -2,15 +2,7 @@ import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import { dimensions, outputTime, shotAt } from '../core/production';
 import type { Controller } from '../core/controller';
 import { request } from '../core/controller';
-import { modelUrl } from './stage';
-
-const rate = 48000;
-async function decode(path: string, signal: AbortSignal) {
-  const res = await fetch(modelUrl(path), { signal });
-  if (!res.ok) throw Error('音轨缺失，请重新选择音乐');
-  const ctx = new OfflineAudioContext(2, 1, rate);
-  return ctx.decodeAudioData(await res.arrayBuffer());
-}
+import { decode, rate } from '../audio/analysis';
 const blob = (canvas: HTMLCanvasElement) =>
   new Promise<Blob>((ok, fail) =>
     canvas.toBlob((b) => (b ? ok(b) : fail(Error('生成 PNG 失败'))), 'image/png')

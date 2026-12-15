@@ -376,11 +376,12 @@ export async function bind(c: Controller, signal: AbortSignal) {
   );
   await c.boot();
   let track = '';
+  let musicCursor = -1;
   signal.addEventListener('abort', () => {
     audio.pause();
     audio.removeAttribute('src');
   });
-  function syncMusic() {
+  function syncMusic(following: boolean) {
     const path = c.film.music?.path ?? '';
     if (path !== track) {
       audio.pause();
@@ -392,8 +393,9 @@ export async function bind(c: Controller, signal: AbortSignal) {
       audio.pause();
       return;
     }
-    if (audio.paused || Math.abs(audio.currentTime - c.time) > 0.08) audio.currentTime = c.time;
-    audio.playbackRate = c.speed;
+    if (!following || audio.paused) audio.currentTime = c.time;
+    musicCursor = c.time;
+    if (audio.playbackRate !== c.speed) audio.playbackRate = c.speed;
     if (audio.paused)
       void audio.play().catch(() => {
         if (c.playing) {
@@ -413,8 +415,15 @@ export async function bind(c: Controller, signal: AbortSignal) {
       return;
     }
     try {
+      let following = false;
       if (!replaying && c.playing && c.duration) {
-        if (c.advance(now, c.duration)) stage.replay.invalidate();
+        // 连续预览按实际音频时间取姿势。低帧率时不能每帧把播放器拖回工程游标。
+        following = !audio.paused && !audio.ended && track === c.film.music?.path && musicCursor === c.time;
+        if (following) c.time = audio.currentTime;
+        if (c.advance(now, c.duration)) {
+          following = false;
+          stage.replay.invalidate();
+        }
         if (!c.playing) playerState();
         motions.syncTick({ currentTime: c.time, duration: c.duration });
       }
@@ -434,7 +443,7 @@ export async function bind(c: Controller, signal: AbortSignal) {
         c.reanchor();
         playerState();
       }
-      syncMusic();
+      syncMusic(following);
       stage.studio.evaluate(c.project.light, c.time, c.lighting);
       const i = c.instance;
       const avatar = i?.asset.pmx;

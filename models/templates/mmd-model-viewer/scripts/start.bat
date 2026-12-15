@@ -10,6 +10,7 @@ if not exist "%TEMP%" mkdir "%TEMP%"
 if not exist "%TEMP%" goto fail
 if not exist "node_modules\next\package.json" goto install
 if not exist "node_modules\fflate\package.json" goto install
+if not exist "node_modules\pinyin-pro\package.json" goto install
 if not exist ".next\BUILD_ID" goto build
 if exist "dist\index.html" goto run
 goto build

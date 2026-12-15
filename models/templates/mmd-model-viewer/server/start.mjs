@@ -40,15 +40,39 @@ const mime = {
   '.js': 'text/javascript',
   '.css': 'text/css',
   '.html': 'text/html; charset=utf-8',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.flac': 'audio/flac',
+  '.ogg': 'audio/ogg',
+  '.aac': 'audio/aac',
+  '.m4a': 'audio/mp4',
 };
-function serve(res, root, name) {
+function serve(res, root, name, range) {
   const file = resolveAsset(root, name);
   const ext = path.extname(file).toLowerCase();
   res.setHeader('Content-Type', mime[ext] || 'application/octet-stream');
-  res.setHeader('Content-Length', fs.statSync(file).size);
-  fs.createReadStream(file)
-    .on('error', () => res.destroy())
-    .pipe(res);
+  const { size } = fs.statSync(file);
+  let slice;
+  // Chrome 从非零时间起播需要可定位的音源。普通下载和离线解码仍取完整文件。
+  if (mime[ext]?.startsWith('audio/')) {
+    res.setHeader('Accept-Ranges', 'bytes');
+    const match = range?.match(/^bytes=(\d*)-(\d*)$/);
+    if (match && (match[1] || match[2])) {
+      const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+      const end = match[1] && match[2] ? Math.min(size - 1, Number(match[2])) : size - 1;
+      if (start > end) {
+        res.writeHead(416, { 'Content-Range': 'bytes */' + size });
+        return res.end();
+      }
+      slice = { start, end };
+      res.statusCode = 206;
+      res.setHeader('Content-Range', 'bytes ' + start + '-' + end + '/' + size);
+    }
+  }
+  res.setHeader('Content-Length', slice ? slice.end - slice.start + 1 : size);
+  const stream = fs.createReadStream(file, slice);
+  res.on('close', () => stream.destroy());
+  stream.on('error', () => res.destroy()).pipe(res);
 }
 async function body(req, limit = 32) {
   const chunks = [];
@@ -127,8 +151,9 @@ const server = createServer(async (req, res) => {
     }
     if (route === '/api/motions' && req.method === 'POST' && req.headers.origin === origin)
       return json(store.importMotion(await body(req)));
-    if (route.startsWith('/models/_local/')) return serve(res, path.join(home, 'assets'), route.slice(15));
-    if (route.startsWith('/models/')) return serve(res, library, route.slice(8));
+    if (route.startsWith('/models/_local/'))
+      return serve(res, path.join(home, 'assets'), route.slice(15), req.headers.range);
+    if (route.startsWith('/models/')) return serve(res, library, route.slice(8), req.headers.range);
     if (route === '/' && url.searchParams.has('classic')) return serve(res, 'dist', 'index.html');
     if (route.startsWith('/classic/')) return serve(res, 'dist', route.slice(9));
     await handle(req, res);

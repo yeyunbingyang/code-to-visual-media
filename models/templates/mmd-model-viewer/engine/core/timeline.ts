@@ -71,7 +71,7 @@ export function ease(curve: Curve = 'linear', x: number) {
   return cubic(curve[1], curve[3], (lo + hi) / 2);
 }
 
-type Point<T> = { frame: number; value: T; curve?: Curve };
+type Point<T> = { frame: number; value: T; curve?: Curve; bounded?: boolean };
 // 每个通道独立定位相邻键。其他骨骼的键不会截断当前骨骼的插值。
 function compile<T>(keys: Record<number, Record<string, T>>, curves?: Record<number, Curve>) {
   const tracks = new Map<string, Point<T>[]>();
@@ -86,9 +86,25 @@ function compile<T>(keys: Record<number, Record<string, T>>, curves?: Record<num
   return tracks;
 }
 export function tracksOf(a: Actor) {
+  let expressions = a.expressions ?? {};
+  const generated = a.voice?.keys;
+  if (generated) {
+    expressions = { ...generated };
+    for (const [f, manual] of Object.entries(a.expressions ?? {}))
+      expressions[+f] = { ...generated[+f], ...manual };
+  }
+  const tracks = compile(expressions, a.curves?.expressions);
+  for (const name of a.mouthEdits ?? []) {
+    const points = tracks.get(name);
+    if (points) points[0].bounded = true;
+  }
+  // 只在生成轨覆盖的范围内接管口型，区间外沿用动作。
+  if (generated)
+    for (const row of Object.values(generated))
+      for (const name of Object.keys(row)) tracks.get(name)![0].bounded = true;
   return {
     keys: compile(a.keys, a.curves?.keys),
-    expressions: compile(a.expressions ?? {}, a.curves?.expressions),
+    expressions: tracks,
   };
 }
 export function sample<T, U>(
@@ -98,6 +114,7 @@ export function sample<T, U>(
 ) {
   const result: Record<string, U> = Object.create(null);
   for (const [name, points] of tracks) {
+    if (points[0].bounded && (frame < points[0].frame || frame > points[points.length - 1].frame)) continue;
     let lo = 0,
       hi = points.length;
     while (lo < hi) {
@@ -117,13 +134,19 @@ export function sample<T, U>(
 }
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export function lastFrame(a: Actor) {
-  return Math.max(0, ...Object.keys(a.keys).map(Number), ...Object.keys(a.expressions ?? {}).map(Number));
+  let end = a.voice?.lyrics.at(-1)?.frame ?? 0;
+  for (const track of [a.keys, a.expressions, a.voice?.keys]) for (const f in track) end = Math.max(end, +f);
+  return end;
 }
 export function record(a: Actor, frame: number, draft: Draft): Partial<Actor> {
   const patch: Partial<Actor> = {};
   if (draft.keys) patch.keys = { ...a.keys, [frame]: { ...a.keys[frame], ...draft.keys } };
   if (draft.expressions)
     patch.expressions = { ...a.expressions, [frame]: { ...a.expressions?.[frame], ...draft.expressions } };
+  if (a.voice && draft.expressions) {
+    const edited = Object.keys(draft.expressions).filter((n) => /^[あいうえお]$/.test(n));
+    if (edited.length) patch.mouthEdits = [...new Set([...(a.mouthEdits ?? []), ...edited])];
+  }
   return patch;
 }
 export function moveKey(a: Actor, lane: Lane, from: number, to?: number): Partial<Actor> {

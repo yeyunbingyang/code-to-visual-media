@@ -587,7 +587,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       {
         stage: "03 · 场景与演员",
         title: "演员、舞台与道具",
-        items: ["模型面板切换角色库与场景，管理站位与锁定", "导入 PMX 或静态 GLB 舞台，道具按演员骨骼和局部偏移放置", "动作面板展开多轨时间轴，裁切 VMD 并设置双段混合", "30 fps 骨骼和表情关键帧支持线性、保持与贝塞尔插值"]
+        items: ["模型面板切换角色库与场景，管理站位与锁定", "导入 PMX 或静态 GLB 舞台，道具按演员骨骼和局部偏移放置", "动作面板展开多轨时间轴，裁切 VMD 并设置双段混合", "30 fps 骨骼和表情关键帧支持线性、保持与贝塞尔插值", "核对音频波形，按演员导入 LRC、生成口型、记录修正并导出口型 VMD"]
       },
       {
         stage: "04 · 导出与验收",
@@ -601,6 +601,8 @@ window.PROJECT_PRODUCTION_GUIDES = {
       { path: "server/start.mjs · server/store.mjs", role: "回环服务、素材映射、原子保存与会话恢复", tag: "工程" },
       { path: "engine/core/ · engine/renderer/", role: "演员实例、编辑命令、WebGPU 渲染、相机与姿势", tag: "引擎" },
       { path: "components/Timeline.tsx · app/timeline.css", role: "底部可调高度时间轴、片段参数和曲线手柄", tag: "剪辑" },
+      { path: "components/Voice.tsx · engine/audio/ · tests/voice.mjs", role: "波形、歌词、五元音生成与综合样片回读", tag: "口型" },
+      { path: "public/pinyin-pro-LICENSE.txt", role: "本地中文拼音转换库的 MIT 许可", tag: "许可" },
       { path: "engine/core/timeline.ts · engine/renderer/animation.ts", role: "源区间、片段混合、骨骼和表情采样与 Reze 对接", tag: "求值" },
       { path: "lib/scene-history.ts · lib/README.md", role: "Reze Design 历史模块改造、来源与许可", tag: "历史" },
       { path: "index.html · src/main.js", role: "独立的 Three.js 兼容展厅", tag: "兼容" },
@@ -627,6 +629,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       { title: "调校影棚与保存工程", detail: "选择影棚，按 F 查看表情，在显示面板开启物理，回跳后等快门恢复再抓拍。在骨骼面板记录姿势。使用右上角更多菜单保存，重开验证两人的位置及动作。" },
       { title: "布置舞台与道具", detail: "在场景里选择金环回廊或导入单个 PMX、含贴图的 PMX ZIP 或静态 GLB。添加手提灯，指定演员与右手首，调节局部变换。换挂点时位置与旋转归零。" },
       { title: "摄影与声音", detail: "记录三点布光，按需导入 HDR。同一机位在第 0 和 60 帧分别采用当前视角并记录，展开连续运镜设置跟随、视场角和横滚。定位后插入切点，选择音乐并预览。输出页设置画幅、帧率、时长和背景。按 Esc 可取消导出。" },
+      { title: "口型与歌词", detail: "机位页点查看波形。表情面板展开歌词与口型，选演员并导入 UTF-8 LRC。点自动口型，逐帧调整五元音并记录修正。换歌后重新生成，导出口型 VMD，保留原迁移包以便继续编辑。歌词不叠入画面。" },
       { title: "迁移与回读", detail: "经更多菜单导出含素材的迁移包并保留原包。标准包使用 PMX 舞台、道具、首段源动作和合成机位。隐藏、锁定、独立机位、剪辑、材质与灯光轨由本工具从原包恢复。" },
       { title: "抓拍导出与双窗宽验收", detail: "使用右侧快门抓拍纯场景 PNG。骨骼面板可导出 VMD。按 H 核对纯净视图，检查窄屏下悬浮坞无遮挡。" }
     ],
@@ -637,6 +640,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       "物理开启后按 0.5、2、0.5 秒回跳。检查画面和刚体数据，暂停与特写重绘不能推进时间。",
       "运行 npm run test:space 核对平视、地面、鸟瞰的接触与遮挡，回跳后挂点无漂移，原包与标准包均可读回。成片中不得出现三分线。",
       "核对混合中点两段等权，逐帧检查插值端点、取消预览、自动记录的单步撤销和保存重开。时间轴收起须保留游标和预览。",
+      "运行 npm run test:voice 核对手动修正优先于生成口型和原始口型，眨眼与另一演员不变。重读口型 VMD，重启服务后比较同一双人舞台工程的两次输出。",
       "30 秒有声 MP4 在 24、30、60 fps 应分别解码 720、900、1800 帧，片头片尾音画偏差不超过一帧。检查透明角点、绿幕、编号、取消与旧成片保护。",
       "表情画中画、3D 方向轴球与底部播放坞在常规和 1024px 窄屏下互不重叠。",
       "大体积 PMX / VMD 二进制素材仅放本地忽略目录，不误提交进 Git。"

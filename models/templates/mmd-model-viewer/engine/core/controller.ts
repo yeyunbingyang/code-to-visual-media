@@ -15,6 +15,8 @@ import {
 } from './project';
 import { FPS, frameAt, fullCut, lastFrame, record, sequence } from './timeline';
 import { signature } from '../renderer/animation';
+import { waveform } from '../audio/analysis';
+import type { Wave } from '../audio/voice';
 
 export type Row = {
   id: string;
@@ -58,6 +60,8 @@ export class Controller extends Playback {
   sync = () => {};
   beforeChange = () => {};
   timeline = false;
+  voiceOpen = false;
+  wave?: Wave;
   photography = false;
   monitor = false;
   guides = false;
@@ -256,6 +260,16 @@ export class Controller extends Playback {
         if (mode === 'edit' && next.production?.hdr?.path !== this.film.hdr?.path) throw err;
         missing.set('hdr', '环境文件不可用，请在灯光面板重新导入 HDR 或移除');
       }
+      const song = next.production?.music?.path;
+      let wave = song && mode !== 'open' && song === this.film.music?.path ? this.wave : undefined;
+      if (song && !wave) {
+        try {
+          wave = await waveform(song);
+        } catch {
+          if (mode === 'edit' && song !== this.film.music?.path) throw Error('无法解码音轨，请检查文件');
+          missing.set('music', '音乐文件不可用，请在摄影面板重新选择音乐');
+        }
+      }
       if (task !== this.ticket) return false;
       for (const a of next.actors) {
         const previous = this.stage.items.get(a.id);
@@ -352,6 +366,8 @@ export class Controller extends Playback {
       this.stage.replay.invalidate();
       pending.length = 0;
       this.missing = missing;
+      this.wave = wave;
+      if (missing.has('music')) this.error = missing.get('music')!;
       if (missing.has('hdr')) this.error = missing.get('hdr')!;
       let changed = true;
       if (mode === 'open' || !label) this.history.reset(next);
@@ -394,6 +410,7 @@ export class Controller extends Playback {
     this.stage.light(this.project.light, this.project.physics);
     // 仅在工程变化时更新播放范围，避免每次绘制都扫描全部关键帧。
     this.duration = this.project.production ? this.film.seconds : 0;
+    this.duration = Math.max(this.duration, this.wave?.duration ?? 0);
     this.stage.studio.install(this.film);
     for (const track of [this.film.switches, this.film.lamps, ...Object.values(this.film.moves ?? {})])
       for (const f in track) this.duration = Math.max(this.duration, +f / FPS);

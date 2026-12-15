@@ -125,8 +125,6 @@ function MediaPicker({ c, type }: { c: Controller; type: 'hdr' | 'music' }) {
     const current = c.project;
     try {
       if (f && f.size > 96 * 1024 * 1024) throw Error('媒体文件上限 96 MB');
-      if (f && type === 'music')
-        await new OfflineAudioContext(2, 1, 48000).decodeAudioData(await f.arrayBuffer());
       const media = f ? await request<Media>('/api/media?name=' + encodeURIComponent(f.name), f) : undefined;
       if (current !== c.project || !c.canEdit) throw Error('工程已变化，请重新选择媒体');
       await c.apply(
@@ -406,6 +404,30 @@ function Cameras({ c }: Props) {
       </div>
       <CameraMotion c={c} />
       <MediaPicker c={c} type="music" />
+      {c.wave && (
+        <div className="btn-row">
+          <button
+            className="btn"
+            onClick={() => {
+              c.timeline = true;
+              c.change();
+            }}
+          >
+            查看波形
+          </button>
+          <button
+            className="btn"
+            onClick={() => {
+              c.photography = false;
+              c.voiceOpen = true;
+              c.openPanel('morph');
+              c.change();
+            }}
+          >
+            歌词与口型
+          </button>
+        </div>
+      )}
     </>
   );
 }

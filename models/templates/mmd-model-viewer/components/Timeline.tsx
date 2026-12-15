@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import type { Controller } from '../engine/core/controller';
+import { VoiceRows } from './Voice';
 import type { Actor, Curve, Cut, Lane } from '../engine/core/project';
 import { arrange, FPS, frameAt, lengthOf, moveKey } from '../engine/core/timeline';
 
@@ -392,6 +393,7 @@ export default function Timeline({ c }: { c: Controller }) {
                     ))}
                   </div>
                 </div>
+                <VoiceRows c={c} end={end} scrub={scrub} />
                 {c.project.actors.map((a) => {
                   const spans = c.stage.items.get(a.id)?.animation.spans ?? [];
                   return (

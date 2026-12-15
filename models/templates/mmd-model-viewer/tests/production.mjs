@@ -6,6 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { once } from 'node:events';
 import { observeEditor } from './physics.mjs';
+import { verifyVoice, melody, narration, sampleProject, observeMusic, verifyPlayback } from './voice.mjs';
+const voice = process.argv.includes('--voice');
 
 const root = process.env.MMD_TEST_HOME || 'X:/mmd-qa/p2';
 fs.mkdirSync(root, { recursive: true });
@@ -15,7 +17,8 @@ fs.mkdirSync(cache);
 const port = process.env.MMD_TEST_PORT || '8888';
 const base = 'http://127.0.0.1:' + port + '/';
 const env = { ...process.env, PORT: port, MMD_HOME: output, TEMP: cache, TMP: cache };
-const service = spawn(process.execPath, ['server/start.mjs', '--no-open'], { env, windowsHide: true });
+const start = () => spawn(process.execPath, ['server/start.mjs', '--no-open'], { env, windowsHide: true });
+let service = start();
 let browser;
 service.stderr.pipe(process.stderr);
 try {
@@ -37,7 +40,9 @@ try {
     requests = [];
   page.on('pageerror', (error) => console.error(error.message) || errors.push(error.message));
   page.on('request', (r) => requests.push(r.url()));
-  page.on('dialog', (d) => d.accept(d.type() === 'prompt' ? '双人影棚' : undefined));
+  page.on('dialog', (d) =>
+    d.accept(d.type() === 'prompt' ? (voice ? '金环回廊 · 双人演出' : '双人影棚') : undefined)
+  );
   page.setDefaultTimeout(20000);
   const click = (s) => page.locator(s).first().click();
   const button = (name) => page.getByRole('button', { name, exact: true }).first().click();
@@ -59,6 +64,7 @@ try {
   page.on('response', async (res) => {
     if (res.status() >= 400) console.error(res.url(), (await res.text()).slice(0, 200));
   });
+  if (voice) await observeMusic(page);
   await page.goto(base);
   await page.waitForSelector('#statusBanner.ok');
   await stable(1);
@@ -146,16 +152,25 @@ try {
   wav.writeUInt16LE(16, 34);
   wav.write('data', 36);
   wav.writeUInt32LE(wav.length - 44, 40);
+  const speech = voice ? narration(output) : null;
   for (let i = 0; i < 48000 * 30; i++) {
     const t = i / 48000;
     const marker = (t >= 0.5 && t < 0.6) || (t >= 29.5 && t < 29.6);
     const value = marker
       ? 20000 * Math.sin(t * 880 * Math.PI * 2)
-      : 1600 * Math.sin(t * 2 * Math.PI * [220, 330, 440, 550][Math.floor(t) % 4]) * Math.exp(-3 * (t % 1));
+      : voice
+        ? melody(t) * 0.62 + speech[i] * 12800
+        : 1600 * Math.sin(t * 2 * Math.PI * [220, 330, 440, 550][Math.floor(t) % 4]) * Math.exp(-3 * (t % 1));
     wav.writeInt16LE(value, 44 + i * 2);
   }
-  await field('选择音乐').setInputFiles({ name: '校时.wav', mimeType: 'audio/wav', buffer: wav });
+  if (voice) fs.writeFileSync(path.join(output, 'performance.wav'), wav);
+  await field('选择音乐').setInputFiles({
+    name: voice ? '回廊 · 朗读与伴奏.wav' : '校时.wav',
+    mimeType: 'audio/wav',
+    buffer: wav,
+  });
   await wait(() => window.testEditor.film.music);
+  if (voice) await verifyVoice({ page, output, edit, button, field, wait, shot, stable, click });
   await edit(() => window.testEditor.seek(0));
   await button('预览成片机位');
   await click('[data-module=light]');
@@ -242,7 +257,8 @@ try {
   await button('关闭工程菜单');
   await click('#quickSnapBtn');
   await button('输出');
-  const original = await edit(() => window.testEditor.project);
+  const original = await edit(() => JSON.parse(JSON.stringify(window.testEditor.project)));
+  const snapshots = voice ? await sampleProject(page) : null;
   console.log('Chrome', browser.version());
 
   const render = async (name) => {
@@ -265,20 +281,55 @@ try {
 
   const outputs = { first };
   const reopen = async () => {
-    await page.reload();
+    if (voice) {
+      await page.goto('about:blank');
+      const stopped = once(service, 'exit');
+      service.kill();
+      await stopped;
+      service = start();
+      service.stderr.pipe(process.stderr);
+      await new Promise((ok, fail) => {
+        service.stdout.on('data', (b) => {
+          if (b.toString().includes('本地动画工作台已启动')) ok();
+        });
+        service.once('exit', () => fail(Error('重启失败')));
+      });
+      await page.goto(base);
+    } else await page.reload();
     await page.waitForSelector('#statusBanner.ok');
     await stable(1);
     await click('#utilInfoBtn');
-    await page.locator('.project-row').filter({ hasText: '工程 ·' }).first().click();
-    await stable(2);
+    // 性能样本可与正式样片同名，按控制器中的工程 ID 匹配当前行。
+    await page.waitForFunction(
+      (id) => window.testEditor.rows.some((r) => r.kind === 'projects' && r.id === id),
+      original.id
+    );
+    const row = await page.evaluate(
+      (id) => window.testEditor.rows.findIndex((r) => r.kind === 'projects' && r.id === id),
+      original.id
+    );
+    await page.locator('.project-row').nth(row).click();
+    await stable(voice ? 4 : 2);
     await wait(() => window.testEditor.canEdit);
     const p = await edit(() => window.testEditor.project);
+    assert.equal(p.id, original.id);
     assert.equal(Object.keys(p.production.cameras).length, 3);
     assert.equal(p.production.switches[600], '中景');
     assert.ok(p.production.hdr && p.production.music);
     assert.deepEqual(p.actors[0].finishes, original.actors[0].finishes);
     assert.deepEqual(p.production, original.production);
     assert.equal(p.loop, original.loop);
+    if (voice) {
+      assert.deepEqual(p.actors, original.actors);
+      assert.deepEqual(p.objects, original.objects);
+      const reopened = await sampleProject(page);
+      const max = Math.max(
+        ...snapshots.map((sample, i) => Math.max(...sample.map((v, j) => Math.abs(reopened[i][j] - v))))
+      );
+      console.log('服务重启后九个时间点最大求值误差', max);
+      assert.ok(max < 1e-5);
+      fs.writeFileSync(path.join(output, 'samples.json'), JSON.stringify({ snapshots, reopened, max }));
+    }
     await click('#quickSnapBtn');
     await button('预览成片机位');
     await button('输出');
@@ -326,7 +377,7 @@ try {
     await page.waitForFunction((old) => window.testEditor.project.id !== old || window.testEditor.error, id, {
       timeout: 50000,
     });
-    await stable(2);
+    await stable(voice ? 4 : 2);
     const data = await edit(() => {
       const c = window.testEditor;
       return [
@@ -353,9 +404,17 @@ try {
     await shot(tag);
   };
   await migrate(zip, 'roundtrip');
+  if (voice) assert.deepEqual(await edit(() => window.testEditor.actor.voice), original.actors[0].voice);
   assert.deepEqual(await edit(() => window.testEditor.film.lamps), original.production.lamps);
-  if (process.env.MMD_UPSTREAM) await migrate(process.env.MMD_UPSTREAM, 'upstream');
+  if (!voice && process.env.MMD_UPSTREAM) await migrate(process.env.MMD_UPSTREAM, 'upstream');
   await page.locator('button[aria-label="关闭工程菜单"]').click();
+  if (voice) {
+    await click('#quickSnapBtn');
+    await button('机位');
+    await button('预览成片机位');
+    await page.keyboard.press('Escape');
+    await verifyPlayback(page, output);
+  }
   await click('#quickSnapBtn');
   await button('输出');
   await edit(() => {

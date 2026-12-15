@@ -10,6 +10,106 @@
 .editing-time:not(.zen-mode) .viewport {
   height: var(--stage-h);
 }
+.tl-wave {
+  display: block;
+  margin-top: 2px;
+  pointer-events: none;
+  color: var(--gold);
+  opacity: 0.88;
+}
+.tl-bed .tl-lyric {
+  position: absolute;
+  top: 2px;
+  height: 24px;
+  min-width: 0;
+  border-radius: 5px;
+  text-align: left;
+  padding: 0 7px;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-left: 2px solid var(--gold);
+  background: var(--gold-soft);
+}
+.voice-tools {
+  order: -1;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  flex: none;
+}
+#view-morph #morphControls {
+  min-height: 0;
+}
+#view-morph:has(.voice-body) #morphControls {
+  display: none !important;
+}
+.voice-tools:has(.voice-body) {
+  min-height: 0;
+  overflow-y: auto;
+  flex: 1;
+}
+.voice-tools .voice-toggle {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  align-items: center;
+}
+.voice-toggle span,
+.voice-info,
+.voice-cue span {
+  color: var(--text-muted);
+}
+.voice-info,
+.voice-cue strong {
+  overflow-wrap: anywhere;
+}
+.voice-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 12px;
+}
+.voice-body .btn-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.voice-body .btn {
+  padding-inline: 5px;
+}
+.voice-body .field-select {
+  width: 100%;
+  margin-top: 6px;
+}
+.voice-slider,
+.voice-cue {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+}
+.voice-cue {
+  grid-template-columns: 30px minmax(0, 1fr) 30px;
+  background: var(--gold-soft);
+  padding: 8px;
+  border-radius: 10px;
+  text-align: center;
+}
+.voice-cue strong {
+  display: block;
+  line-height: 1.5;
+  margin-top: 4px;
+  color: var(--text);
+}
+.voice-slider input {
+  min-width: 0;
+  width: 100%;
+  accent-color: var(--gold);
+}
+.voice-slider output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 .editing-time:not(.zen-mode) .left-panel,
 .editing-time:not(.zen-mode) .axis-gizmo-wrap {
   bottom: calc(100dvh - var(--stage-h));
@@ -36,6 +136,7 @@
 }
 .timeline {
   --labels: 124px;
+  grid-template-columns: minmax(0, 1fr);
   --accent: var(--gold);
   position: absolute;
   left: 16px;
@@ -163,6 +264,7 @@
   flex: 1;
 }
 .tl-scroll {
+  min-width: 0;
   overflow: auto;
   border-top: 1px solid var(--border);
   overscroll-behavior: contain;

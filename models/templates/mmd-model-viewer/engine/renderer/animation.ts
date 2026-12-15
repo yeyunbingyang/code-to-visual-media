@@ -33,6 +33,7 @@ export class ActorAnimation {
     this.model = model;
     this.actor = actor;
     this.tracks = tracksOf(actor);
+    this.resetMorphs = new Set(this.tracks.expressions.keys());
     Object.assign(model, { studioLayer: this });
   }
   bind(actor: Actor, clips = this.sources) {
@@ -40,6 +41,7 @@ export class ActorAnimation {
     if (
       old.keys === actor.keys &&
       old.expressions === actor.expressions &&
+      old.voice === actor.voice &&
       old.curves === actor.curves &&
       old.cuts === actor.cuts &&
       clips === this.sources &&

@@ -374,7 +374,6 @@ export async function sampleProject(page) {
       s = c.stage;
     return [0, 5, 299 / 30, 10, 15, 599 / 30, 20, 25, 899 / 30].map((time) => {
       s.evaluate(time, c.loop, false);
-      s.engine.advanceStudioPose(0, new Set());
       const pose = s.studio.sample(time);
       return [
         time,

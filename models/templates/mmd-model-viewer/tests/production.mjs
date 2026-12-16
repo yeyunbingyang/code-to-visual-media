@@ -1,5 +1,6 @@
 // 只在独立的临时工程库中运行，不读写用户的正式工程。
 import { chromium } from 'playwright-core';
+import { gpuFlag } from '../server/chrome.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -33,7 +34,7 @@ try {
     env,
     headless: true,
     downloadsPath: output,
-    args: ['--disable-background-networking', '--disk-cache-dir=' + cache],
+    args: [gpuFlag, '--disable-background-networking', '--disk-cache-dir=' + cache],
   });
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, reducedMotion: 'reduce' });
   const errors = [],

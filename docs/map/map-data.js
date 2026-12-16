@@ -468,12 +468,13 @@ window.PROJECT_MAP_DATA = {
       port: 8786,
       previewImage: "docs/map/previews/aplaybox-downloader.svg",
       previewCaption: "MMD 素材库的模型、动作和作者入口示意",
-      summary: "浏览模之屋模型热榜、动作热榜和作者创作第一页，也可解析单件作品链接。点击下载后由当前 Chrome 补齐点赞、收藏并保存原包。",
+      summary: "浏览模之屋模型、动作热榜和作者创作第一页，或粘贴作品链接。点击下载后补齐点赞、收藏和关注作者，可在下载任务页查看进度与历史。",
       techStack: ["Node.js", "Chrome DevTools", "原生 JavaScript"],
-      techSummary: "只请求公开目录第一页。目录和图片复用 X 盘缓存，到期后在后台更新。下载时通过已授权 Chrome 读取作品栏状态，逐项确认点赞与收藏，按下载事件匹配文件并分目录保存。",
-      capabilities: ["热榜与作者创作浏览", "模型与动作链接解析", "单件下载、分类归档与同名保护"],
+      techSummary: "目录和图片复用 X 盘缓存，到期后在后台更新。逐件处理用户点选的任务，复用已授权 Chrome 确认三项互动，按下载事件匹配文件并分类保存原包与任务记录。",
+      capabilities: ["热榜与作者创作浏览", "模型与动作链接解析", "下载队列、进度与失败重试", "分类归档与同名保护"],
       previewLinks: [
         { label: "打开下载器 (:8786)", url: "http://127.0.0.1:8786/" },
+        { label: "下载任务", url: "http://127.0.0.1:8786/#tasks" },
         { label: "离线制作说明", url: "models/templates/aplaybox-downloader/aplaybox-downloader-制作说明与技术地图.html" }
       ],
       startCommand: "cd models/templates/aplaybox-downloader; .\\start.bat",

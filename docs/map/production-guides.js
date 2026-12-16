@@ -552,8 +552,8 @@ window.PROJECT_PRODUCTION_GUIDES = {
     techMap: [
         { stage: "01 · 选择来源", title: "获取第一页", items: ["模型、动作热榜和作者目录各取 12 项", "作者创作按类型取前 20 项", "目录缓存 5 分钟，图片缓存 7 天。过期后分别在 7 天、30 天内先读副本再后台更新"] },
       { stage: "02 · 核对作品", title: "解析单件链接", items: ["只接受模之屋模型与动作详情地址", "核对作者、封面、发布时间与配布规则"] },
-      { stage: "03 · 原站操作", title: "复用已登录的 Chrome", items: ["点击下载后核对原站作品编号", "从作品栏读取状态，点赞和收藏每项最多点击一次，分别等待确认，最长 45 秒", "两项都完成后再点击下载按钮"] },
-      { stage: "04 · 文件归档", title: "按类型和作者保存", items: ["核对发起下载的页面及文件完成事件", "保留原包，同名文件加序号"] }
+      { stage: "03 · 原站操作", title: "复用已登录的 Chrome", items: ["按队列顺序核对点选的作品编号", "点赞、收藏和关注作者每项最多点击一次，分别等待确认，最长 45 秒", "三项完成后再点击下载按钮，关注天数不足时提示用户"] },
+      { stage: "04 · 文件归档", title: "按类型和作者保存", items: ["核对发起下载的页面及文件完成事件", "保留原包，同名文件加序号", "保存任务记录，可在下载任务页搜索、定位文件或重试失败任务"] }
     ],
     files: [
       { path: "start.bat · server.mjs", role: "启动本机服务与下载任务", tag: "入口" },
@@ -561,15 +561,16 @@ window.PROJECT_PRODUCTION_GUIDES = {
       { path: "catalog.mjs", role: "读取公开资料和校验作品地址", tag: "数据" },
         { path: "cache.mjs", role: "合并重复请求，公开资料保存在 X:\\AplayBox\\缓存\\v1，容量上限 512 MiB。详情缓存 10 分钟，到期重新获取", tag: "缓存" },
       { path: "chrome.mjs · download.mjs", role: "连接当前 Chrome、操作原站按钮和核对落盘", tag: "下载" },
-      { path: "test.mjs", role: "运行 node --test test.mjs 验证关键逻辑，TEMP 放在 X 盘", tag: "验证" }
+      { path: "queue.mjs · tasks.js", role: "保存队列与历史，管理进度、暂停、置顶、取消和重试", tag: "任务" },
+      { path: "test.mjs · queue.test.mjs", role: "运行 node --test test.mjs queue.test.mjs 验证下载和队列逻辑，TEMP 放在 X 盘", tag: "验证" }
     ],
     steps: [
       { title: "启动", detail: "双击 start.bat，在当前 Chrome 访问 http://127.0.0.1:8786/。" },
       { title: "授权", detail: "在 Chrome 登录模之屋，在 chrome://inspect/#remote-debugging 允许远程调试。点击连接 Chrome 并确认授权。" },
       { title: "选择", detail: "打开热榜或作者创作，或粘贴详情页链接并解析。点击封面查看说明与规则。" },
-      { title: "下载", detail: "点击下载后等待保存路径出现。遇到原站验证或额外条件请在原站检查。等待期间避免在同一 Chrome 发起其他下载。" }
+      { title: "下载", detail: "点击下载后进入队列，打开下载任务页查看进度。Chrome 断开时先重新连接，再继续队列。遇到额外条件请在原站检查。等待期间避免在同一 Chrome 发起其他下载。" }
     ],
-      acceptance: ["浏览、解析、刷新不触发下载或互动，不自动翻页。", "重启能复用缓存，账号、互动状态与下载地址不缓存。", "保留原有互动，不自动关注、支付或处理验证码。", "文件非空且写入完成才报告成功，不解压、不覆盖同名包。"]
+      acceptance: ["浏览、解析、刷新不触发下载或互动，不自动翻页。", "重启能复用缓存，账号、互动状态与下载地址不缓存。", "只补齐缺少的点赞、收藏和关注，已有互动和互粉保持不变，不自动支付或处理验证码。", "同一作品不重复排队，取消不撤销互动，移除记录不删除文件。", "文件非空且写入完成才报告成功，不解压、不覆盖同名包。"]
   },
   "mmd-model-viewer": {
     outputScope: "Next.js 本地工作台位于 models/templates/mmd-model-viewer/（端口 8765）。共享素材放在 models/assets/mmd-library/，工程与恢复副本默认保存在 X:/MMD-Studio/。有声 MP4、PNG 序列和成片抓拍写入 exports/。",

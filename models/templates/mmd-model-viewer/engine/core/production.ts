@@ -53,6 +53,14 @@ export const defaults: Production = {
   seconds: 30,
   background: 'studio',
 };
+// 工作台统一接管初始曝光与调色。旧工程的机位、灯光轨和输出配置保持原值。
+export function globalLight(p?: Production): Production | undefined {
+  if (!p) return undefined;
+  const { exposure, bloom, contrast, saturation } = defaults;
+  const { hdr, ...scene } = p;
+  return { ...scene, exposure, bloom, contrast, saturation };
+}
+
 export function dimensions(p: Production) {
   const long = (p.size * 16) / 9;
   return {

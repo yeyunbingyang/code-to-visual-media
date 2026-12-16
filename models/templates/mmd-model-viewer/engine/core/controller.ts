@@ -1,6 +1,6 @@
 import { SceneHistory } from '../../lib/scene-history';
 import { Playback } from './playback';
-import { defaults, type Production, type Rig, type Shot } from './production';
+import { defaults, globalLight, type Production, type Rig, type Shot } from './production';
 import { Stage, type Instance } from '../renderer/stage';
 import {
   createActor,
@@ -243,6 +243,8 @@ export class Controller extends Playback {
     mode: 'edit' | 'open' | 'undo' | 'redo' = 'edit'
   ) {
     if (this.saving || this.exporting || !this.ready) return false;
+    // 在读取环境贴图与建立撤销基线之前应用，恢复副本和导入包也走这里。
+    if (mode === 'open' && next.production) next = { ...next, production: globalLight(next.production) };
     const task = ++this.ticket,
       pending: Instance[] = [];
     const commitMotions: Array<() => void> = [];

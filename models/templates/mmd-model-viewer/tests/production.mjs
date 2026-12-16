@@ -85,6 +85,43 @@ try {
   const wait = (fn) => page.waitForFunction(fn);
   const field = (label) => page.locator('[aria-label="' + label + '"]');
   await wait(() => window.testEditor?.canEdit);
+  const verifyLight = async (name) => {
+    const actual = await edit(async () => {
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+      const c = window.testEditor,
+        e = c.stage.engine;
+      const { saturation, contrast } = e.getColorGrading();
+      return [
+        e.getViewTransformOptions().exposure,
+        saturation,
+        contrast,
+        e.getBloomOptions().enabled,
+        !!e.worldEquirectTexture,
+        !!c.film.hdr,
+        c.missing.has('hdr'),
+      ];
+    });
+    console.log(name, actual);
+    assert.deepEqual(actual, [-1.3, 1, 1, false, false, false, false]);
+  };
+  await verifyLight('新建工程');
+  await edit(async () => {
+    const c = window.testEditor,
+      original = c.project;
+    const production = {
+      ...c.film,
+      exposure: -0.55,
+      saturation: 1.08,
+      contrast: 1.03,
+      bloom: 0.1,
+      hdr: { name: '失效环境', path: 'missing.hdr' },
+    };
+    if (!(await c.apply({ ...original, production }, '', c.selected, 'open'))) throw Error(c.error);
+  });
+  await verifyLight('旧工程');
+  await edit(() => window.testEditor.open());
+  await wait(() => window.testEditor.canEdit && !window.testEditor.project.production);
   if (process.env.MMD_BENCH) await benchmark(page, output);
   await click('#quickSnapBtn');
   await button('采用当前视角');
@@ -225,6 +262,13 @@ try {
   ]);
   await field('导入 HDR').setInputFiles({ name: '柔光.hdr', mimeType: 'image/vnd.radiance', buffer: hdr });
   await wait(() => window.testEditor.film.hdr);
+  // 独立验证手动导入与移除，不把测试用 HDR 带入样片。
+  await page
+    .locator('.film-file')
+    .filter({ hasText: '柔光.hdr' })
+    .getByRole('button', { name: '移除' })
+    .click();
+  await wait(() => !window.testEditor.film.hdr && window.testEditor.canEdit);
   await edit(() => {
     const c = window.testEditor,
       rig = c.film.lamps[0],
@@ -243,12 +287,17 @@ try {
         887: flash,
         888: end,
       },
-      bloom: 0.1,
       aperture: 0.3,
     });
   });
   await button('调色');
-  await button('清透');
+  assert.deepEqual(
+    await edit(() => {
+      const { exposure, saturation, contrast, bloom, hdr } = window.testEditor.film;
+      return [exposure, saturation, contrast, bloom, !!hdr];
+    }),
+    [-1.3, 1, 1, 0, false]
+  );
   await shot('wide');
   await page.setViewportSize({ width: 1024, height: 768 });
   await button('输出');
@@ -305,7 +354,36 @@ try {
     else noPhysics.set(pass, poses.bones);
     return file;
   };
+  // 检查离线渲染调用时的引擎实际参数，防止仅预览恢复了全局光照。
+  await edit(() => {
+    const c = window.testEditor,
+      e = c.stage.engine,
+      render = e.renderFrame;
+    let count = 0;
+    e.renderFrame = function (...args) {
+      if (c.exporting) {
+        const { saturation, contrast } = e.getColorGrading();
+        if (
+          e.getViewTransformOptions().exposure !== -1.3 ||
+          saturation !== 1 ||
+          contrast !== 1 ||
+          e.getBloomOptions().enabled ||
+          e.worldEquirectTexture
+        )
+          throw Error('导出画面偏离全局光照');
+        count++;
+      }
+      return render.apply(this, args);
+    };
+    window.finishLightCheck = () => {
+      e.renderFrame = render;
+      return count;
+    };
+  });
   const first = await mainFilm(false, 1);
+  const checked = await edit(() => window.finishLightCheck());
+  console.log('已核对全局光照的离线绘制次数', checked);
+  assert.ok(checked >= 900);
 
   const outputs = { first };
   const reopen = async (physics = false, reference = snapshots) => {
@@ -340,10 +418,11 @@ try {
     await stable(voice ? 4 : 2);
     await wait(() => window.testEditor.canEdit);
     const p = await edit(() => window.testEditor.project);
+    await verifyLight('保存重开');
     assert.equal(p.id, original.id);
     assert.equal(Object.keys(p.production.cameras).length, 3);
     assert.equal(p.production.switches[600], '中景');
-    assert.ok(p.production.hdr && p.production.music);
+    assert.ok(!p.production.hdr && p.production.music);
     assert.deepEqual(p.actors[0].finishes, original.actors[0].finishes);
     assert.deepEqual(p.production, original.production);
     assert.equal(p.loop, original.loop);
@@ -458,6 +537,7 @@ try {
         c.film.switches,
       ];
     });
+    await verifyLight('迁移导入');
     console.log(tag, data);
     assert.equal(data[0], '');
     assert.deepEqual(data[1], []);

@@ -2,7 +2,7 @@ import { VMDLoader, VMDWriter } from 'reze-engine';
 import type { Controller } from '../core/controller';
 import { request } from '../core/controller';
 import { type Asset, type Actor, type Motion, type Project, newProject, createActor } from '../core/project';
-import { cameraNames, defaults, type Shot, type Production, type Media } from '../core/production';
+import { cameraNames, defaults, globalLight, type Shot, type Production, type Media } from '../core/production';
 import { pose } from './studio';
 import { modelUrl } from './stage';
 
@@ -223,6 +223,7 @@ export async function unpack(c: Controller, file: File) {
     note = '标准场景已导入。已读取舞台、道具与合成镜头，自定义材质和特效需重设';
   }
   if (!project) throw Error('缺少可打开的工程');
+  if (project.production) project.production = globalLight(project.production);
   // 先让服务端验证，另存为新的工程。任何失败均保留原窗口的工程。
   const saved = await request<{ revision: string }>(
     '/api/projects',

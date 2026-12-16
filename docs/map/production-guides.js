@@ -593,7 +593,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       {
         stage: "04 · 导出与验收",
         title: "影棚、摄影与导出",
-        items: ["三点布光、HDR、地面反射、材质、调色和景深", "记录三机位运镜、骨骼跟随和切点，导出合成镜头 VMD", "选择音乐，按帧输出有声 MP4、绿幕或透明 PNG", "重开工程、双向迁移、解码核对帧数与音画同步"]
+        items: ["三点布光、HDR、地面反射、材质、调色和景深", "记录三机位运镜、骨骼跟随和切点，导出合成镜头 VMD", "选择音乐，按帧输出有声 MP4、绿幕或透明 PNG", "物理开、关分别重开工程并复导，核对 900 帧与首尾音画同步。双向迁移后复查工程"]
       }
     ],
     files: [
@@ -613,7 +613,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       { path: "engine/renderer/exchange.ts · server/exchange.mjs", role: "标准场景、合成镜头 VMD 和扩展数据迁移", tag: "交换" },
       { path: "components/Space.tsx · server/space.mjs · engine/renderer/stage.ts", role: "物件导入、静态 GLB 转换、舞台与骨骼挂接", tag: "场景" },
       { path: "components/CameraMotion.tsx · tests/space.mjs", role: "运镜关键帧、骨骼跟随与 Chrome 空间验收", tag: "运镜" },
-      { path: "docs/P0.md · docs/P1.md · docs/P2.md · tests/", role: "工程、时间轴、物理、迁移、解码实测与复查方法", tag: "验证" },
+      { path: "docs/P0.md · docs/P1.md · docs/P2.md · tests/", role: "运行 test:voice 验证有声复导，再指定 MMD_SAMPLE 运行 test:endurance。物理开、关各 300 秒，累计时间差绝对值均须 ≤ 1 秒。回调频率不能代替实际呈现帧率", tag: "验证" },
       { path: "public/reze-engine-LICENSE.txt", role: "构建时随应用保留的引擎 MIT 许可", tag: "许可" },
       { path: "docs/REQUIREMENTS.md", role: "首版需求、原界面入口和编辑规则", tag: "规划" },
       { path: "docs/ENGINE_ARCHITECTURE.md", role: "当前双引擎与自研场景动画引擎的迁移设计", tag: "架构" },

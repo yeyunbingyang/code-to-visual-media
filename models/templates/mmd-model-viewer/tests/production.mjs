@@ -7,7 +7,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { once } from 'node:events';
 import { observeEditor } from './physics.mjs';
-import { verifyVoice, melody, narration, sampleProject, observeMusic, verifyPlayback } from './voice.mjs';
+import {
+  verifyVoice,
+  melody,
+  narration,
+  sampleFrames,
+  markerOffset,
+  observeEncodedPoses,
+  verifyEncodedPoses,
+  verifyPhysicsDifference,
+  sampleProject,
+  observeMusic,
+  verifyPlayback,
+} from './voice.mjs';
 const voice = process.argv.includes('--voice');
 
 const root = process.env.MMD_TEST_HOME || 'X:/mmd-qa/p2';
@@ -278,10 +290,25 @@ try {
     assert.match(text, /^已保存至 /);
     return text.slice(5);
   };
-  const first = await render('导出 MP4');
+  const noPhysics = new Map();
+  const mainFilm = async (physics, pass) => {
+    if (!voice) return render('导出 MP4');
+    await edit(observeEncodedPoses);
+    const file = await render('导出 MP4');
+    const poses = await edit(() => window.finishPoseTrace());
+    fs.writeFileSync(
+      path.join(output, 'poses-' + (physics ? 'on' : 'off') + '-' + pass + '.json'),
+      JSON.stringify(poses)
+    );
+    verifyEncodedPoses(poses, physics);
+    if (physics) verifyPhysicsDifference(noPhysics.get(pass), poses.bones);
+    else noPhysics.set(pass, poses.bones);
+    return file;
+  };
+  const first = await mainFilm(false, 1);
 
   const outputs = { first };
-  const reopen = async () => {
+  const reopen = async (physics = false, reference = snapshots) => {
     if (voice) {
       await page.goto('about:blank');
       const stopped = once(service, 'exit');
@@ -323,20 +350,63 @@ try {
     if (voice) {
       assert.deepEqual(p.actors, original.actors);
       assert.deepEqual(p.objects, original.objects);
+      assert.equal(Boolean(p.physics), physics);
       const reopened = await sampleProject(page);
-      const max = Math.max(
-        ...snapshots.map((sample, i) => Math.max(...sample.map((v, j) => Math.abs(reopened[i][j] - v))))
+      const frames = [...sampleFrames].reverse().flatMap((n) => [n, n]);
+      const started = Date.now();
+      const replayed = await sampleProject(page, frames);
+      const elapsedMs = Date.now() - started;
+      const compare = (row, frame) => {
+        const baseline = reference[sampleFrames.indexOf(frame)];
+        assert.equal(row.length, baseline.length);
+        return Math.max(...row.map((x, i) => Math.abs(x - baseline[i])));
+      };
+      const differences = [
+        ...reopened.map((row, i) => ({
+          frame: sampleFrames[i],
+          mode: '重开',
+          delta: compare(row, sampleFrames[i]),
+        })),
+        ...replayed.map((row, i) => ({
+          frame: frames[i],
+          mode: i % 2 ? '重复定位' : '回跳',
+          delta: compare(row, frames[i]),
+        })),
+      ];
+      const worst = differences.reduce((a, b) => (a.delta >= b.delta ? a : b));
+      const max = worst.delta;
+      console.log('重开、回跳与重复定位', { physics, worst, elapsedMs });
+      fs.writeFileSync(
+        path.join(output, physics ? 'samples-physics.json' : 'samples.json'),
+        JSON.stringify({ snapshots: reference, reopened, max, differences, elapsedMs })
       );
-      console.log('服务重启后九个时间点最大求值误差', max);
       assert.ok(max < 1e-5);
-      fs.writeFileSync(path.join(output, 'samples.json'), JSON.stringify({ snapshots, reopened, max }));
     }
     await click('#quickSnapBtn');
     await button('预览成片机位');
     await button('输出');
   };
   await reopen();
-  outputs.second = await render('导出 MP4');
+  outputs.second = await mainFilm(false, 2);
+  if (voice) {
+    await edit(async () => {
+      const c = window.testEditor;
+      c.edit({ physics: true }, '开启综合样片物理');
+      await c.save();
+      if (!c.project.physics || c.error) throw Error(c.error || '物理未开启');
+    });
+    await wait(() => window.testEditor.stage.engine.getPhysicsEnabled() && !window.testEditor.seeking);
+    const reference = await sampleProject(page);
+    outputs.physicsFirst = await mainFilm(true, 1);
+    await reopen(true, reference);
+    outputs.physicsSecond = await mainFilm(true, 2);
+    await edit(async () => {
+      const c = window.testEditor;
+      c.edit({ physics: false }, '恢复样片初始设置');
+      await c.save();
+      if (c.error) throw Error(c.error);
+    });
+  }
   const sample = async () => {
     const d = page.waitForEvent('download');
     await click('#shutterBtn');
@@ -426,6 +496,7 @@ try {
   assert.ok(await edit(() => window.testEditor.canEdit));
   assert.ok(fs.existsSync(outputs.first));
   assert.deepEqual(errors, []);
+  if (voice) verifyPair(outputs.physicsFirst, outputs.physicsSecond);
   verifyOutput(outputs);
   assert.ok(requests.every((url) => !url.startsWith('http') || url.startsWith(base)));
 } finally {
@@ -501,7 +572,9 @@ async function benchmark(page, output) {
 }
 
 function decode(file, args) {
-  return execFileSync('ffmpeg', ['-v', 'error', '-i', file, ...args, 'pipe:1'], { maxBuffer: 16000000 });
+  return execFileSync('ffmpeg', ['-v', 'error', '-xerror', '-i', file, ...args, 'pipe:1'], {
+    maxBuffer: 16000000,
+  });
 }
 function probe(file, width, height, fps) {
   const args = [
@@ -509,7 +582,7 @@ function probe(file, width, height, fps) {
     'error',
     '-count_frames',
     '-show_entries',
-    'stream=codec_name,nb_read_frames,r_frame_rate,duration,width,height',
+    'stream=codec_name,nb_read_frames,r_frame_rate,duration,width,height,start_time',
     '-of',
     'json',
     file,
@@ -525,11 +598,13 @@ function probe(file, width, height, fps) {
   const pcm = decode(file, ['-vn', '-ac', '1', '-ar', '48000', '-f', 's16le']);
   const markers = [0.5, 29.5].map((time) => {
     for (let i = Math.round((time - 0.08) * 48000); i < (time + 0.08) * 48000; i++)
-      if (Math.abs(pcm.readInt16LE(2 * i)) > 9000) return i / 48000 - time;
+      if (Math.abs(pcm.readInt16LE(2 * i)) > 9000)
+        return markerOffset(i, time, Number(a.start_time), Number(v.start_time));
     throw Error('没有找到音频标记');
   });
   const pictures = decode(file, ['-an', '-vf', 'scale=96:54', '-pix_fmt', 'gray', '-f', 'rawvideo']);
   const size = 96 * 54;
+  assert.equal(pictures.length, size * 30 * fps);
   const light = (i) => pictures.subarray(i * size, (i + 1) * size).reduce((a, b) => a + b, 0) / size;
   const levels = [0.5, 29.5].map((t) => [-2, -1, 0, 1, 2, 3, 4].map((d) => +light(t * fps + d).toFixed(3)));
   const delta = (i) =>
@@ -553,9 +628,10 @@ function rgba(dir) {
   }
   return { corner: [...bytes.slice(0, 4)], clear, solid, length: bytes.length };
 }
-function verifyOutput(outputs) {
-  const first = probe(outputs.first, 1920, 1080, 30);
-  const second = probe(outputs.second, 1920, 1080, 30);
+function verifyPair(a, b) {
+  assert.notEqual(a, b);
+  const first = probe(a, 1920, 1080, 30);
+  const second = probe(b, 1920, 1080, 30);
   const errors = [0, 299, 300, 599, 600, 899].map(
     (n) =>
       first.pictures
@@ -564,6 +640,9 @@ function verifyOutput(outputs) {
   );
   console.log('复导平均亮度绝对差', errors);
   assert.ok(errors.every((e) => e < 1));
+}
+function verifyOutput(outputs) {
+  verifyPair(outputs.first, outputs.second);
   assert.deepEqual(
     fs.readdirSync(outputs.alpha).sort(),
     Array.from({ length: 24 }, (_, i) => 'frame-' + String(i).padStart(6, '0') + '.png')

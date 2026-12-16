@@ -1,3 +1,4 @@
+import { PreviewQuality } from '../core/preview';
 import {
   Engine,
   PmxLoader,
@@ -84,35 +85,9 @@ export class Stage {
   onDrag?: (event: GizmoDragEvent) => void;
   lastLight?: Project['light'];
   private physics = false;
-  private previewStart = 0;
-  private previewFrames = 0;
-  private reduced = false;
-  // 持续低于实时播放目标才缩小内部画布。一次播放只切换一次，防止频繁重建渲染目标。
+  readonly quality = new PreviewQuality();
   preview(now: number, playing: boolean) {
-    if (!playing) {
-      if (this.reduced) this.engine.setRenderSize(null);
-      this.reduced = false;
-      this.previewStart = this.previewFrames = 0;
-      return;
-    }
-    if (!this.reduced) {
-      if (!this.previewStart) this.previewStart = now;
-      const elapsed = now - this.previewStart;
-      this.previewFrames++;
-      if (elapsed < 1250) return;
-      this.reduced = (this.previewFrames - 1) * 1000 < 28 * elapsed;
-      this.previewStart = now;
-      this.previewFrames = 1;
-      if (!this.reduced) return;
-    }
-    const w = this.canvas.clientWidth,
-      h = this.canvas.clientHeight;
-    if (!w || !h) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, Math.sqrt((960 * 540) / (w * h)));
-    const width = Math.round(w * ratio),
-      height = Math.round(h * ratio);
-    if (this.canvas.width !== width || this.canvas.height !== height)
-      this.engine.setRenderSize(width, height);
+    this.quality.update(now, playing, this.canvas, this.engine, window.devicePixelRatio || 1);
   }
   constructor() {
     this.canvas.style.cssText = 'position:absolute;inset:0';

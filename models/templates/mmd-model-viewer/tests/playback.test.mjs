@@ -55,3 +55,68 @@ test('回跳从零重建，重复定位不推进，重演中可改目标', () =>
   replay.seek(0, step);
   assert.equal(steps.at(-1), 0);
 });
+
+test('音频校时允许前进，微小倒退不触发物理回跳，定位和跨界独立记录', () => {
+  const c = new Playback(),
+    events = [];
+  c.onClock = (e) => events.push(e);
+  c.playing = true;
+  c.advance(100, 30, 12);
+  assert.equal(c.time, 12);
+  c.advance(105, 30, 11.999);
+  assert.equal(c.time, 12);
+  c.time = 29.99;
+  c.time = 0;
+  assert.deepEqual(
+    events.map((e) => e.reason),
+    ['correction', 'correction', 'seek', 'seek']
+  );
+  assert.equal(events[1].input, 11.999);
+  assert.equal(events[1].time, 12);
+  c.advance(110, 30);
+  c.advance(60120, 30);
+  assert.equal(events.at(-1).reason, 'loop');
+  assert.equal(events.at(-1).crossings, 2);
+  c.playing = false;
+  c.advance(70000, 30, 14);
+  assert.equal(events.length, 5);
+});
+
+test('暂停改速后重设锚点，音轨结束后可连续跨界', () => {
+  const c = new Playback(),
+    events = [];
+  c.onClock = (e) => events.push(e);
+  c.playing = true;
+  c.advance(0, 30, 29.9);
+  c.playing = false;
+  c.speed = 2;
+  c.playing = true;
+  c.advance(5000, 30);
+  assert.equal(c.time, 29.9);
+  assert.equal(c.advance(5060, 30), true);
+  assert.equal(events.at(-1).speed, 2);
+  assert.equal(events.at(-1).crossings, 1);
+  assert.ok(Math.abs(c.time - 0.02) < 1e-8);
+});
+
+test('重演分批执行只在从零开始时通知一次', () => {
+  const r = new Replay(),
+    starts = [];
+  r.onRestart = (target) => starts.push(target);
+  r.seek(1, () => {});
+  r.seek(0.5, () => {}, -1);
+  r.seek(0.5, () => {});
+  r.seek(0.5, () => {});
+  assert.deepEqual(starts, [120, 60]);
+});
+
+test('音频连续播放遇到 125 毫秒延迟继续追帧，回跳和大跨度定位仍分批重演', () => {
+  const replay = new Replay();
+  replay.seek(1, () => {});
+  assert.equal(replay.isShortAdvance(1.125, true), true);
+  assert.equal(replay.isShortAdvance(1.125, false), false);
+  assert.equal(replay.isShortAdvance(0.99, true), false);
+  assert.equal(replay.isShortAdvance(3, true), false);
+  replay.invalidate();
+  assert.equal(replay.isShortAdvance(0.02, true), false);
+});

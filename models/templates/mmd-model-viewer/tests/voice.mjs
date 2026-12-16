@@ -31,22 +31,7 @@ export async function verifyPlayback(page, output) {
     await page.waitForFunction(() => window.testEditor.canEdit);
     await page.keyboard.press('Space');
     await page.waitForFunction(() => window.testEditor.playing);
-    const rows = await page.evaluate(async (cut) => {
-      const c = window.testEditor,
-        a = window.testMusic,
-        data = [];
-      while (c.time < cut + 0.55 && c.playing && data.length < 300) {
-        await new Promise(requestAnimationFrame);
-        data.push({
-          time: c.time,
-          audio: a.currentTime,
-          paused: a.paused,
-          seeking: a.seeking,
-          monitor: c.monitor,
-        });
-      }
-      return data;
-    }, cut);
+    const rows = await page.evaluate(collectCut, cut);
     await page.keyboard.press('Space');
     clocks.push(rows);
     fs.writeFileSync(path.join(output, 'playback.json'), JSON.stringify(clocks, null, 2));
@@ -57,7 +42,10 @@ export async function verifyPlayback(page, output) {
 }
 export function checkClock(near, cut) {
   assert.ok(near[0]?.audio < cut && near.at(-1)?.audio >= cut);
-  assert.ok(near.every((r) => !r.seeking), '连续播放时不应反复重新定位音频');
+  assert.ok(
+    near.every((r) => !r.seeking),
+    '连续播放时不应反复重新定位音频'
+  );
   assert.ok(near.every((r) => r.monitor && !r.paused && Math.abs(r.time - r.audio) <= 1 / 30));
 }
 const lines = [
@@ -368,22 +356,145 @@ export async function verifyVoice({ page, output, edit, button, field, wait, sho
   await click('#quickSnapBtn');
   await button('机位');
 }
-export async function sampleProject(page) {
-  return page.evaluate(() => {
+export const sampleFrames = [0, 150, 299, 300, 450, 599, 600, 750, 899];
+export async function sampleProject(page, frames = sampleFrames) {
+  return page.evaluate((frames) => {
     const c = window.testEditor,
       s = c.stage;
-    return [0, 5, 299 / 30, 10, 15, 599 / 30, 20, 25, 899 / 30].map((time) => {
-      s.evaluate(time, c.loop, false);
+    const prop = c.project.objects.find((o) => o.attach);
+    const key = s.objects.get(prop.id).key;
+    return frames.map((frame) => {
+      const time = frame / 30;
+      if (!s.evaluate(time, c.loop, false)) throw Error('求值未完成 ' + frame);
       const pose = s.studio.sample(time);
-      return [
+      const row = [
         time,
         pose.distance,
+        pose.rotation.x,
         pose.rotation.y,
+        pose.rotation.z,
+        pose.target.x,
+        pose.target.y,
+        pose.target.z,
+        pose.fov,
+        ...s.engine.modelInstances.get(key).parent.rootMatrix,
         ...[...s.items.values()].flatMap((i) => [
           ...i.model.getMorphWeights(),
           ...i.model.getBoneWorldMatrix('頭'),
         ]),
       ];
+      if (!row.every(Number.isFinite)) throw Error('求值含非有限值 ' + frame);
+      return row;
     });
+  }, frames);
+}
+
+// 在隔离测试页内只记录完成求值的帧，分段重演的中间步不会进入编码器。
+export function observeEncodedPoses() {
+  const c = window.testEditor,
+    s = c.stage,
+    engine = s.engine;
+  const evaluate = s.evaluate,
+    rows = [],
+    bones = {},
+    movingActors = new Set();
+  s.evaluate = function (time, ...args) {
+    const ready = evaluate.call(this, time, ...args);
+    if (ready && c.exporting) {
+      const enabled = engine.getPhysicsEnabled();
+      rows.push([time, enabled, enabled ? s.replay.tick : null]);
+      const frame = rows.length - 1;
+      if ([150, 450, 750].some((n) => Math.abs(n - frame) <= 1)) {
+        for (const [id, item] of s.items) {
+          const matrices = item.model.getWorldMatrices().map((m) => Array.from(m.values));
+          const dynamic = [];
+          let velocity = 0;
+          const length = Math.round(item.duration * 120);
+          const reset = Boolean(c.loop && length && (frame * 4) % length === 0);
+          if (enabled) {
+            const store = engine.modelInstances.get(item.key).physics.getStore();
+            for (const v of store.linearVelocities) velocity = Math.max(velocity, Math.abs(v));
+            for (let k = 0; k < store.count; k++) {
+              if (store.invMass[k] > 0 && store.boneIndex[k] >= 0) dynamic.push(store.boneIndex[k]);
+            }
+          }
+          (bones[id] ??= []).push({ frame, matrices, dynamic, reset, velocity });
+        }
+      }
+      if (enabled && movingActors.size < 2) {
+        for (const [id, item] of s.items) {
+          const store = engine.modelInstances.get(item.key).physics.getStore();
+          if (
+            store.linearVelocities.some((v, k) => store.invMass[Math.floor(k / 3)] > 0 && Math.abs(v) > 1e-4)
+          )
+            movingActors.add(id);
+        }
+      }
+    }
+    return ready;
+  };
+  window.finishPoseTrace = () => {
+    s.evaluate = evaluate;
+    delete window.finishPoseTrace;
+    return { rows, bones, movingActors: [...movingActors] };
+  };
+}
+
+export function verifyEncodedPoses({ rows, movingActors }, physics) {
+  assert.equal(rows.length, 900, '有效求值帧数');
+  assert.equal(new Set(movingActors).size, physics ? 2 : 0, '运动刚体所属演员数量');
+  rows.forEach(([time, enabled, tick], index) => {
+    assert.equal(time, index / 30, '输出取样时间');
+    assert.equal(enabled, physics, '导出物理状态');
+    if (physics) assert.equal(tick, index * 4, '输出物理步号');
   });
+}
+
+export function markerOffset(index, time, audioStart, videoStart) {
+  assert.ok(Number.isFinite(audioStart) && Number.isFinite(videoStart), '缺少音视频流起点');
+  const audio = audioStart + index / 48000,
+    video = videoStart + time;
+  return audio - video;
+}
+
+export async function collectCut(
+  cut,
+  sample = async () => {
+    await new Promise(requestAnimationFrame);
+    const c = window.testEditor,
+      a = window.testMusic;
+    if (!c.playing) throw Error('到达切点前播放已停止');
+    return { time: c.time, audio: a.currentTime, paused: a.paused, seeking: a.seeking, monitor: c.monitor };
+  }
+) {
+  const rows = [],
+    deadline = performance.now() + 10000;
+  do {
+    if (performance.now() > deadline) throw Error('十秒内未完成切点采样 ' + cut);
+    rows.push(await sample());
+  } while (rows.at(-1).time < cut + 0.55);
+  return rows;
+}
+
+export function verifyPhysicsDifference(off, on) {
+  assert.equal(Object.keys(on).length, 2);
+  for (const [id, samples] of Object.entries(on)) {
+    assert.deepEqual(
+      samples.map((s) => s.frame),
+      [150, 450, 750].flatMap((n) => [n - 1, n, n + 1])
+    );
+    for (const { frame, matrices, dynamic, reset, velocity } of samples) {
+      // 独立短动作在循环帧从零初始化。邻帧仍须有真实的物理写回。
+      if (reset) {
+        assert.equal(velocity, 0, '循环帧刚体没有重置');
+        continue;
+      }
+      assert.ok(velocity > 0, '动态骨骼刚体未运动');
+      const ref = off[id].find((s) => s.frame === frame);
+      assert.ok(
+        dynamic.some((b) => matrices[b].some((v, k) => Math.abs(v - ref.matrices[b][k]) > 1e-5)),
+        '动态骨骼在物理开关两组没有差异 ' + id + ' / ' + frame
+      );
+    }
+  }
 }

@@ -86,7 +86,7 @@
           <div class="stage">
             <div class="stage-tag">04 · 导出与验收</div>
             <h3>影棚、摄影与导出</h3>
-            <ul><li>三点布光、HDR、地面反射、材质、调色和景深</li><li>记录三机位运镜、骨骼跟随和切点，导出合成镜头 VMD</li><li>选择音乐，按帧输出有声 MP4、绿幕或透明 PNG</li><li>重开工程、双向迁移、解码核对帧数与音画同步</li></ul>
+            <ul><li>三点布光、HDR、地面反射、材质、调色和景深</li><li>记录三机位运镜、骨骼跟随和切点，导出合成镜头 VMD</li><li>选择音乐，按帧输出有声 MP4、绿幕或透明 PNG</li><li>物理开、关分别重开工程并复导，核对 900 帧与首尾音画同步。双向迁移后复查工程</li></ul>
           </div></div>
 
     <h2>二、相关制作文件清单</h2>
@@ -177,7 +177,7 @@
           <tr>
             <td><span class="tag">验证</span></td>
             <td><code>docs/P0.md · docs/P1.md · docs/P2.md · tests/</code></td>
-            <td>工程、时间轴、物理、迁移、解码实测与复查方法</td>
+            <td>运行 test:voice 验证有声复导，再指定 MMD_SAMPLE 运行 test:endurance。物理开、关各 300 秒，累计时间差绝对值均须 ≤ 1 秒。回调频率不能代替实际呈现帧率</td>
           </tr>
           <tr>
             <td><span class="tag">许可</span></td>

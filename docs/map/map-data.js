@@ -498,7 +498,7 @@ window.PROJECT_MAP_DATA = {
       previewCaption: "3D 角色展厅实拍：暗炭香槟金四象限工作台、角色头像与 VMD 播放条",
       summary: "暗炭香槟金 PMX / VMD 动画工作台，支持多演员剪辑、歌词口型、PMX 与 GLB 舞台、道具挂接、连续运镜、影棚布光及有声 MP4 输出。",
       techStack: ["Next.js", "React", "TypeScript", "Node.js", "reze-engine 0.78.0", "WebGPU", "Three.js 兼容展厅"],
-      techSummary: "Reze 绘制主视口、头像、舞台和道具。自研控制器按工程时间求值演员、挂接、灯光与机位，物理按 120 Hz 回跳重演。Node.js 利用 Three.js 几何运算转换静态 GLB，Three.js 渲染器仅在兼容页初始化。详见模板 docs/P0.md、P1.md 和 P2.md。",
+      techSummary: "Reze 绘制主视口、头像、舞台和道具。自研控制器按工程时间求值演员、挂接、灯光与机位，主时钟区分音频校正、定位和自然循环，物理按 120 Hz 回跳重演。Node.js 利用 Three.js 几何运算转换静态 GLB，Three.js 渲染器仅在兼容页初始化。详见模板 docs/P0.md、P1.md 和 P2.md。",
       capabilities: [
         "模型面板打开在线模型库，按原神、绝区零、崩铁、鸣潮检索，筛选活动直链或模之屋，下载入库并选择版本加入场景",
         "模型面板加入演员、独立变换与换角，使用右上角更多菜单保存、另存、备份和恢复工程",

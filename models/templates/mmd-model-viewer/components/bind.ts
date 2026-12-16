@@ -419,8 +419,7 @@ export async function bind(c: Controller, signal: AbortSignal) {
       if (!replaying && c.playing && c.duration) {
         // 连续预览按实际音频时间取姿势。低帧率时不能每帧把播放器拖回工程游标。
         following = !audio.paused && !audio.ended && track === c.film.music?.path && musicCursor === c.time;
-        if (following) c.time = audio.currentTime;
-        if (c.advance(now, c.duration)) {
+        if (c.advance(now, c.duration, following ? audio.currentTime : undefined)) {
           following = false;
           stage.replay.invalidate();
         }
@@ -429,7 +428,8 @@ export async function bind(c: Controller, signal: AbortSignal) {
       }
       // 长距离回跳分批执行。中间帧不绘制，拖动改变目标后直接以最新位置为准。
       // 连续播放时的短追帧不受重演预算限制，避免高倍速下每次超时都重置时钟。
-      const continuous = !replaying && c.playing && stage.replay.isShortAdvance(c.time);
+      const continuous =
+        !replaying && c.playing && stage.replay.isShortAdvance(c.time, following && !audio.seeking);
       const deadline = continuous ? Infinity : performance.now() + 16;
       const ready = stage.evaluate(c.time, c.loop, bones.isOpen(), deadline);
       if (!ready || replaying) {

@@ -444,6 +444,7 @@ export async function bind(c: Controller, signal: AbortSignal) {
         playerState();
       }
       syncMusic(following);
+      stage.preview(now, c.playing && !capturePending && !bones.isOpen());
       stage.studio.evaluate(c.project.light, c.time, c.lighting);
       const i = c.instance;
       const avatar = i?.asset.pmx;

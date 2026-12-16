@@ -83,6 +83,36 @@ export class Stage {
   onDrag?: (event: GizmoDragEvent) => void;
   lastLight?: Project['light'];
   private physics = false;
+  private previewStart = 0;
+  private previewFrames = 0;
+  private reduced = false;
+  // 持续低于实时播放目标才缩小内部画布。一次播放只切换一次，防止频繁重建渲染目标。
+  preview(now: number, playing: boolean) {
+    if (!playing) {
+      if (this.reduced) this.engine.setRenderSize(null);
+      this.reduced = false;
+      this.previewStart = this.previewFrames = 0;
+      return;
+    }
+    if (!this.reduced) {
+      if (!this.previewStart) this.previewStart = now;
+      const elapsed = now - this.previewStart;
+      this.previewFrames++;
+      if (elapsed < 1250) return;
+      this.reduced = (this.previewFrames - 1) * 1000 < 28 * elapsed;
+      this.previewStart = now;
+      this.previewFrames = 1;
+      if (!this.reduced) return;
+    }
+    const w = this.canvas.clientWidth,
+      h = this.canvas.clientHeight;
+    if (!w || !h) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, Math.sqrt((960 * 540) / (w * h)));
+    const width = Math.round(w * ratio),
+      height = Math.round(h * ratio);
+    if (this.canvas.width !== width || this.canvas.height !== height)
+      this.engine.setRenderSize(width, height);
+  }
   constructor() {
     this.canvas.style.cssText = 'position:absolute;inset:0';
     document.getElementById('viewport')!.append(this.canvas);
@@ -388,7 +418,10 @@ export class Stage {
       if (refresh) this.engine.refreshStudioMorphs(i.key);
     }
     // 先取得这一帧的骨骼位置，再将摄影机交给主视口或离线输出。
-    if (!simulate && this.studio.production.follow) this.engine.advanceStudioPose(0, new Set());
+    if (!simulate) {
+      this.restarts.clear();
+      this.engine.advanceStudioPose(0, this.restarts);
+    }
     return !simulate || this.replay.seek(time, this.step, deadline);
   }
   draw() {

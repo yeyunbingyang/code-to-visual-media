@@ -6,6 +6,7 @@ import {
   dimensions,
   lightAt,
   shotAt,
+  supports4K,
   type Rig,
   type Lamp,
   type Media,
@@ -482,6 +483,19 @@ function Output({ c, start }: { c: Controller; start: (kind: 'mp4' | 'png' | 'st
   const p = c.film,
     { width, height, frames } = dimensions(p);
   const name = shotAt(p, 0);
+  const device = c.stage.device;
+  const [tested, setTested] = useState('');
+  const spec = p.fps + '-' + p.portrait;
+  useEffect(() => {
+    let active = true;
+    void supports4K(p.portrait, p.fps, device?.limits.maxTextureDimension2D ?? 0).then((ok) => {
+      if (active) setTested(ok ? spec : '');
+    });
+    return () => {
+      active = false;
+    };
+  }, [device, p.fps, p.portrait, spec]);
+  const blocked = p.size === 2160 && tested !== spec;
   return (
     <>
       <div className="film-row">
@@ -504,13 +518,16 @@ function Output({ c, start }: { c: Controller; start: (kind: 'mp4' | 'png' | 'st
         <select
           aria-label="分辨率"
           value={p.size}
-          onChange={(e) => c.configure({ size: +e.target.value as 720 | 1080 })}
+          onChange={(e) => c.configure({ size: +e.target.value as Production['size'] })}
         >
           {[720, 1080].map((n) => (
             <option key={n} value={n}>
               {n}p
             </option>
           ))}
+          <option value={2160} disabled={tested !== spec}>
+            2160p · 4K
+          </option>
         </select>
       </div>
       <div className="film-row">
@@ -558,18 +575,19 @@ function Output({ c, start }: { c: Controller; start: (kind: 'mp4' | 'png' | 'st
         {width} × {height}　·　{frames} 帧　·　{p.music ? '有声' : '静音'}
       </div>
       {!name && <span>请先在「机位」采用视角并记录。</span>}
+      {blocked && <span>当前画幅和帧率下 4K 暂不可用，请降低帧率或选择 1080p。</span>}
       <button
         className="btn primary"
-        disabled={!name || p.background === 'alpha'}
+        disabled={!name || blocked || p.background === 'alpha'}
         onClick={() => start('mp4')}
       >
         导出 MP4
       </button>
       <div className="btn-row">
-        <button className="btn" disabled={!name} onClick={() => start('png')}>
+        <button className="btn" disabled={!name || blocked} onClick={() => start('png')}>
           PNG 序列
         </button>
-        <button className="btn" disabled={!name} onClick={() => start('still')}>
+        <button className="btn" disabled={!name || blocked} onClick={() => start('still')}>
           成片抓拍
         </button>
       </div>

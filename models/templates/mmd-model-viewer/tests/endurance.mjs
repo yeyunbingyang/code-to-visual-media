@@ -25,8 +25,10 @@ const env = { ...process.env, TMP: home, TEMP: home, PORT: port, MMD_HOME: home 
 const server = spawn(process.execPath, ['server/start.mjs', '--no-open'], { env, windowsHide: true });
 console.log('测试输出', home);
 server.stderr.pipe(process.stderr);
+const pilot = process.env.MMD_PROBE === '1';
+const display = process.env.MMD_PROBE === 'desktop';
 let browser;
-try {
+runTest: try {
   await new Promise((ok, fail) => {
     server.stdout.on('data', (s) => {
       if (s.toString().includes('工作台已启动')) ok();
@@ -35,10 +37,17 @@ try {
   });
   browser = await chromium.launch({
     channel: 'chrome',
-    headless: true,
+    headless: !(pilot || display),
     env,
     downloadsPath: home,
-    args: [gpuFlag, '--disk-cache-dir=' + home + '/chrome', '--disable-background-networking'],
+    args: [
+      gpuFlag,
+      ...(pilot || display
+        ? ['--window-position=0,0', '--window-size=2000,1250', '--force-device-scale-factor=1']
+        : []),
+      '--disk-cache-dir=' + home + '/chrome',
+      '--disable-background-networking',
+    ],
   });
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce' });
   const errors = [];
@@ -73,6 +82,11 @@ try {
   const renderer = gpu.auxAttributes.glRenderer;
   console.log('实际适配器', adapter, renderer);
   if (process.env.MMD_GPU) assert.ok(renderer.includes(process.env.MMD_GPU));
+  if (pilot) {
+    const { probe } = await import('./present-probe.mjs');
+    await probe(page, home, env);
+    break runTest;
+  }
   const face = async (tag) => {
     await page.waitForTimeout(250);
     await page.screenshot({
@@ -166,7 +180,7 @@ try {
   console.log('单帧求值和释放', checks);
   const measure = async (ms, physics) =>
     page.evaluate(
-      async ({ ms, physics }) => {
+      async ({ ms, physics, capture }) => {
         const c = window.testEditor,
           e = c.stage.engine,
           a = window.testMusic;
@@ -201,6 +215,9 @@ try {
         let maxDrift = 0,
           seeks = 0,
           last = 0;
+        if (capture) await window.beginDesktop(ms);
+        const visibility = capture ? window.observeVisibility() : () => true;
+        let visible = true;
         const firstFrame = await new Promise(requestAnimationFrame);
         const start = c.time,
           speed = c.speed;
@@ -225,11 +242,13 @@ try {
         const draw = c.stage.draw;
         c.stage.draw = function () {
           draw.call(this);
+          if (capture) window.stamp(submissions.length + 1);
           submissions.push(performance.now());
         };
         await new Promise((done) => {
           function tick(t) {
             times.push(t);
+            visible &&= document.visibilityState === 'visible';
             sizes.add(c.stage.canvas.width + 'x' + c.stage.canvas.height);
             if (!last || t - last >= 10000) {
               last = t;
@@ -255,6 +274,7 @@ try {
         c.playing = false;
         c.stage.draw = draw;
         return {
+          visible: visibility() && visible,
           submissions,
           physics,
           physicsMatched,
@@ -279,7 +299,7 @@ try {
           errors: e.gpuReport().errors,
         };
       },
-      { ms, physics }
+      { ms, physics, capture: display && ms >= 300000 }
     );
   const short = await measure(5000, false);
   short.callbacks = cadence(short.times);
@@ -342,9 +362,20 @@ try {
     '样片缺少角色、动作、挂接、音轨或切镜'
   );
   save('baseline', report);
+  let finish;
+  if (display) {
+    const { desktop } = await import('./present-probe.mjs');
+    const start = await desktop(page, home, env);
+    await page.exposeFunction('beginDesktop', async (ms) => {
+      finish = await start(ms);
+    });
+  }
   for (const physics of [false, true]) {
     console.log('连续播放开始', physics, seconds, new Date().toISOString());
-    const { times, submissions, corrections, ...group } = await measure(seconds * 1000, physics);
+    const { times, submissions, corrections, ...group } = await measure(
+      seconds * 1000 + (display ? 500 : 0),
+      physics
+    );
     group.trace = physics ? 'physics-on' : 'physics-off';
     save(group.trace, {
       callbackTimesMs: times,
@@ -352,6 +383,11 @@ try {
       columns: ['sequence', 'nowMs', 'previousSeconds', 'audioSeconds', 'timeSeconds'],
       corrections,
     });
+    if (display) {
+      const result = await finish(submissions.length, group.visible, group.trace);
+      group.desktop = result.report;
+      console.log('桌面呈现', group.desktop);
+    }
     group.callbacks = cadence(times);
     group.drawSubmissions = cadence(submissions);
     group.correctionCount = corrections.length;
@@ -367,7 +403,15 @@ try {
   assert.equal(hash(zip), sha256, '测试期间样片发生变化');
   assert.deepEqual(errors, []);
   const result = checkBaseline(report);
-  save('baseline', { ...report, clock: '通过' });
+  if (display) {
+    const states = report.groups.map((g) => g.desktop.verdict);
+    result.presentation = states.includes('未通过')
+      ? '未通过'
+      : states.every((v) => v === '通过')
+        ? '通过'
+        : '待验';
+  }
+  save('baseline', { ...report, ...result, clock: '通过' });
   console.log('双组基线采集完成，实际呈现', result.presentation);
 } finally {
   await browser?.close();

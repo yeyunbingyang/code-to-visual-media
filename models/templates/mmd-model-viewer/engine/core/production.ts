@@ -32,7 +32,7 @@ export type Production = {
   focus: number;
   fps: 24 | 30 | 60;
   portrait: boolean;
-  size: 720 | 1080;
+  size: 720 | 1080 | 2160;
   seconds: number;
   background: 'studio' | 'green' | 'alpha';
 };
@@ -54,12 +54,38 @@ export const defaults: Production = {
   background: 'studio',
 };
 export function dimensions(p: Production) {
-  const long = p.size === 1080 ? 1920 : 1280;
+  const long = (p.size * 16) / 9;
   return {
     width: p.portrait ? p.size : long,
     height: p.portrait ? long : p.size,
     frames: Math.round(p.seconds * p.fps),
   };
+}
+export function videoConfig(width: number, height: number, fps: number): VideoEncoderConfig {
+  const uhd = Math.max(width, height) === 3840;
+  return {
+    codec: uhd ? (fps === 60 ? 'avc1.640034' : 'avc1.640033') : 'avc1.64002a',
+    width,
+    height,
+    framerate: fps,
+    bitrate: uhd ? (fps === 60 ? 48000000 : 32000000) : height >= 1080 ? 12000000 : 8000000,
+    avc: { format: 'avc' },
+  };
+}
+export async function supports4K(
+  portrait: boolean,
+  fps: Production['fps'],
+  limit: number,
+  probe: (config: VideoEncoderConfig) => Promise<boolean> = async (config) =>
+    !!(await VideoEncoder.isConfigSupported(config)).supported
+) {
+  if (limit < 3840) return false;
+  const { width, height } = dimensions({ ...defaults, portrait, size: 2160 });
+  try {
+    return await probe(videoConfig(width, height, fps));
+  } catch {
+    return false;
+  }
 }
 export const cameraNames = ['全景', '特写', '中景'];
 export function shotAt(p: Production, t: number) {

@@ -12,6 +12,65 @@ module.exports = function transformGizmo(source) {
     replace(offsets, 'this.studioLayer?.after(); ' + offsets, 1);
     return source;
   }
+  // 明确请求高性能适配器，浏览器可以根据系统策略返回集显。
+  replace(
+    'navigator.gpu?.requestAdapter();',
+    'navigator.gpu?.requestAdapter({powerPreference:"high-performance"});',
+    1
+  );
+  // 材质未初始化完时实例尚未登记。失败时借用原卸载路径释放已分配的缓冲和贴图。
+  replace(
+    'await this.setupMaterialsForInstance(inst);',
+    `
+    try { await this.setupMaterialsForInstance(inst); }
+    catch (error) {
+      this.modelInstances.set(name, inst);
+      this.removeModel(name);
+      throw error;
+    }`,
+    1
+  );
+  replace(
+    'inst.materialNormals.clear();',
+    `
+    inst.materialNormals.clear();
+    for (const edges of inst.wireEdges.values()) edges?.buffer.destroy();
+    inst.wireEdges.clear();`,
+    1
+  );
+  replace(
+    'this.createGroundGeometry(opts.width, opts.height, opts.y);',
+    `
+    this.groundVertexBuffer?.destroy();
+    this.groundIndexBuffer?.destroy();
+    this.groundShadowMaterialBuffer?.destroy();
+    this.bundlesDirty=true;
+    this.createGroundGeometry(opts.width, opts.height, opts.y);`,
+    1
+  );
+  // 解码位图只在上传时需要。上传失败也要清空临时纹理和透明度缓存。
+  replace(
+    'this.textureAlphaCache.set(cacheKey, alphaPlane);',
+    'let pendingTexture; try { this.textureAlphaCache.set(cacheKey, alphaPlane);',
+    1
+  );
+  replace(
+    'const texture = this.device.createTexture({\n            label: `texture: ${cacheKey}`,',
+    'const texture = pendingTexture = this.device.createTexture({\n            label: `texture: ${cacheKey}`,',
+    1
+  );
+  replace(
+    'inst.textureCacheKeys.push(cacheKey);\n        return texture;',
+    `
+    inst.textureCacheKeys.push(cacheKey);
+    return texture;
+    } catch(error) {
+      pendingTexture?.destroy();
+      this.textureAlphaCache.delete(cacheKey);
+      throw error;
+    } finally {source?.close();}`,
+    1
+  );
   // 隐藏舞台时恢复原影棚地面。
   replace(
     'if (inst.isStage)\n                return true;',
@@ -45,9 +104,14 @@ module.exports = function transformGizmo(source) {
     setStudioMaterials(key, names) {
       const inst = this.modelInstances.get(key);
       const groups = this.currentClaims(inst);
-      for (const name of names) groups.delete(name);
+      const faces = new Set();
+      for (const name of names) {
+        if (groups.get(name) === "face") faces.add(name);
+        else groups.delete(name);
+      }
       this.assignDrawCallGroups(inst, groups);
       this.bundlesDirty = true;
+      return faces;
     }
     assignDrawCallGroups(inst, claimed) {`,
     1
@@ -116,11 +180,7 @@ module.exports = function transformGizmo(source) {
     inst.physics.step(restart ? 0 : deltaTime,`,
     1
   );
-  // 开启物理时由编辑器先完成求值。主视口、特写、截图都只画最后一次求值结果。
-  replace(
-    'this.updateInstances(deltaTime);',
-    'if (!this.physicsEnabled) this.updateInstances(deltaTime);',
-    1
-  );
+  // 主编辑器先统一求姿势。主视口、跟随、特写和截图只消费同一次求值。
+  replace('this.updateInstances(deltaTime);', '', 1);
   return source;
 };

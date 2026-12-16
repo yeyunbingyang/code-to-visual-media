@@ -119,7 +119,8 @@ export async function lookup(input) {
   }
 }
 
-export async function catalog(kind, uid = '') {
+export async function catalog(kind, uid = '', current = 1, keyword = '') {
+  if (!Number.isSafeInteger(current) || current<1 || current>500 || keyword.length>64) throw Error('页码或搜索内容无效')
   if (!['authors', 'model', 'motion'].includes(kind) || (uid && !/^\d{1,16}$/.test(uid)))
     throw Error('无效的目录')
   let data
@@ -136,13 +137,13 @@ export async function catalog(kind, uid = '') {
         post('user/getTargetUserWorks', {
           ...target,
           work_type_id,
-          current_page: 1,
+          current_page: current,
           per_page: 20,
-          keyword: '',
+          keyword,
         }),
       ])
       const a = author(info.target_user_info)
-      data = { author: a, items: list.data.map((w) => work(w, a)) }
+      data = { author: a, items: list.data.map((w) => work(w, a)), pages:list.last_page,total:list.total }
     } else {
       const list = await post('work/getWorkRankList', { ...page, work_type_id })
       data = { items: list.data.map((w) => work(w)) }

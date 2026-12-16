@@ -123,6 +123,15 @@
 .modal img[hidden] {
   display: none;
 }
+.placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.48;
+  background: var(--surface-sub);
+  color: var(--text-muted);
+  font-size: 16px;
+  letter-spacing: 3px;
+}
 .modal aside img {
   border-radius: 12px;
   aspect-ratio: auto;
@@ -190,5 +199,46 @@
   .modal section,
   .modal aside {
     padding: 12px;
+  }
+}
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.pager span {
+  margin-right: auto;
+}
+.pager button {
+  padding: 5px 10px;
+}
+.modal nav {
+  flex-wrap: wrap;
+}
+.modal form {
+  width: auto;
+  flex: 1;
+  min-width: 215px;
+}
+.tasks select {
+  max-width: 55%;
+}
+.tasks article div {
+  min-width: 0;
+}
+.modal aside .gold {
+  margin-top: 16px;
+}
+@media (max-width: 1100px) {
+  .modal nav {
+    gap: 5px;
+    padding: 10px 12px;
+  }
+  .modal nav button,
+  .modal nav select {
+    padding: 8px;
   }
 }

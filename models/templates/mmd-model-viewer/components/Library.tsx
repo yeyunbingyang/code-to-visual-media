@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import s from './Library.module.css';
+import type { Controller } from '../engine/core/controller';
+import type { Asset } from '../engine/core/project';
+const games = ['原神', '绝区零', '崩铁', '鸣潮'];
 type Work = {
+  page?: string;
+  bytes?: number;
+  alternate?: string;
   name: string;
   author: string;
   uid: string;
@@ -14,6 +20,7 @@ type Work = {
 };
 type Author = { name: string; uid: string; avatar: string; models: number; motions: number };
 type Task = {
+  kind: string;
   url: string;
   id: string;
   name: string;
@@ -37,12 +44,64 @@ async function request<T>(route: string, params: Record<string, string> = {}, po
 }
 const tabs = { model: '模型', motion: '动作', authors: '作者', tasks: '下载任务' };
 type Tab = keyof typeof tabs;
-function Cover({ src }: { src: string }) {
-  return src ? (
-    <img src={api + src} alt="" loading="lazy" onError={(e) => (e.currentTarget.hidden = true)} />
-  ) : null;
+// 限制同源图片请求，为切换目录、搜索、查看进度保留连接。
+const pendingCovers = new Set<() => void>();
+const covers = {active: 0};
+function pump() {
+  while (covers.active < 3 && pendingCovers.size) {
+    const next = pendingCovers.values().next().value!;
+    pendingCovers.delete(next);
+    next();
+  }
 }
-export default function Library({ close }: { close: () => void }) {
+function Cover({ src }: { src: string }) {
+  const [image, setImage] = useState('');
+  useEffect(() => {
+    setImage('');
+    if (!src) return;
+    const abort = new AbortController();
+    let url = '';
+    function run() {
+      covers.active++;
+      void fetch(api + src, { signal: abort.signal })
+        .then(async (r) => {
+          if (!r.ok) return;
+          const data = await r.blob();
+          if (!abort.signal.aborted) {
+            url = URL.createObjectURL(data);
+            setImage(url);
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          covers.active--;
+          pump();
+        });
+    }
+    pendingCovers.add(run);
+    pump();
+    return () => {
+      pendingCovers.delete(run);
+      abort.abort();
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [src]);
+  return image ? (
+    <img src={image} alt="" />
+  ) : (
+    <div className={s.placeholder} aria-hidden="true">
+      MMD
+    </div>
+  );
+}
+export default function Library({ c, close }: { c: Controller; close: () => void }) {
+  const [game, setGame] = useState('原神'),
+    [source, setSource] = useState('全部'),
+    [keyword, setKeyword] = useState(''),
+    [page, setPage] = useState(1),
+    [pages, setPages] = useState(1);
+  const [imported, setImported] = useState<Asset[]>([]),
+    [selected, setSelected] = useState(0);
   const ref = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState<Tab>('model'),
     [author, setAuthor] = useState<Author>(),
@@ -79,6 +138,11 @@ export default function Library({ close }: { close: () => void }) {
     };
   }, []);
   function switchTo(next: Tab, a?: Author) {
+    setPage(1);
+    setPages(1);
+    setKeyword('');
+    setGame('');
+    setImported([]);
     seq.current++;
     setInspecting(false);
     setDetail(undefined);
@@ -90,14 +154,51 @@ export default function Library({ close }: { close: () => void }) {
     setFilter('');
   }
   const [retry, setRetry] = useState(0);
+  function browse(name: string, channel = '全部', query = '', index = 1) {
+    switchTo('model');
+    setGame(name);
+    setSource(channel);
+    setKeyword(query);
+    setLink(query);
+    setPage(index);
+    setRetry((n) => n + 1);
+  }
+  async function importTask(id: string) {
+    setActing(true);
+    setError('');
+    setImported([]);
+    try {
+      const assets = await request<Asset[]>('import', { id }, true);
+      c.catalog = [...c.catalog, ...assets.filter((a) => !c.catalog.some((x) => x.pmx === a.pmx))];
+      c.sync();
+      c.change();
+      setSelected(0);
+      setImported(assets);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setActing(false);
+    }
+  }
   useEffect(() => {
     let live = true;
     setItems([]);
     setLoading(tab !== 'tasks');
     if (tab !== 'tasks')
-      request<{ items: (Author | Work)[] }>('catalog', { kind: tab, uid: author?.uid || '' })
+      request<{ items: (Author | Work)[]; pages?: number; warning?: string }>('catalog', {
+        kind: tab,
+        uid: author?.uid || '',
+        game,
+        source,
+        keyword,
+        page: String(page),
+      })
         .then((data) => {
-          if (live) setItems(data.items);
+          if (live) {
+            setItems(data.items);
+            setPages(data.pages || 1);
+            if (data.warning) setError(data.warning);
+          }
         })
         .catch((e) => {
           if (live) setError(e.message);
@@ -108,7 +209,7 @@ export default function Library({ close }: { close: () => void }) {
     return () => {
       live = false;
     };
-  }, [tab, author, retry]);
+  }, [tab, author, retry, game, source, page, keyword]);
   async function inspect(url: string) {
     const id = ++seq.current;
     setDetail(undefined);
@@ -146,7 +247,7 @@ export default function Library({ close }: { close: () => void }) {
     <dialog
       ref={ref}
       className={s.modal}
-      aria-label="模之屋素材库"
+      aria-label="在线模型库"
       onCancel={(e) => {
         e.preventDefault();
         close();
@@ -154,8 +255,8 @@ export default function Library({ close }: { close: () => void }) {
       onKeyDown={(e) => e.stopPropagation()}
     >
       <header>
-        <strong>模之屋</strong>
-        <span>素材库</span>
+        <strong>在线模型库</strong>
+        <span>{game || (tab === 'tasks' ? '下载任务' : '模之屋')}</span>
         <button disabled={busy || status?.connected} onClick={() => action('connect')}>
           {status?.connected ? '已连接 Chrome' : '连接 Chrome'}
         </button>
@@ -165,34 +266,66 @@ export default function Library({ close }: { close: () => void }) {
         </button>
       </header>
       <nav>
-        {(Object.keys(tabs) as Tab[]).map((key) => (
-          <button
-            key={key}
-            aria-pressed={tab === key}
-            onClick={() => {
-              switchTo(key, key === 'model' || key === 'motion' ? author : undefined);
-            }}
-          >
-            {tabs[key]}
+        {games.map((name) => (
+          <button key={name} aria-pressed={game === name} onClick={() => browse(name)}>
+            {name}
           </button>
         ))}
+        <button aria-pressed={!game && tab !== 'tasks'} onClick={() => switchTo('model')}>
+          模之屋
+        </button>
+        <button aria-pressed={tab === 'tasks'} onClick={() => switchTo('tasks')}>
+          下载任务
+        </button>
+        {game && (
+          <select
+            aria-label="模型来源"
+            value={source}
+            onChange={(e) => browse(game, e.target.value, keyword)}
+          >
+            <option value="全部">全部来源</option>
+            <option>活动直链</option>
+            <option>模之屋</option>
+          </select>
+        )}
         {tab !== 'tasks' && (
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (link.trim()) void inspect(link.trim());
+              const input = link.trim();
+              if (/^https?:/i.test(input)) void inspect(input);
+              else if (game) browse(game, source, input);
+              else if (input) void inspect(input);
             }}
           >
             <input
+              maxLength={600}
               aria-label="作品链接"
-              placeholder="粘贴模之屋作品链接…"
+              placeholder={game ? '搜索角色或粘贴作品链接…' : '粘贴模之屋作品链接…'}
               value={link}
               onChange={(e) => setLink(e.target.value)}
             />
-            <button disabled={!link.trim() || busy}>解析</button>
+            <button disabled={(!game && !link.trim()) || busy}>
+              {game && !/^https?:/i.test(link.trim()) ? '搜索' : '解析'}
+            </button>
           </form>
         )}
       </nav>
+      {!game && tab !== 'tasks' && (
+        <nav>
+          {(['model', 'motion', 'authors'] as Tab[]).map((key) => (
+            <button
+              key={key}
+              aria-pressed={tab === key}
+              onClick={() => {
+                switchTo(key, key === 'model' || key === 'motion' ? author : undefined);
+              }}
+            >
+              {tabs[key]}
+            </button>
+          ))}
+        </nav>
+      )}
       {(error || status?.warning) && (
         <div role="alert">
           {error || status?.warning}{' '}
@@ -237,6 +370,27 @@ export default function Library({ close }: { close: () => void }) {
               清除已完成记录
             </button>
           </div>
+          {!!imported.length && (
+            <div className={s.row}>
+              已入角色库
+              <select aria-label="已入库角色" value={selected} onChange={(e) => setSelected(+e.target.value)}>
+                {imported.map((a, i) => (
+                  <option key={a.pmx} value={i}>
+                    {a.character} · {a.version}
+                  </option>
+                ))}
+              </select>
+              <button
+                disabled={!c.canEdit}
+                onClick={() => {
+                  void c.choose(imported[selected], true);
+                  close();
+                }}
+              >
+                加入场景
+              </button>
+            </div>
+          )}
           {!tasks.length && <p>暂无匹配任务</p>}
           {tasks.map((t) => (
             <article key={t.id}>
@@ -251,7 +405,14 @@ export default function Library({ close }: { close: () => void }) {
               ) : (
                 <>
                   {t.state === 'done' ? (
-                    <button onClick={() => action('folder', { id: t.id })}>定位文件</button>
+                    <>
+                      {t.kind === 'model' && (
+                        <button disabled={busy} onClick={() => importTask(t.id)}>
+                          加入角色库
+                        </button>
+                      )}
+                      <button onClick={() => action('folder', { id: t.id })}>定位文件</button>
+                    </>
                   ) : (
                     <button onClick={() => task('retry', t.id)}>重试</button>
                   )}
@@ -263,7 +424,20 @@ export default function Library({ close }: { close: () => void }) {
         </section>
       ) : (
         <div className={s.body}>
-          <section key={tab + (author?.uid || '')}>
+          <section key={tab + game + page + keyword + source + (author?.uid || '')}>
+            {game && pages > 1 && (
+              <div className={s.pager}>
+                <span>
+                  第 {page} 页 / 共 {pages} 页
+                </span>
+                <button disabled={page === 1} onClick={() => browse(game, source, keyword, page - 1)}>
+                  上一页
+                </button>
+                <button disabled={page >= pages} onClick={() => browse(game, source, keyword, page + 1)}>
+                  下一页
+                </button>
+              </div>
+            )}
             {author && <button onClick={() => switchTo(tab)}>← 全部作品　/　{author.name} ×</button>}
             {loading ? <p>正在读取模之屋…</p> : !items.length && !error ? <p>暂无作品</p> : null}
             <div className={s.grid}>
@@ -279,7 +453,11 @@ export default function Library({ close }: { close: () => void }) {
                     <Cover key={item.cover} src={item.cover} />
                     <b>{item.name}</b>
                     <small>
-                      {item.author}　↓ {item.downloads}
+                      {item.page
+                        ? '活动直链 · ' + item.format
+                        : game
+                          ? '模之屋 · ↓ ' + item.downloads
+                          : item.author + '　↓ ' + item.downloads}
                     </small>
                   </button>
                 ) : (
@@ -299,26 +477,42 @@ export default function Library({ close }: { close: () => void }) {
               <>
                 <Cover src={detail.cover} />
                 <h3>{detail.name}</h3>
-                <button
-                  onClick={() =>
-                    switchTo(detail.kind === 'motion' ? 'motion' : 'model', {
-                      name: detail.author,
-                      uid: detail.uid,
-                      avatar: '',
-                      models: 0,
-                      motions: 0,
-                    })
-                  }
-                >
-                  {detail.author} ↗
-                </button>
-                　{detail.format}
-                <h4>配布规则</h4>
-                <p>{detail.rules?.join(' · ') || '使用前请核对作者在原站公布的规则。'}</p>
-                <a href={detail.url} target="_blank" rel="noreferrer">
-                  原站详情 ↗
-                </a>
-                <p>{detail.description}</p>
+                {detail.page ? (
+                  <>
+                    <p>
+                      活动直链 · {detail.format} · {((detail.bytes || 0) / 1e6).toFixed(1)} MB
+                    </p>
+                    <h4>配布规则</h4>
+                    <p>以活动页和包内使用说明为准。直接下载原包并校验，无需连接 Chrome。</p>
+                    <a href={detail.page} target="_blank" rel="noreferrer">
+                      活动原页 ↗
+                    </a>
+                    　<button onClick={() => inspect(detail.alternate!)}>查看模之屋版本</button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      onClick={() =>
+                        switchTo(detail.kind === 'motion' ? 'motion' : 'model', {
+                          name: detail.author,
+                          uid: detail.uid,
+                          avatar: '',
+                          models: 0,
+                          motions: 0,
+                        })
+                      }
+                    >
+                      {detail.author} ↗
+                    </button>
+                    　{detail.format}
+                    <h4>配布规则</h4>
+                    <p>{detail.rules?.join(' · ') || '使用前请核对作者在原站公布的规则。'}</p>
+                    <a href={detail.url} target="_blank" rel="noreferrer">
+                      原站详情 ↗
+                    </a>
+                    <p>{detail.description}</p>
+                  </>
+                )}
                 <button
                   className={s.gold}
                   disabled={
@@ -329,14 +523,16 @@ export default function Library({ close }: { close: () => void }) {
                     action('download', { url: detail.url, name: detail.name, author: detail.author })
                   }
                 >
-                  加入下载队列
+                  {status?.tasks.some((t) => t.url === detail.url && t.state === 'done')
+                    ? '再次下载'
+                    : '加入下载队列'}
                 </button>
               </>
             ) : (
               <>
                 <h3>{busy ? '正在解析作品…' : '作品详情'}</h3>
                 <p>选择封面查看作者、简介与配布规则，或粘贴单件作品链接。</p>
-                <p>下载时请在已登录的 Chrome 中允许远程调试。需要登录、互动、验证或付款时，请到原站处理。</p>
+                <p>活动直链无需登录。模之屋下载需连接已登录的 Chrome。互动、验证或付款请在原站处理。</p>
               </>
             )}
           </aside>

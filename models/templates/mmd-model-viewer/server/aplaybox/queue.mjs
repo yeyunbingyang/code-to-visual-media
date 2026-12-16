@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseWork } from './catalog.mjs'
+import { resolveWork } from './games.mjs'
 
 const running = (task) => ['queued', 'active'].includes(task.state)
 const label = (value) =>
@@ -21,7 +21,7 @@ export function createQueue(directory, run) {
   try {
     const saved = JSON.parse(readFileSync(file, 'utf8'))
     tasks = saved.tasks.map((item) => {
-      const ref = parseWork(item.url)
+      const {url,kind} = resolveWork(item.url)
       if (
         !['active', 'queued', 'failed', 'canceled', 'done'].includes(item.state) ||
         !Number.isFinite(new Date(item.created).getTime()) ||
@@ -31,7 +31,7 @@ export function createQueue(directory, run) {
       delete item.stopping
       if (item.state === 'active')
         Object.assign(item, { state: 'failed', message: interrupted, finished: Date.now() })
-      return { ...item, ...ref, id: item.id }
+      return { ...item, url,kind }
     })
     paused = !!saved.paused || tasks.some(running)
   } catch (e) {
@@ -81,9 +81,9 @@ export function createQueue(directory, run) {
           Object.assign(task, { state: 'done', file: path, message: '已保存' })
         },
         (e) => {
-          const canceled = signal.aborted && e.name === 'AbortError'
+          const canceled = signal.aborted
           task.state = canceled ? 'canceled' : 'failed'
-          task.message = canceled ? '已停止，已完成的原站互动会保留' : String(e.message).slice(0, 280)
+          task.message = canceled ? '下载已停止' : String(e.message).slice(0, 280)
           // 断开后等待用户手动恢复，避免后续任务反复请求浏览器授权。
           if (e.pauseQueue && tasks.some((t) => t.state === 'queued')) paused = true
         },
@@ -123,15 +123,16 @@ export function createQueue(directory, run) {
     schedule()
   }
   function add(input, name, author) {
-    const { url, kind, id } = parseWork(input)
+    const ref=resolveWork(input)
+    const { url, kind, id } = ref
     const existing = tasks.find((t) => t.url === url && running(t))
     if (existing) return existing
     const task = {
       id: randomUUID(),
       url,
       kind,
-      name: label(name) || id,
-      author: label(author),
+      name: ref.name || label(name) || id,
+      author: ref.author || label(author),
       state: 'queued',
       created: Date.now(),
       message: '等待下载',

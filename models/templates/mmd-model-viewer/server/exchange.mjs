@@ -171,7 +171,7 @@ export function readFiles(input) {
   });
   return files;
 }
-export function storeScene(home, input, files) {
+export function storeScene(home, input, files, onlineCharacter = '') {
   const read = (name) => {
     const file = files[safe(name)];
     if (!(file instanceof Uint8Array)) throw Error('工程包缺少 ' + name);
@@ -232,7 +232,13 @@ export function storeScene(home, input, files) {
           .slice(0, 64) || '演员' + i;
       return {
         id: randomUUID(),
-        asset: model(m.model, name, '导入版'),
+        asset: model(
+          m.model,
+          onlineCharacter || name,
+          onlineCharacter
+            ? name.slice(name.indexOf(onlineCharacter) + onlineCharacter.length).replace(/^[·_ -]+/, '').trim() || '活动版'
+            : '导入版'
+        ),
         transform: m.transform,
         motion: m.animation ? { name: path.posix.basename(m.animation), vmd: motion(m.animation) } : null,
       };

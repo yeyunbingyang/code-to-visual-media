@@ -18,10 +18,35 @@ try {
     () => !document.body.innerText.includes('正在同步场景') && document.body.innerText.includes('艾尔妲')
   );
   const btn = (name) => p.getByRole('button', { name, exact: true });
-  await btn('模之屋').click({ timeout: 3500 });
-  const dialog = p.getByRole('dialog', { name: '模之屋素材库' });
+  await btn('在线模型库').click({ timeout: 5000 });
+  const dialog = p.getByRole('dialog', { name: '在线模型库' });
   const pick = (name) => dialog.getByRole('button', { name, exact: true }).click();
   const cards = dialog.locator('[data-work]');
+  for (const game of ['绝区零', '崩铁', '鸣潮', '原神']) {
+    await pick(game);
+    await dialog
+      .getByTitle({ 绝区零: '蕾米埃尔', 崩铁: '布洛妮娅', 鸣潮: '秧秧·玄翎', 原神: '基尼奇' }[game], {
+        exact: true,
+      })
+      .first()
+      .waitFor();
+  }
+  await dialog.getByLabel('模型来源').selectOption('活动直链');
+  await dialog.getByTitle('基尼奇', { exact: true }).click();
+  await dialog.getByText('活动原页 ↗', { exact: true }).waitFor();
+  await dialog.getByLabel('模型来源').selectOption('模之屋');
+  await dialog.getByPlaceholder(/粘贴/).fill('基尼奇');
+  await p.keyboard.press('Enter');
+  await dialog
+    .getByTitle(/【原神】基尼奇/)
+    .first()
+    .waitFor();
+  await dialog.getByPlaceholder(/粘贴/).fill('');
+  await p.keyboard.press('Enter');
+  await pick('下一页');
+  await dialog.getByText(/第 2 页/).waitFor();
+  await dialog.getByLabel('模型来源').selectOption('全部');
+  await dialog.getByTitle('基尼奇', { exact: true }).click();
   await cards.first().click();
   await dialog.getByText('配布规则', { exact: true }).waitFor();
   await p.waitForFunction(
@@ -44,6 +69,7 @@ try {
   if (!(await status()).paused) await pick('暂停队列');
   await dialog.getByText('继续队列', { exact: true }).waitFor();
   assert.equal((await status()).paused, true);
+  await pick('模之屋');
   await pick('模型');
   await cards.first().click();
   await pick('加入下载队列');
@@ -52,6 +78,7 @@ try {
   assert.equal(task.state, 'queued');
   await pick('取消');
   await pick('移除');
+  await pick('模之屋');
   await pick('动作');
   await cards.first().click();
   await dialog.getByText('配布规则', { exact: true }).waitFor();

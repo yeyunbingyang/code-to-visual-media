@@ -55,12 +55,12 @@ export default function Studio() {
       {c.ready && <Timeline c={c} />}
       {c.ready && createPortal(<VoicePanel c={c} />, document.getElementById('view-morph')!)}
       {c.ready && <ProductionTools c={c} />}
-      {library && <Library close={() => setLibrary(false)} />}
+      {library && <Library c={c} close={() => setLibrary(false)} />}
       {c.ready &&
         tabs.includes('model') &&
         createPortal(
           <button className="panel-tab-btn" onClick={() => setLibrary(true)}>
-            模之屋
+            在线模型库
           </button>,
           document.getElementById('panelHeaderTabs')!
         )}

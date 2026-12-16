@@ -598,7 +598,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
     files: [
       { path: "scripts/start.bat · scripts/build.mjs", role: "Windows 一键启动与生产构建", tag: "启动" },
       { path: "app/page.tsx · components/", role: "原展厅控件、场景编辑与工程菜单", tag: "入口" },
-      { path: "components/Library.tsx · server/aplaybox/", role: "模之屋中央画廊、公开目录、授权 Chrome 与下载队列", tag: "素材" },
+      { path: "components/Library.tsx · server/aplaybox/", role: "在线模型库中央画廊、四游戏目录、活动直链校验与压缩包入库", tag: "素材" },
       { path: "server/start.mjs · server/store.mjs", role: "回环服务、素材映射、原子保存与会话恢复", tag: "工程" },
       { path: "engine/core/ · engine/renderer/", role: "演员实例、编辑命令、WebGPU 渲染、相机与姿势", tag: "引擎" },
       { path: "components/Timeline.tsx · app/timeline.css", role: "底部可调高度时间轴、片段参数和曲线手柄", tag: "剪辑" },
@@ -624,7 +624,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
     ],
     steps: [
       { title: "准备本地 PMX / VMD 素材库", detail: "将模型与动作放入 models/assets/mmd-library/ 并维护 catalog.json 清单。" },
-      { title: "获取模之屋素材（可选）", detail: "模型 → 模之屋，浏览画廊或粘贴作品链接，核对配布规则并连接已授权 Chrome。下载任务可暂停、重试和定位原包。文件按作者保存，检查后自行解压导入。" },
+      { title: "在线模型库（可选）", detail: "模型 → 在线模型库，按游戏和来源筛选，输入角色名或作品链接。活动直链无需登录，模之屋下载需授权 Chrome。检查配布规则后下载，点加入角色库，选择版本追加到场景。定位原包可查看说明，删除任务保留文件。" },
       { title: "启动本地应用", detail: "安装 Node.js 后双击 scripts/start.bat。首次构建后自动打开 http://127.0.0.1:8765/。WebGPU 不可用时可打开 /?classic。" },
       { title: "安排演员与动作", detail: "在模型面板切到场景，选择版本并加入第二人。选中各自的演员再分配动作。点击角色库头像将替换当前演员。" },
       { title: "剪辑与记录", detail: "从动作面板展开时间轴，添加片段后填写源入点、出点和过渡帧数。在骨骼或表情轨调整预览，点菱形记录，移动关键帧并选择出帧插值。原始 VMD 保持只读。" },

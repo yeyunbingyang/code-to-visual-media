@@ -1,3 +1,4 @@
+import { createLibrary } from './aplaybox/library.mjs';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -81,7 +82,7 @@ async function body(req, limit = 32) {
   }
   return Buffer.concat(chunks);
 }
-let handle;
+let handle, libraryAPI;
 const server = createServer(async (req, res) => {
   const json = (data, code = 200) => {
     res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -93,6 +94,7 @@ const server = createServer(async (req, res) => {
     if (!handle) return json({ error: '程序启动中' }, 503);
     const url = new URL(req.url, origin);
     const route = decodeURIComponent(url.pathname);
+    if (url.pathname.startsWith('/api/aplaybox/')) return (libraryAPI ??= createLibrary(origin, home))(req, res);
     if (route === '/api/status') return json({ app: identity });
     if (req.method === 'POST' && req.headers.origin === origin) {
       const param = (k) => url.searchParams.get(k);

@@ -499,6 +499,7 @@ window.PROJECT_MAP_DATA = {
       techStack: ["Next.js", "React", "TypeScript", "Node.js", "reze-engine 0.78.0", "WebGPU", "Three.js 兼容展厅"],
       techSummary: "Reze 绘制主视口、头像、舞台和道具。自研控制器按工程时间求值演员、挂接、灯光与机位，物理按 120 Hz 回跳重演。Node.js 利用 Three.js 几何运算转换静态 GLB，Three.js 渲染器仅在兼容页初始化。详见模板 docs/P0.md、P1.md 和 P2.md。",
       capabilities: [
+        "模型面板打开模之屋中央画廊，浏览作者、模型和动作，核对配布规则后按队列下载原包",
         "模型面板加入演员、独立变换与换角，使用右上角更多菜单保存、另存、备份和恢复工程",
         "从同一 Reze 场景提取人脸头像和特写，WebGPU 不可用时提供兼容展厅入口",
         "行式表情滑块联动右上角透明画中画特写（按 F 开关）",

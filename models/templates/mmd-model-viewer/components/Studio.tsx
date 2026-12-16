@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Controller } from '../engine/core/controller';
 import Scene from './Scene';
+import Library from './Library';
 import ProjectMenu from './ProjectMenu';
 import Timeline from './Timeline';
 import { VoicePanel } from './Voice';
@@ -20,6 +21,7 @@ const labels: Record<string, string> = {
 };
 
 export default function Studio() {
+  const [library, setLibrary] = useState(false);
   const [c, set] = useState<Controller>();
   const [, render] = useState(0);
   useEffect(() => {
@@ -53,6 +55,15 @@ export default function Studio() {
       {c.ready && <Timeline c={c} />}
       {c.ready && createPortal(<VoicePanel c={c} />, document.getElementById('view-morph')!)}
       {c.ready && <ProductionTools c={c} />}
+      {library && <Library close={() => setLibrary(false)} />}
+      {c.ready &&
+        tabs.includes('model') &&
+        createPortal(
+          <button className="panel-tab-btn" onClick={() => setLibrary(true)}>
+            模之屋
+          </button>,
+          document.getElementById('panelHeaderTabs')!
+        )}
       {createPortal(
         tabs.map((key) => (
           <button

@@ -598,6 +598,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
     files: [
       { path: "scripts/start.bat · scripts/build.mjs", role: "Windows 一键启动与生产构建", tag: "启动" },
       { path: "app/page.tsx · components/", role: "原展厅控件、场景编辑与工程菜单", tag: "入口" },
+      { path: "components/Library.tsx · server/aplaybox/", role: "模之屋中央画廊、公开目录、授权 Chrome 与下载队列", tag: "素材" },
       { path: "server/start.mjs · server/store.mjs", role: "回环服务、素材映射、原子保存与会话恢复", tag: "工程" },
       { path: "engine/core/ · engine/renderer/", role: "演员实例、编辑命令、WebGPU 渲染、相机与姿势", tag: "引擎" },
       { path: "components/Timeline.tsx · app/timeline.css", role: "底部可调高度时间轴、片段参数和曲线手柄", tag: "剪辑" },
@@ -623,6 +624,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
     ],
     steps: [
       { title: "准备本地 PMX / VMD 素材库", detail: "将模型与动作放入 models/assets/mmd-library/ 并维护 catalog.json 清单。" },
+      { title: "获取模之屋素材（可选）", detail: "模型 → 模之屋，浏览画廊或粘贴作品链接，核对配布规则并连接已授权 Chrome。下载任务可暂停、重试和定位原包。文件按作者保存，检查后自行解压导入。" },
       { title: "启动本地应用", detail: "安装 Node.js 后双击 scripts/start.bat。首次构建后自动打开 http://127.0.0.1:8765/。WebGPU 不可用时可打开 /?classic。" },
       { title: "安排演员与动作", detail: "在模型面板切到场景，选择版本并加入第二人。选中各自的演员再分配动作。点击角色库头像将替换当前演员。" },
       { title: "剪辑与记录", detail: "从动作面板展开时间轴，添加片段后填写源入点、出点和过渡帧数。在骨骼或表情轨调整预览，点菱形记录，移动关键帧并选择出帧插值。原始 VMD 保持只读。" },
@@ -634,7 +636,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       { title: "抓拍导出与双窗宽验收", detail: "使用右侧快门抓拍纯场景 PNG。骨骼面板可导出 VMD。按 H 核对纯净视图，检查窄屏下悬浮坞无遮挡。" }
     ],
     acceptance: [
-      "完全离线运行，首次载入可正确生成并缓存角色 3D 人脸头像。",
+      "本地编辑支持离线运行，首次载入可正确生成并缓存角色 3D 人脸头像。联网画廊须能退出并保留场景，移除任务不得删除文件。",
       "核对平视、地面和鸟瞰，开启减少动态效果时直接切换。快速换角只改变所选演员，撤销后可恢复。验证独立兼容页。",
       "重开工程核对两人的站位与动作。自动恢复和备份按副本打开，素材缺失时保留编辑记录。",
       "物理开启后按 0.5、2、0.5 秒回跳。检查画面和刚体数据，暂停与特写重绘不能推进时间。",

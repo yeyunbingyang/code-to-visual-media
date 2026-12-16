@@ -12,6 +12,7 @@
     "test:browser": "node tests/browser.mjs",
     "test:production": "node tests/production.mjs",
     "test:space": "node tests/space.mjs",
+    "test:endurance": "node tests/endurance.mjs",
     "classic": "vite --host 127.0.0.1 --port 8766",
     "test:voice": "node tests/production.mjs --voice"
   },

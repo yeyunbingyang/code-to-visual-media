@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import path from 'node:path';
 import fs from 'node:fs';
-import { spawn } from 'node:child_process';
+import { openStudio } from './chrome.mjs';
 import { fileURLToPath } from 'node:url';
 import { openStore, resolveAsset, catalog } from './store.mjs';
 import { outputStore, saveMedia } from './production.mjs';
@@ -23,10 +23,7 @@ const library = path.resolve(
 const identity = 'mmd-local-p0';
 const open = () => {
   if (!process.argv.includes('--no-open') && process.platform === 'win32')
-    spawn('rundll32.exe', ['url.dll,FileProtocolHandler', origin + '/'], {
-      windowsHide: true,
-      stdio: 'ignore',
-    }).unref();
+    openStudio(home, origin + '/');
 };
 const store = openStore(home);
 const outputs = outputStore(home);
@@ -105,6 +102,12 @@ const server = createServer(async (req, res) => {
         );
       if (route === '/api/media') return json(saveMedia(home, param('name') || '', await body(req, 96)));
       if (route === '/api/output/start') return json(outputs.start(param('format'), Number(param('total'))));
+      if (route === '/api/output/chunk')
+        return json(
+          outputs.chunk(param('id'), Number(param('index')), Number(param('offset')), await body(req, 4))
+        );
+      if (route === '/api/output/finish')
+        return json(outputs.finish(param('id'), Number(param('count')), Number(param('bytes'))));
       if (route === '/api/output/write')
         return json(outputs.write(param('id'), Number(param('index')), await body(req, 384)));
       if (route === '/api/output/cancel') {

@@ -85,6 +85,10 @@
 
 **相机分离。** 自由视角只改变观察状态。采用当前视角时复制到指定摄影机预览，确认后写入。切换轨在切点立即选用新机位，首个切点前使用默认机位。相机 VMD 与演员共享工程时间，验证用 `CameraAnimation.sample(t)` 显式采样后经 `setCameraPose` 提交，避免使用 `setBlendPose` 驱动角色时相机仍按内部时间播放。验证坐标换向、焦距与视场角转换、纵横比和跟随偏移。切镜不重建物理、演员或音源。
 
+## 本地素材中心
+
+server/materials.mjs 管理 MMD_HOME/materials.json 和 assets。检查清单只在内存解包，确认后重新验证所选键、文件类型与 PMX 依赖。批量建立素材后原子替换目录，角色从已发布目录合并，失败可能保留未被引用的二进制缓存。删除条目不回收文件。components/Materials.tsx 复用中央画廊布局，按需启动独立的 Reze 预览，关闭时释放设备。应用动作和物件继续走控制器与工程历史。
+
 ## 工程、恢复和交换
 
 默认工作目录 `X:\MMD-Studio\` 在仓库之外。`projects/` 存版本化 JSON 和备份，`assets/` 存新增共享素材，`cache/` 存可再生数据，`autosave/` 存独立恢复记录，`exports/` 存成片与图片，`logs/` 存本地诊断。原 `models/assets/mmd-library/` 继续只读引用。

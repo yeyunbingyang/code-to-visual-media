@@ -588,7 +588,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       {
         stage: "03 · 场景与演员",
         title: "演员、舞台与道具",
-        items: ["模型面板切换角色库与场景，管理站位与锁定", "导入 PMX 或静态 GLB 舞台，道具按演员骨骼和局部偏移放置", "动作面板展开多轨时间轴，裁切 VMD 并设置双段混合", "30 fps 骨骼和表情关键帧支持线性、保持与贝塞尔插值", "核对音频波形，按演员导入 LRC、生成口型、记录修正并导出口型 VMD"]
+        items: ["模型面板打开素材中心，从 Reze 工程勾选动作、舞台与道具，入库后预览并应用。场景中管理站位与锁定", "导入 PMX 或静态 GLB 舞台，道具按演员骨骼和局部偏移放置", "动作面板展开多轨时间轴，裁切 VMD 并设置双段混合", "30 fps 骨骼和表情关键帧支持线性、保持与贝塞尔插值", "核对音频波形，按演员导入 LRC、生成口型、记录修正并导出口型 VMD"]
       },
       {
         stage: "04 · 导出与验收",
@@ -611,7 +611,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       { path: "components/Production.tsx · app/production.css · engine/core/production.ts", role: "摄影、灯光和调色面板，切镜与布光求值", tag: "摄影" },
       { path: "engine/renderer/studio.ts · output.ts · server/production.mjs", role: "影棚、WebCodecs 编码、逐帧写入与取消清理", tag: "输出" },
       { path: "engine/renderer/exchange.ts · server/exchange.mjs", role: "标准场景、合成镜头 VMD 和扩展数据迁移", tag: "交换" },
-      { path: "components/Space.tsx · server/space.mjs · engine/renderer/stage.ts", role: "物件导入、静态 GLB 转换、舞台与骨骼挂接", tag: "场景" },
+      { path: "components/Space.tsx · server/space.mjs · engine/renderer/stage.ts · components/Materials.tsx · server/materials.mjs", role: "素材中心、Reze 选择性入库、静态 GLB 转换、舞台与骨骼挂接", tag: "场景" },
       { path: "components/CameraMotion.tsx · tests/space.mjs", role: "运镜关键帧、骨骼跟随与 Chrome 空间验收", tag: "运镜" },
       { path: "docs/P0.md · docs/P1.md · docs/P2.md · tests/", role: "运行 test:voice 验证有声复导，再指定 MMD_SAMPLE 运行 test:endurance。物理开、关各 300 秒，累计时间差绝对值均须 ≤ 1 秒。回调频率不能代替实际呈现帧率", tag: "验证" },
       { path: "public/reze-engine-LICENSE.txt", role: "构建时随应用保留的引擎 MIT 许可", tag: "许可" },

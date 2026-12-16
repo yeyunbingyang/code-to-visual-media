@@ -175,7 +175,7 @@ export function validate(p) {
   return p;
 }
 
-function atomic(file, data) {
+export function atomic(file, data) {
   const temp = file + '.' + randomUUID() + '.tmp';
   try {
     fs.writeFileSync(temp, data, { flag: 'wx', flush: true });

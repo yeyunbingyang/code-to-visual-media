@@ -217,13 +217,32 @@ export class Controller extends Playback {
     this.rows = await request<Row[]>('/api/projects');
     this.change();
   }
+  private builtins: Motion[] = [];
+  async refreshMaterials() {
+    const [items, catalog] = await Promise.all([
+      request<{ name: string; kind: string; path: string }[]>('/api/materials'),
+      request<Asset[]>('/api/catalog'),
+    ]);
+    this.catalog = catalog.filter((a) => a.hash);
+    this.motions = [
+      ...this.builtins,
+      ...items.filter((x) => x.kind === 'motion').map((x) => ({ name: x.name, vmd: x.path })),
+    ];
+    this.sync();
+    this.change();
+  }
   async boot() {
-    const [assets, motions] = await Promise.all([
+    const [assets, motions, local] = await Promise.all([
       request<Asset[]>('/api/catalog'),
       request<Motion[]>('/models/motions/catalog.json').catch(() => []),
+      request<{ name: string; kind: string; path: string }[]>('/api/materials').catch(() => []),
     ]);
     this.catalog = assets.filter((a) => a.hash);
-    this.motions = motions;
+    this.builtins = motions;
+    this.motions = [
+      ...motions,
+      ...local.filter((x) => x.kind === 'motion').map((x) => ({ name: x.name, vmd: x.path })),
+    ];
     this.ready = true;
     await this.refresh();
     const p = newProject(this.catalog[0]);

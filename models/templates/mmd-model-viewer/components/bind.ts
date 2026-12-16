@@ -162,8 +162,13 @@ export async function bind(c: Controller, signal: AbortSignal) {
       try {
         if (!c.actor || c.actor.locked || !c.canEdit) return c.fail('请先选中可编辑的演员');
         const id = c.selected;
-        const { vmd } = await request<{ vmd: string }>('/api/motions', file);
+        const { vmd } = await request<{ vmd: string }>(
+          '/api/motions?name=' + encodeURIComponent(file.name),
+          file
+        );
         if (c.selected === id) {
+          await c.refreshMaterials();
+          if (c.selected !== id) return;
           const motion = { name: file.name.replace(/\.vmd$/i, ''), vmd };
           if (c.timeline) await c.append(motion);
           else await c.motion(motion);

@@ -171,7 +171,7 @@ export function readFiles(input) {
   });
   return files;
 }
-export function storeScene(home, input, files, onlineCharacter = '') {
+export function storeScene(home, input, files, onlineCharacter = '', publish = true) {
   const read = (name) => {
     const file = files[safe(name)];
     if (!(file instanceof Uint8Array)) throw Error('工程包缺少 ' + name);
@@ -281,7 +281,7 @@ export function storeScene(home, input, files, onlineCharacter = '') {
     };
   }
   const dest = path.join(home, 'assets', id);
-  const index = JSON.stringify(catalog);
+  const index = JSON.stringify(publish ? catalog : []);
   if (fs.existsSync(dest)) {
     if (fs.readFileSync(resolveAsset(dest, 'index.json'), 'utf8') !== index)
       throw Error('本地迁移素材清单已改变');

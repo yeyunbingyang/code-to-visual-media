@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Controller } from '../engine/core/controller';
+import Materials from './Materials';
 import Scene from './Scene';
 import Library from './Library';
 import ProjectMenu from './ProjectMenu';
@@ -21,6 +22,7 @@ const labels: Record<string, string> = {
 };
 
 export default function Studio() {
+  const [shelf, openShelf] = useState<'all' | 'motion'>();
   const [library, setLibrary] = useState(false);
   const [c, set] = useState<Controller>();
   const [, render] = useState(0);
@@ -55,6 +57,21 @@ export default function Studio() {
       {c.ready && <Timeline c={c} />}
       {c.ready && createPortal(<VoicePanel c={c} />, document.getElementById('view-morph')!)}
       {c.ready && <ProductionTools c={c} />}
+      {shelf && <Materials c={c} close={() => openShelf(undefined)} initial={shelf} />}
+      {c.ready &&
+        createPortal(
+          <button className="btn soft-gold" onClick={() => openShelf('all')}>
+            素材中心
+          </button>,
+          document.getElementById('view-model')!
+        )}
+      {c.ready &&
+        createPortal(
+          <button className="btn soft-gold" onClick={() => openShelf('motion')}>
+            管理动作
+          </button>,
+          document.querySelector('#view-motion .motion-group-head')!
+        )}
       {library && <Library c={c} close={() => setLibrary(false)} />}
       {c.ready &&
         tabs.includes('model') &&
@@ -80,6 +97,9 @@ export default function Studio() {
       )}
       {createPortal(
         <section className="panel-view" id="view-scene" hidden={c.panel !== 'scene'}>
+          <button className="btn soft-gold" onClick={() => openShelf('all')}>
+            素材中心
+          </button>
           <Scene c={c} />
         </section>,
         document.querySelector('.panel-body')!

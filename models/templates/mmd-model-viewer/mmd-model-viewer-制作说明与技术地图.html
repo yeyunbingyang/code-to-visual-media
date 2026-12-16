@@ -81,7 +81,7 @@
           <div class="stage">
             <div class="stage-tag">03 · 场景与演员</div>
             <h3>演员、舞台与道具</h3>
-            <ul><li>模型面板切换角色库与场景，管理站位与锁定</li><li>导入 PMX 或静态 GLB 舞台，道具按演员骨骼和局部偏移放置</li><li>动作面板展开多轨时间轴，裁切 VMD 并设置双段混合</li><li>30 fps 骨骼和表情关键帧支持线性、保持与贝塞尔插值</li><li>核对音频波形，按演员导入 LRC、生成口型、记录修正并导出口型 VMD</li></ul>
+            <ul><li>模型面板打开素材中心，从 Reze 工程勾选动作、舞台与道具，入库后预览并应用。场景中管理站位与锁定</li><li>导入 PMX 或静态 GLB 舞台，道具按演员骨骼和局部偏移放置</li><li>动作面板展开多轨时间轴，裁切 VMD 并设置双段混合</li><li>30 fps 骨骼和表情关键帧支持线性、保持与贝塞尔插值</li><li>核对音频波形，按演员导入 LRC、生成口型、记录修正并导出口型 VMD</li></ul>
           </div>
           <div class="stage">
             <div class="stage-tag">04 · 导出与验收</div>
@@ -166,8 +166,8 @@
           </tr>
           <tr>
             <td><span class="tag">场景</span></td>
-            <td><code>components/Space.tsx · server/space.mjs · engine/renderer/stage.ts</code></td>
-            <td>物件导入、静态 GLB 转换、舞台与骨骼挂接</td>
+            <td><code>components/Space.tsx · server/space.mjs · engine/renderer/stage.ts · components/Materials.tsx · server/materials.mjs</code></td>
+            <td>素材中心、Reze 选择性入库、静态 GLB 转换、舞台与骨骼挂接</td>
           </tr>
           <tr>
             <td><span class="tag">运镜</span></td>

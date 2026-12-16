@@ -1,3 +1,4 @@
+import { materials } from './materials.mjs';
 import { createLibrary } from './aplaybox/library.mjs';
 import { createServer } from 'node:http';
 import path from 'node:path';
@@ -23,11 +24,11 @@ const library = path.resolve(
 );
 const identity = 'mmd-local-p0';
 const open = () => {
-  if (!process.argv.includes('--no-open') && process.platform === 'win32')
-    openStudio(home, origin + '/');
+  if (!process.argv.includes('--no-open') && process.platform === 'win32') openStudio(home, origin + '/');
 };
 const store = openStore(home);
 const outputs = outputStore(home);
+const shelf = materials(home, store);
 const mime = {
   '.json': 'application/json',
   '.png': 'image/png',
@@ -94,14 +95,44 @@ const server = createServer(async (req, res) => {
     if (!handle) return json({ error: '程序启动中' }, 503);
     const url = new URL(req.url, origin);
     const route = decodeURIComponent(url.pathname);
-    if (url.pathname.startsWith('/api/aplaybox/')) return (libraryAPI ??= createLibrary(origin, home))(req, res);
+    if (url.pathname.startsWith('/api/aplaybox/'))
+      return (libraryAPI ??= createLibrary(origin, home))(req, res);
+    if (route === '/api/materials' && req.method === 'GET') return json(shelf.list());
     if (route === '/api/status') return json({ app: identity });
     if (req.method === 'POST' && req.headers.origin === origin) {
       const param = (k) => url.searchParams.get(k);
-      if (route === '/api/space')
+      if (route === '/api/materials/inspect') return json(shelf.inspect(await body(req, 384)));
+      if (route === '/api/materials/take') {
+        const form = await new Response(await body(req, 385), {
+          headers: { 'Content-Type': req.headers['content-type'] },
+        }).formData();
         return json(
-          importSpace(home, param('kind'), param('name') || '', await body(req, 128), param('sample'))
+          shelf.take(Buffer.from(await form.get('pack').arrayBuffer()), JSON.parse(form.get('keys')))
         );
+      }
+      if (route === '/api/materials/add')
+        return json(shelf.add(param('kind'), param('name'), await body(req, 128)));
+      if (route === '/api/materials/update')
+        return json(shelf.update(param('id'), JSON.parse((await body(req, 1)).toString())));
+      if (route === '/api/space') {
+        const kind = param('kind'),
+          name = param('name') || '',
+          data = await body(req, 128);
+        if (param('sample')) return json(importSpace(home, kind, name, data, param('sample')));
+        if (!['prop', 'stage'].includes(kind)) throw Error('请选择舞台或道具');
+        const item = shelf.add(kind, name, data);
+        return json({
+          id: crypto.randomUUID(),
+          kind,
+          asset: item.asset,
+          name: item.name,
+          position: [0, 0, 0],
+          rotation: [0, 0, 0],
+          scale: 1,
+          visible: true,
+          locked: false,
+        });
+      }
       if (route === '/api/media') return json(saveMedia(home, param('name') || '', await body(req, 96)));
       if (route === '/api/output/start') return json(outputs.start(param('format'), Number(param('total'))));
       if (route === '/api/output/chunk')
@@ -130,7 +161,7 @@ const server = createServer(async (req, res) => {
       } catch (err) {
         if (err.code !== 'ENOENT') throw err;
       }
-      return json([...original, ...localCatalog(home)]);
+      return json([...original, ...localCatalog(home), ...shelf.actors()]);
     }
     if (route === '/api/textures' && req.method === 'POST' && req.headers.origin === origin) {
       const names = JSON.parse((await body(req)).toString());
@@ -155,7 +186,9 @@ const server = createServer(async (req, res) => {
       return json({ error: '请求无效' }, 405);
     }
     if (route === '/api/motions' && req.method === 'POST' && req.headers.origin === origin)
-      return json(store.importMotion(await body(req)));
+      return json({
+        vmd: shelf.add('motion', url.searchParams.get('name') || '本地动作.vmd', await body(req)).path,
+      });
     if (route.startsWith('/models/_local/'))
       return serve(res, path.join(home, 'assets'), route.slice(15), req.headers.range);
     if (route.startsWith('/models/')) return serve(res, library, route.slice(8), req.headers.range);

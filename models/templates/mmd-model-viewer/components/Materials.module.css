@@ -1,0 +1,120 @@
+.center header span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.center nav {
+  flex-wrap: wrap;
+}
+.center nav input {
+  min-width: 125px;
+}
+.center footer,
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.center footer {
+  justify-content: space-between;
+  min-height: 52px;
+  color: var(--text-muted);
+}
+.center button.primary,
+.center button.primary:hover {
+  background: var(--gold);
+  color: var(--gold-ink);
+  font-weight: 700;
+}
+.tools {
+  margin: 0 0 14px;
+}
+.card {
+  min-width: 0;
+  position: relative;
+}
+.card button {
+  width: 100%;
+  display: block;
+}
+.card[data-selected='true'] button {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.card input,
+.card span {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 19px;
+  height: 19px;
+  accent-color: var(--gold);
+  color: var(--gold);
+  cursor: pointer;
+}
+.art {
+  height: 118px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, var(--gold-soft), transparent 79%), var(--surface-sub);
+}
+.art svg {
+  width: 82px;
+  stroke: var(--gold);
+  fill: none;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.center .detail :is(h4, h3, p, .tools) {
+  margin: 0;
+}
+.detail label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.center .detail form {
+  width: 100%;
+  margin: 6px 0 0;
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+}
+.preview {
+  width: 100%;
+  aspect-ratio: 4/3;
+  display: block;
+  background: #252629;
+  border-radius: 10px;
+}
+.empty {
+  text-align: center;
+  margin: 18% 0;
+}
+@media (max-width: 1100px) {
+  .center section {
+    padding: 12px;
+  }
+  .center section > div:not(.tools, .empty) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .center > div:first-of-type {
+    grid-template-columns: minmax(0, 1fr) 35%;
+  }
+}
+
+.center .card img.cover {
+  height: 118px;
+  object-fit: contain;
+  background: #252629;
+}
+.center input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}

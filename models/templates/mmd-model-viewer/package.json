@@ -11,6 +11,7 @@
     "test": "node --test tests/*.test.mjs src/scene/*.test.js",
     "test:browser": "node tests/browser.mjs",
     "test:production": "node tests/production.mjs",
+    "test:materials": "node tests/materials.mjs",
     "test:space": "node tests/space.mjs",
     "test:endurance": "node tests/endurance.mjs",
     "classic": "vite --host 127.0.0.1 --port 8766",

@@ -111,7 +111,7 @@ export function exportScene(home, library, { project, paths, camera }) {
         shadow: p.light.shadowEnabled,
       },
       physics: { enabled: p.physics },
-      view: { transform: 'soft', exposure: film?.exposure ?? -0.85 },
+      view: { transform: 'soft', exposure: film?.exposure ?? -1.3 },
       grade: { preset: 'Neutral', intensity: 1 },
       ground: {
         enabled: p.light.shadowEnabled,

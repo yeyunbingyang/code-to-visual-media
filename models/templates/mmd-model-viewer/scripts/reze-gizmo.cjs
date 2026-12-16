@@ -12,6 +12,12 @@ module.exports = function transformGizmo(source) {
     replace(offsets, 'this.studioLayer?.after(); ' + offsets, 1);
     return source;
   }
+  // 复用完整名称规则，避免将首饰、颈饰等配件识别成皮肤。
+  replace(
+    'const BODY_PART_NAMES = new Set([',
+    'const BODY_PART_NAMES = new Set(["首", "身体", "脖子", "颈部", "頸部", "neck", ',
+    1
+  );
   // 明确请求高性能适配器，浏览器可以根据系统策略返回集显。
   replace(
     'navigator.gpu?.requestAdapter();',

@@ -41,7 +41,7 @@ export const defaults: Production = {
   switches: {},
   lamps: {},
   reflection: false,
-  exposure: -0.85,
+  exposure: -1.3,
   saturation: 1,
   contrast: 1,
   bloom: 0,

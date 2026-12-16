@@ -11,6 +11,7 @@ import {
 import { createBackground, STAGE_PRESETS } from '../../src/scene/presets.js';
 import { Camera } from './camera';
 import { StudioLighting } from './studio';
+import { defaults } from '../core/production';
 import type { Actor, Motion, Project, Triple, SceneObject, Anchor } from '../core/project';
 import { ActorAnimation, radians, signature, slot, sources } from './animation';
 import { unmapped } from '../core/project';
@@ -128,7 +129,7 @@ export class Stage {
     });
     e.setPhysicsEnabled(false);
     e.setBloomOptions({ enabled: false });
-    e.setViewTransformOptions({ exposure: -0.85 });
+    e.setViewTransformOptions({ exposure: defaults.exposure });
     this.camera = new Camera(e, document.getElementById('axisGizmoCanvas') as HTMLCanvasElement);
     this.canvas.onpointerdown = this.camera.cancel;
     this.canvas.onwheel = this.camera.cancel;

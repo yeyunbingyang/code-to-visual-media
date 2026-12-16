@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { request, type Controller } from '../engine/core/controller';
 import {
   cameraNames,
+  defaults,
   dimensions,
   lightAt,
   shotAt,
@@ -463,7 +464,7 @@ function Grade({ c }: Props) {
       ))}
       <div className="btn-row">
         {[
-          ['原色', -0.85, 1, 1],
+          ['原色', defaults.exposure, defaults.saturation, defaults.contrast],
           ['清透', -0.55, 1.08, 1.03],
           ['黑白', -0.72, 0, 1.15],
         ].map(([label, e, s, k]) => (

@@ -159,6 +159,12 @@ const server = createServer(async (req, res) => {
         return res.end(zip);
       }
     }
+    if (route === '/api/character-packs' && req.method === 'GET') {
+      const name = 'character-packs.json';
+      if (!fs.existsSync(path.join(home, name))) return json([]);
+      const packs = JSON.parse(fs.readFileSync(resolveAsset(home, name), 'utf8'));
+      return json(packs);
+    }
     if (route === '/api/catalog') {
       let original = [];
       try {

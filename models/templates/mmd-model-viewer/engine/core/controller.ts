@@ -38,6 +38,7 @@ export class Controller extends Playback {
   project = newProject();
   selected = '';
   catalog: Asset[] = [];
+  portraits = new Map<string, string>();
   motions: Motion[] = [];
   history = new SceneHistory();
   stage!: Stage;
@@ -260,7 +261,8 @@ export class Controller extends Playback {
     next: Project,
     label: string,
     selected = this.selected,
-    mode: 'edit' | 'open' | 'undo' | 'redo' = 'edit'
+    mode: 'edit' | 'open' | 'undo' | 'redo' = 'edit',
+    adding?: Set<string>
   ) {
     if (this.saving || this.exporting || !this.ready) return false;
     // 在读取环境贴图与建立撤销基线之前应用，恢复副本和导入包也走这里。
@@ -293,10 +295,12 @@ export class Controller extends Playback {
         }
       }
       if (task !== this.ticket) return false;
+      const failures = new Map<string, string>();
       for (const a of next.actors) {
         const previous = this.stage.items.get(a.id);
         if (!this.catalog.some((item) => item.hash === a.asset.hash && item.pmx === a.asset.pmx)) {
-          missing.set(a.id, '模型缺失或已变更，请重新关联');
+          if (adding?.has(a.id)) failures.set(a.id, a.name + ' · 模型缺失或已变更');
+          else missing.set(a.id, '模型缺失或已变更，请重新关联');
           continue;
         }
         const fresh =
@@ -304,7 +308,14 @@ export class Controller extends Playback {
           previous?.asset.pmx !== a.asset.pmx ||
           previous.asset.hash !== a.asset.hash ||
           (previous.missingTextures.length > 0 && label === '替换演员' && selected === a.id);
-        const item = fresh ? await this.stage.load(a) : previous;
+        let item: Instance;
+        try {
+          item = fresh ? await this.stage.load(a) : previous;
+        } catch (err) {
+          if (!adding?.has(a.id)) throw err;
+          failures.set(a.id, a.name + ' · ' + (err instanceof Error ? err.message : String(err)));
+          continue;
+        }
         if (fresh) pending.push(item);
         if (item.missingTextures.length)
           missing.set(a.id, '贴图缺失，补齐后重新关联。' + item.missingTextures.join('、'));
@@ -331,6 +342,14 @@ export class Controller extends Playback {
             return false;
         }
         resolved.set(a.id, item);
+      }
+      if (task !== this.ticket) return false;
+      if (adding && failures.size) {
+        const reasons = [...failures.values()].join('\n');
+        if (failures.size === adding.size) throw Error(reasons);
+        if (!confirm(reasons + '\n只加入成功载入的成员？取消将保留原场景。')) return false;
+        next = { ...next, actors: next.actors.filter(a => !failures.has(a.id)) };
+        selected = next.actors.find(a => adding.has(a.id))!.id;
       }
       const reframe = pending.length > 0 || old.actors.length !== next.actors.length || mode === 'open';
       const objects = new Map<string, Instance>();
@@ -489,6 +508,17 @@ export class Controller extends Playback {
     this.cut = 0;
     this.sync();
     this.change();
+  }
+  async addMembers(assets: Asset[]) {
+    if (!this.canEdit || !assets.length || this.guard(() => void this.addMembers(assets))) return false;
+    const actors = this.project.actors.slice();
+    const adding = new Set<string>();
+    for (const asset of assets) {
+      const actor = createActor(asset, actors);
+      actors.push(actor);
+      adding.add(actor.id);
+    }
+    return this.apply({ ...this.project, actors }, '加入角色包成员', actors[this.project.actors.length].id, 'edit', adding);
   }
   async choose(asset: Asset, add = false) {
     if (this.guard(() => void this.choose(asset, add))) return;

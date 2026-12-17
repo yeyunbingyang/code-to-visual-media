@@ -321,6 +321,8 @@ export async function bind(c: Controller, signal: AbortSignal) {
         if (ev.key === 'Escape') c.cancelOutput?.abort();
         return;
       }
+      if ((ev.target as HTMLElement)?.closest?.('.pack-dialog') ||
+        (ev.target as HTMLElement)?.closest?.('#packShelf') && !ev.ctrlKey && !ev.metaKey) return;
       if (ev.key === 'Escape') {
         if (!c.ask) c.photography = false;
         c.menu = false;
@@ -463,7 +465,10 @@ export async function bind(c: Controller, signal: AbortSignal) {
           const thumb = document.createElement('canvas');
           thumb.width = thumb.height = 128;
           thumb.getContext('2d')!.drawImage(pip, 0, 0, 128, 128);
-          chars.setAvatar(avatar, thumb.toDataURL());
+          const image = thumb.toDataURL();
+          chars.setAvatar(avatar, image);
+          c.portraits.set(avatar, image);
+          c.change();
           avatars.add(avatar);
         }
       }

@@ -32,7 +32,7 @@ try {
     env,
     headless: true,
     downloadsPath: output,
-    args: [gpuFlag, '--disable-background-networking', '--disk-cache-dir=' + cache],
+    args: [gpuFlag, '--mute-audio', '--disable-background-networking', '--disk-cache-dir=' + cache],
   });
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, reducedMotion: 'reduce' });
   const errors = [],
@@ -211,7 +211,14 @@ try {
   );
   await click('#utilInfoBtn');
   await button('角色库');
-  await click('.avatar-card:nth-child(3)');
+  const replacement = await page.evaluate(() => {
+    const c = window.testEditor;
+    return c.catalog.find(a => !c.project.actors.some(x => x.asset.character === a.character)).character;
+  });
+  await page.locator('#charSearch').fill(replacement);
+  await page.locator('#packShelf .pk-card').filter({hasText: replacement}).first().click();
+  await click('#packShelf .pk-member button');
+  await button('替换当前演员');
   await page.waitForFunction(
     (name) => document.getElementById('topCharName').textContent !== name,
     actors[0].asset.character

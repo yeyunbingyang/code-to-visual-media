@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Controller } from '../engine/core/controller';
+import CharacterShelf from './CharacterShelf';
 import Materials from './Materials';
 import Scene from './Scene';
 import Library from './Library';
@@ -60,10 +61,8 @@ export default function Studio() {
       {shelf && <Materials c={c} close={() => openShelf(undefined)} initial={shelf} />}
       {c.ready &&
         createPortal(
-          <button className="btn soft-gold" onClick={() => openShelf('all')}>
-            素材中心
-          </button>,
-          document.getElementById('view-model')!
+          <CharacterShelf c={c} manage={() => openShelf('all')} />,
+          document.getElementById('packShelf')!
         )}
       {c.ready &&
         createPortal(
@@ -103,12 +102,6 @@ export default function Studio() {
           <Scene c={c} />
         </section>,
         document.querySelector('.panel-body')!
-      )}
-      {createPortal(
-        <button className="btn add-actor" disabled={!c.canEdit} onClick={() => c.openPanel('scene')}>
-          ＋ 加入场景
-        </button>,
-        document.getElementById('view-model')!
       )}
       {createPortal(
         <>

@@ -187,10 +187,11 @@ export function createCharacterPanel({ onSelect, onOpenModelPanel }) {
     }
   }
 
-  searchInput.addEventListener('input', renderGrid);
+  if (avatarGrid) searchInput.addEventListener('input', renderGrid);
 
   function setCatalog(items) {
     catalog = items;
+    if (!avatarGrid) return;
     const map = new Map();
     items.forEach((item, index) => {
       if (!map.has(item.character)) {
@@ -212,6 +213,7 @@ export function createCharacterPanel({ onSelect, onOpenModelPanel }) {
       modelNameEl.textContent = item.label;
     }
     renderTopPill();
+    if (!avatarGrid) return;
     renderRecent();
     renderVersionStrip();
     renderGrid();
@@ -222,6 +224,7 @@ export function createCharacterPanel({ onSelect, onOpenModelPanel }) {
     avatarCache[pmxPath] = dataUrl;
     writeJsonStorage(AVATAR_CACHE_KEY, avatarCache);
     renderTopPill();
+    if (!avatarGrid) return;
     renderRecent();
     renderGrid();
   }

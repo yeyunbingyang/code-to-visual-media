@@ -211,26 +211,7 @@ export default function Page() {
 
           <div className="panel-body">
             <section id="view-model" className="panel-view">
-              <div className="search-wrap">
-                <input
-                  id="charSearch"
-                  type="search"
-                  className="field-input"
-                  placeholder="搜索角色或版本…"
-                  aria-label="搜索角色"
-                />
-              </div>
-              <div id="recentStrip" className="recent-strip" hidden>
-                <span className="recent-label">最近</span>
-                <div id="recentAvatars" className="recent-avatars"></div>
-              </div>
-              <div id="versionStrip" className="version-strip" hidden>
-                <span id="versionStripLabel" className="version-strip-label">
-                  版本
-                </span>
-                <div id="versionPills" className="ver-pills"></div>
-              </div>
-              <div id="avatarGrid" className="avatar-grid" role="list" aria-label="角色列表"></div>
+              <div id="packShelf" />
               <div id="statusBanner" className="status-banner" role="status">
                 正在读取本地模型库…
               </div>

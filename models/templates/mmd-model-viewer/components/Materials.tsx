@@ -45,7 +45,8 @@ const accept: Record<Kind, string> = {
 };
 const api = '/api/materials';
 const keyOf = (x: Item) => x.id ?? x.key!;
-const size = (n: number) => (n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.ceil(n / 1024) + ' KB');
+const size = (n: number) =>
+  !n ? '待获取' : n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.ceil(n / 1024) + ' KB';
 
 // 只在用户主动预览后保留小图，不为每张卡片额外启动渲染器。
 const covers = new Map<string, string>();
@@ -189,7 +190,7 @@ export default function Materials({
     zip = useRef<HTMLInputElement>(null);
   const [, redraw] = useState(0);
   const [local, setLocal] = useState<Item[]>([]),
-    [pack, setPack] = useState<File>(),
+    [pack, setPack] = useState<File | { name: string; url: string; revision: string }>(),
     [entries, setEntries] = useState<Item[]>([]);
   const [selected, select] = useState(''),
     [checked, check] = useState<string[]>([]),
@@ -202,11 +203,12 @@ export default function Materials({
   const [preview, show] = useState(false),
     [attach, hang] = useState<Anchor>(),
     [target, choose] = useState(c.selected);
+  const link = !pack && /^https?:\/\//i.test(query.trim());
   const visible = (pack ? entries : local).filter(
     (x) =>
       (filter === 'all' || filter === x.kind) &&
       (!fav || x.favorite) &&
-      [x.name, x.source, x.file].join(' ').toLowerCase().includes(query.trim().toLowerCase())
+      (link || [x.name, x.source, x.file].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   );
   const item = visible.find((x) => keyOf(x) === selected) ?? visible[0];
   const actor = c.project.actors.find((a) => a.id === target);
@@ -270,7 +272,31 @@ export default function Materials({
     setEntries(rows);
     setPack(file);
   }
+  async function readGallery() {
+    const url = query.trim();
+    const data = await request<{ rows: Item[]; name: string; revision: string }>(
+      api + '/gallery',
+      JSON.stringify({ url })
+    );
+    if (!data.rows.length) throw Error('作品中没有可识别素材');
+    reset();
+    setEntries(data.rows);
+    setPack({ name: data.name, revision: data.revision, url });
+  }
   async function take() {
+    if (!pack) return;
+    if ('url' in pack) {
+      return refresh(
+        await request<Item[]>(
+          api + '/gallery',
+          JSON.stringify({
+            url: pack.url,
+            revision: pack.revision,
+            keys: checked,
+          })
+        )
+      );
+    }
     const data = new FormData();
     data.append('pack', pack!);
     data.append('keys', JSON.stringify(checked));
@@ -450,10 +476,20 @@ export default function Materials({
         )}
         <input
           type="search"
-          placeholder="搜索名称或来源"
+          placeholder={pack ? '搜索名称或来源' : '搜索或粘贴 Gallery 链接'}
+          disabled={busy}
+          onKeyDown={(e) => {
+            if (link && e.key === 'Enter' && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              void run(readGallery);
+            }
+          }}
           aria-label="搜索素材"
           value={query}
-          onChange={(e) => search(e.target.value)}
+          onChange={(e) => {
+            fail('');
+            search(e.target.value);
+          }}
         />
       </nav>
       <div className={gallery.body}>
@@ -461,13 +497,16 @@ export default function Materials({
           {pack && (
             <div className={s.tools}>
               <button
+                disabled={busy}
                 onClick={() =>
                   check([...new Set([...checked, ...visible.filter((x) => !x.error).map(keyOf)])])
                 }
               >
                 全选当前结果
               </button>
-              <button onClick={() => check([])}>清空勾选</button>
+              <button disabled={busy} onClick={() => check([])}>
+                清空勾选
+              </button>
               <span>已选 {checked.length} 项</span>
             </div>
           )}
@@ -626,9 +665,17 @@ export default function Materials({
       <footer>
         <span role="status">
           {busy
-            ? '正在处理素材…'
-            : message ||
-              (pack ? '仅保存所选素材和关联贴图，当前工程保持不变。' : '素材保存在本机，可跨工程使用。')}
+            ? link
+              ? '正在读取作品清单…'
+              : pack && 'url' in pack
+                ? '正在获取资源包并校验所选素材…'
+                : '正在处理素材…'
+            : link
+              ? '按回车读取 Reze Gallery 作品清单'
+              : pack && 'url' in pack
+                ? '仅导入有权使用的素材。确认后读取整包，只保存勾选项和关联贴图。'
+                : message ||
+                  (pack ? '仅保存所选素材和关联贴图，当前工程保持不变。' : '素材保存在本机，可跨工程使用。')}
         </span>
         {pack && (
           <button className={s.primary} disabled={busy || !checked.length} onClick={() => run(take)}>

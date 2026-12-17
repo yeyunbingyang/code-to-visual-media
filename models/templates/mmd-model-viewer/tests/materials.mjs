@@ -36,7 +36,16 @@ try {
   const open = () => btn('素材中心').click();
   const box = page.getByRole('dialog', { name: '素材中心' });
   const click = (name) => box.getByRole('button', { name, exact: true }).first().click();
-  const shot = (name) => page.screenshot({ path: path.join(home, name + '.png') });
+  const shot = (name) =>
+    page.screenshot({
+      path: path.join(home, name + '.png'),
+      mask: name === 'link'
+        ? [box.getByLabel('搜索素材')]
+        : name.startsWith('gallery')
+          ? [box.locator('header span, aside p, aside h3, section h3, section strong')]
+          : [],
+      maskColor: '#37383c',
+    });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [key, view] of [
     ['3', 'top'],
@@ -48,6 +57,27 @@ try {
     await shot(view);
   }
   await open();
+  const search = box.getByLabel('搜索素材');
+  await search.fill('https://reze.design/gallery');
+  await search.press('Enter');
+  await box.getByRole('alert').filter({ hasText: '作品链接' }).waitFor();
+  await search.fill('');
+  if (process.env.MMD_GALLERY) {
+    await search.fill(process.env.MMD_GALLERY);
+    await shot('link');
+    await search.press('Enter');
+    await box.getByText('选择入库素材', { exact: true }).waitFor({ timeout: 30000 });
+    await click('动作');
+    await box.getByRole('checkbox').first().check();
+    await shot('gallery');
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await shot('gallery-small');
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await click('入库 1 项');
+    await box.getByText('已入库 1 项', { exact: true }).waitFor({ timeout: 90000 });
+    await click('移出素材库');
+    await box.getByText('本地素材 · 0', { exact: true }).waitFor();
+  }
   await box.getByLabel('选择 Reze 工程包').setInputFiles(process.env.MMD_SAMPLE);
   for (const name of ['金环回廊', '手提灯', '登场示意'])
     await box.getByRole('checkbox', { name: '选择 ' + name, exact: true }).check();

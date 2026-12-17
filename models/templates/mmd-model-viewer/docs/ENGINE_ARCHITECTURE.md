@@ -89,6 +89,8 @@
 
 server/materials.mjs 管理 MMD_HOME/materials.json 和 assets。检查清单只在内存解包，确认后重新验证所选键、文件类型与 PMX 依赖。批量建立素材后原子替换目录，角色从已发布目录合并，失败可能保留未被引用的二进制缓存。删除条目不回收文件。components/Materials.tsx 复用中央画廊布局，按需启动独立的 Reze 预览，关闭时释放设备。应用动作和物件继续走控制器与工程历史。
 
+server/gallery.mjs 只按作者和作品 ID 查询 Reze 公开作品。来源固定为 reze.design 和 assets.reze.one，禁止跟随重定向。清单和确认分两次请求，确认时对照场景摘要、展示权限与勾选键，先查 MMD_HOME/Reze-Gallery/作品ID/原包名，再按需获取远端包。清单上限 32 MB，包上限 384 MB，解包沿用 400 MB 和 4096 项限制。读取兼容[上游公开场景包格式](https://github.com/AmyangXYZ/reze-design/blob/main/lib/bundle-cipher.ts)，作品内容的使用范围由原作者决定。归档目录与 materials.json 分离。
+
 ## 工程、恢复和交换
 
 默认工作目录 `X:\MMD-Studio\` 在仓库之外。`projects/` 存版本化 JSON 和备份，`assets/` 存新增共享素材，`cache/` 存可再生数据，`autosave/` 存独立恢复记录，`exports/` 存成片与图片，`logs/` 存本地诊断。原 `models/assets/mmd-library/` 继续只读引用。

@@ -1,3 +1,4 @@
+import { gallery } from './gallery.mjs';
 import { materials } from './materials.mjs';
 import { createLibrary } from './aplaybox/library.mjs';
 import { createServer } from 'node:http';
@@ -101,6 +102,10 @@ const server = createServer(async (req, res) => {
     if (route === '/api/status') return json({ app: identity });
     if (req.method === 'POST' && req.headers.origin === origin) {
       const param = (k) => url.searchParams.get(k);
+      if (route === '/api/materials/gallery')
+        return json(
+          await gallery(JSON.parse(await body(req, 1)), shelf, fetch, path.join(home, 'Reze-Gallery'))
+        );
       if (route === '/api/materials/inspect') return json(shelf.inspect(await body(req, 384)));
       if (route === '/api/materials/take') {
         const form = await new Response(await body(req, 385), {

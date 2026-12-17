@@ -9,30 +9,32 @@ import { importSpace } from './space.mjs';
 
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const title = (name) => path.posix.parse(name).name.trim().slice(0, 64) || '未命名';
-function parse(input) {
-  const files = readFiles(input);
+function parse(input, document) {
+  const files = document ? input : readFiles(input);
   const json = (name) => JSON.parse(Buffer.from(files[name]).toString('utf8'));
-  if (!files['scene.json']) throw Error('请选择含 scene.json 的 Reze 场景 ZIP');
-  const doc = json('scene.json');
+  if (!document && !files['scene.json']) throw Error('请选择含 scene.json 的 Reze 场景 ZIP');
+  const doc = document ?? json('scene.json');
   if (![1, 2].includes(doc.version) || !Array.isArray(doc.assets?.models)) throw Error('场景版本不支持');
-  const ext = files['mmd-studio.json'] && json('mmd-studio.json');
+  const ext = !document && files['mmd-studio.json'] && json('mmd-studio.json');
   const rows = new Map();
   const add = (kind, file, name) => {
     if (!file || typeof file !== 'string') return;
     const key = kind + ':' + file;
     if (rows.has(key) && !name) return;
-    const bytes = files[file];
+    const bytes = files?.[file];
     const supported =
       { motion: /\.vmd$/i, camera: /\.vmd$/i, music: /\.(mp3|wav|ogg|m4a|aac|flac)$/i, hdr: /\.hdr$/i }[
         kind
       ] ?? /\.pmx$/i;
     const error = !supported.test(file)
       ? '暂不支持此格式'
-      : !bytes
-        ? '文件缺失'
-        : ext?.hashes?.[file] && ext.hashes[file] !== hash(bytes)
-          ? '校验失败'
-          : '';
+      : document && /^\/|[:\\]|(^|\/)\.\.\//.test(file)
+        ? '外部引用，包内不可用'
+        : files && !bytes
+          ? '文件缺失'
+          : ext?.hashes?.[file] && ext.hashes[file] !== hash(bytes)
+            ? '校验失败'
+            : '';
     rows.set(key, {
       key,
       kind,
@@ -177,14 +179,14 @@ export function materials(home, store) {
       list()
         .filter((x) => x.kind === 'actor')
         .map((x) => ({ ...x.asset, character: x.name })),
-    inspect(input) {
-      const { rows, source, credits } = parse(input);
+    inspect(input, document) {
+      const { rows, source, credits } = parse(input, document);
       return [...rows.values()].map((row) => ({ ...row, source, credits }));
     },
-    take(input, keys) {
+    take(input, keys, document) {
       if (!Array.isArray(keys) || !keys.length || keys.some((k) => typeof k !== 'string'))
         throw Error('请勾选素材');
-      const pack = parse(input);
+      const pack = parse(input, document);
       const rows = [...new Set(keys)].map((key) => {
         const r = pack.rows.get(key);
         if (!r || r.error) throw Error(r?.error || '所选素材不存在');

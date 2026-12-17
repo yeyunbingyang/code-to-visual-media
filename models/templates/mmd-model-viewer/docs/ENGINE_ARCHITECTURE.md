@@ -103,3 +103,5 @@ server/gallery.mjs 只按作者和作品 ID 查询 Reze 公开作品。来源固
 ## Gallery 整包绑定与组合布景
 
 scripts/bind-gallery.mjs 按来源记录解析同包素材，server/bindings.mjs 用实例标识挂接，合并骨骼和独立表情，优先使用有效镜头轨，静态跟随校验首位演员骨骼。附加舞台标记 companionStage，仍交给 addStage。物件动作参与播放、定位与工程交换。工程标识按来源稳定生成，写入前校验，保留已有工程。
+
+Controller.switchStage 先检查锁定与模型加载状态，再将显隐变更记为一次历史操作，仅对变更实例调用 placeObject，不触发重载、主时钟定位或物理缓存失效。复用正式保存的版本检查和备份机制，等待在途草稿写入。冲突时保留编辑并尝试写入会话恢复副本。

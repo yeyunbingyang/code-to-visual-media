@@ -119,3 +119,5 @@ ffmpeg -i sample.mp4 -map 0:a:0 -c:a pcm_s16le check-audio.wav
 ## Gallery 整包绑定与组合布景
 
 A05 / A18 验收时打开双舞台工程，检查两座舞台的类型、位置及同时可见性。单独隐藏一座并保存，重开核对，替换首座不影响另一座。执行 node --test tests/bindings.test.mjs，检查跨实例挂接、独立表情、物件动作、跟随、音频回读。重复批量入库不得覆盖用户工程。
+
+运行 node --test tests/stage-switch.test.mjs，构建后运行 node tests/stage-switch.mjs。隔离工程从组合布景开始，在 1440 和 1024 宽窗口用键盘切到不同舞台，确认播放继续、模型实例不变、显隐与属性面板一致、正式存档重开正确。点回组合后模拟其他窗口写入，确认磁盘版本不被覆盖，恢复副本保留当前选择。

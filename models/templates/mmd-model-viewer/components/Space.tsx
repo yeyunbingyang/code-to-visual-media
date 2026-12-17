@@ -71,6 +71,8 @@ export function Space({
   const [busy, setBusy] = useState(false);
   const list = c.project.objects ?? [],
     stage = list.find((o) => o.kind === 'stage');
+  const stages = list.filter((x) => x.kind === 'stage');
+  const shown = stages.filter((x) => x.visible);
   const o = list.find((x) => x.id === selected) ?? list[0];
   const change = async (objects: SceneObject[], label: string, id?: string) => {
     if ((await c.apply({ ...c.project, objects }, label)) && id) select(id);
@@ -122,6 +124,23 @@ export function Space({
     <details className="space-tools">
       <summary>舞台与道具 · {list.length}</summary>
       <fieldset disabled={busy || !c.canEdit}>
+        {stages.length > 1 && (
+          <>
+            <div className="stage-switch" role="group" aria-label="切换舞台">
+              <button className="btn" aria-pressed={shown.length === stages.length}
+                onClick={() => void c.switchStage(null)}>原包组合</button>
+              {stages.map((x, index) => (
+                <button className="btn" key={x.id} title={x.name}
+                  aria-pressed={shown.length === 1 && x.visible}
+                  onClick={() => void c.switchStage(x.id, select)}>舞台 {index + 1}</button>
+              ))}
+            </div>
+            <div className="block-meta" role="status">
+              {c.saving ? '正在保存工程…' : c.dirty && c.error ? '工程未保存，请检查错误' :
+                c.note.startsWith('已保存') ? '已保存到本机' : '切换时自动保存整个工程'}
+            </div>
+          </>
+        )}
         <div className="btn-row">
           {!stage && upload('stage', '导入舞台')}
           {upload('prop', '添加道具')}

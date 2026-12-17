@@ -220,3 +220,14 @@ dialog.production-controls progress {
     padding: 12px;
   }
 }
+
+.space-tools .stage-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.space-tools .stage-switch .btn[aria-pressed='true'] {
+  color: var(--gold);
+  border-color: var(--gold-border);
+  background: var(--gold-soft);
+}

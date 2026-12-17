@@ -5,6 +5,7 @@ import { Stage, type Instance } from '../renderer/stage';
 import {
   createActor,
   newProject,
+  switchStages,
   type Actor,
   type Asset,
   type Motion,
@@ -562,9 +563,30 @@ export class Controller extends Playback {
       .catch(this.fail);
     return this.writing;
   }
-  async save(as = false) {
+  async switchStage(target: string | null, select?: (id: string) => void) {
+    if (!this.canEdit || this.guard(() => void this.switchStage(target, select))) return;
+    const list = this.project.objects ?? [];
+    try {
+      const objects = switchStages(list, target);
+      if (objects.some((o) => o.kind === 'stage' && o.visible && !this.stage.objects.has(o.id)))
+        throw Error('舞台缺件，请先重新关联');
+      const next = { ...this.project, objects };
+      if (this.history.inTransaction || !this.history.jump(next, '切换舞台')) return;
+      this.project = next;
+      // 只更新显隐，保留播放主时钟、物理缓存和已加载的模型。
+      objects.forEach((o, index) => {
+        if (o !== list[index]) this.stage.placeObject(o);
+      });
+      if (target) select?.(target);
+      this.mark();
+      await this.save(false, true);
+    } catch (err) {
+      this.fail(err);
+    }
+  }
+  async save(as = false, automatic = false) {
     if (!this.canEdit || this.guard(() => void this.save(as))) return;
-    const title = as || !this.revision ? prompt('工程名称', this.project.title)?.trim() : this.project.title;
+    const title = as || (!automatic && !this.revision) ? prompt('工程名称', this.project.title)?.trim() : this.project.title;
     if (!title) return;
     if (title.length > 512) return this.fail('工程名称过长，请缩短名称后重试');
     this.saving = true;

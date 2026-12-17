@@ -120,3 +120,16 @@ export function placeMaterial(list: SceneObject[], item: SceneObject): SceneObje
   const index = item.kind === 'stage' ? list.findIndex((o) => o.kind === 'stage') : -1;
   return index < 0 ? [...list, item] : list.map((o, i) => (i === index ? item : o));
 }
+
+// 组合模式保留各自的空间变换，只恢复同包舞台的可见性。
+export function switchStages(list: SceneObject[], target: string | null): SceneObject[] {
+  if (target !== null && !list.some((o) => o.kind === 'stage' && o.id === target))
+    throw Error('目标舞台不存在');
+  return list.map((o) => {
+    if (o.kind !== 'stage') return o;
+    const visible = target === null || o.id === target;
+    if (visible === o.visible) return o;
+    if (o.locked) throw Error('请先解锁需要切换的舞台');
+    return { ...o, visible };
+  });
+}

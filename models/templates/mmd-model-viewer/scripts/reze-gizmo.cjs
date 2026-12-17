@@ -12,6 +12,9 @@ module.exports = function transformGizmo(source) {
     replace(offsets, 'this.studioLayer?.after(); ' + offsets, 1);
     return source;
   }
+  // 与渲染时的可见性一致，隐藏演员不应拦截后方人物的选取。
+  const pickGeometry = '            const { positions } = model.getGeometry();';
+  replace(pickGeometry, 'if (!model.drawn) continue; ' + pickGeometry, 1);
   // 复用完整名称规则，避免将首饰、颈饰等配件识别成皮肤。
   replace(
     'const BODY_PART_NAMES = new Set([',

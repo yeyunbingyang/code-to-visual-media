@@ -118,7 +118,7 @@ export default function Page() {
                 />
               </svg>
             </button>
-            <button id="utilResetBtn" className="util-icon-btn" type="button" title="重置视角 (R)">
+            <button id="utilResetBtn" className="util-icon-btn" type="button" title="重置视角">
               <svg
                 className="icon-svg"
                 viewBox="0 0 16 16"

@@ -1,3 +1,4 @@
+import { bindActorTransform } from './actor-transform';
 import { createCharacterPanel } from '../src/ui/character-panel.js';
 import { createStagePanel } from '../src/ui/stage-panel.js';
 import { createMorphPanel } from '../src/ui/morph-panel.js';
@@ -119,6 +120,7 @@ export async function bind(c: Controller, signal: AbortSignal) {
   $('quickFaceBtn').onclick = () => morph.setFaceOpen(face.hidden);
   const bones = bindBones(c, playerState);
   c.beforeChange = bones.close;
+  const transform = bindActorTransform(c, signal, () => bones.isOpen() || shell.classList.contains('zen-mode'));
   let replaying = false;
   function setPending(pending: boolean) {
     if (c.seeking !== pending) {
@@ -324,6 +326,7 @@ export async function bind(c: Controller, signal: AbortSignal) {
       if ((ev.target as HTMLElement)?.closest?.('.pack-dialog') ||
         (ev.target as HTMLElement)?.closest?.('#packShelf') && !ev.ctrlKey && !ev.metaKey) return;
       if (ev.key === 'Escape') {
+        if (transform.key('escape')) return;
         if (!c.ask) c.photography = false;
         c.menu = false;
         c.change();
@@ -338,6 +341,11 @@ export async function bind(c: Controller, signal: AbortSignal) {
         return;
       if (ev.key === ' ' && (ev.target as HTMLElement)?.matches('input')) return;
       const k = ev.key.toLowerCase();
+      if (!ev.altKey && !ev.ctrlKey && !ev.metaKey && !ev.isComposing && transform.key(k)) {
+        ev.preventDefault();
+        return;
+      }
+      if (transform.dragging) return;
       if (ev.ctrlKey || ev.metaKey) {
         if (!['s', 'z', 'y'].includes(k)) return;
         ev.preventDefault();
@@ -350,7 +358,7 @@ export async function bind(c: Controller, signal: AbortSignal) {
         observe();
         stage.camera.view(['front', 'ground', 'top'][Number(k) - 1]);
       }
-      if (k === 'r') $('utilResetBtn').click();
+
       if (k === 'f') $('quickFaceBtn').click();
       if (k === 'h') zen();
       if (k === ' ') {
@@ -417,6 +425,7 @@ export async function bind(c: Controller, signal: AbortSignal) {
   const render = (now: number) => {
     if (signal.aborted || !c.ready) return;
     if (c.exporting) {
+      transform.draw();
       audio.pause();
       requestAnimationFrame(render);
       return;
@@ -477,6 +486,7 @@ export async function bind(c: Controller, signal: AbortSignal) {
       if (capturePending) capture();
       if (i && c.panel === 'morph') morph.syncWeight(i.model.getMorphWeights());
       bones.update();
+      transform.draw();
       c.tick();
       if (now >= reportAt) {
         reportAt = now + 800;

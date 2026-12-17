@@ -361,7 +361,14 @@ export class Stage {
       // 短动作独立循环，仅重建这一位演员的刚体。待机演员仍随工程推进。
       if (!tick || (length && this.loop && !local)) this.restarts.add(i.model);
     }
-    if (!tick) for (const i of this.objects.values()) this.restarts.add(i.model);
+    for (const i of this.objects.values()) {
+      if (!tick) this.restarts.add(i.model);
+      if (!i.duration) continue;
+      const length = tickAt(i.duration);
+      const local = this.loop && length ? tick % length : Math.min(tick, length);
+      i.animation.at(tick / PHYSICS_HZ, local / PHYSICS_HZ);
+      if (length && this.loop && !local) this.restarts.add(i.model);
+    }
     this.engine.advanceStudioPose(tick ? 1 / PHYSICS_HZ : 0, this.restarts);
   };
   evaluate(time: number, loop: boolean, editing: boolean, deadline = Infinity) {
@@ -395,6 +402,8 @@ export class Stage {
     }
     // 先取得这一帧的骨骼位置，再将摄影机交给主视口或离线输出。
     if (!simulate) {
+      for (const i of this.objects.values())
+        if (i.duration) i.animation.at(time, localTime(time, i.duration, loop));
       this.restarts.clear();
       this.engine.advanceStudioPose(0, this.restarts);
     }

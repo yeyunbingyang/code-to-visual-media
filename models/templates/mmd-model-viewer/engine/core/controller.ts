@@ -368,6 +368,14 @@ export class Controller extends Playback {
           }
         }
         if (task !== this.ticket) return false;
+        if (o.motion || item.motion !== '[]') {
+          const actor = { ...createActor(o.asset), motion: o.motion ?? null };
+          if (item.motion !== signature(actor)) {
+            const clip = await this.stage.prepareMotion(item, actor);
+            if (task !== this.ticket) return false;
+            commitMotions.push(() => this.stage.commitMotion(item, actor, clip));
+          }
+        }
         objects.set(o.id, item);
         if (item.missingTextures.length) missing.set(o.id, '缺少贴图 ' + item.missingTextures.join('、'));
       }
@@ -444,7 +452,10 @@ export class Controller extends Playback {
       this.duration = Math.max(this.duration, item.duration);
       item.names.forEach((name, n) => (item.morphTargetInfluences[n] = a.morphs[name] || 0));
     }
-    for (const o of this.project.objects ?? []) this.stage.placeObject(o);
+    for (const o of this.project.objects ?? []) {
+      this.stage.placeObject(o);
+      this.duration = Math.max(this.duration, this.stage.objects.get(o.id)?.duration ?? 0);
+    }
   }
   mark() {
     this.dirty = true;

@@ -2,7 +2,7 @@ import { flushSync } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type Controller, request } from '../engine/core/controller';
 import { StudioLighting } from '../engine/renderer/studio';
-import { newProject } from '../engine/core/project';
+import { newProject, placeMaterial } from '../engine/core/project';
 import type { Asset, Anchor, SceneObject } from '../engine/core/project';
 import { defaults } from '../engine/core/production';
 import { modelUrl } from '../engine/renderer/stage';
@@ -450,10 +450,7 @@ export default function Materials({
         locked: false,
         ...(item.kind === 'prop' && attach ? { attach } : {}),
       };
-      const objects = [
-        ...(c.project.objects ?? []).filter((x) => item.kind !== 'stage' || x.kind !== 'stage'),
-        o,
-      ];
+      const objects = placeMaterial(c.project.objects ?? [], o);
       if (!(await c.apply({ ...c.project, objects }, '使用' + item.name))) throw Error(c.error || '无法添加');
       c.openPanel('scene');
     } else if (item.kind === 'actor') await c.choose(item.asset!, true);

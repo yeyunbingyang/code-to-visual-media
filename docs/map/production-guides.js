@@ -573,7 +573,7 @@ window.PROJECT_PRODUCTION_GUIDES = {
       acceptance: ["浏览、解析、刷新不触发下载或互动，不自动翻页。", "重启能复用缓存，账号、互动状态与下载地址不缓存。", "只补齐缺少的点赞、收藏和关注，已有互动和互粉保持不变，不自动支付或处理验证码。", "同一作品不重复排队，取消不撤销互动，移除记录不删除文件。", "文件非空且写入完成才报告成功，不解压、不覆盖同名包。"]
   },
   "mmd-model-viewer": {
-    outputScope: "Next.js 本地工作台位于 models/templates/mmd-model-viewer/（端口 8765）。共享素材放在 models/assets/mmd-library/，工程与恢复副本默认保存在 X:/MMD-Studio/。有声 MP4、PNG 序列和成片抓拍写入 exports/。",
+    outputScope: "Gallery 归档运行 scripts/bind-gallery.mjs 预检后加 --apply 导入，核对同包挂接与组合舞台显隐存档。Next.js 本地工作台位于 models/templates/mmd-model-viewer/（端口 8765）。共享素材放在 models/assets/mmd-library/，工程与恢复副本默认保存在 X:/MMD-Studio/。有声 MP4、PNG 序列和成片抓拍写入 exports/。",
     techMap: [
       {
         stage: "01 · 本地模型库",

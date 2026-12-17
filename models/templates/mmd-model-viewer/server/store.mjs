@@ -117,13 +117,14 @@ export function validate(p) {
   const ids = new Set(actors);
   const anchor = (r) => actors.has(r?.model) && text(r.bone);
   const objects = p.objects === undefined ? [] : p.objects;
-  if (!Array.isArray(objects) || objects.filter((o) => o.kind === 'stage').length > 1)
-    throw Error('每个工程共用一座舞台');
+  if (!Array.isArray(objects) || objects.filter((o) => o.kind === 'stage' && !o.companionStage).length > 1)
+    throw Error('仅允许一座主舞台');
   for (const o of objects) {
     if (
       !uuid.test(o.id) ||
       ids.has(o.id) ||
       !['stage', 'prop'].includes(o.kind) ||
+      (o.companionStage !== undefined && (o.kind !== 'stage' || o.companionStage !== true)) ||
       !text(o.name) ||
       !relative(o.asset?.pmx) ||
       !/\.pmx$/i.test(o.asset.pmx) ||
@@ -136,6 +137,7 @@ export function validate(p) {
       o.scale <= 0 ||
       typeof o.visible !== 'boolean' ||
       typeof o.locked !== 'boolean' ||
+      (o.motion != null && !motion(o.motion)) ||
       (o.attach !== undefined && (o.kind !== 'prop' || !anchor(o.attach)))
     )
       throw Error('舞台、道具或挂接目标无效');

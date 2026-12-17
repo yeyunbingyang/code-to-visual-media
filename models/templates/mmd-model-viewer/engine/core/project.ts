@@ -33,7 +33,9 @@ export type SceneObject = Pick<
   'id' | 'name' | 'asset' | 'position' | 'rotation' | 'scale' | 'locked' | 'visible'
 > & {
   kind: 'stage' | 'prop';
+  companionStage?: boolean;
   attach?: Anchor;
+  motion?: Motion;
 };
 export type Project = {
   objects?: SceneObject[];
@@ -113,4 +115,8 @@ export function unmapped(actor: Actor, bones: Set<string>, morphs: Set<string>) 
   for (const values of Object.values(actor.voice?.keys ?? {}))
     for (const name of Object.keys(values)) if (!morphs.has(name)) missing.add('口型 ' + name);
   return [...missing];
+}
+export function placeMaterial(list: SceneObject[], item: SceneObject): SceneObject[] {
+  const index = item.kind === 'stage' ? list.findIndex((o) => o.kind === 'stage') : -1;
+  return index < 0 ? [...list, item] : list.map((o, i) => (i === index ? item : o));
 }

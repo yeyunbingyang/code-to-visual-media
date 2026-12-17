@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
 import { zipSync, unzipSync } from 'fflate';
-import { validate, resolveAsset } from './store.mjs';
+import { combineVmd } from './bindings.mjs';
+import { validate, resolveAsset, openStore } from './store.mjs';
 import { saveMedia } from './production.mjs';
 
 const digest = (b) => createHash('sha256').update(b).digest('hex');
@@ -214,15 +215,32 @@ export function storeScene(home, input, files, onlineCharacter = '', publish = t
       if (a.motion) a.motion.vmd = motion(mapped(a.motion.vmd));
       for (const cut of a.cuts ?? []) cut.motion.vmd = motion(mapped(cut.motion.vmd));
     }
-    for (const o of project.objects ?? [])
+    for (const o of project.objects ?? []) {
       o.asset = model(mapped(o.asset.pmx), o.asset.character, o.asset.version, false);
+      if (o.motion) o.motion.vmd = motion(mapped(o.motion.vmd));
+    }
     for (const field of ['hdr', 'music']) {
       const m = project.production?.[field];
-      if (m) project.production[field] = saveMedia(home, m.name, read(mapped(m.path)));
+      if (m) {
+        const file = mapped(m.path);
+        project.production[field] = {
+          ...saveMedia(home, path.posix.basename(file), read(file)),
+          name: m.name,
+        };
+      }
     }
     result = { project: validate({ ...project, id: randomUUID() }) };
   } else {
     const { assets, settings } = doc;
+    const boundMotion = (m) => {
+      const source = m.animation || m.morph;
+      if (!source) return undefined;
+      const vmd =
+        m.morph && m.morph !== source
+          ? openStore(home).importMotion(combineVmd(read(source), read(m.morph))).vmd
+          : motion(source);
+      return { name: path.posix.basename(source), vmd };
+    };
     const cast = assets.models.filter((m) => !m.stage && !m.prop);
     const models = cast.map((m, i) => {
       const name =
@@ -236,13 +254,17 @@ export function storeScene(home, input, files, onlineCharacter = '', publish = t
           m.model,
           onlineCharacter || name,
           onlineCharacter
-            ? name.slice(name.indexOf(onlineCharacter) + onlineCharacter.length).replace(/^[·_ -]+/, '').trim() || '活动版'
+            ? name
+                .slice(name.indexOf(onlineCharacter) + onlineCharacter.length)
+                .replace(/^[·_ -]+/, '')
+                .trim() || '活动版'
             : '导入版'
         ),
         transform: m.transform,
-        motion: m.animation ? { name: path.posix.basename(m.animation), vmd: motion(m.animation) } : null,
+        motion: boundMotion(m) ?? null,
       };
     });
+    let hasStage = false;
     const objects = assets.models
       .filter((m) => m.stage || m.prop)
       .map((m) => {
@@ -251,18 +273,22 @@ export function storeScene(home, input, files, onlineCharacter = '', publish = t
             .basename(m.model)
             .replace(/\.pmx$/i, '')
             .slice(0, 64) || '物件';
+        const companion = m.stage && hasStage;
+        if (m.stage) hasStage = true;
         const parent = m.attach && models[cast.findIndex((a) => a.id === m.attach.model)];
         if (m.attach && !parent) throw Error('道具未找到挂接演员');
         return {
           id: randomUUID(),
           name,
           kind: m.stage ? 'stage' : 'prop',
+          ...(companion ? { companionStage: true } : {}),
           asset: model(m.model, name, '导入版', false),
           position: m.transform?.position ?? [0, 0, 0],
           rotation: m.transform?.rotation ?? [0, 0, 0],
           scale: m.transform?.scale ?? 1,
           visible: true,
           locked: false,
+          motion: boundMotion(m),
           attach: parent ? { model: parent.id, bone: m.attach.bone } : undefined,
         };
       });

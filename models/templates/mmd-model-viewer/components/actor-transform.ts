@@ -228,6 +228,17 @@ export function bindActorTransform(c: Controller, signal: AbortSignal, blocked: 
     get dragging() {
       return !!drag;
     },
+    remove(target: EventTarget | null) {
+      if (drag || !enabled() || c.history.inTransaction) return;
+      const fromViewport = (target === document.body || target === canvas) && active === c.selected && editable();
+      const fromList =
+        target instanceof HTMLButtonElement &&
+        target.dataset.actorId === c.selected &&
+        target.getAttribute('aria-pressed') === 'true';
+      if (!fromViewport && !fromList) return;
+      active = '';
+      c.removeActor();
+    },
     key(k: string) {
       if (drag) {
         if (k === 'escape') finish(false);

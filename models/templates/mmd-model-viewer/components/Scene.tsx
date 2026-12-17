@@ -37,7 +37,7 @@ export default function Scene({ c }: { c: Controller }) {
   const add = async () => {
     if (choice) await c.choose(choice, true);
   };
-  function actorAction(action: 'visible' | 'locked' | 'copy' | 'remove') {
+  function actorAction(action: 'visible' | 'locked' | 'copy') {
     if (!c.canEdit || c.guard(() => actorAction(action))) return;
     const current = c.actor,
       list = c.project.actors;
@@ -45,8 +45,6 @@ export default function Scene({ c }: { c: Controller }) {
     if (action === 'copy') {
       const copy = cloneActor(current, list);
       void c.apply({ ...c.project, actors: [...list, copy] }, '复制演员', copy.id);
-    } else if (action === 'remove') {
-      void c.apply({ ...c.project, actors: list.filter((x) => x !== current) }, '删除演员');
     } else {
       c.beforeChange();
       c.update({ [action]: !current[action] }, action === 'visible' ? '可见性' : '锁定');
@@ -80,6 +78,7 @@ export default function Scene({ c }: { c: Controller }) {
         {actors.map((item, n) => (
           <button
             key={item.id}
+            data-actor-id={item.id}
             className="btn actor"
             aria-pressed={a === item}
             onClick={() => c.select(item.id)}
@@ -132,7 +131,7 @@ export default function Scene({ c }: { c: Controller }) {
             <button className="btn" onClick={() => actorAction('copy')} disabled={!c.canEdit}>
               复制
             </button>
-            <button className="btn" disabled={a.locked || !c.canEdit} onClick={() => actorAction('remove')}>
+            <button className="btn" disabled={a.locked || !c.canEdit} onClick={() => c.removeActor()}>
               删除
             </button>
           </div>

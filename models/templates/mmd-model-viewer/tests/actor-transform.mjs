@@ -73,11 +73,46 @@ try {
   assert.equal(initial.index, 1);
   await p.mouse.click(...(await point()));
   assert.equal((await state()).index, 0, '点击左侧模型应切换演员');
+  const actorRows = () => p.evaluate(() => window.testEditor.project.actors);
+  const before = await actorRows();
+  const pmx = '/models/' + before[0].asset.pmx.split('/').map(encodeURIComponent).join('/');
+  const bytes = async () => {
+    const response = await p.request.get('http://127.0.0.1:8896' + pmx);
+    assert.ok(response.ok());
+    return response.body();
+  };
+  const original = await bytes();
   const undo = async () => {
     await p.keyboard.press('Control+z');
     await p.waitForFunction(() => window.testEditor.canEdit);
     assert.deepEqual((await state()).actors, initial.actors);
   };
+  const removeAndRestore = async (index) => {
+    await p.keyboard.down('Delete');
+    await p.waitForFunction(() => window.testEditor.canEdit);
+    await p.keyboard.down('Delete');
+    await p.keyboard.up('Delete');
+    assert.deepEqual(
+      (await actorRows()).map((a) => a.id),
+      [before[1 - index].id],
+      '只删除选中的演员',
+    );
+    assert.equal(await p.evaluate(() => window.testEditor.stage.items.size), 1);
+    assert.ok(original.equals(await bytes()), '本地 PMX 内容保持不变');
+    await undo();
+    assert.deepEqual(await actorRows(), before);
+    assert.equal(await p.evaluate(() => window.testEditor.stage.items.size), 2);
+  };
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Delete');
+  assert.deepEqual(await actorRows(), before, '取消选择后不能删除');
+  await p.mouse.click(...(await point()));
+  await removeAndRestore(0);
+  await p.evaluate(() => window.testEditor.openPanel('scene'));
+  await p.locator('[data-actor-id]').nth(1).click();
+  await removeAndRestore(1);
+  await p.evaluate(() => window.testEditor.openPanel('model'));
+  await p.mouse.click(...(await point()));
   await p.keyboard.press('w');
   await drag(60, -15);
   const moved = await state();
@@ -163,13 +198,30 @@ try {
   assert.equal((await state()).index, 0, '隐藏演员不可拦截拾取');
   await p.evaluate(() => window.testEditor.update({ locked: true }, '锁定'));
   const locked = await state();
+  await p.keyboard.press('Delete');
   await drag(50, 20);
   assert.deepEqual(await state(), locked);
   await p.locator('#charSearch').fill('w');
   await p.keyboard.press('r');
   assert.equal(await p.inputValue('#charSearch'), 'wr');
+  await p.evaluate(() => window.testEditor.update({ locked: false }, '解锁'));
+  await p.keyboard.press('Home');
+  await p.keyboard.press('Delete');
+  assert.equal(await p.inputValue('#charSearch'), 'r');
+  assert.equal((await actorRows()).length, 2);
+  await p.evaluate(() => window.testEditor.openPanel('scene'));
+  const space = p.locator('#view-scene .space-tools');
+  await space.locator('summary').click();
+  await space.getByRole('button', { name: '手提灯', exact: true }).click();
+  await space.locator('[data-kind=prop][data-object-id]').click();
+  await p.keyboard.press('Delete');
+  await p.waitForFunction(() => window.testEditor.canEdit);
+  assert.equal((await actorRows()).length, 2, '选中道具不能删除演员');
   assert.deepEqual(errors, []);
-  console.log('双人拾取、地面移动、精调、旋转、缩放、单步撤销和空白镜头通过', dir);
+  console.log(
+    '双人拾取、Delete 移除与恢复、模型文件校验、地面移动、精调、旋转、缩放、单步撤销和空白镜头通过',
+    dir,
+  );
 } finally {
   await browser?.close();
   server.kill();

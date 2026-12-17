@@ -501,6 +501,12 @@ export class Controller extends Playback {
       label
     );
   }
+  removeActor() {
+    const current = this.actor;
+    if (!this.canEdit || !current || current.locked || this.guard(() => this.removeActor())) return;
+    const actors = this.project.actors.filter((actor) => actor !== current);
+    void this.apply({ ...this.project, actors }, '删除演员');
+  }
   select(id: string) {
     if (!this.canEdit || this.guard(() => this.select(id))) return;
     this.beforeChange();

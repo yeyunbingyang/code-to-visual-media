@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type Controller, request } from '../engine/core/controller';
 import { StudioLighting } from '../engine/renderer/studio';
 import { newProject } from '../engine/core/project';
@@ -176,6 +177,84 @@ function SymbolArt({ kind }: { kind: Kind }) {
   );
 }
 
+const clock = (seconds: number) =>
+  Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
+
+function Audition({
+  src,
+  muted,
+  setMuted,
+  toggle,
+  playing,
+  audio,
+  setPlaying,
+}: {
+  src: string;
+  muted: boolean;
+  setMuted: (value: boolean) => void;
+  toggle: () => void;
+  playing: boolean;
+  audio: React.RefObject<HTMLAudioElement | null>;
+  setPlaying: (value: boolean) => void;
+}) {
+  const [time, setTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [error, setError] = useState(false);
+  useLayoutEffect(() => {
+    const el = audio.current!;
+    return () => {
+      el.pause();
+      setPlaying(false);
+    };
+  }, [audio, setPlaying]);
+  return (
+    <div className={s.player}>
+      <audio
+        ref={audio}
+        src={src}
+        preload="metadata"
+        muted={muted}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onError={() => setError(true)}
+        onDurationChange={(e) =>
+          setDuration(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0)
+        }
+        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+      />
+      <button
+        type="button"
+        className={s.listen}
+        aria-label={playing ? '暂停试听' : '播放试听'}
+        onClick={toggle}
+      >
+        {playing ? 'Ⅱ' : '▶'}
+      </button>
+      <output>
+        {clock(time)} / {clock(duration)}
+      </output>
+      <button type="button" onClick={() => setMuted(!muted)}>
+        {muted ? '取消静音' : '静音'}
+      </button>
+      <input
+        type="range"
+        aria-label="试听进度"
+        min={0}
+        max={duration}
+        step="0.01"
+        value={time}
+        disabled={!duration}
+        onChange={(e) => {
+          const t = e.target.valueAsNumber;
+          audio.current!.currentTime = t;
+          setTime(t);
+        }}
+      />
+      {error && <p role="alert">无法读取这首音乐，请检查音频文件。</p>}
+    </div>
+  );
+}
+
 export default function Materials({
   c,
   close,
@@ -188,6 +267,22 @@ export default function Materials({
   const dialog = useRef<HTMLDialogElement>(null),
     files = useRef<HTMLInputElement>(null),
     zip = useRef<HTMLInputElement>(null);
+  const audio = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
+  function audition(track: Item) {
+    if (track.id !== item?.id) flushSync(() => select(keyOf(track)));
+    const el = audio.current;
+    if (!el) return;
+    if (!el.paused) {
+      el.pause();
+      return;
+    }
+    fail('');
+    void el.play().catch((err) => {
+      if (audio.current === el && err.name !== 'AbortError') fail('试听失败，请检查音频文件或播放权限');
+    });
+  }
   const [, redraw] = useState(0);
   const [local, setLocal] = useState<Item[]>([]),
     [pack, setPack] = useState<File | { name: string; url: string; revision: string }>(),
@@ -525,6 +620,17 @@ export default function Materials({
                     {x.error ? ' · ' + x.error : ''}
                   </small>
                 </button>
+                {!pack && x.kind === 'music' && (
+                  <button
+                    type="button"
+                    className={s.quick}
+                    aria-label={(playing && id === x.id ? '暂停 ' : '试听 ') + x.name}
+                    aria-pressed={playing && id === x.id}
+                    onClick={() => audition(x)}
+                  >
+                    {playing && id === x.id ? 'Ⅱ' : '▶'}
+                  </button>
+                )}
                 {pack ? (
                   <input
                     type="checkbox"
@@ -588,6 +694,18 @@ export default function Materials({
                       末帧 {item.frames}　·　{(item.frames / 30).toFixed(2)} 秒
                     </p>
                   )}
+                  {item.kind === 'music' && (
+                    <Audition
+                      src={modelUrl(item.path!)}
+                      audio={audio}
+                      muted={muted}
+                      setMuted={setMuted}
+                      toggle={() => audition(item)}
+                      playing={playing}
+                      setPlaying={setPlaying}
+                    />
+                  )}
+                  {item.kind === 'motion' && !actor && <p>先在场景中加入演员，再预览动作。</p>}
                   {canPreview && (
                     <button onClick={() => show(!preview)}>
                       {preview ? '关闭预览' : '预览' + kinds[item.kind]}

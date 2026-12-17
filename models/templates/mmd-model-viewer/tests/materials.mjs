@@ -39,11 +39,12 @@ try {
   const shot = (name) =>
     page.screenshot({
       path: path.join(home, name + '.png'),
-      mask: name === 'link'
-        ? [box.getByLabel('搜索素材')]
-        : name.startsWith('gallery')
-          ? [box.locator('header span, aside p, aside h3, section h3, section strong')]
-          : [],
+      mask:
+        name === 'link'
+          ? [box.getByLabel('搜索素材')]
+          : name.startsWith('gallery')
+            ? [box.locator('header span, aside p, aside h3, section h3, section strong')]
+            : [],
       maskColor: '#37383c',
     });
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -158,6 +159,62 @@ try {
   await page.reload();
   await ready();
   assert.ok(await page.evaluate(() => window.testEditor.motions.some((m) => m.name === '艾尔妲-右手挥两下')));
+  await open();
+  await click('音乐');
+  const original = await page.evaluate(() => JSON.stringify(window.testEditor.film.music));
+  const tracks = ['配乐 A', '配乐 B', '配乐 C', '配乐 D'].map((name, n) => {
+    const pcm = Buffer.alloc(44 + 16000 * (60 + n));
+    pcm.write('RIFF');
+    pcm.writeUInt32LE(pcm.length - 8, 4);
+    pcm.write('WAVEfmt ', 8);
+    pcm.writeUInt32LE(16, 16);
+    pcm.writeUInt16LE(1, 20);
+    pcm.writeUInt16LE(1, 22);
+    pcm.writeUInt32LE(8000, 24);
+    pcm.writeUInt32LE(16000, 28);
+    pcm.writeUInt16LE(2, 32);
+    pcm.writeUInt16LE(16, 34);
+    pcm.write('data', 36);
+    pcm.writeUInt32LE(pcm.length - 44, 40);
+    return { name: name + '.wav', mimeType: 'audio/wav', buffer: pcm };
+  });
+  await box.getByLabel('导入本地素材').setInputFiles(tracks);
+  await box.getByText('已入库 4 项', { exact: true }).waitFor();
+  await click('音乐');
+  const audio = box.locator('audio');
+  assert.equal(await audio.count(), 1, '右侧未挂载独立音乐播放器');
+  assert.ok(await audio.evaluate((a) => a.paused));
+  await click('试听 配乐 B');
+  await page.waitForFunction(() => document.querySelector('dialog audio')?.currentTime > 0.1);
+  const old = await audio.elementHandle();
+  await click('静音');
+  assert.ok(await audio.evaluate((a) => a.muted));
+  const seek = box.getByLabel('试听进度');
+  await seek.press('End');
+  await seek.press('Home');
+  await click('试听 配乐 C');
+  await page.waitForFunction(() => document.querySelector('dialog audio')?.currentTime > 0.1);
+  assert.ok(await old.evaluate((a) => a.paused));
+  assert.ok(await audio.evaluate((a) => a.muted));
+  await seek.press('PageUp');
+  await page.waitForFunction(() => document.querySelector('dialog audio').currentTime > 4);
+  for (const [width, height] of [
+    [1600, 1000],
+    [1024, 768],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await box.screenshot({ path: path.join(home, 'music-' + width + '.png') });
+    assert.ok(await box.locator('aside').evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+  }
+  await click('暂停试听');
+  assert.ok(await audio.evaluate((a) => a.paused));
+  await click('播放试听');
+  const playing = await audio.elementHandle();
+  await page.keyboard.press('Escape');
+  await box.waitFor({ state: 'hidden' });
+  assert.ok(await playing.evaluate((a) => a.paused));
+  assert.equal(await page.evaluate(() => JSON.stringify(window.testEditor.film.music)), original);
+  console.log('音乐试听、拖动、静音、切歌、关闭停止与工程隔离通过');
   assert.deepEqual(errors, []);
   console.log('选择入库、重载、动作预览与追加、舞台、挂接、收藏、改名、移除、Esc 通过');
 } finally {

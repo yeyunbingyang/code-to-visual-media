@@ -1,8 +1,8 @@
 import { Space } from './Space';
 import type { Actor } from '../engine/core/project';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { Controller } from '../engine/core/controller';
-import { cloneActor, type Triple } from '../engine/core/project';
+import type { Triple } from '../engine/core/project';
 
 export function History({ c }: { c: Controller }) {
   return (
@@ -31,25 +31,24 @@ export default function Scene({ c }: { c: Controller }) {
   const [asset, setAsset] = useState('');
   const a = c.actor,
     actors = c.project.actors;
+  const selectedRow = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const row = selectedRow.current;
+    if (row && row.parentElement?.contains(document.activeElement)) row.focus();
+  }, [a?.id]);
   const choice =
     c.catalog.find((x) => x.pmx === asset) ?? c.catalog.find((x) => x.hash === a?.asset.hash) ?? c.catalog[0];
   const missing = a && c.missing.get(a.id);
   const add = async () => {
     if (choice) await c.choose(choice, true);
   };
-  function actorAction(action: 'visible' | 'locked' | 'copy') {
+  function actorAction(action: 'visible' | 'locked') {
     if (!c.canEdit || c.guard(() => actorAction(action))) return;
-    const current = c.actor,
-      list = c.project.actors;
+    const current = c.actor;
     if (!current) return;
-    if (action === 'copy') {
-      const copy = cloneActor(current, list);
-      void c.apply({ ...c.project, actors: [...list, copy] }, '复制演员', copy.id);
-    } else {
-      c.beforeChange();
-      c.update({ [action]: !current[action] }, action === 'visible' ? '可见性' : '锁定');
-      c.sync();
-    }
+    c.beforeChange();
+    c.update({ [action]: !current[action] }, action === 'visible' ? '可见性' : '锁定');
+    c.sync();
   }
   return (
     <>
@@ -78,6 +77,7 @@ export default function Scene({ c }: { c: Controller }) {
         {actors.map((item, n) => (
           <button
             key={item.id}
+            ref={a === item ? selectedRow : undefined}
             data-actor-id={item.id}
             className="btn actor"
             aria-pressed={a === item}
@@ -128,7 +128,7 @@ export default function Scene({ c }: { c: Controller }) {
             <button className="btn" onClick={() => actorAction('locked')}>
               {a.locked ? '解锁' : '锁定'}
             </button>
-            <button className="btn" onClick={() => actorAction('copy')} disabled={!c.canEdit}>
+            <button className="btn" onClick={() => void c.duplicateActor()} disabled={!c.canEdit}>
               复制
             </button>
             <button className="btn" disabled={a.locked || !c.canEdit} onClick={() => c.removeActor()}>

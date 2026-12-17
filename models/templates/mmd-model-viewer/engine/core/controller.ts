@@ -3,6 +3,7 @@ import { Playback } from './playback';
 import { defaults, globalLight, type Production, type Rig, type Shot } from './production';
 import { Stage, type Instance } from '../renderer/stage';
 import {
+  cloneActor,
   createActor,
   newProject,
   switchStages,
@@ -500,6 +501,12 @@ export class Controller extends Playback {
       { actors: this.project.actors.map((a) => (a.id === this.selected ? { ...a, ...patch } : a)) },
       label
     );
+  }
+  async duplicateActor() {
+    if (!this.canEdit || !this.actor || this.guard(() => void this.duplicateActor())) return;
+    const copy = cloneActor(this.actor, this.project.actors);
+    const actors = [...this.project.actors, copy];
+    if (await this.apply({ ...this.project, actors }, '复制演员', copy.id)) return copy.id;
   }
   removeActor() {
     const current = this.actor;

@@ -93,11 +93,23 @@ export function newProject(asset?: Asset): Project {
 }
 
 export function cloneActor(actor: Actor, actors: Actor[]): Actor {
-  const { id, position } = createActor(actor.asset, actors);
+  // 保留纵深和高度，从原演员向两侧找最近的空位，等距时优先正 X。
+  const [x, y, z] = actor.position;
+  const intervals = actors.map((other) => {
+    const gap = 5.5 * (actor.scale + other.scale);
+    return { left: other.position[0] - gap, right: other.position[0] + gap };
+  });
+  let left = x, right = x;
+  for (const slot of intervals.sort((a, b) => a.left - b.left)) {
+    if (slot.left < right && right < slot.right) right = slot.right;
+  }
+  for (const slot of intervals.sort((a, b) => b.right - a.right)) {
+    if (slot.left < left && left < slot.right) left = slot.left;
+  }
   return {
     ...structuredClone(actor),
-    id,
-    position: [position[0], actor.position[1], actor.position[2]],
+    id: crypto.randomUUID(),
+    position: [right - x <= x - left + 1e-9 ? right : left, y, z],
     visible: true,
     locked: false,
     name: actor.name.slice(0, 60) + ' 副本',

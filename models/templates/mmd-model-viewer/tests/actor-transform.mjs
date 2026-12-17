@@ -87,6 +87,48 @@ try {
     await p.waitForFunction(() => window.testEditor.canEdit);
     assert.deepEqual((await state()).actors, initial.actors);
   };
+  const duplicate = async (index) => {
+    const rows = await actorRows();
+    await p.keyboard.down('Control');
+    await p.keyboard.down('d');
+    await p.waitForFunction(() => window.testEditor.canEdit);
+    await p.keyboard.down('d');
+    await p.keyboard.up('d');
+    await p.keyboard.up('Control');
+    await p.waitForFunction(() => window.testEditor.canEdit);
+    const after = await actorRows();
+    assert.equal(after.length, rows.length + 1, 'Ctrl+D 只增加一位演员');
+    assert.deepEqual(after.slice(0, -1), rows);
+    const copy = after.at(-1);
+    assert.equal((await state()).index, rows.length);
+    assert.ok(rows.every((a) => a.id !== copy.id && Math.abs(a.position[0] - copy.position[0]) >= 10));
+    assert.deepEqual(copy.asset, rows[index].asset);
+    assert.deepEqual(copy.position.slice(1), rows[index].position.slice(1));
+    assert.deepEqual(copy.rotation, rows[index].rotation);
+    assert.equal(await p.evaluate(() => window.testEditor.stage.items.size), after.length);
+    return after;
+  };
+  const three = await duplicate(0);
+  for (const [width, height] of [
+    [1366, 850],
+    [1024, 768],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.waitForTimeout(350);
+    await p.evaluate(() => {
+      document.querySelector('#topCharName').textContent = '角色 A';
+      document.querySelectorAll('.pk-copy b').forEach((el, i) => (el.textContent = '角色包 ' + (i + 1)));
+    });
+    await p.screenshot({ path: path.join(dir, 'copy-' + width + '.png') });
+  }
+  await p.setViewportSize({ width: 1366, height: 850 });
+  await duplicate(2);
+  await p.keyboard.press('Control+z');
+  await p.waitForFunction(() => window.testEditor.canEdit);
+  assert.deepEqual(await actorRows(), three);
+  await undo();
+  assert.deepEqual(await actorRows(), before);
+  await p.mouse.click(...(await point()));
   const removeAndRestore = async (index) => {
     await p.keyboard.down('Delete');
     await p.waitForFunction(() => window.testEditor.canEdit);
@@ -109,6 +151,21 @@ try {
   await p.mouse.click(...(await point()));
   await removeAndRestore(0);
   await p.evaluate(() => window.testEditor.openPanel('scene'));
+  await p.locator('[data-actor-id]').nth(1).click();
+  const listCopy = await duplicate(1);
+  await p.waitForFunction(
+    () => document.activeElement.dataset.actorId === window.testEditor.selected,
+    undefined,
+    { timeout: 1600 },
+  );
+  await duplicate(2);
+  for (const key of ['Control+z', 'Control+y', 'Control+z']) {
+    await p.keyboard.press(key);
+    await p.waitForFunction(() => window.testEditor.canEdit);
+    assert.equal((await actorRows()).length, key === 'Control+y' ? 4 : 3);
+  }
+  assert.deepEqual(await actorRows(), listCopy);
+  await undo();
   await p.locator('[data-actor-id]').nth(1).click();
   await removeAndRestore(1);
   await p.evaluate(() => window.testEditor.openPanel('model'));
@@ -207,6 +264,7 @@ try {
   await p.evaluate(() => window.testEditor.update({ locked: false }, '解锁'));
   await p.keyboard.press('Home');
   await p.keyboard.press('Delete');
+  await p.keyboard.press('Control+d');
   assert.equal(await p.inputValue('#charSearch'), 'r');
   assert.equal((await actorRows()).length, 2);
   await p.evaluate(() => window.testEditor.openPanel('scene'));
@@ -216,10 +274,12 @@ try {
   await space.locator('[data-kind=prop][data-object-id]').click();
   await p.keyboard.press('Delete');
   await p.waitForFunction(() => window.testEditor.canEdit);
-  assert.equal((await actorRows()).length, 2, '选中道具不能删除演员');
+  await p.keyboard.press('Control+d');
+  await p.waitForFunction(() => window.testEditor.canEdit);
+  assert.equal((await actorRows()).length, 2, '选中道具不能增删演员');
   assert.deepEqual(errors, []);
   console.log(
-    '双人拾取、Delete 移除与恢复、模型文件校验、地面移动、精调、旋转、缩放、单步撤销和空白镜头通过',
+    '双人拾取、Ctrl+D 连续复制与逐次撤销、Delete 移除与恢复、模型文件校验、地面移动、精调、旋转、缩放、单步撤销和空白镜头通过',
     dir,
   );
 } finally {

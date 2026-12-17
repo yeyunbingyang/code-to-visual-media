@@ -228,7 +228,8 @@ export function bindActorTransform(c: Controller, signal: AbortSignal, blocked: 
     get dragging() {
       return !!drag;
     },
-    remove(target: EventTarget | null) {
+    actorShortcut(ev: KeyboardEvent, copy: boolean) {
+      const target = ev.target;
       if (drag || !enabled() || c.history.inTransaction) return;
       const fromViewport = (target === document.body || target === canvas) && active === c.selected && editable();
       const fromList =
@@ -236,8 +237,18 @@ export function bindActorTransform(c: Controller, signal: AbortSignal, blocked: 
         target.dataset.actorId === c.selected &&
         target.getAttribute('aria-pressed') === 'true';
       if (!fromViewport && !fromList) return;
-      active = '';
-      c.removeActor();
+      ev.preventDefault();
+      if (ev.repeat) return;
+      if (!copy) {
+        active = '';
+        c.removeActor();
+        return;
+      }
+      const source = c.selected;
+      void c.duplicateActor().then((id) => {
+        if (!id || id !== c.selected || signal.aborted) return;
+        if (fromViewport && active === source) active = id;
+      });
     },
     key(k: string) {
       if (drag) {

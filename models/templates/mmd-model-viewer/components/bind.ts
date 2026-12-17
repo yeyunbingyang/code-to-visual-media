@@ -340,12 +340,14 @@ export async function bind(c: Controller, signal: AbortSignal) {
       )
         return;
       if (ev.key === ' ' && (ev.target as HTMLElement)?.matches('input')) return;
-      if (ev.key === 'Delete') {
-        if (ev.defaultPrevented || ev.repeat || ev.isComposing || ev.getModifierState('AltGraph')) return;
-        if (!ev.altKey && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey) transform.remove(ev.target);
+      const k = ev.key.toLowerCase();
+      const duplicate = ev.ctrlKey && k === 'd';
+      if (duplicate || (!ev.ctrlKey && ev.key === 'Delete')) {
+        if (ev.defaultPrevented || ev.isComposing || ev.getModifierState('AltGraph') ||
+          ev.altKey || ev.metaKey || ev.shiftKey) return;
+        transform.actorShortcut(ev, duplicate);
         return;
       }
-      const k = ev.key.toLowerCase();
       if (!ev.altKey && !ev.ctrlKey && !ev.metaKey && !ev.isComposing && transform.key(k)) {
         ev.preventDefault();
         return;

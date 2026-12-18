@@ -1,19 +1,35 @@
 import { createServer } from 'node:http'
-import { readFile, mkdir } from 'node:fs/promises'
+import { readFile, mkdir, stat } from 'node:fs/promises'
 import { spawn } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
-import { join } from 'node:path'
+import { join, resolve, sep } from 'node:path'
+import { createQueue } from './queue.mjs'
 import { createCache } from './cache.mjs'
 import { Chrome } from './chrome.mjs'
 import { catalog, coverPath, lookup, parseWork, fetchCover } from './catalog.mjs'
 import { root, download } from './download.mjs'
 
 const origin = 'http://127.0.0.1:8786'
-const files = { '/': 'text/html', '/app.js': 'text/javascript', '/style.css': 'text/css' }
+const files = {
+  '/': 'text/html',
+  '/app.js': 'text/javascript',
+  '/tasks.js': 'text/javascript',
+  '/style.css': 'text/css',
+}
 const errorText = (e) => (e.syscall ? '请检查 X 盘目录、文件占用与可用空间（' + e.code + '）' : e.message)
-export function createApp(chrome = new Chrome()) {
+export function createApp(
+  chrome = new Chrome(),
+  queue = createQueue(root, async (url, report, signal) => {
+    try {
+      return await download(chrome, url, report, signal)
+    } catch (e) {
+      const error = e.syscall ? Error(errorText(e)) : e
+      if (!chrome.connected) error.pauseQueue = true
+      throw error
+    }
+  }),
+) {
   const cached = createCache(join(root, '缓存', 'v1'))
-  let job = null
   return createServer(async (req, res) => {
     const json = (data, status = 200) => {
       res.writeHead(status, { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' })
@@ -40,7 +56,7 @@ export function createApp(chrome = new Chrome()) {
           res.writeHead(200, { 'Content-Type': files[path] + ';charset=utf-8', 'Cache-Control': 'no-cache' })
           return res.end(body)
         }
-        if (path === '/status') return json({ connected: chrome.connected, job, root })
+        if (path === '/status') return json({ connected: chrome.connected, ...queue.state(), root })
         if (path === '/catalog') {
           const kind = q.get('kind')
           const uid = kind === 'authors' ? '' : q.get('uid') || ''
@@ -65,27 +81,25 @@ export function createApp(chrome = new Chrome()) {
         }
         if (path === '/folder') {
           await mkdir(root, { recursive: true })
-          const proc = spawn('explorer.exe', [root], { windowsHide: true, stdio: 'ignore' })
+          let args = [root]
+          if (q.has('id')) {
+            const task = queue.state().tasks.find((t) => t.id === q.get('id') && t.state === 'done')
+            const file = task?.file && resolve(task.file)
+            if (!file || !file.startsWith(root + sep) || !(await stat(file).catch(() => null))?.isFile())
+              throw Error('文件已移动或不存在')
+            args = ['/select,', file]
+          }
+          const proc = spawn('explorer.exe', args, { windowsHide: true, stdio: 'ignore' })
           await new Promise((resolve, reject) => {
             proc.once('spawn', resolve)
             proc.once('error', reject)
           })
           return json({ ok: true })
         }
-        if (path === '/download') {
-          if (job?.state === 'active') return json({ error: '请等待当前下载完成' }, 409)
-          const { url } = parseWork(q.get('url'))
-          job = { state: 'active', url, message: '准备下载' }
-          download(chrome, url, (message) => {
-            job.message = message
-          })
-            .then((file) => {
-              job = { state: 'done', url, message: '已保存到 ' + file }
-            })
-            .catch((e) => {
-              job = { state: 'failed', url, message: errorText(e) }
-            })
-          return json(job, 202)
+        if (path === '/download') return json(queue.add(q.get('url'), q.get('name'), q.get('author')), 202)
+        if (path === '/tasks') {
+          queue.change(q.get('action'), q.get('id'))
+          return json(queue.state())
         }
       }
       json({ error: '请求无效' }, 404)

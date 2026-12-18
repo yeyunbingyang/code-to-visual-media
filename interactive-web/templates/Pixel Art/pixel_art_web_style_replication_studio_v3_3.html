@@ -1,0 +1,3584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixel Art &amp; Web Style Replication Studio V3.3 · 项目中枢全能版</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME SYSTEM (V3.3)
+    ========================================================================= */
+    :root {
+      --bg: #fafaf8;
+      --surface: #ffffff;
+      --surface-2: #f4f4f1;
+      --surface-3: #fcfbf5;
+      --text: #18181b;
+      --muted: #64646c;
+      --line: #e4e4e7;
+      --accent: #fef08a;
+      --accent-ink: #18181b;
+      --accent-2: #5b46e8;
+      --accent-2-soft: #f3f0ff;
+      --canvas-bg: #141916;
+      --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.05);
+      --shadow-md: 0 8px 24px rgba(24, 24, 27, 0.08);
+      --radius-card: 18px;
+      --radius-pill: 999px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    [data-theme-mode="dark"] {
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      overflow: hidden;
+    }
+
+    /* =========================================================================
+       APP SHELL & TOP NAVIGATION BAR
+    ========================================================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .topbar {
+      height: 58px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 10px;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: 1.5px solid var(--text);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 14px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-2-soft);
+      color: var(--accent-2);
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .top-nav::-webkit-scrollbar { display: none; }
+
+    .nav-pill {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .nav-pill.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--text);
+      font-weight: 700;
+    }
+
+    .nav-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .nav-pill.active .nav-badge {
+      background: rgba(24, 24, 27, 0.12);
+      color: var(--accent-ink);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .view-switch-capsule {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      gap: 2px;
+    }
+    .view-switch-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .view-switch-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* =========================================================================
+       BUTTONS, CARDS & FORM ELEMENTS
+    ========================================================================= */
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-2); }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--text);
+      font-weight: 700;
+    }
+    .btn-primary:hover { filter: brightness(0.96); }
+    .btn-warm {
+      background: var(--accent-2-soft);
+      color: var(--accent-2);
+      border-color: transparent;
+    }
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 11.5px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .callout {
+      background: var(--surface-3);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--accent-2);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 960px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* =========================================================================
+       WORKSPACE LAYOUT (SIDEBAR + MAIN PANE)
+    ========================================================================= */
+    .workspace-container {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .workspace-view {
+      display: none;
+      width: 100%;
+      height: 100%;
+    }
+    .workspace-view.active {
+      display: flex;
+    }
+
+    .sidebar {
+      width: 248px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+    .sidebar-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      padding: 4px 8px 8px;
+      text-transform: uppercase;
+    }
+    .side-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      padding: 8px 11px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: all 0.14s;
+    }
+    .side-btn:hover { background: var(--surface-2); }
+    .side-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--text);
+      font-weight: 700;
+    }
+
+    .main-pane {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      padding: 22px 26px 48px;
+      background: var(--bg);
+    }
+    .main-pane > * {
+      max-width: 1180px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .pane-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .pane-eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      color: var(--accent-2);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .pane-title {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .pane-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 760px;
+    }
+
+    /* =========================================================================
+       KNOWLEDGE LAB CARDS (LEFT LECTURE + RIGHT 1:1 PIXEL STAGE)
+    ========================================================================= */
+    .learn-topic-pane, .doc-pane { display: none; }
+    .learn-topic-pane.active, .doc-pane.active { display: block; }
+
+    .kp-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 20px;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+    }
+    @media (max-width: 980px) {
+      .kp-card { grid-template-columns: 1fr; }
+    }
+
+    .kp-num {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-2-soft);
+      color: var(--accent-2);
+      margin-bottom: 6px;
+    }
+    .kp-title { margin: 0 0 8px; font-size: 16.5px; font-weight: 800; }
+    .kp-essence {
+      background: var(--surface-3);
+      border-left: 3px solid var(--accent-2);
+      padding: 9px 12px;
+      border-radius: 0 10px 10px 0;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+    .kp-essence strong { display: block; font-size: 11px; color: var(--accent-2); margin-bottom: 2px; }
+    .kp-list { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--muted); }
+    .kp-list li { margin-bottom: 4px; }
+
+    .pixel-stage {
+      background: var(--canvas-bg);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: #e4e4e7;
+    }
+    .pixel-stage canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #0c100e;
+      max-width: 100%;
+    }
+    .stage-controls {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .stage-btn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f4f4f5;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .stage-btn:hover, .stage-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       BADGES, CHIPS, STATUS PILLS & PROJECT HUB TREE
+    ========================================================================= */
+    .badge-evidence {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+    }
+    .ev-confirmed { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .ev-observed  { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .ev-inferred  { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .ev-web       { background: #f3f0ff; color: #5b46e8; border-color: #ddd6fe; }
+
+    .dep-chip {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      user-select: none;
+    }
+    .st-done        { background: #dcfce7; color: #15803d; }
+    .st-in-progress { background: #fef08a; color: #854d0e; }
+    .st-planned     { background: #f4f4f5; color: #52525b; }
+    .st-blocked     { background: #fee2e2; color: #b91c1c; }
+
+    .check-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .doc-tree-group { margin-bottom: 6px; }
+    .doc-tree-main {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .doc-tree-main:hover { background: var(--surface-2); }
+    .doc-tree-main.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--text);
+    }
+    .doc-tree-subs {
+      display: flex;
+      flex-direction: column;
+      padding: 3px 0 4px 12px;
+      gap: 2px;
+    }
+    .doc-tree-sub {
+      text-align: left;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .doc-tree-sub:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .token-swatch-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .token-swatch-card:hover { transform: translateY(-2px); }
+    .token-swatch-color { height: 42px; border-bottom: 1px solid var(--line); }
+    .token-swatch-meta { padding: 8px 10px; font-size: 12px; }
+
+    .code-block-light {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+
+    @keyframes jumpPulse {
+      0% { box-shadow: 0 0 0 0 rgba(91, 70, 232, 0.45); border-color: var(--accent-2); }
+      70% { box-shadow: 0 0 0 10px rgba(91, 70, 232, 0); border-color: var(--accent-2); }
+      100% { box-shadow: var(--shadow-sm); }
+    }
+    .card-jump-highlight { animation: jumpPulse 1.1s ease; }
+
+    /* =========================================================================
+       THEME POPOVER
+    ========================================================================= */
+    .theme-popover {
+      position: absolute;
+      top: 46px;
+      right: 0;
+      width: 310px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      padding: 14px;
+      display: none;
+      z-index: 90;
+    }
+    .theme-popover.open { display: block; }
+    .theme-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin: 8px 0 12px;
+    }
+    .theme-chip {
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 9px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .theme-chip.active {
+      border-color: var(--accent-2);
+      background: var(--accent-2-soft);
+      color: var(--accent-2);
+    }
+    .accent-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .accent-dot {
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--line);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .accent-dot.active { border-color: var(--text); transform: scale(1.04); }
+
+    /* =========================================================================
+       MIND MAP CANVAS VIEW (V3.1+)
+    ========================================================================= */
+    .mindmap-view {
+      display: none;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--line) 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      overflow: hidden;
+    }
+    .mindmap-view.active { display: block; }
+
+    .mm-toolbar {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      flex-wrap: wrap;
+    }
+    .mm-toolbar-group {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mm-stage {
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      position: relative;
+    }
+    .mm-stage:active { cursor: grabbing; }
+    .mm-world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+    }
+    .mm-links-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .mm-node {
+      position: absolute;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 13px;
+      padding: 8px 13px;
+      min-width: 150px;
+      max-width: 240px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.14s, background 0.14s, transform 0.14s;
+    }
+    .mm-node:hover { border-color: var(--accent-2); }
+    .mm-node.selected {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--text);
+      font-weight: 700;
+    }
+    .mm-node.search-hit {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.22);
+    }
+    .mm-node-root {
+      background: var(--text);
+      color: var(--surface);
+      border-color: var(--text);
+      font-weight: 800;
+    }
+    .mm-toggle-btn {
+      position: absolute;
+      right: -11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .mm-master-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+      margin-right: 5px;
+    }
+
+    .mm-drawer {
+      position: absolute;
+      top: 70px;
+      right: 16px;
+      bottom: 16px;
+      width: 340px;
+      max-width: calc(100vw - 32px);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow-md);
+      padding: 18px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transform: translateX(380px);
+      transition: transform 0.2s ease;
+      overflow-y: auto;
+    }
+    .mm-drawer.open { transform: translateX(0); }
+
+    /* =========================================================================
+       TOAST NOTIFICATION
+    ========================================================================= */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--text);
+      color: var(--surface);
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 120;
+      opacity: 0;
+      transition: all 0.22s ease;
+      pointer-events: none;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =====================================================
+         TOP BAR
+    ====================================================== -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">P</div>
+        <span>PIXEL STUDIO</span>
+        <span class="brand-sub" id="brand-ver-badge">V3.3 项目中枢版</span>
+      </div>
+
+      <nav class="top-nav" aria-label="主工作台导航">
+        <button class="nav-pill active" id="nav-learn" onclick="switchWorkspace('learn')">
+          01 基础学习 <span class="nav-badge" id="cnt-mastery">0/8</span>
+        </button>
+        <button class="nav-pill" id="nav-pipeline" onclick="switchWorkspace('pipeline')">
+          02 可视化管线
+        </button>
+        <button class="nav-pill" id="nav-webstyle" onclick="switchWorkspace('webstyle')">
+          03 风格网页复原
+        </button>
+        <button class="nav-pill" id="nav-library" onclick="switchWorkspace('library')">
+          04 素材库 <span class="nav-badge" id="cnt-assets">0</span>
+        </button>
+        <button class="nav-pill" id="nav-prd" onclick="switchWorkspace('prd')">
+          05 项目中枢 <span class="nav-badge" id="cnt-ver">V3.3</span>
+        </button>
+      </nav>
+
+      <div class="top-actions">
+        <div class="view-switch-capsule" title="快捷键 M 切换视图">
+          <button class="view-switch-btn active" id="vsw-page" onclick="setGlobalViewMode('page')">📄 页面视图</button>
+          <button class="view-switch-btn" id="vsw-mindmap" onclick="setGlobalViewMode('mindmap')">🗺️ 导图画布</button>
+        </div>
+
+        <button class="btn btn-sm" id="btn-theme-toggle" onclick="toggleThemePopover()">🎨 配色</button>
+        <button class="btn btn-sm btn-primary" onclick="exportFullHtmlSnapshot()">导出 HTML ↗</button>
+
+        <div class="theme-popover" id="theme-popover">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:13px;">整套界面主题（6套）</strong>
+            <button class="btn btn-sm" onclick="toggleThemePopover(false)">✕</button>
+          </div>
+          <div class="theme-grid" id="theme-preset-grid"></div>
+          <div style="border-top:1px solid var(--line); padding-top:10px;">
+            <strong style="font-size:12.5px;">仅换按钮与切换色彩（不改页面底色）</strong>
+            <div class="accent-dots" id="accent-preset-list"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- =====================================================
+         WORKSPACE CONTAINER
+    ====================================================== -->
+    <div class="workspace-container">
+      <!-- ===================================================
+           WORKSPACE 01: 01 基础学习
+      ==================================================== -->
+      <section class="workspace-view active" id="view-learn">
+        <aside class="sidebar" aria-label="基础学习专题目录">
+          <div class="sidebar-label">01 // 基础学习实验室</div>
+          <button class="side-btn active" id="lt-btn-basics" onclick="switchLearnTopic('basics')"><span>01-1 像素基础与色彩</span><span class="nav-badge" id="m-dot-basics">○</span></button>
+          <button class="side-btn" id="lt-btn-taxonomy" onclick="switchLearnTopic('taxonomy')"><span>01-2 像素游戏知识</span><span class="nav-badge" id="m-dot-taxonomy">○</span></button>
+          <button class="side-btn" id="lt-btn-scene" onclick="switchLearnTopic('scene')"><span>01-3 场景与视差层级</span><span class="nav-badge" id="m-dot-scene">○</span></button>
+          <button class="side-btn" id="lt-btn-char" onclick="switchLearnTopic('char')"><span>01-4 角色设计与构型</span><span class="nav-badge" id="m-dot-char">○</span></button>
+          <button class="side-btn" id="lt-btn-tile" onclick="switchLearnTopic('tile')"><span>01-5 瓦片地图与无缝拼接</span><span class="nav-badge" id="m-dot-tile">○</span></button>
+          <button class="side-btn" id="lt-btn-anim" onclick="switchLearnTopic('anim')"><span>01-6 帧动画与骨骼管线</span><span class="nav-badge" id="m-dot-anim">○</span></button>
+          <button class="side-btn" id="lt-btn-portrait" onclick="switchLearnTopic('portrait')"><span>01-7 头像光照与材质</span><span class="nav-badge" id="m-dot-portrait">○</span></button>
+          <button class="side-btn" id="lt-btn-cases" onclick="switchLearnTopic('cases')"><span>01-8 像素游戏案例库</span><span class="nav-badge" id="cnt-cases-side">6</span></button>
+        </aside>
+
+        <main class="main-pane">
+          <!-- 01-1 -->
+          <div class="learn-topic-pane active" id="lt-pane-basics">
+            <div class="pane-header">
+              <div>
+                <div class="pane-eyebrow">TOPIC 01-1 · PIXEL FUNDAMENTALS &amp; COLOR</div>
+                <h2 class="pane-title">像素基础与色彩：锯齿控制、色阶偏移、抖动与色块簇</h2>
+                <p class="pane-desc">左侧精讲核心本质，右侧 1:1 像素画布实时交互实验（所有画布强制 <code>image-rendering: pixelated</code>）。</p>
+              </div>
+              <label class="check-chip"><input type="checkbox" id="chk-master-basics" onchange="toggleMastery('basics', this.checked)"> 标记本专题已掌握</label>
+            </div>
+
+            <div class="kp-card" id="card-jaggies">
+              <div>
+                <span class="kp-num">KP 01 · 线条平滑与双像素规则</span>
+                <h3 class="kp-title">消除锯齿（Jaggies）与手动抗锯齿（Manual AA）</h3>
+                <div class="kp-essence"><strong>核心本质</strong>像素斜线的阶梯步长必须单调递减或规律递增（如 3-2-1），孤立的“拐角双像素”会让轮廓瞬间变厚变脏。</div>
+                <ul class="kp-list">
+                  <li>点击右侧 16×16 像素格可手动修线，或切换「对比锯齿 / 自动手动 AA」观察过渡像素。</li>
+                  <li>抗锯齿颜色取前景色与背景色的中间明度，避免溢出轮廓外部。</li>
+                </ul>
+              </div>
+              <div class="pixel-stage">
+                <canvas id="cv-jaggies" width="224" height="224" title="点击格子绘制/擦除像素"></canvas>
+                <div class="stage-controls">
+                  <button class="stage-btn" onclick="presetJaggies('bad')">错误锯齿</button>
+                  <button class="stage-btn active" onclick="presetJaggies('clean')">洁净曲线</button>
+                  <button class="stage-btn" onclick="presetJaggies('aa')">+ 手动 AA</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="kp-card" id="card-hueshift">
+              <div>
+                <span class="kp-num">KP 02 · 色彩活力核心</span>
+                <h3 class="kp-title">色阶偏移（Hue Shifting）</h3>
+                <div class="kp-essence"><strong>核心本质</strong>不要只用纯黑/纯白调明暗！亮部向冷/暖光源色相偏移（如偏黄），暗部向环境阴影色相偏移（如偏紫蓝）。</div>
+                <ul class="kp-list">
+                  <li>拖动偏移强度滑块，对比「0% 死板灰黑调色」与「100% 鲜活像素色阶」。</li>
+                </ul>
+              </div>
+              <div class="pixel-stage">
+                <canvas id="cv-hue" width="224" height="192"></canvas>
+                <div class="stage-controls">
+                  <span>偏移强度: <strong id="hue-val">70%</strong></span>
+                  <input type="range" id="rng-hue" min="0" max="100" value="70" oninput="drawHueSphere()" />
+                </div>
+              </div>
+            </div>
+
+            <div class="kp-card" id="card-dither">
+              <div>
+                <span class="kp-num">KP 03 · 有限调色板过渡</span>
+                <h3 class="kp-title">有序抖动（4×4 Bayer Dithering）与色块簇（Clusters）</h3>
+                <div class="kp-essence"><strong>核心本质</strong>在严格限制色数时，用棋盘格/拜耳矩阵制造视觉混色；但在现代高分像素中应克制使用，优先保持干净的大色块簇。</div>
+                <ul class="kp-list">
+                  <li>切换 Bayer 抖动与 Clean Clusters 模式，观察画面“噪点感”与“清爽块面感”的差异。</li>
+                </ul>
+              </div>
+              <div class="pixel-stage">
+                <canvas id="cv-dither" width="224" height="168"></canvas>
+                <div class="stage-controls">
+                  <button class="stage-btn active" id="btn-dither-bayer" onclick="setDitherMode('bayer')">Bayer 抖动</button>
+                  <button class="stage-btn" id="btn-dither-cluster" onclick="setDitherMode('cluster')">Clean 色块簇</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 01-2 -->
+          <div class="learn-topic-pane" id="lt-pane-taxonomy">
+            <div class="pane-header">
+              <div>
+                <div class="pane-eyebrow">TOPIC 01-2 · DECOUPLED GAME TAXONOMY</div>
+                <h2 class="pane-title">像素游戏知识：四维解耦分类图谱</h2>
+                <p class="pane-desc">技术分类与具体游戏完全解耦——下方卡片动态读取 <code>01-8 像素游戏案例库</code>，按渲染技术、空间视角与管线自由筛选。</p>
+              </div>
+              <label class="check-chip"><input type="checkbox" id="chk-master-taxonomy" onchange="toggleMastery('taxonomy', this.checked)"> 标记本专题已掌握</label>
+            </div>
+            <div class="card">
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;" id="taxonomy-filter-bar"></div>
+              <div class="grid-2" id="taxonomy-cases-grid"></div>
+            </div>
+          </div>
+
+          <!-- 01-3 -->
+          <div class="learn-topic-pane" id="lt-pane-scene">
+            <div class="pane-header">
+              <div>
+                <div class="pane-eyebrow">TOPIC 01-3 · PARALLAX DEPTH &amp; 9-SLICE UI</div>
+                <h2 class="pane-title">场景与视差层级：空气透视与 9-Slice 像素 UI 缩放</h2>
+                <p class="pane-desc">通过降低远景对比度与饱和度拉开层次，避免前景角色与背景糊成一团。</p>
+              </div>
+              <label class="check-chip"><input type="checkbox" id="chk-master-scene" onchange="toggleMastery('scene', this.checked)"> 标记本专题已掌握</label>
+            </div>
+            <div class="kp-card" id="card-parallax">
+              <div>
+                <span class="kp-num">KP 04 · 5 层视差与空气雾</span>
+                <h3 class="kp-title">前景高对比 · 远景低饱和雾化</h3>
+                <div class="kp-essence"><strong>核心本质</strong>玩家视线必须锁定在可交互的中景/前景，远山与天空通过空气雾降低对比度退居幕后。</div>
+              </div>
+              <div class="pixel-stage">
+                <canvas id="cv-env" width="256" height="160"></canvas>
+                <div class="stage-controls">
+                  <span>空气雾浓度: <strong id="fog-val">45%</strong></span>
+                  <input type="range" id="rng-fog" min="0" max="90" value="45" oninput="drawEnvLab()" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 01-4 -->
+          <div class="learn-topic-pane" id="lt-pane-char">
+            <div class="pane-header">
+              <div>
+                <div class="pane-eyebrow">TOPIC 01-4 · CHARACTER SILHOUETTE &amp; SELOUT</div>
+                <h2 class="pane-title">角色设计与构型：剪影辨识度与选择性描边（Selout）</h2>
+                <p class="pane-desc">在 16×16 或 32×32 极小网格里，夸张的头身比与受光面变色描边决定角色是否生动。</p>
+              </div>
+              <label class="check-chip"><input type="checkbox" id="chk-master-char" onchange="toggleMastery('char', this.checked)"> 标记本专题已掌握</label>
+            </div>
+            <div class="kp-card" id="card-selout">
+              <div>
+                <span class="kp-num">KP 05 · 描边工艺对比</span>
+                <h3 class="kp-title">纯黑描边 vs Selout（受光染色描边）</h3>
+                <div class="kp-essence"><strong>核心本质</strong>纯黑描边适合强卡通/漫画感，而 Selout 在受光顶面改用深彩色描边，让小体积角色拥有更立体的光影体积。</div>
+              </div>
+              <div class="pixel-stage">
+                <canvas id="cv-char" width="208" height="208"></canvas>
+                <div class="stage-controls">
+                  <button class="stage-btn active" id="btn-selout-on" onclick="setSeloutDemo(true)">Selout 染色描边</button>
+                  <button class="stage-btn" id="btn-selout-off" onclick="setSeloutDemo(false)">纯黑全描边</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 01-5 -->
+          <div class="learn-topic-pane" id="lt-pane-tile">
+            <div class="pane-header">
+              <div>
+                <div class="pane-eyebrow">TOPIC 01-5 · SEAMLESS TILESET &amp; AUTOTILING</div>
+                <h2 class="pane-title">瓦片地图与无缝拼接：3×3 交互式自动拼接实验室</h2>
+                <p class="pane-desc">点击右侧 3×3 网格开关草地瓦片，实时观察边缘草皮与阴影的自动连接逻辑。</p>
+              </div>
+              <label class="check-chip"><input type="checkbox" id="chk-master-tile" onchange="toggleMastery('tile', this.checked)"> 标记本专题已掌握</label>
+            </div>
+            <div class="kp-card" id="card-tileset">
+              <div>
+                <span class="kp-num">KP 06 · 47 格 / 16 格位掩码拼接</span>
+                <h3 class="kp-title">点击切换地形瓦片，观察边缘过渡</h3>
+                <div class="kp-essence"><strong>核心本质</strong>高质量瓦片地图不能出现“重复瓷砖网格感”，需通过草叶越界、边缘位掩码与 2~3 张变体瓦片打破规律。</div>
+              </div>
+              <div class="pixel-stage">
+                <canvas id="cv-tile" width="216" height="216" title="点击格子切换草地/泥土"></canvas>
+                <div class="stage-controls">
+                  <button class="stage-btn" onclick="resetTileGrid()">重置默认岛屿</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 01-6 -->
+          <div class="learn-topic-pane" id="lt-pane-anim">
+            <div class="pane-header">
+              <div>
+                <div class="pane-eyebrow">TOPIC 01-6 · PIXEL ANIMATION &amp; SMEAR FRAMES</div>
+                <h2 class="pane-title">帧动画与骨骼管线：呼吸循环、挤压拉伸与打击停顿</h2>
+                <p class="pane-desc">支持逐帧单步步进，观察 4 帧待机循环中 1 像素位移带来的呼吸感。</p>
+              </div>
+              <label class="check-chip"><input type="checkbox" id="chk-master-anim" onchange="toggleMastery('anim', this.checked)"> 标记本专题已掌握</label>
+            </div>
+            <div class="kp-card" id="card-anim">
+              <div>
+                <span class="kp-num">KP 07 · 4 帧循环与逐帧拆解</span>
+                <h3 class="kp-title">最小成本制造鲜活呼吸动画</h3>
+                <div class="kp-essence"><strong>核心本质</strong>像素动画无需 60fps 逐帧绘制，4~6 帧配合关键动作的夸张涂抹帧（Smear Frame）与亚像素微动即可达到极佳手感。</div>
+              </div>
+              <div class="pixel-stage">
+                <canvas id="cv-anim" width="208" height="176"></canvas>
+                <div class="stage-controls">
+                  <button class="stage-btn active" id="btn-anim-play" onclick="toggleAnimPlay()">暂停</button>
+                  <button class="stage-btn" onclick="stepAnimSingleFrame()">单步 +1 帧</button>
+                  <span id="anim-frame-lbl">Frame 1/4</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 01-7 -->
+          <div class="learn-topic-pane" id="lt-pane-portrait">
+            <div class="pane-header">
+              <div>
+                <div class="pane-eyebrow">TOPIC 01-7 · PORTRAIT LIGHTING &amp; MATERIAL</div>
+                <h2 class="pane-title">头像光照与材质：主光、环境反光与金属高光</h2>
+                <p class="pane-desc">切换不同材质球与冷暖轮廓光，理解像素对话立绘的质感表达。</p>
+              </div>
+              <label class="check-chip"><input type="checkbox" id="chk-master-portrait" onchange="toggleMastery('portrait', this.checked)"> 标记本专题已掌握</label>
+            </div>
+            <div class="kp-card" id="card-portrait">
+              <div>
+                <span class="kp-num">KP 08 · 三点布光像素化</span>
+                <h3 class="kp-title">哑光布料 vs 抛光金属高光对比</h3>
+                <div class="kp-essence"><strong>核心本质</strong>金属材质的核心是“极暗的反光带紧挨极亮的高光点”，而皮肤与布料则依赖柔和的色阶偏移过渡。</div>
+              </div>
+              <div class="pixel-stage">
+                <canvas id="cv-portrait" width="208" height="208"></canvas>
+                <div class="stage-controls">
+                  <button class="stage-btn active" id="btn-mat-metal" onclick="setPortraitMaterial('metal')">金属盔甲</button>
+                  <button class="stage-btn" id="btn-mat-matte" onclick="setPortraitMaterial('matte')">哑光布料</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 01-8 -->
+          <div class="learn-topic-pane" id="lt-pane-cases">
+            <div class="pane-header">
+              <div>
+                <div class="pane-eyebrow">TOPIC 01-8 · EXPANDABLE GAME CASE ARCHIVE</div>
+                <h2 class="pane-title">像素游戏案例库（五级证据标注 · 实时联动 01-2 与导图）</h2>
+                <p class="pane-desc">所有案例均明确区分「官方确认 / 画面观察 / 制作推断 / 网页复现建议」，支持手动新增并本地持久化。</p>
+              </div>
+              <label class="check-chip"><input type="checkbox" id="chk-master-cases" onchange="toggleMastery('cases', this.checked)"> 标记本专题已掌握</label>
+            </div>
+
+            <div class="card">
+              <strong style="display:block; margin-bottom:10px;">+ 新增像素游戏分析案例</strong>
+              <div style="display:grid; grid-template-columns: 160px 140px 150px 1fr auto; gap:8px;">
+                <input id="gc-title" class="form-input" placeholder="游戏名称..." />
+                <select id="gc-tech" class="form-select">
+                  <option value="纯正2D">纯正2D</option>
+                  <option value="HD-2D">HD-2D</option>
+                  <option value="2.5D混合">2.5D混合</option>
+                  <option value="3D像素融合">3D像素融合</option>
+                </select>
+                <select id="gc-evidence" class="form-select">
+                  <option value="confirmed">官方确认</option>
+                  <option value="observed">画面观察</option>
+                  <option value="inferred">制作推断</option>
+                  <option value="web">网页复现建议</option>
+                </select>
+                <input id="gc-note" class="form-input" placeholder="一句话拆解其像素美术或管线亮点..." />
+                <button class="btn btn-primary" onclick="addCustomGameCase()">入库</button>
+              </div>
+            </div>
+            <div class="grid-2" id="game-cases-list"></div>
+          </div>
+        </main>
+      </section>
+
+      <!-- ===================================================
+           WORKSPACE 02: 02 可视化管线
+      ==================================================== -->
+      <section class="workspace-view" id="view-pipeline">
+        <aside class="sidebar">
+          <div class="sidebar-label">02 // 制作管线 SOP</div>
+          <button class="side-btn active" id="pipe-btn-2d" onclick="switchPipelineTrack('2d')"><span>独立 2D 像素管线</span></button>
+          <button class="side-btn" id="pipe-btn-hd2d" onclick="switchPipelineTrack('hd2d')"><span>HD-2D 混合渲染管线</span></button>
+          <button class="side-btn" id="pipe-btn-web" onclick="switchPipelineTrack('web')"><span>像素风格网页前端管线</span></button>
+        </aside>
+        <main class="main-pane">
+          <div class="pane-header">
+            <div>
+              <div class="pane-eyebrow">WORKSPACE 02 · PRODUCTION PIPELINE</div>
+              <h2 class="pane-title" id="pipe-title">独立 2D 像素美术管线</h2>
+              <p class="pane-desc" id="pipe-desc">从世界观调色板锁定、精灵图集打包到整数倍缩放输出的标准化步骤。</p>
+            </div>
+          </div>
+          <div class="grid-3" id="pipe-steps-grid"></div>
+          <div class="card">
+            <strong style="display:block; margin-bottom:8px;">个人管线实战笔记（自动本地保存）</strong>
+            <textarea id="pipe-note-editor" class="form-textarea" rows="5" placeholder="记录你的 Aseprite 导出参数、像素基准分辨率或着色器心得..." oninput="savePipelineNote(this.value)"></textarea>
+          </div>
+        </main>
+      </section>
+
+      <!-- ===================================================
+           WORKSPACE 03: 03 风格网页复原
+      ==================================================== -->
+      <section class="workspace-view" id="view-webstyle">
+        <aside class="sidebar">
+          <div class="sidebar-label">03 // 风格网页复原样板</div>
+          <div id="webstyle-sidebar-list" style="display:flex; flex-direction:column; gap:5px;"></div>
+        </aside>
+        <main class="main-pane">
+          <div class="pane-header">
+            <div>
+              <div class="pane-eyebrow">WORKSPACE 03 · WEB STYLE REPLICATION LAB</div>
+              <h2 class="pane-title" id="ws-style-title">风格网页复原实验室</h2>
+              <p class="pane-desc" id="ws-style-desc">拆解经典像素游戏的 UI 质感、边框结构与配色，并支持将满意的组件方案推送至「04 素材库 · 候选审核池」。</p>
+            </div>
+            <button class="btn btn-primary" onclick="proposeCurrentStyleToVault()">申请加入候选素材库 →</button>
+          </div>
+          <div class="card" id="ws-style-preview-card"></div>
+        </main>
+      </section>
+
+      <!-- ===================================================
+           WORKSPACE 04: 04 素材库 (先候选 -> 同意 -> 正式入库)
+      ==================================================== -->
+      <section class="workspace-view" id="view-library">
+        <aside class="sidebar">
+          <div class="sidebar-label">04 // 素材治理台</div>
+          <button class="side-btn active" id="lib-btn-candidate" onclick="switchLibTab('candidate')"><span>待审核候选池</span><span class="nav-badge" id="cnt-lib-cand">0</span></button>
+          <button class="side-btn" id="lib-btn-approved" onclick="switchLibTab('approved')"><span>正式素材库</span><span class="nav-badge" id="cnt-lib-appr">0</span></button>
+        </aside>
+        <main class="main-pane">
+          <div class="pane-header">
+            <div>
+              <div class="pane-eyebrow">WORKSPACE 04 · ASSET VAULT GOVERNANCE</div>
+              <h2 class="pane-title" id="lib-pane-title">待审核候选池（必须经你明确同意才进入正式库）</h2>
+              <p class="pane-desc">铁律：所有从外部采集或 03 复原实验室推送的素材均先进入候选池，点击「同意入库 ✓」后才纳入正式资产。</p>
+            </div>
+          </div>
+          <div class="card">
+            <strong style="display:block; margin-bottom:8px;">+ 手动登记新素材（先入候选池）</strong>
+            <div style="display:grid; grid-template-columns: 180px 130px 1fr auto; gap:8px;">
+              <input id="ast-name" class="form-input" placeholder="素材名称 (如 9-Slice 金框)" />
+              <select id="ast-cat" class="form-select">
+                <option value="UI 边框">UI 边框</option>
+                <option value="调色板">调色板</option>
+                <option value="瓦片/背景">瓦片/背景</option>
+                <option value="字体/图标">字体/图标</option>
+              </select>
+              <input id="ast-note" class="form-input" placeholder="来源与复用说明..." />
+              <button class="btn btn-primary" onclick="addManualAsset()">加入候选池</button>
+            </div>
+          </div>
+          <div class="grid-2" id="lib-assets-grid"></div>
+        </main>
+      </section>
+
+      <!-- ===================================================
+           WORKSPACE 05: 05 项目中枢 (六维维护闭环 + Agent Ops)
+      ==================================================== -->
+      <section class="workspace-view" id="view-prd">
+        <aside class="sidebar" style="width:262px;" aria-label="项目中枢两级目录树">
+          <div class="sidebar-label">05 // 项目中枢（开发维护控制台）</div>
+
+          <div class="doc-tree-group">
+            <button class="doc-tree-main active" id="dtree-btn-prd" onclick="switchProjectDocTab('prd')">
+              <span>01 · PRD 需求详规</span><span class="nav-badge">A+B</span>
+            </button>
+            <div class="doc-tree-subs">
+              <button class="doc-tree-sub" onclick="jumpDocAnchor('prd','sec-prd-vision')">1. 产品定位与 Non-Goals</button>
+              <button class="doc-tree-sub" onclick="jumpDocAnchor('prd','sec-prd-ia')">2. 双视图与模块操作流</button>
+              <button class="doc-tree-sub" onclick="jumpDocAnchor('prd','sec-prd-qa')">3. 真实性治理与验收台</button>
+            </div>
+          </div>
+
+          <div class="doc-tree-group">
+            <button class="doc-tree-main" id="dtree-btn-design" onclick="switchProjectDocTab('design')">
+              <span>02 · 设计与去敏原型</span><span class="nav-badge">HTML</span>
+            </button>
+            <div class="doc-tree-subs">
+              <button class="doc-tree-sub" onclick="jumpDocAnchor('design','sec-ds-tokens')">1. 动态 Design Tokens</button>
+              <button class="doc-tree-sub" onclick="jumpDocAnchor('design','sec-ds-specimens')">2. HTML 活体组件样本</button>
+              <button class="doc-tree-sub" onclick="jumpDocAnchor('design','sec-ds-proto')">3. 去数据敏感原型沙箱</button>
+              <button class="doc-tree-sub" onclick="jumpDocAnchor('design','sec-ds-md')">4. design.md 源码预览</button>
+            </div>
+          </div>
+
+          <div class="doc-tree-group">
+            <button class="doc-tree-main" id="dtree-btn-eng" onclick="switchProjectDocTab('eng')">
+              <span>03 · 工程架构与运维</span><span class="nav-badge" id="dtree-eng-badge">0/0</span>
+            </button>
+            <div class="doc-tree-subs">
+              <button class="doc-tree-sub" onclick="jumpDocAnchor('eng','sec-eng-arch')">1. ARCHITECTURE 代码地图</button>
+              <button class="doc-tree-sub" onclick="jumpDocAnchor('eng','sec-eng-test')">2. TESTING 防回归冒烟台</button>
+              <button class="doc-tree-sub" onclick="jumpDocAnchor('eng','sec-eng-runbook')">3. RUNBOOK 启动与排障</button>
+              <button class="doc-tree-sub" onclick="jumpDocAnchor('eng','sec-eng-optional')">4. 接口契约 / 总览 (选配)</button>
+            </div>
+          </div>
+
+          <div class="doc-tree-group">
+            <button class="doc-tree-main" id="dtree-btn-roadmap" onclick="switchProjectDocTab('roadmap')">
+              <span>04 · 技术路线地图</span><span class="nav-badge" id="dtree-roadmap-badge">0%</span>
+            </button>
+            <div class="doc-tree-subs">
+              <button class="doc-tree-sub" onclick="jumpDocAnchor('roadmap','sec-rm-stages')">1. 研发阶段与依赖看板</button>
+              <button class="doc-tree-sub" onclick="jumpDocAnchor('roadmap','sec-rm-issues')">2. 待解决问题追踪池</button>
+            </div>
+          </div>
+
+          <div class="doc-tree-group">
+            <button class="doc-tree-main" id="dtree-btn-versions" onclick="switchProjectDocTab('versions')">
+              <span>05 · 版本中心</span><span class="nav-badge" id="dtree-ver-badge">V3.3</span>
+            </button>
+            <div class="doc-tree-subs">
+              <button class="doc-tree-sub" onclick="jumpDocAnchor('versions','sec-ver-snapshots')">1. 状态快照、切换与回退</button>
+              <button class="doc-tree-sub" onclick="jumpDocAnchor('versions','sec-ver-history')">2. 历代版本演进档案</button>
+            </div>
+          </div>
+
+          <div class="doc-tree-group">
+            <button class="doc-tree-main" id="dtree-btn-agent" onclick="switchProjectDocTab('agent')">
+              <span>06 · Agent 资产</span><span class="nav-badge" id="dtree-agent-badge">0技能</span>
+            </button>
+            <div class="doc-tree-subs">
+              <button class="doc-tree-sub" onclick="jumpDocAnchor('agent','sec-ag-rules')">1. 全局指令 AGENTS.md</button>
+              <button class="doc-tree-sub" onclick="jumpDocAnchor('agent','sec-ag-skills')">2. Skills 技能包与触发词</button>
+              <button class="doc-tree-sub" onclick="jumpDocAnchor('agent','sec-ag-workflows')">3. 工作流与斜杠命令</button>
+              <button class="doc-tree-sub" onclick="jumpDocAnchor('agent','sec-ag-mcp')">4. MCP 工具与脱敏权限</button>
+              <button class="doc-tree-sub" onclick="jumpDocAnchor('agent','sec-ag-memory')">5. 记忆与避坑档案 (ADR)</button>
+            </div>
+          </div>
+
+          <div class="callout" style="margin-top:auto; font-size:11.5px; padding:10px 12px;">
+            <strong style="display:block; margin-bottom:6px;">底层文件导出矩阵 (供 AI Agent)：</strong>
+            <div style="display:flex; flex-wrap:wrap; gap:5px;">
+              <button class="btn btn-sm" onclick="exportDocFile('prd')">PRD.md</button>
+              <button class="btn btn-sm" onclick="exportDocFile('design')">design.md</button>
+              <button class="btn btn-sm" onclick="exportDocFile('proto')">去敏原型.html</button>
+              <button class="btn btn-sm" onclick="exportDocFile('arch')">ARCH.md</button>
+              <button class="btn btn-sm" onclick="exportDocFile('testing')">TEST.md</button>
+              <button class="btn btn-sm" onclick="exportDocFile('runbook')">RUNBOOK</button>
+              <button class="btn btn-sm" onclick="exportDocFile('roadmap')">ROADMAP</button>
+              <button class="btn btn-sm" onclick="exportDocFile('agents')">AGENTS.md</button>
+              <button class="btn btn-sm btn-primary" style="width:100%; justify-content:center; margin-top:4px;" onclick="exportDocFile('all')">导出合并全套底层文档 ↗</button>
+            </div>
+          </div>
+        </aside>
+
+        <main class="main-pane" id="docs-main-pane">
+          <!-- DOC TAB 1: PRD -->
+          <div class="doc-pane active" id="doc-pane-prd">
+            <div class="pane-header">
+              <div>
+                <div class="pane-eyebrow">PROJECT HUB 01 · PRODUCT REQUIREMENTS (A+B SPEC)</div>
+                <h2 class="pane-title">PRD 需求详规：双层协同、功能边界与验收自检台</h2>
+                <p class="pane-desc">核心原则：底层标准化文件面向 AI Agent 运用，顶层可视化项目中枢面向人类开发维护者直观巡检。</p>
+              </div>
+              <button class="btn btn-primary" onclick="exportDocFile('prd')">导出 PRD.md ↗</button>
+            </div>
+
+            <div class="card doc-anchor-card" id="sec-prd-vision">
+              <h3 style="margin:0 0 10px; font-size:16px;">1. 产品定位与明确边界（Goals vs Non-Goals）</h3>
+              <div class="grid-2">
+                <div class="callout">
+                  <strong style="color:#047857;">✓ 核心目标（Goals）</strong>
+                  <ul class="kp-list" style="margin-top:6px;">
+                    <li>提供可交互的像素美术 1:1 实验室与解耦式游戏案例库。</li>
+                    <li>通过「页面视图 ⇄ 导图画布」解决多层级知识不直观问题。</li>
+                    <li>通过「05 项目中枢」实现需求、视觉原型、架构测试、路线版本与 Agent 资产的一站式维护。</li>
+                  </ul>
+                </div>
+                <div class="callout">
+                  <strong style="color:#b91c1c;">✕ 明确不做（Non-Goals）</strong>
+                  <ul class="kp-list" style="margin-top:6px;">
+                    <li>不做重型多人在线云端像素绘制引擎（保持单文件轻量离线优先）。</li>
+                    <li>严禁绕过人工审核直接将爬取素材写入正式素材库。</li>
+                    <li>严禁在去敏原型、RUNBOOK 或 MCP 配置中明文保存密钥与真实 PII。</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="card doc-anchor-card" id="sec-prd-ia">
+              <h3 style="margin:0 0 10px; font-size:16px;">2. 双视图交互与快捷键规范</h3>
+              <ul class="kp-list">
+                <li><strong>快捷键体系</strong>：数字键 <code>1</code>–<code>5</code> 切换五大工作台；<code>M</code> 键在页面视图与思维导图画布间往返；<code>ESC</code> 关闭抽屉与主题弹窗。</li>
+                <li><strong>双向定位</strong>：从页面切至导图自动居中当前节点；在导图单击节点滑出右侧知识速览抽屉，双击或点按钮精准跳回原卡片并脉冲高亮。</li>
+              </ul>
+            </div>
+
+            <div class="card doc-anchor-card" id="sec-prd-qa">
+              <h3 style="margin:0 0 10px; font-size:16px;">3. 核心验收自检台（本地持久化）</h3>
+              <div id="prd-checklist-box" style="display:grid; gap:7px;"></div>
+            </div>
+          </div>
+
+          <!-- DOC TAB 2: DESIGN SYSTEM & SANITIZED PROTOTYPE -->
+          <div class="doc-pane" id="doc-pane-design">
+            <div class="pane-header">
+              <div>
+                <div class="pane-eyebrow">PROJECT HUB 02 · DESIGN SYSTEM (design.md + LIVE HTML + PROTOTYPE)</div>
+                <h2 class="pane-title">设计系统与去数据敏感原型沙箱</h2>
+                <p class="pane-desc">动态读取当前激活主题的 CSS <code>:root</code> 变量，并提供可安全分享、零敏感信息的交互原型沙箱。</p>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn" onclick="exportDocFile('proto')">导出去敏原型.html</button>
+                <button class="btn btn-primary" onclick="exportDocFile('design')">导出 design.md ↗</button>
+              </div>
+            </div>
+
+            <div class="card doc-anchor-card" id="sec-ds-tokens">
+              <h3 style="margin:0 0 10px; font-size:16px;">1. 实时 Design Tokens 色板（点击色卡复制 Hex）</h3>
+              <div class="grid-3" id="ds-tokens-grid"></div>
+            </div>
+
+            <div class="card doc-anchor-card" id="sec-ds-specimens">
+              <h3 style="margin:0 0 10px; font-size:16px;">2. HTML 活体组件样本（Live Specimens）</h3>
+              <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+                <button class="btn btn-primary" onclick="showToast('主按钮交互正常 ✓')">主操作按钮 (.btn-primary)</button>
+                <button class="btn" onclick="showToast('次按钮交互正常 ✓')">次级按钮 (.btn)</button>
+                <button class="btn btn-warm">柔和强调 (.btn-warm)</button>
+                <span class="badge-evidence ev-confirmed">官方确认</span>
+                <span class="badge-evidence ev-observed">画面观察</span>
+                <span class="badge-evidence ev-inferred">制作推断</span>
+                <span class="badge-evidence ev-web">网页复现建议</span>
+              </div>
+            </div>
+
+            <div class="card doc-anchor-card" id="sec-ds-proto"></div>
+
+            <div class="card doc-anchor-card" id="sec-ds-md">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="margin:0; font-size:16px;">4. 标准 <code>design.md</code> 实时源码预览</h3>
+                <button class="btn btn-sm" onclick="copyText(generateDesignMarkdown())">复制源码</button>
+              </div>
+              <pre class="code-block-light" id="ds-markdown-preview" style="max-height:280px; overflow-y:auto;"></pre>
+            </div>
+          </div>
+
+          <!-- DOC TAB 3: ENGINEERING ARCHITECTURE, TESTING & RUNBOOK -->
+          <div class="doc-pane" id="doc-pane-eng">
+            <div class="pane-header">
+              <div>
+                <div class="pane-eyebrow">PROJECT HUB 03 · ARCHITECTURE, ANTI-REGRESSION TESTING &amp; RUNBOOK</div>
+                <h2 class="pane-title">工程架构、防回归测试台与部署排障手册</h2>
+                <p class="pane-desc">补齐「怎么实现 · 怎么不改崩 · 怎么跑起来」三大工程维护闭环，为维护者与 AI Agent 提供唯一工程事实源。</p>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <label class="check-chip"><input type="checkbox" id="chk-eng-optional" onchange="toggleOptionalEngDocs(this.checked)"> 开启选配文档 (SCHEMA_API / README)</label>
+                <button class="btn btn-primary" onclick="exportDocFile('arch')">导出 ARCHITECTURE.md ↗</button>
+              </div>
+            </div>
+
+            <div class="card doc-anchor-card" id="sec-eng-arch">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="margin:0; font-size:16px;">1. 系统架构与代码地图（<code>docs/ARCHITECTURE.md</code>）</h3>
+                <button class="btn btn-sm" onclick="copyText(engDocsState.architectureMd)">复制架构文档</button>
+              </div>
+              <textarea id="eng-arch-editor" class="form-textarea" rows="7" style="font-family:ui-monospace, monospace; font-size:12px;" oninput="saveEngDocField('architectureMd', this.value)"></textarea>
+            </div>
+
+            <div class="card doc-anchor-card" id="sec-eng-test">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+                <div>
+                  <h3 style="margin:0; font-size:16px;">2. 防回归冒烟测试台（<code>docs/TESTING.md</code>）</h3>
+                  <span style="font-size:12px; color:var(--muted);" id="eng-test-summary">计算中...</span>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-sm" onclick="exportDocFile('testing')">导出 TESTING.md</button>
+                  <button class="btn btn-sm btn-warm" onclick="resetSmokeTestsStatus()">重置本轮勾选</button>
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns: 140px 1fr 1fr auto; gap:8px; margin-bottom:12px;">
+                <input type="text" id="tst-new-mod" class="form-input" placeholder="模块名..." style="padding:6px 9px; font-size:12px;" />
+                <input type="text" id="tst-new-scene" class="form-input" placeholder="回归测试场景..." style="padding:6px 9px; font-size:12px;" />
+                <input type="text" id="tst-new-exp" class="form-input" placeholder="预期无异常结果..." style="padding:6px 9px; font-size:12px;" />
+                <button class="btn btn-sm btn-primary" onclick="addSmokeTestCase()">+ 新增用例</button>
+              </div>
+              <div id="eng-smoke-list" style="display:grid; gap:7px; margin-bottom:12px;"></div>
+              <div class="callout" style="font-size:12px;">
+                <strong>常用校验 / 检查命令：</strong>
+                <div id="eng-test-cmds" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;"></div>
+              </div>
+            </div>
+
+            <div class="card doc-anchor-card" id="sec-eng-runbook">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+                <h3 style="margin:0; font-size:16px;">3. 启动、部署与排障手册（<code>docs/RUNBOOK.md</code>）</h3>
+                <div style="display:flex; gap:6px;">
+                  <span id="runbook-sec-badge" class="badge-evidence ev-confirmed">脱敏校验通过 ✓</span>
+                  <button class="btn btn-sm" onclick="exportDocFile('runbook')">导出 RUNBOOK.md</button>
+                </div>
+              </div>
+              <textarea id="eng-runbook-editor" class="form-textarea" rows="6" style="font-family:ui-monospace, monospace; font-size:12px;" oninput="saveEngDocField('runbookMd', this.value)"></textarea>
+            </div>
+
+            <div class="card doc-anchor-card" id="sec-eng-optional" style="display:none; background:var(--surface-3);">
+              <h3 style="margin:0 0 10px; font-size:16px;">4. 选配工程文档：<code>SCHEMA_API.md</code> &amp; <code>README.md</code></h3>
+              <div class="grid-2">
+                <div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <strong style="font-size:12.5px;">docs/SCHEMA_API.md</strong>
+                    <button class="btn btn-sm" onclick="copyText(engDocsState.schemaApiMd || '')">复制</button>
+                  </div>
+                  <textarea id="eng-schema-editor" class="form-textarea" rows="5" style="font-family:ui-monospace, monospace; font-size:11.5px;" oninput="saveEngDocField('schemaApiMd', this.value)"></textarea>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <strong style="font-size:12.5px;">README.md</strong>
+                    <button class="btn btn-sm" onclick="copyText(engDocsState.readmeMd || '')">复制</button>
+                  </div>
+                  <textarea id="eng-readme-editor" class="form-textarea" rows="5" style="font-family:ui-monospace, monospace; font-size:11.5px;" oninput="saveEngDocField('readmeMd', this.value)"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DOC TAB 4: ROADMAP & ISSUE TRACKER -->
+          <div class="doc-pane" id="doc-pane-roadmap">
+            <div class="pane-header">
+              <div>
+                <div class="pane-eyebrow">PROJECT HUB 04 · TECHNICAL ROADMAP &amp; ISSUE TRACKER</div>
+                <h2 class="pane-title">技术路线地图与待解决问题追踪池</h2>
+                <p class="pane-desc">按研发阶段管理前置依赖与进度（点击状态标签循环流转），并追踪 P0/P1/P2 待解决问题。</p>
+              </div>
+              <button class="btn btn-primary" onclick="exportDocFile('roadmap')">导出 ROADMAP.md ↗</button>
+            </div>
+
+            <div class="card doc-anchor-card" id="sec-rm-stages">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="margin:0; font-size:16px;">1. 研发阶段与前置依赖看板</h3>
+                <span id="rm-progress-label" style="font-size:12.5px; font-weight:700; color:var(--accent-2);">0%</span>
+              </div>
+              <div style="display:grid; grid-template-columns: 90px 1fr 160px auto; gap:8px; margin-bottom:12px;">
+                <select id="rm-new-phase" class="form-select"><option value="P1">P1</option><option value="P2">P2</option><option value="P3">P3</option><option value="P4">P4</option><option value="P5" selected>P5</option></select>
+                <input id="rm-new-title" class="form-input" placeholder="新增路线图里程碑任务..." />
+                <input id="rm-new-dep" class="form-input" placeholder="前置依赖 (如 无)" />
+                <button class="btn btn-primary" onclick="addRoadmapTask()">+ 添加任务</button>
+              </div>
+              <div id="roadmap-board-container" style="display:grid; gap:8px;"></div>
+            </div>
+
+            <div class="card doc-anchor-card" id="sec-rm-issues">
+              <h3 style="margin:0 0 10px; font-size:16px;">2. 待解决问题追踪池（Issue Tracker）</h3>
+              <div style="display:grid; grid-template-columns: 80px 130px 1fr 1fr auto; gap:8px; margin-bottom:12px;">
+                <select id="iss-new-prio" class="form-select"><option value="P0">P0</option><option value="P1" selected>P1</option><option value="P2">P2</option></select>
+                <input id="iss-new-mod" class="form-input" placeholder="关联模块" />
+                <input id="iss-new-title" class="form-input" placeholder="问题描述..." />
+                <input id="iss-new-plan" class="form-input" placeholder="解决思路..." />
+                <button class="btn btn-primary" onclick="addIssueItem()">+ 登记问题</button>
+              </div>
+              <div id="issues-list-container" style="display:grid; gap:8px;"></div>
+            </div>
+          </div>
+
+          <!-- DOC TAB 5: VERSION CENTER -->
+          <div class="doc-pane" id="doc-pane-versions">
+            <div class="pane-header">
+              <div>
+                <div class="pane-eyebrow">PROJECT HUB 05 · VERSION CENTER &amp; SAFE ROLLBACK ENGINE</div>
+                <h2 class="pane-title">版本中心：全量项目状态快照、切换与安全回退</h2>
+                <p class="pane-desc">当前激活版本：<strong id="ver-active-label">V3.3</strong>。回退任意历史快照前，系统将自动为当前现场创建防误操作备份快照。</p>
+              </div>
+              <button class="btn btn-primary" onclick="exportDocFile('changelog')">导出 CHANGELOG.md ↗</button>
+            </div>
+
+            <div class="card doc-anchor-card" id="sec-ver-snapshots">
+              <h3 style="margin:0 0 10px; font-size:16px;">1. 创建与管理项目状态快照</h3>
+              <div style="display:grid; grid-template-columns: 150px 1fr auto; gap:8px; margin-bottom:14px;">
+                <input id="snap-ver-input" class="form-input" placeholder="版本号 (如 V3.3.1)" />
+                <input id="snap-note-input" class="form-input" placeholder="本次快照修改说明..." />
+                <button class="btn btn-primary" onclick="createProjectSnapshot()">+ 创建当前状态快照</button>
+              </div>
+              <div id="snapshots-list-container" style="display:grid; gap:9px;"></div>
+            </div>
+
+            <div class="card doc-anchor-card" id="sec-ver-history">
+              <h3 style="margin:0 0 12px; font-size:16px;">2. 历代架构版本演进档案（V1.2 → V3.3）</h3>
+              <div id="version-history-container" style="display:grid; gap:10px;"></div>
+            </div>
+          </div>
+
+          <!-- DOC TAB 6: AGENT OPS -->
+          <div class="doc-pane" id="doc-pane-agent">
+            <div class="pane-header">
+              <div>
+                <div class="pane-eyebrow">PROJECT HUB 06 · AI AGENT ASSETS &amp; GOVERNANCE (AGENT OPS)</div>
+                <h2 class="pane-title">Agent 资产与配置中心：规则、Skills、工作流、MCP 与记忆</h2>
+                <p class="pane-desc">将散落在仓库各处的 <code>AGENTS.md</code>、<code>SKILL.md</code>、斜杠命令、<code>.mcp.json</code> 与避坑记忆集中可视化管理，内置脱敏守卫。</p>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn" onclick="copyText(generateAgentsMarkdown())">复制 AGENTS.md</button>
+                <button class="btn btn-primary" onclick="exportDocFile('agents')">导出 AGENTS.md ↗</button>
+              </div>
+            </div>
+
+            <div id="agent-overview-cards" class="grid-3" style="margin-bottom:16px;"></div>
+
+            <div class="card doc-anchor-card" id="sec-ag-rules">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+                <h3 style="margin:0; font-size:16px;">1. 全局指令与项目宪法（<code>AGENTS.md</code> / <code>CLAUDE.md</code> / <code>.cursor/rules</code>）</h3>
+                <div id="agent-rule-tabs" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+              </div>
+              <div id="agent-rule-editor-wrap"></div>
+            </div>
+
+            <div class="card doc-anchor-card" id="sec-ag-skills">
+              <h3 style="margin:0 0 10px; font-size:16px;">2. Skills 技能包库与触发词（Trigger）检视</h3>
+              <div style="display:grid; grid-template-columns: 140px 100px 1fr 1fr auto; gap:8px; margin-bottom:12px;">
+                <input type="text" id="sk-new-name" class="form-input" placeholder="Skill 名称" style="padding:6px 9px; font-size:12px;" />
+                <input type="text" id="sk-new-scope" class="form-input" placeholder="范围" style="padding:6px 9px; font-size:12px;" />
+                <input type="text" id="sk-new-trigger" class="form-input" placeholder="触发条件 Trigger..." style="padding:6px 9px; font-size:12px;" />
+                <input type="text" id="sk-new-inst" class="form-input" placeholder="核心执行指令..." style="padding:6px 9px; font-size:12px;" />
+                <button class="btn btn-sm btn-primary" onclick="addAgentSkill()">+ 新增 Skill</button>
+              </div>
+              <div id="agent-skills-grid" class="grid-2"></div>
+            </div>
+
+            <div class="card doc-anchor-card" id="sec-ag-workflows">
+              <h3 style="margin:0 0 10px; font-size:16px;">3. 复用工作流与斜杠命令（Workflows / Slash Commands）</h3>
+              <div id="agent-workflows-list" style="display:grid; gap:8px;"></div>
+            </div>
+
+            <div class="card doc-anchor-card" id="sec-ag-mcp">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="margin:0; font-size:16px;">4. MCP 工具接入与安全权限白名单（严禁明文密钥）</h3>
+                <span class="badge-evidence ev-confirmed">Secret Guard 守卫已开启</span>
+              </div>
+              <div id="agent-mcp-list" style="display:grid; gap:8px;"></div>
+            </div>
+
+            <div class="card doc-anchor-card" id="sec-ag-memory">
+              <h3 style="margin:0 0 10px; font-size:16px;">5. Agent 长期记忆与避坑档案（<code>memory.md</code> &amp; ADR）</h3>
+              <div style="display:grid; grid-template-columns: 110px 180px 1fr auto; gap:8px; margin-bottom:12px;">
+                <select id="mem-new-kind" class="form-select" style="padding:6px 8px; font-size:12px;">
+                  <option value="Pitfall">踩坑铁律</option>
+                  <option value="ADR">架构决策 ADR</option>
+                  <option value="Convention">项目约定</option>
+                </select>
+                <input type="text" id="mem-new-title" class="form-input" placeholder="标题..." style="padding:6px 9px; font-size:12px;" />
+                <input type="text" id="mem-new-dec" class="form-input" placeholder="结论与防踩坑要求..." style="padding:6px 9px; font-size:12px;" />
+                <button class="btn btn-sm btn-primary" onclick="addAgentMemory()">+ 写入记忆</button>
+              </div>
+              <div id="agent-memory-list" style="display:grid; gap:8px;"></div>
+            </div>
+          </div>
+        </main>
+      </section>
+
+      <!-- ===================================================
+           GLOBAL MIND MAP VIEW (SHORTCUT: M)
+      ==================================================== -->
+      <section class="mindmap-view" id="view-mindmap" aria-label="全局思维导图画布">
+        <div class="mm-toolbar">
+          <div class="mm-toolbar-group">
+            <input type="text" id="mm-search-input" class="form-input" placeholder="搜索节点 (如 抖动 / 逸剑 / Agent)..." style="width:220px; padding:5px 10px; font-size:12px; border-radius:999px;" oninput="handleMindMapSearch(this.value)" />
+            <span id="mm-search-stat" style="font-size:11.5px; color:var(--muted);"></span>
+          </div>
+          <div class="mm-toolbar-group">
+            <button class="btn btn-sm" onclick="mindMapFitScreen()">适应全屏</button>
+            <button class="btn btn-sm" onclick="mindMapExpandAll(true)">全部展开</button>
+            <button class="btn btn-sm" onclick="mindMapExpandAll(false)">收起至二级</button>
+            <button class="btn btn-sm btn-primary" onclick="setGlobalViewMode('page')">返回页面视图 (M)</button>
+          </div>
+        </div>
+
+        <div class="mm-stage" id="mm-stage">
+          <div class="mm-world" id="mm-world">
+            <svg class="mm-links-svg" id="mm-links-svg"></svg>
+            <div id="mm-nodes-layer"></div>
+          </div>
+        </div>
+
+        <aside class="mm-drawer" id="mm-drawer">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="kp-num" id="mm-dr-kind" style="margin:0;">节点速览</span>
+            <button class="btn btn-sm" onclick="closeMindMapDrawer()">✕</button>
+          </div>
+          <h3 id="mm-dr-title" style="margin:0; font-size:18px;">选择任意节点</h3>
+          <div class="pixel-stage" style="padding:10px;">
+            <canvas id="mm-dr-canvas" width="220" height="120"></canvas>
+          </div>
+          <p id="mm-dr-summary" style="margin:0; font-size:13px; color:var(--muted);"></p>
+          <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:auto;" id="mm-dr-jump-btn">进入完整页面 / 实验室 ↗</button>
+        </aside>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =========================================================================
+       1. CONSTANTS, STORAGE KEYS & DEFAULT DATASETS
+    ========================================================================= */
+    const STORAGE_KEYS = {
+      MASTERY: 'pixel_studio_v33_mastery',
+      CASES: 'pixel_studio_v33_cases',
+      PIPELINE: 'pixel_studio_v33_pipeline',
+      ASSETS: 'pixel_studio_v33_assets',
+      PRD_CHECKS: 'pixel_studio_v33_prd_checks',
+      ROADMAP: 'pixel_studio_v33_roadmap',
+      ISSUES: 'pixel_studio_v33_issues',
+      SNAPSHOTS: 'pixel_studio_v33_snapshots',
+      CURRENT_VER: 'pixel_studio_v33_current_ver',
+      PROTOTYPES: 'pixel_studio_v33_prototypes',
+      ENG_DOCS: 'pixel_studio_v33_eng_docs',
+      AGENT_OPS: 'pixel_studio_v33_agent_ops',
+      THEME: 'pixel_studio_v33_theme',
+      ACCENT: 'pixel_studio_v33_accent'
+    };
+
+    const THEME_PRESETS = [
+      { id: 'editorial', name: '暖白编辑风', mode: 'light', vars: { '--bg':'#fafaf8','--surface':'#ffffff','--surface-2':'#f4f4f1','--surface-3':'#fcfbf5','--text':'#18181b','--muted':'#64646c','--line':'#e4e4e7','--accent':'#fef08a','--accent-ink':'#18181b','--accent-2':'#5b46e8','--accent-2-soft':'#f3f0ff' } },
+      { id: 'sage',      name: '掌机米绿风', mode: 'light', vars: { '--bg':'#f3f6ef','--surface':'#fbfdf9','--surface-2':'#e8efe2','--surface-3':'#f0f7ea','--text':'#1a241b','--muted':'#586a59','--line':'#d3decb','--accent':'#bef264','--accent-ink':'#142615','--accent-2':'#15803d','--accent-2-soft':'#dcfce7' } },
+      { id: 'blueprint', name: '瑞士蓝图风', mode: 'light', vars: { '--bg':'#f4f7fb','--surface':'#ffffff','--surface-2':'#eaf0f8','--surface-3':'#f0f7ff','--text':'#0f172a','--muted':'#52627a','--line':'#d7e2f0','--accent':'#bae6fd','--accent-ink':'#0c4a6e','--accent-2':'#0284c7','--accent-2-soft':'#e0f2fe' } },
+      { id: 'terracotta',name: '陶土暖纸风', mode: 'light', vars: { '--bg':'#faf5ef','--surface':'#fffdfa','--surface-2':'#f3e9de','--surface-3':'#fdf4ea','--text':'#291d16','--muted':'#745d4f','--line':'#e6d7c7','--accent':'#fed7aa','--accent-ink':'#431407','--accent-2':'#c2410c','--accent-2-soft':'#ffedd5' } },
+      { id: 'forest',    name: '深夜森林暗', mode: 'dark',  vars: { '--bg':'#0f1512','--surface':'#161f1a','--surface-2':'#1e2a24','--surface-3':'#1a261f','--text':'#eef5f0','--muted':'#98afa0','--line':'#2a3a31','--accent':'#b7e477','--accent-ink':'#0f1c11','--accent-2':'#4ade80','--accent-2-soft':'rgba(74,222,128,0.14)' } },
+      { id: 'cyber',     name: '赛博靛蓝夜', mode: 'dark',  vars: { '--bg':'#0b1020','--surface':'#131b31','--surface-2':'#1b2644','--surface-3':'#17203a','--text':'#f1f5f9','--muted':'#94a3b8','--line':'#29385d','--accent':'#22d3ee','--accent-ink':'#082f49','--accent-2':'#f472b6','--accent-2-soft':'rgba(244,114,182,0.15)' } }
+    ];
+
+    const ACCENT_PRESETS = [
+      { id: 'default', name: '跟随主题', bg: '', ink: '' },
+      { id: 'butter',  name: '奶油黄',   bg: '#fef08a', ink: '#18181b' },
+      { id: 'gb',      name: '掌机绿',   bg: '#bef264', ink: '#142615' },
+      { id: 'sky',     name: '晴空蓝',   bg: '#bae6fd', ink: '#0c4a6e' },
+      { id: 'peach',   name: '杏桃橘',   bg: '#fed7aa', ink: '#431407' },
+      { id: 'sakura',  name: '樱花粉',   bg: '#fbcfe8', ink: '#500724' },
+      { id: 'violet',  name: '电光紫',   bg: '#ddd6fe', ink: '#2e1065' },
+      { id: 'cyan',    name: '赛博青',   bg: '#67e8f9', ink: '#083344' }
+    ];
+
+    const DEFAULT_GAME_CASES = [
+      { id: 'gc-celeste', title: '《蔚蓝 Celeste》', tech: '纯正2D', evidence: 'confirmed', note: '320×180 基准低分像素，利用动态头发物理与细腻粒子补偿角色尺寸限制。' },
+      { id: 'gc-octopath', title: '《八方旅人》', tech: 'HD-2D', evidence: 'confirmed', note: '2D 像素精灵立于 3D 场景盒内，叠加景深散景、体积光与实时水面倒影。' },
+      { id: 'gc-yijian', title: '《逸剑风云决》', tech: 'HD-2D', evidence: 'observed', note: '国风武侠 HD-2D 典范，将水墨远山、暖色灯笼点光源与像素武林场景融为一体。' },
+      { id: 'gc-breach', title: '《陷阵之志 Into the Breach》', tech: '2.5D混合', evidence: 'observed', note: '等距战棋像素，极高信息清晰度与精准 1px 描边确保战局一目了然。' },
+      { id: 'gc-stardew', title: '《星露谷物语》', tech: '纯正2D', evidence: 'confirmed', note: '温暖高饱和田园色阶偏移与丰富季节瓦片变体，建立强烈生活感。' },
+      { id: 'gc-katana', title: '《武士零 Katana ZERO》', tech: '纯正2D', evidence: 'web', note: '赛博霓虹高对比色板与夸张刀光涂抹帧，非常适合提炼暗夜互动网页动效。' }
+    ];
+
+    const WEB_STYLE_CASES = [
+      { id: 'ws-gb', name: '复古掌机终端风', palette: ['#f3f6ef', '#bef264', '#15803d', '#142615'], desc: '粗黑 2px 硬边框 + 点阵网格 + 亮草绿激活态，适合工具与复古百科。', assetHint: '掌机点阵按钮与 9-Slice 边框组件' },
+      { id: 'ws-wuxia', name: '国风武侠画卷风', palette: ['#faf5ef', '#fed7aa', '#c2410c', '#291d16'], desc: '宣纸暖底搭配朱砂印章徽章与水墨远景视差，适合剧情展示页。', assetHint: '武侠卷轴卡片与印章标签套件' },
+      { id: 'ws-cyber', name: '赛博霓虹控制室', palette: ['#0b1020', '#22d3ee', '#f472b6', '#f1f5f9'], desc: '深邃靛蓝背景配合青/洋红发光扫描线与像素状态指示灯。', assetHint: '赛博终端状态栏与霓虹 HUD 面板' },
+      { id: 'ws-rpg', name: 'JRPG 蓝框菜单风', palette: ['#172554', '#3b82f6', '#fef08a', '#ffffff'], desc: '经典双层白色像素内边框 + 闪烁三角光标，极佳的怀旧引导体验。', assetHint: 'JRPG 对话框与三角光标动画模板' }
+    ];
+
+    const PIPELINE_TRACKS = {
+      '2d': { title: '独立 2D 像素美术管线', desc: '从锁定基准分辨率与有限调色板，到 Aseprite 逐帧动画与整数倍无损渲染。', steps: ['1. 锁定画布基准 (320×180 / 480×270)', '2. 制定色阶偏移调色板 (16~32 色)', '3. 瓦片集 + Sprite Sheet 打包导出'] },
+      'hd2d': { title: 'HD-2D 混合渲染管线', desc: '2D 像素贴图结合 3D 几何体、PBR 法线与后处理景深泛光。', steps: ['1. 3D 场景白盒与像素精度对齐 (PPU)', '2. 2D 角色牌面 + 实时点光源投射', '3. 景深 DoF + Bloom 后处理克制调优'] },
+      'web': { title: '像素风格网页前端管线', desc: '在现代响应式浏览器中实现零模糊像素体验与轻量交互。', steps: ['1. Canvas 1:1 尺寸 + pixelated 铁律', '2. CSS Design Tokens + 主题换肤解耦', '3. 去敏原型沙箱验收 + 单文件离线打包'] }
+    };
+
+    const PRD_QA_ITEMS = [
+      '01 基础学习全部 8 个专题与实时像素实验室均可正常交互且无拉伸变形',
+      '01-2 四维分类与 01-8 游戏案例库完全解耦，新增案例实时双向同步',
+      '03 风格网页复原推送素材严格先进入 04 候选池，需人工点击同意后才入正式库',
+      '双视图切换（快捷键 M）与思维导图速览抽屉可双向精准定位并高亮卡片',
+      '05 项目中枢涵盖六维维护闭环，版本回退自动生成安全备份快照且脱敏守卫生效'
+    ];
+
+    const VERSION_HISTORY_ARCHIVE = [
+      { ver: 'V3.3', date: '2026-12-11', tag: '六维中枢 + Agent Ops', added: ['05 项目中枢升级为完整六维开发维护闭环：新增「去数据敏感原型沙箱」「03 工程架构/防回归测试台/运维排障手册」与「06 Agent 资产与配置中心」', '内置 Secret & PII 脱敏守卫，自动阻断原型与配置中的 API Key、手机号、邮箱与内网 IP', '支持整套界面 6 主题换肤与「仅换按钮与切换色彩」模式'], changed: ['版本快照与思维导图同步覆盖去敏原型、工程文档与 Agent 资产'], fixed: ['修复上版嵌套代码块导致的渲染异常，全文件结构化重建'] },
+      { ver: 'V3.2', date: '2026-12-11', tag: '项目中枢', added: ['05 模块全面升级为「项目中枢」：两级目录树管理 PRD、design.md、技术路线地图与版本中心', '新增可切换/安全回退的项目状态快照引擎'], changed: ['顶栏 [5] 更名为「05 项目中枢」'], fixed: ['补齐 PRD 详规与 Non-Goals 边界说明'] },
+      { ver: 'V3.1', date: '2026-12-10', tag: '思维导图双视图', added: ['新增全局思维导图画布（快捷键 M）、搜索定位与右侧知识速览抽屉'], changed: ['支持从导图一键跳回页面卡片并脉冲高亮'], fixed: ['统一画布缩放与平移体验'] }
+    ];
+
+    const DEFAULT_ROADMAP_ITEMS = [
+      { id: 'rm-1', phase: 'P1', title: '搭建五大工作台 Shell 与 1:1 像素基础实验室', dep: '无', status: 'done' },
+      { id: 'rm-2', phase: 'P2', title: '解耦 01-2 四维分类与 01-8 游戏案例库', dep: 'P1 基础框架', status: 'done' },
+      { id: 'rm-3', phase: 'P3', title: '落地方案审核流（03 风格复原 → 04 候选池 → 正式库）', dep: 'P1 本地存储', status: 'done' },
+      { id: 'rm-4', phase: 'P4', title: '全局思维导图画布（快捷键 M）与知识速览抽屉', dep: 'P2 动态数据源', status: 'done' },
+      { id: 'rm-5', phase: 'P5', title: '05 项目中枢六维闭环（去敏原型 + 工程运维 + Agent Ops + 快照回退）', dep: 'P4 全局联动', status: 'done' },
+      { id: 'rm-6', phase: 'P5', title: '接入可选 WebDAV / 云端快照双向同步', dep: '05 版本中心', status: 'planned' }
+    ];
+
+    const DEFAULT_ISSUE_ITEMS = [
+      { id: 'iss-1', prio: 'P1', mod: '01 基础学习', title: '移动端小屏下 16×16 点击网格需更大触控缓冲', plan: '已采用自适应最大宽度与明确按钮间距，后续可增设手势缩放', status: 'open' },
+      { id: 'iss-2', prio: 'P2', mod: '05 版本中心', title: '单文件离线环境下快照过多可能逼近 localStorage 5MB 上限', plan: '提供单个快照 JSON 导出与删除清理入口', status: 'resolved' }
+    ];
+
+    const DEFAULT_PROTOTYPES = [
+      {
+        id: 'proto-main-studio',
+        name: 'Pixel Studio 暖白编辑风主工作台（去敏原型）',
+        path: 'docs/prototypes/studio-shell-sanitized.html',
+        updatedAt: '2026-12-11',
+        htmlCode: [
+          '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><style>',
+          'body{margin:0;padding:14px;background:#fafaf8;color:#18181b;font-family:system-ui,sans-serif;font-size:12.5px}',
+          '.bar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#fff;border:1px solid #e4e4e7;border-radius:999px;margin-bottom:12px}',
+          '.pill{background:#fef08a;border:1.5px solid #18181b;padding:3px 10px;border-radius:999px;font-weight:700;cursor:pointer}',
+          '.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:10px}',
+          '.card{background:#fff;border:1px solid #e4e4e7;border-radius:14px;padding:12px}',
+          '.stage{background:#141916;color:#b7e477;border-radius:10px;padding:14px;text-align:center;font-family:monospace}',
+          '.tag{display:inline-block;background:#f3f0ff;color:#5b46e8;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}',
+          '<\/style><\/head><body>',
+          '<div class="bar"><strong>PIXEL STUDIO · 去敏原型骨架<\/strong><button class="pill" onclick="document.getElementById(\'st\').textContent=\'交互态: 选中激活 ✓\'">测试主按钮交互<\/button><\/div>',
+          '<div class="grid"><div class="card"><span class="tag">MOCK FIXTURE · 零敏感数据<\/span><h4 style="margin:6px 0">左讲义 · 黄金布局骨架<\/h4><p style="margin:0;color:#64646c">示例用户：demo_maintainer · 邮箱：demo@example.com（已剥离真实业务与 PII 数据）。<\/p><\/div>',
+          '<div class="card"><div class="stage" id="st">1:1 PIXEL CANVAS STAGE<br>image-rendering: pixelated<\/div><\/div><\/div>',
+          '<\/body><\/html>'
+        ].join('')
+      }
+    ];
+
+    const DEFAULT_ENG_DOCS = {
+      architectureMd: '# Pixel Studio — 系统架构与代码地图 (ARCHITECTURE.md)\n\n## 1. 单文件架构边界\n- 载体：pixel-studio-v2.html（零外部构建依赖，离线双击即用）\n- 样式层：:root Design Tokens + 6 主题预设 + 独立按钮高光覆写\n- 数据层：localStorage 按 STORAGE_KEYS 隔离，支持 JSON 导出与快照回退\n\n## 2. 核心模块依赖方向\n- 01-8 游戏档案库 -> 驱动 01-2 四维分类与全局思维导图\n- 03 风格网页复原 -> 仅允许向 04 素材库推送 candidate 状态资产\n- 05 项目中枢 -> 通过 captureCurrentStateData / rollbackToSnapshot 统一接管全站状态',
+      runbookMd: '# Pixel Studio — 启动、部署与排障手册 (RUNBOOK.md)\n\n## 1. 本地运行与发布\n- 本地运行：直接用 Chrome / Edge / Safari 双击打开 pixel-studio-v2.html\n- 静态部署：直接上传单文件至 GitHub Pages / Vercel / Cloudflare Pages\n\n## 2. 环境变量清单（纯前端零密钥，仅占位规范）\n- 如未来扩展网盘同步，仅登记 WEBDAV_ENDPOINT / WEBDAV_TOKEN 键名，严禁保存明文\n\n## 3. 常见报错排障 SOP\n- 画布拉伸变形：检查 CSS 宽高比是否与 <canvas width height> 保持 1:1\n- localStorage 配额超限：删除冗余历史快照或导出 JSON 备份',
+      smokeTests: [
+        { id: 'st-1', module: '顶栏与双视图', scenario: '按快捷键 1~5 切换工作台，按 M 往返思维导图画布', expected: '无控制台报错，双向定位与抽屉预览正常', passed: true },
+        { id: 'st-2', module: '01 基础学习', scenario: '拖动色阶偏移滑块、点击 16×16 锯齿格与 3×3 瓦片', expected: 'Canvas 实时重绘且保持 1:1 像素锐利', passed: true },
+        { id: 'st-3', module: '03 -> 04 治理流', scenario: '在 03 申请加入候选池 -> 在 04 点击同意入库', expected: '未同意前不计入正式库，同意后计数 +1', passed: true },
+        { id: 'st-4', module: '05 版本中心', scenario: '创建快照 -> 修改路线图 -> 回退至旧快照', expected: '自动生成 backup 快照并精准还原状态', passed: false }
+      ],
+      testCommands: ['检查 Console 零 SyntaxError / TypeError', '核验 image-rendering: pixelated', '执行 Secret & PII 脱敏扫描'],
+      enableOptionalDocs: false,
+      schemaApiMd: '# SCHEMA_API.md（选配）\n当前为纯前端单文件离线架构，核心数据模型见 STORAGE_KEYS 与项目中枢 TypeScript 契约。',
+      readmeMd: '# Pixel Studio\n一站式像素美术学习、游戏拆解、风格网页复原与项目中枢工作台。\n- 需求文档：docs/PRD.md\n- 设计与去敏原型：docs/design.md & docs/prototypes/\n- Agent 指南：AGENTS.md'
+    };
+
+    const DEFAULT_AGENT_OPS = {
+      rules: [
+        { id: 'rule-agents', filename: 'AGENTS.md', targetAgent: '通用标准 (Cursor / Claude / Gemini)', syncStatus: 'synced', updatedAt: '2026-12-11', content: '# AGENTS.md — Pixel Studio 项目宪法\n\n## 1. 铁律 (Do Not Touch)\n- 单文件 HTML 架构：所有 CSS/JS 内联于 pixel-studio-v2.html。\n- 像素画布必须保留 image-rendering: pixelated 与 1:1 比例。\n- 严禁使用 alert() / confirm()，统一使用 showToast()。\n\n## 2. 交付前必检\n- 修改后对照 docs/TESTING.md 核验核心冒烟路径。\n- 保存去敏原型与配置前必须通过 Secret & PII 脱敏扫描。' },
+        { id: 'rule-claude', filename: 'CLAUDE.md', targetAgent: 'Claude Code', syncStatus: 'synced', updatedAt: '2026-12-11', content: '请优先阅读 AGENTS.md、docs/ARCHITECTURE.md 与 docs/design.md，严格遵循 Design Tokens 与单文件规范。' },
+        { id: 'rule-cursor', filename: '.cursor/rules/pixel-studio.mdc', targetAgent: 'Cursor IDE', syncStatus: 'outdated', updatedAt: '2026-12-10', content: 'globs: ["*.html", "*.md"]\n修改功能后必须同步更新 05 项目中枢中的版本记录与思维导图分支。' }
+      ],
+      skills: [
+        { id: 'sk-1', name: 'pixel-ui-design', path: '.agent/skills/pixel-ui-design/SKILL.md', version: 'v1.2', scope: 'UI / 视觉', trigger: '当需要新增页面组件、修改配色主题或生成去数据敏感原型时触发', enabled: true, instructions: '严格读取 :root 变量，保持按钮 999px 圆角、卡片 18px 圆角与暗色像素画布底板。' },
+        { id: 'sk-2', name: 'qa-regression-guard', path: '.agent/skills/qa-regression-guard/SKILL.md', version: 'v1.0', scope: '测试 / 质量', trigger: '当修改核心脚本、状态持久化或准备发版创建快照前触发', enabled: true, instructions: '逐条核对冒烟清单，检查 DOM 空指针保护与 JSON 解析 try/catch。' },
+        { id: 'sk-3', name: 'doc-sync-release', path: '.agent/skills/doc-sync-release/SKILL.md', version: 'v1.1', scope: '文档 / 发版', trigger: '当完成新功能或修复 bug 需要更新 PRD、路线图与版本中心日志时触发', enabled: true, instructions: '同步更新 VERSION_HISTORY_ARCHIVE、思维导图节点与 Markdown 导出函数。' }
+      ],
+      workflows: [
+        { id: 'wf-1', command: '/sync-docs', path: '.agent/workflows/sync-docs.md', summary: '同步最新功能变更至 PRD、路线图与版本日志', params: '[version]', steps: '1. 读取改动 -> 2. 更新路线图状态 -> 3. 写入 CHANGELOG 并提示打快照' },
+        { id: 'wf-2', command: '/qa-check', path: '.agent/workflows/qa-check.md', summary: '执行防回归冒烟测试与脱敏扫描', params: '[module]', steps: '1. 检查控制台零报错 -> 2. 扫描敏感密钥/PII -> 3. 输出验收结论' }
+      ],
+      mcps: [
+        { id: 'mcp-1', name: 'filesystem-local', purpose: '读写仓库 docs/*.md 与 .agent/skills/* 底层文件', permission: 'ask-first', envKeys: ['WORKSPACE_ROOT'], enabled: true },
+        { id: 'mcp-2', name: 'github-mcp', purpose: '查询 Issue、提交 PR 与同步版本 Release Notes', permission: 'read-only', envKeys: ['GITHUB_TOKEN'], enabled: false }
+      ],
+      memories: [
+        { id: 'mem-1', kind: 'Pitfall', title: '在 JS 字符串中内嵌 HTML 原型时必须转义闭合标签', decision: '使用 <\\/style>、<\\/body> 等转义或数组拼接，避免浏览器 HTML 解析器提前截断主页面 <script> 块。', createdAt: '2026-12-11' },
+        { id: 'mem-2', kind: 'ADR', title: '采用「底层文件给 Agent + 项目中枢给维护者」双层协同', decision: '所有文档以结构化状态存在于中枢并可一键导出标准 .md/.html，兼顾人类直观巡检与 AI 精确上下文读取。', createdAt: '2026-12-11' }
+      ]
+    };
+
+    const SENSITIVE_PATTERNS = [
+      { type: 'API_KEY',    re: /(sk-[a-zA-Z0-9]{16,}|ghp_[a-zA-Z0-9]{20,}|AIza[0-9A-Za-z\-_]{20,})/ },
+      { type: 'AUTH_TOKEN', re: /Bearer\s+[a-zA-Z0-9\-_.]{16,}/i },
+      { type: 'CN_MOBILE',  re: /(?:^|[^\d])1[3-9]\d{9}(?:[^\d]|$)/ },
+      { type: 'CN_ID_CARD', re: /(?:^|[^\d])\d{17}[\dXx](?:[^\d]|$)/ },
+      { type: 'REAL_EMAIL', re: /[a-zA-Z0-9._%+-]+@(?!example\.com|demo\.local)[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/i },
+      { type: 'PRIVATE_IP', re: /\b(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3})\b/ }
+    ];
+
+    function scanSensitiveContent(text) {
+      return SENSITIVE_PATTERNS.filter(p => p.re.test(text || '')).map(p => p.type);
+    }
+
+    /* =========================================================================
+       2. RUNTIME APPLICATION STATE
+    ========================================================================= */
+    let activeWorkspace = 'learn';
+    let activeLearnTopic = 'basics';
+    let activePipelineTrack = '2d';
+    let activeWebStyleId = 'ws-gb';
+    let activeLibTab = 'candidate';
+    let activeDocTab = 'prd';
+    let globalViewMode = 'page';
+
+    let currentThemeId = 'editorial';
+    let currentAccentId = 'default';
+
+    let masteryState = {};
+    let gameCasesDB = [];
+    let pipelineNotes = {};
+    let assetVault = [];
+    let prdChecks = {};
+    let roadmapItems = [];
+    let issueItems = [];
+    let projectSnapshots = [];
+    let currentProjectVersion = 'V3.3';
+    let prototypesDB = [];
+    let activeProtoIdx = 0;
+    let engDocsState = null;
+    let agentOpsState = null;
+    let activeAgentRuleIdx = 0;
+    let taxonomyFilter = 'ALL';
+
+    // Interactive lab states
+    let jaggiesGrid = Array.from({ length: 16 }, () => Array(16).fill(0));
+    let jaggiesAA = false;
+    let ditherMode = 'bayer';
+    let seloutEnabled = true;
+    let tileGrid = [[0,1,0],[1,1,1],[0,1,0]];
+    let animPlaying = true;
+    let animFrame = 0;
+    let animTimer = null;
+    let portraitMat = 'metal';
+
+    // Mind map state
+    let mmCollapsed = new Set();
+    let mmTransform = { x: 60, y: 80, scale: 0.92 };
+    let mmSelectedId = null;
+    let mmSearchTerm = '';
+    let mmNodePositions = new Map();
+
+    /* =========================================================================
+       3. UTILITIES (TOAST, CLIPBOARD, HTML EXPORT)
+    ========================================================================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function copyText(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('已复制到剪贴板 ✓');
+      } catch (e) {
+        showToast('复制失败，请手动复制');
+      }
+    }
+
+    function exportFullHtmlSnapshot() {
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `pixel-studio-${currentProjectVersion.toLowerCase()}.html`;
+      a.click();
+      showToast('已导出当前完整单文件 HTML ✓');
+    }
+
+    /* =========================================================================
+       4. THEME & BUTTON-ACCENT SWITCHER
+    ========================================================================= */
+    function toggleThemePopover(force) {
+      const pop = document.getElementById('theme-popover');
+      if (!pop) return;
+      const next = typeof force === 'boolean' ? force : !pop.classList.contains('open');
+      pop.classList.toggle('open', next);
+    }
+
+    function applyThemeAndAccent(themeId, accentId, silent) {
+      const theme = THEME_PRESETS.find(t => t.id === themeId) || THEME_PRESETS[0];
+      const accent = ACCENT_PRESETS.find(a => a.id === accentId) || ACCENT_PRESETS[0];
+      currentThemeId = theme.id;
+      currentAccentId = accent.id;
+
+      const root = document.documentElement;
+      root.setAttribute('data-theme-mode', theme.mode);
+      Object.entries(theme.vars).forEach(([k, v]) => root.style.setProperty(k, v));
+
+      if (accent.id !== 'default' && accent.bg) {
+        root.style.setProperty('--accent', accent.bg);
+        root.style.setProperty('--accent-ink', accent.ink);
+      }
+
+      localStorage.setItem(STORAGE_KEYS.THEME, currentThemeId);
+      localStorage.setItem(STORAGE_KEYS.ACCENT, currentAccentId);
+      renderThemeControls();
+      renderDesignSystemPanel();
+      if (!silent) showToast(`已切换：${theme.name}${accent.id !== 'default' ? ' + 按钮[' + accent.name + ']' : ''}`);
+    }
+
+    function renderThemeControls() {
+      const grid = document.getElementById('theme-preset-grid');
+      if (grid) {
+        grid.innerHTML = THEME_PRESETS.map(t => `
+          <button class="theme-chip ${t.id === currentThemeId ? 'active' : ''}" onclick="applyThemeAndAccent('${t.id}', currentAccentId)">
+            <span style="width:12px;height:12px;border-radius:50%;background:${t.vars['--bg']};border:2px solid ${t.vars['--accent-2']};"></span>
+            <span>${t.name}</span>
+          </button>
+        `).join('');
+      }
+      const list = document.getElementById('accent-preset-list');
+      if (list) {
+        list.innerHTML = ACCENT_PRESETS.map(a => `
+          <button class="accent-dot ${a.id === currentAccentId ? 'active' : ''}"
+            style="background:${a.bg || 'var(--surface-2)'}; color:${a.ink || 'var(--text)'};"
+            onclick="applyThemeAndAccent(currentThemeId, '${a.id}')">${a.name}</button>
+        `).join('');
+      }
+    }
+
+    /* =========================================================================
+       5. NAVIGATION & WORKSPACE SWITCHING
+    ========================================================================= */
+    function switchWorkspace(ws) {
+      activeWorkspace = ws;
+      if (globalViewMode !== 'page') setGlobalViewMode('page');
+      ['learn', 'pipeline', 'webstyle', 'library', 'prd'].forEach(id => {
+        document.getElementById(`view-${id}`)?.classList.toggle('active', id === ws);
+        document.getElementById(`nav-${id}`)?.classList.toggle('active', id === ws);
+      });
+      if (ws === 'prd') renderProjectDocsHub();
+      if (ws === 'library') renderLibraryPane();
+      if (ws === 'webstyle') renderWebStyleWorkspace();
+      if (ws === 'pipeline') renderPipelineWorkspace();
+    }
+
+    function switchLearnTopic(topic) {
+      activeLearnTopic = topic;
+      ['basics', 'taxonomy', 'scene', 'char', 'tile', 'anim', 'portrait', 'cases'].forEach(t => {
+        document.getElementById(`lt-btn-${t}`)?.classList.toggle('active', t === topic);
+        document.getElementById(`lt-pane-${t}`)?.classList.toggle('active', t === topic);
+      });
+      if (topic === 'taxonomy') renderTaxonomyView();
+      if (topic === 'cases') renderGameCasesList();
+      redrawAllPixelLabs();
+    }
+
+    function toggleMastery(topic, checked) {
+      masteryState[topic] = checked;
+      localStorage.setItem(STORAGE_KEYS.MASTERY, JSON.stringify(masteryState));
+      updateTopCounters();
+      if (globalViewMode === 'mindmap') renderMindMap();
+    }
+
+    function updateTopCounters() {
+      const topics = ['basics', 'taxonomy', 'scene', 'char', 'tile', 'anim', 'portrait', 'cases'];
+      let done = 0;
+      topics.forEach(t => {
+        const isDone = !!masteryState[t];
+        if (isDone) done++;
+        const dot = document.getElementById(`m-dot-${t}`);
+        if (dot) dot.textContent = isDone ? '✓' : '○';
+        const chk = document.getElementById(`chk-master-${t}`);
+        if (chk) chk.checked = isDone;
+      });
+      const mEl = document.getElementById('cnt-mastery');
+      if (mEl) mEl.textContent = `${done}/${topics.length}`;
+      const cSide = document.getElementById('cnt-cases-side');
+      if (cSide) cSide.textContent = String(gameCasesDB.length);
+      const appr = assetVault.filter(a => a.status === 'approved').length;
+      const cand = assetVault.filter(a => a.status === 'candidate').length;
+      const aEl = document.getElementById('cnt-assets');
+      if (aEl) aEl.textContent = String(appr);
+      const lcEl = document.getElementById('cnt-lib-cand');
+      if (lcEl) lcEl.textContent = String(cand);
+      const laEl = document.getElementById('cnt-lib-appr');
+      if (laEl) laEl.textContent = String(appr);
+      const vEl = document.getElementById('cnt-ver');
+      if (vEl) vEl.textContent = currentProjectVersion;
+    }
+
+    /* =========================================================================
+       6. WORKSPACE 01 PIXEL LABS (1:1 CANVAS RENDERING)
+    ========================================================================= */
+    function presetJaggies(mode) {
+      jaggiesGrid = Array.from({ length: 16 }, () => Array(16).fill(0));
+      jaggiesAA = (mode === 'aa');
+      if (mode === 'bad') {
+        [[2,12],[3,12],[4,11],[4,10],[5,10],[6,9],[7,9],[8,8],[9,8],[9,7],[10,7],[11,6],[12,5],[13,4]].forEach(([x,y]) => { jaggiesGrid[y][x] = 1; });
+      } else {
+        [[2,12],[3,12],[4,12],[5,11],[6,11],[7,10],[8,10],[9,9],[10,8],[11,7],[12,6],[13,5],[13,4]].forEach(([x,y]) => { jaggiesGrid[y][x] = 1; });
+      }
+      drawJaggiesCanvas();
+    }
+
+    function drawJaggiesCanvas() {
+      const cv = document.getElementById('cv-jaggies');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const cell = cv.width / 16;
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = '#0e1411';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+          ctx.strokeRect(x * cell, y * cell, cell, cell);
+          if (jaggiesGrid[y][x]) {
+            ctx.fillStyle = '#fef08a';
+            ctx.fillRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2);
+          } else if (jaggiesAA) {
+            const adj = (jaggiesGrid[y]?.[x-1] || 0) + (jaggiesGrid[y]?.[x+1] || 0) + (jaggiesGrid[y-1]?.[x] || 0) + (jaggiesGrid[y+1]?.[x] || 0);
+            if (adj >= 2) {
+              ctx.fillStyle = 'rgba(254, 240, 138, 0.35)';
+              ctx.fillRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2);
+            }
+          }
+        }
+      }
+    }
+
+    function drawHueSphere() {
+      const cv = document.getElementById('cv-hue');
+      const rng = document.getElementById('rng-hue');
+      if (!cv || !rng) return;
+      const shift = Number(rng.value);
+      const valEl = document.getElementById('hue-val');
+      if (valEl) valEl.textContent = `${shift}%`;
+
+      const ctx = cv.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = '#121815';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+
+      const s = 8;
+      const cx = 14, cy = 12, r = 8.5;
+      for (let y = 0; y < 24; y++) {
+        for (let x = 0; x < 28; x++) {
+          const dx = x - cx, dy = y - cy;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist <= r) {
+            const light = Math.max(0, Math.min(1, 0.65 - (dx * 0.055 + dy * 0.065)));
+            const band = Math.floor(light * 5) / 4;
+            const hue = 145 - (band - 0.5) * (shift * 1.15);
+            const sat = 35 + (shift * 0.45);
+            const lum = 18 + band * 64;
+            ctx.fillStyle = `hsl(${hue}, ${sat}%, ${lum}%)`;
+            ctx.fillRect(x * s, y * s, s, s);
+          }
+        }
+      }
+    }
+
+    function setDitherMode(mode) {
+      ditherMode = mode;
+      document.getElementById('btn-dither-bayer')?.classList.toggle('active', mode === 'bayer');
+      document.getElementById('btn-dither-cluster')?.classList.toggle('active', mode === 'cluster');
+      drawDitherLab();
+    }
+
+    function drawDitherLab() {
+      const cv = document.getElementById('cv-dither');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const bayer = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+      const cols = ['#1e1b4b', '#4338ca', '#818cf8', '#fef08a'];
+      const s = 7;
+      for (let y = 0; y < 24; y++) {
+        for (let x = 0; x < 32; x++) {
+          const t = x / 31;
+          let idx;
+          if (ditherMode === 'bayer') {
+            const thr = bayer[y % 4][x % 4] / 16;
+            idx = Math.min(3, Math.floor(t * 3 + thr * 0.85));
+          } else {
+            idx = Math.min(3, Math.floor(t * 4));
+          }
+          ctx.fillStyle = cols[idx];
+          ctx.fillRect(x * s, y * s, s, s);
+        }
+      }
+    }
+
+    function drawEnvLab() {
+      const cv = document.getElementById('cv-env');
+      const rng = document.getElementById('rng-fog');
+      if (!cv || !rng) return;
+      const fog = Number(rng.value);
+      const fVal = document.getElementById('fog-val');
+      if (fVal) fVal.textContent = `${fog}%`;
+
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#1d2b3a';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      // Far mountain
+      ctx.fillStyle = `rgba(148, 179, 204, ${0.25 + fog / 140})`;
+      for (let x = 0; x < 32; x++) {
+        const h = 50 + Math.floor(Math.sin(x * 0.35) * 20);
+        ctx.fillRect(x * 8, cv.height - h - 40, 8, h + 40);
+      }
+      // Mid forest
+      ctx.fillStyle = `rgba(45, 90, 74, ${0.95 - fog / 220})`;
+      for (let x = 0; x < 32; x++) {
+        const h = 36 + ((x * 13) % 24);
+        ctx.fillRect(x * 8, cv.height - h - 18, 8, h + 18);
+      }
+      // Foreground ground + hero
+      ctx.fillStyle = '#0f1712';
+      ctx.fillRect(0, cv.height - 24, cv.width, 24);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(112, cv.height - 44, 16, 20);
+    }
+
+    function setSeloutDemo(on) {
+      seloutEnabled = on;
+      document.getElementById('btn-selout-on')?.classList.toggle('active', on);
+      document.getElementById('btn-selout-off')?.classList.toggle('active', !on);
+      drawCharLab();
+    }
+
+    function drawCharLab() {
+      const cv = document.getElementById('cv-char');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#151b18';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      const s = 13;
+      const art = [
+        '....OOOO....',
+        '...OLLLLOO..',
+        '..OLBBBBBLO.',
+        '..OLBWWBBLO.',
+        '..OLBBBBBLO.',
+        '...OSSSSOO..',
+        '..OOCCCCOO..',
+        '.OCCCCCCCCO.',
+        '..OCCCCCCOO.',
+        '...OCCCCO...',
+        '...OO..OO...'
+      ];
+      art.forEach((row, y) => {
+        [...row].forEach((ch, x) => {
+          if (ch === '.') return;
+          let col = '#000000';
+          if (ch === 'O') col = seloutEnabled ? (y < 4 ? '#6d28d9' : '#1e1b4b') : '#050505';
+          else if (ch === 'L') col = '#fef08a';
+          else if (ch === 'B') col = '#fbbf24';
+          else if (ch === 'W') col = '#18181b';
+          else if (ch === 'S') col = '#d97706';
+          else if (ch === 'C') col = '#6366f1';
+          ctx.fillStyle = col;
+          ctx.fillRect((x + 2) * s, (y + 2) * s, s, s);
+        });
+      });
+    }
+
+    function resetTileGrid() {
+      tileGrid = [[0,1,0],[1,1,1],[0,1,0]];
+      drawTileLab();
+    }
+
+    function drawTileLab() {
+      const cv = document.getElementById('cv-tile');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const sz = cv.width / 3;
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const isGrass = tileGrid[r][c] === 1;
+          ctx.fillStyle = isGrass ? '#3f6212' : '#451a03';
+          ctx.fillRect(c * sz, r * sz, sz, sz);
+          if (isGrass) {
+            ctx.fillStyle = '#84cc16';
+            if (!tileGrid[r - 1]?.[c]) ctx.fillRect(c * sz, r * sz, sz, 10);
+            if (!tileGrid[r + 1]?.[c]) { ctx.fillStyle = '#1a2e05'; ctx.fillRect(c * sz, (r + 1) * sz - 10, sz, 10); }
+            ctx.fillStyle = '#a3e635';
+            ctx.fillRect(c * sz + 18, r * sz + 24, 8, 8);
+            ctx.fillRect(c * sz + 44, r * sz + 42, 6, 6);
+          }
+          ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+          ctx.strokeRect(c * sz, r * sz, sz, sz);
+        }
+      }
+    }
+
+    function drawAnimLab() {
+      const cv = document.getElementById('cv-anim');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#121815';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      const bob = [0, -6, -8, -4][animFrame % 4];
+      const sqW = [0, 4, 0, -4][animFrame % 4];
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.fillRect(68, 136, 72, 12);
+      ctx.fillStyle = '#4ade80';
+      ctx.fillRect(74 - sqW / 2, 76 + bob, 60 + sqW, 60 - bob * 0.4);
+      ctx.fillStyle = '#14532d';
+      ctx.fillRect(88, 96 + bob, 8, 10);
+      ctx.fillRect(112, 96 + bob, 8, 10);
+      const lbl = document.getElementById('anim-frame-lbl');
+      if (lbl) lbl.textContent = `Frame ${(animFrame % 4) + 1}/4`;
+    }
+
+    function toggleAnimPlay() {
+      animPlaying = !animPlaying;
+      const btn = document.getElementById('btn-anim-play');
+      if (btn) btn.textContent = animPlaying ? '暂停' : '播放';
+    }
+
+    function stepAnimSingleFrame() {
+      animPlaying = false;
+      const btn = document.getElementById('btn-anim-play');
+      if (btn) btn.textContent = '播放';
+      animFrame = (animFrame + 1) % 4;
+      drawAnimLab();
+    }
+
+    function setPortraitMaterial(mat) {
+      portraitMat = mat;
+      document.getElementById('btn-mat-metal')?.classList.toggle('active', mat === 'metal');
+      document.getElementById('btn-mat-matte')?.classList.toggle('active', mat === 'matte');
+      drawPortraitLab();
+    }
+
+    function drawPortraitLab() {
+      const cv = document.getElementById('cv-portrait');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#131620';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      const s = 8;
+      for (let y = 0; y < 26; y++) {
+        for (let x = 0; x < 26; x++) {
+          const dx = x - 13, dy = y - 13;
+          const d = Math.sqrt(dx * dx + dy * dy);
+          if (d < 9.5) {
+            const l = 0.6 - (dx * 0.05 + dy * 0.05);
+            if (portraitMat === 'metal') {
+              ctx.fillStyle = l > 0.85 ? '#ffffff' : l > 0.62 ? '#93c5fd' : l > 0.42 ? '#1e3a8a' : l > 0.25 ? '#60a5fa' : '#0f172a';
+            } else {
+              ctx.fillStyle = l > 0.72 ? '#fdba74' : l > 0.48 ? '#ea580c' : '#7c2d12';
+            }
+            ctx.fillRect(x * s, y * s, s, s);
+          }
+        }
+      }
+    }
+
+    function redrawAllPixelLabs() {
+      drawJaggiesCanvas();
+      drawHueSphere();
+      drawDitherLab();
+      drawEnvLab();
+      drawCharLab();
+      drawTileLab();
+      drawAnimLab();
+      drawPortraitLab();
+    }
+
+    /* =========================================================================
+       7. TAXONOMY (01-2) & GAME CASES (01-8)
+    ========================================================================= */
+    const EVIDENCE_META = {
+      confirmed: { label: '官方确认', cls: 'ev-confirmed' },
+      observed:  { label: '画面观察', cls: 'ev-observed' },
+      inferred:  { label: '制作推断', cls: 'ev-inferred' },
+      web:       { label: '网页复现建议', cls: 'ev-web' }
+    };
+
+    function renderTaxonomyView() {
+      const bar = document.getElementById('taxonomy-filter-bar');
+      const grid = document.getElementById('taxonomy-cases-grid');
+      const techs = ['ALL', '纯正2D', 'HD-2D', '2.5D混合', '3D像素融合'];
+      if (bar) {
+        bar.innerHTML = techs.map(t => `
+          <button class="btn btn-sm ${taxonomyFilter === t ? 'btn-primary' : ''}" onclick="taxonomyFilter='${t}'; renderTaxonomyView();">
+            ${t === 'ALL' ? '全部技术维度' : '#' + t}
+          </button>
+        `).join('');
+      }
+      if (grid) {
+        const list = taxonomyFilter === 'ALL' ? gameCasesDB : gameCasesDB.filter(g => g.tech === taxonomyFilter);
+        grid.innerHTML = list.map(g => {
+          const ev = EVIDENCE_META[g.evidence] || EVIDENCE_META.observed;
+          return `
+            <div class="callout">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                <strong>${g.title}</strong>
+                <div style="display:flex; gap:5px;">
+                  <span class="dep-chip">${g.tech}</span>
+                  <span class="badge-evidence ${ev.cls}">${ev.label}</span>
+                </div>
+              </div>
+              <div style="color:var(--muted);">${g.note}</div>
+            </div>
+          `;
+        }).join('') || '<div class="callout">当前筛选下暂无游戏案例，可在 01-8 中新增。</div>';
+      }
+    }
+
+    function renderGameCasesList() {
+      const box = document.getElementById('game-cases-list');
+      if (!box) return;
+      box.innerHTML = gameCasesDB.map(g => {
+        const ev = EVIDENCE_META[g.evidence] || EVIDENCE_META.observed;
+        return `
+          <div class="card" style="margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+              <strong style="font-size:15px;">${g.title}</strong>
+              <button class="btn btn-sm" onclick="deleteGameCase('${g.id}')">删除</button>
+            </div>
+            <div style="display:flex; gap:6px; margin-bottom:8px;">
+              <span class="dep-chip">${g.tech}</span>
+              <span class="badge-evidence ${ev.cls}">${ev.label}</span>
+            </div>
+            <p style="margin:0; font-size:12.5px; color:var(--muted);">${g.note}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addCustomGameCase() {
+      const title = document.getElementById('gc-title').value.trim();
+      const tech = document.getElementById('gc-tech').value;
+      const evidence = document.getElementById('gc-evidence').value;
+      const note = document.getElementById('gc-note').value.trim();
+      if (!title || !note) { showToast('请填写游戏名称与拆解说明'); return; }
+      gameCasesDB.unshift({ id: `gc-${Date.now()}`, title, tech, evidence, note });
+      localStorage.setItem(STORAGE_KEYS.CASES, JSON.stringify(gameCasesDB));
+      document.getElementById('gc-title').value = '';
+      document.getElementById('gc-note').value = '';
+      renderGameCasesList();
+      renderTaxonomyView();
+      updateTopCounters();
+      showToast(`已入库案例「${title}」✓`);
+    }
+
+    function deleteGameCase(id) {
+      gameCasesDB = gameCasesDB.filter(g => g.id !== id);
+      localStorage.setItem(STORAGE_KEYS.CASES, JSON.stringify(gameCasesDB));
+      renderGameCasesList();
+      renderTaxonomyView();
+      updateTopCounters();
+    }
+
+    /* =========================================================================
+       8. WORKSPACES 02, 03 & 04
+    ========================================================================= */
+    function switchPipelineTrack(track) {
+      activePipelineTrack = track;
+      ['2d', 'hd2d', 'web'].forEach(t => document.getElementById(`pipe-btn-${t}`)?.classList.toggle('active', t === track));
+      renderPipelineWorkspace();
+    }
+
+    function renderPipelineWorkspace() {
+      const tr = PIPELINE_TRACKS[activePipelineTrack] || PIPELINE_TRACKS['2d'];
+      document.getElementById('pipe-title').textContent = tr.title;
+      document.getElementById('pipe-desc').textContent = tr.desc;
+      document.getElementById('pipe-steps-grid').innerHTML = tr.steps.map(s => `<div class="card"><strong>${s}</strong></div>`).join('');
+      const ed = document.getElementById('pipe-note-editor');
+      if (ed) ed.value = pipelineNotes[activePipelineTrack] || '';
+    }
+
+    function savePipelineNote(val) {
+      pipelineNotes[activePipelineTrack] = val;
+      localStorage.setItem(STORAGE_KEYS.PIPELINE, JSON.stringify(pipelineNotes));
+    }
+
+    function renderWebStyleWorkspace() {
+      const list = document.getElementById('webstyle-sidebar-list');
+      if (list) {
+        list.innerHTML = WEB_STYLE_CASES.map(w => `
+          <button class="side-btn ${w.id === activeWebStyleId ? 'active' : ''}" onclick="activeWebStyleId='${w.id}'; renderWebStyleWorkspace();">${w.name}</button>
+        `).join('');
+      }
+      const cur = WEB_STYLE_CASES.find(w => w.id === activeWebStyleId) || WEB_STYLE_CASES[0];
+      document.getElementById('ws-style-title').textContent = cur.name;
+      document.getElementById('ws-style-desc').textContent = cur.desc;
+      document.getElementById('ws-style-preview-card').innerHTML = `
+        <div style="background:${cur.palette[0]}; color:${cur.palette[3]}; border:3px solid ${cur.palette[2]}; border-radius:14px; padding:22px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <strong style="font-size:16px;">${cur.name} · 实时样式样板</strong>
+            <span style="background:${cur.palette[1]}; color:${cur.palette[0] === '#0b1020' ? '#0b1020' : cur.palette[3]}; padding:4px 12px; border-radius:999px; font-weight:800; font-size:12px;">ACTIVE PIXEL UI</span>
+          </div>
+          <p style="margin:0 0 12px; opacity:0.88;">${cur.desc}</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${cur.palette.map(c => `<span style="background:${c}; color:#fff; text-shadow:0 1px 2px #000; padding:4px 10px; border-radius:8px; font-size:11px; border:1px solid rgba(128,128,128,0.4);">${c}</span>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function proposeCurrentStyleToVault() {
+      const cur = WEB_STYLE_CASES.find(w => w.id === activeWebStyleId) || WEB_STYLE_CASES[0];
+      assetVault.unshift({
+        id: `ast-${Date.now()}`,
+        name: cur.assetHint,
+        cat: '风格样板',
+        note: `来源：03 风格网页复原（${cur.name}）`,
+        status: 'candidate',
+        createdAt: new Date().toLocaleDateString()
+      });
+      localStorage.setItem(STORAGE_KEYS.ASSETS, JSON.stringify(assetVault));
+      updateTopCounters();
+      showToast('已推送至「04 素材库 · 候选审核池」，需你明确同意后入库 ✓');
+    }
+
+    function switchLibTab(tab) {
+      activeLibTab = tab;
+      document.getElementById('lib-btn-candidate')?.classList.toggle('active', tab === 'candidate');
+      document.getElementById('lib-btn-approved')?.classList.toggle('active', tab === 'approved');
+      renderLibraryPane();
+    }
+
+    function renderLibraryPane() {
+      const title = document.getElementById('lib-pane-title');
+      if (title) title.textContent = activeLibTab === 'candidate' ? '待审核候选池（必须经你明确同意才进入正式库）' : '正式素材库（已审核通过）';
+      const grid = document.getElementById('lib-assets-grid');
+      const items = assetVault.filter(a => a.status === activeLibTab);
+      if (grid) {
+        grid.innerHTML = items.map(a => `
+          <div class="card" style="margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong>${a.name}</strong>
+              <span class="dep-chip">${a.cat}</span>
+            </div>
+            <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">${a.note} · ${a.createdAt}</div>
+            <div style="display:flex; gap:6px;">
+              ${a.status === 'candidate' ? `<button class="btn btn-sm btn-primary" onclick="approveAsset('${a.id}')">同意入库 ✓</button>` : ''}
+              <button class="btn btn-sm" onclick="deleteAsset('${a.id}')">移除</button>
+            </div>
+          </div>
+        `).join('') || '<div class="callout">当前列表为空。</div>';
+      }
+    }
+
+    function addManualAsset() {
+      const name = document.getElementById('ast-name').value.trim();
+      const cat = document.getElementById('ast-cat').value;
+      const note = document.getElementById('ast-note').value.trim() || '手动登记素材';
+      if (!name) { showToast('请输入素材名称'); return; }
+      assetVault.unshift({ id: `ast-${Date.now()}`, name, cat, note, status: 'candidate', createdAt: new Date().toLocaleDateString() });
+      localStorage.setItem(STORAGE_KEYS.ASSETS, JSON.stringify(assetVault));
+      document.getElementById('ast-name').value = '';
+      document.getElementById('ast-note').value = '';
+      switchLibTab('candidate');
+      updateTopCounters();
+      showToast('已加入候选池 ✓');
+    }
+
+    function approveAsset(id) {
+      const a = assetVault.find(x => x.id === id);
+      if (!a) return;
+      a.status = 'approved';
+      localStorage.setItem(STORAGE_KEYS.ASSETS, JSON.stringify(assetVault));
+      renderLibraryPane();
+      updateTopCounters();
+      showToast(`已同意「${a.name}」正式入库 ✓`);
+    }
+
+    function deleteAsset(id) {
+      assetVault = assetVault.filter(x => x.id !== id);
+      localStorage.setItem(STORAGE_KEYS.ASSETS, JSON.stringify(assetVault));
+      renderLibraryPane();
+      updateTopCounters();
+    }
+
+    /* =========================================================================
+       9. WORKSPACE 05: PROJECT HUB (6-DIMENSIONAL MAINTENANCE CONTROL PLANE)
+    ========================================================================= */
+    function switchProjectDocTab(tab) {
+      activeDocTab = tab;
+      ['prd', 'design', 'eng', 'roadmap', 'versions', 'agent'].forEach(k => {
+        document.getElementById(`dtree-btn-${k}`)?.classList.toggle('active', k === tab);
+        document.getElementById(`doc-pane-${k}`)?.classList.toggle('active', k === tab);
+      });
+      renderProjectDocsHub();
+    }
+
+    function jumpDocAnchor(tab, anchorId) {
+      if (activeDocTab !== tab) switchProjectDocTab(tab);
+      setTimeout(() => {
+        const el = document.getElementById(anchorId);
+        if (!el) return;
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el.classList.remove('card-jump-highlight');
+        void el.offsetWidth;
+        el.classList.add('card-jump-highlight');
+      }, 40);
+    }
+
+    function renderProjectDocsHub() {
+      renderPRDChecklist();
+      renderDesignSystemPanel();
+      renderSanitizedPrototypePanel();
+      renderEngDocsPanel();
+      renderRoadmapPanel();
+      renderIssuesPanel();
+      renderVersionCenterPanel();
+      renderAgentOpsPanel();
+      updateDocsSidebarBadges();
+    }
+
+    function updateDocsSidebarBadges() {
+      const doneCnt = roadmapItems.filter(r => r.status === 'done').length;
+      const pct = roadmapItems.length ? Math.round((doneCnt / roadmapItems.length) * 100) : 0;
+      const rmBadge = document.getElementById('dtree-roadmap-badge');
+      const verBadge = document.getElementById('dtree-ver-badge');
+      const verLabel = document.getElementById('ver-active-label');
+      const brandVer = document.getElementById('brand-ver-badge');
+      const engBadge = document.getElementById('dtree-eng-badge');
+      const agBadge = document.getElementById('dtree-agent-badge');
+      if (rmBadge) rmBadge.textContent = `${pct}%`;
+      if (verBadge) verBadge.textContent = currentProjectVersion;
+      if (verLabel) verLabel.textContent = currentProjectVersion;
+      if (brandVer) brandVer.textContent = `${currentProjectVersion} 项目中枢版`;
+      if (engBadge && engDocsState) {
+        const passCnt = (engDocsState.smokeTests || []).filter(t => t.passed).length;
+        engBadge.textContent = `${passCnt}/${(engDocsState.smokeTests || []).length}`;
+      }
+      if (agBadge && agentOpsState) {
+        const enabledSkills = (agentOpsState.skills || []).filter(s => s.enabled).length;
+        agBadge.textContent = `${enabledSkills}技能`;
+      }
+      updateTopCounters();
+    }
+
+    function renderPRDChecklist() {
+      const box = document.getElementById('prd-checklist-box');
+      if (!box) return;
+      box.innerHTML = PRD_QA_ITEMS.map((txt, i) => `
+        <label style="display:flex; align-items:center; gap:8px; background:var(--surface-2); padding:9px 12px; border-radius:10px; cursor:pointer; font-size:12.5px;">
+          <input type="checkbox" ${prdChecks[i] ? 'checked' : ''} onchange="prdChecks[${i}]=this.checked; localStorage.setItem(STORAGE_KEYS.PRD_CHECKS, JSON.stringify(prdChecks));" style="accent-color:var(--accent-2);" />
+          <span>${txt}</span>
+        </label>
+      `).join('');
+    }
+
+    function getLiveDesignTokens() {
+      const st = getComputedStyle(document.documentElement);
+      const specs = [
+        { varName: '--bg', role: '页面底色', usage: '主画布与工作区背景' },
+        { varName: '--surface', role: '卡片底色', usage: '导航栏、卡片与抽屉' },
+        { varName: '--text', role: '主文字色', usage: '标题与正文高对比阅读' },
+        { varName: '--accent', role: '主高光/按钮色', usage: '主操作按钮与激活态胶囊' },
+        { varName: '--accent-2', role: '强调连线色', usage: '章节眉标、徽章与思维导图连线' },
+        { varName: '--canvas-bg', role: '像素画布底板', usage: '暗色高对比像素实验舞台' }
+      ];
+      return specs.map(s => ({ ...s, hex: st.getPropertyValue(s.varName).trim() || '#000000' }));
+    }
+
+    function renderDesignSystemPanel() {
+      const tokens = getLiveDesignTokens();
+      const grid = document.getElementById('ds-tokens-grid');
+      if (grid) {
+        grid.innerHTML = tokens.map(t => `
+          <div class="token-swatch-card" onclick="copyText('${t.hex}')" title="点击复制 ${t.hex}">
+            <div class="token-swatch-color" style="background:${t.hex};"></div>
+            <div class="token-swatch-meta">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+                <strong>${t.varName}</strong>
+                <code style="font-size:11px; color:var(--accent-2);">${t.hex}</code>
+              </div>
+              <div style="font-weight:600;">${t.role}</div>
+              <div style="font-size:11px; color:var(--muted);">${t.usage}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+      const mdPre = document.getElementById('ds-markdown-preview');
+      if (mdPre) mdPre.textContent = generateDesignMarkdown();
+    }
+
+    function renderSanitizedPrototypePanel() {
+      const protoCard = document.getElementById('sec-ds-proto');
+      if (!protoCard) return;
+      const proto = prototypesDB[activeProtoIdx] || prototypesDB[0];
+      if (!proto) return;
+      const hits = scanSensitiveContent(proto.htmlCode);
+      const isClean = hits.length === 0;
+
+      protoCard.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0; font-size:16px;">3. 去数据敏感原型沙箱（<code>${proto.path}</code>）</h3>
+            <span style="font-size:12px; color:var(--muted);">剥离真实用户 PII、业务数据与密钥，保留完整布局骨架与交互态供安全评审与 Agent 对齐。</span>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="badge-evidence ${isClean ? 'ev-confirmed' : 'ev-inferred'}" style="${isClean ? '' : 'background:#fef2f2;color:#dc2626;border-color:#fecaca;'}">
+              ${isClean ? '脱敏校验通过 ✓ (0 敏感项)' : '⚠ 检出敏感内容: ' + hits.join(', ')}
+            </span>
+            <button class="btn btn-sm btn-primary" onclick="exportDocFile('proto')">导出独立去敏 HTML ↗</button>
+          </div>
+        </div>
+        <div class="grid-2" style="align-items:start;">
+          <div>
+            <div style="font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:6px;">安全沙箱实时预览（&lt;iframe sandbox="allow-scripts"&gt;）</div>
+            <iframe id="proto-sandbox-frame" sandbox="allow-scripts" style="width:100%; height:225px; border:1.5px solid var(--line); border-radius:12px; background:#fafaf8;"></iframe>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-size:11.5px; font-weight:700; color:var(--muted);">去敏原型 HTML 源码（实时保存并自动扫描敏感词）</span>
+              <button class="btn btn-sm" onclick="copyText(prototypesDB[activeProtoIdx].htmlCode)">复制源码</button>
+            </div>
+            <textarea id="proto-code-editor" class="form-textarea" rows="9" style="font-family:ui-monospace, monospace; font-size:11px;" oninput="updatePrototypeCode(this.value)"></textarea>
+          </div>
+        </div>
+      `;
+      const ed = document.getElementById('proto-code-editor');
+      if (ed) ed.value = proto.htmlCode;
+      const iframe = document.getElementById('proto-sandbox-frame');
+      if (iframe) iframe.srcdoc = proto.htmlCode;
+    }
+
+    function updatePrototypeCode(val) {
+      const proto = prototypesDB[activeProtoIdx];
+      if (!proto) return;
+      proto.htmlCode = val;
+      proto.updatedAt = new Date().toLocaleDateString();
+      localStorage.setItem(STORAGE_KEYS.PROTOTYPES, JSON.stringify(prototypesDB));
+      const iframe = document.getElementById('proto-sandbox-frame');
+      if (iframe) iframe.srcdoc = val;
+      const hits = scanSensitiveContent(val);
+      if (hits.length > 0) showToast(`⚠ 脱敏守卫告警：检出 ${hits.join(', ')}，请立即脱敏！`);
+    }
+
+    function renderEngDocsPanel() {
+      if (!engDocsState) return;
+      const archEd = document.getElementById('eng-arch-editor');
+      const runEd = document.getElementById('eng-runbook-editor');
+      const schEd = document.getElementById('eng-schema-editor');
+      const rdEd = document.getElementById('eng-readme-editor');
+      const optChk = document.getElementById('chk-eng-optional');
+      const optCard = document.getElementById('sec-eng-optional');
+
+      if (archEd && document.activeElement !== archEd) archEd.value = engDocsState.architectureMd || '';
+      if (runEd && document.activeElement !== runEd) runEd.value = engDocsState.runbookMd || '';
+      if (schEd && document.activeElement !== schEd) schEd.value = engDocsState.schemaApiMd || '';
+      if (rdEd && document.activeElement !== rdEd) rdEd.value = engDocsState.readmeMd || '';
+      if (optChk) optChk.checked = !!engDocsState.enableOptionalDocs;
+      if (optCard) optCard.style.display = engDocsState.enableOptionalDocs ? 'block' : 'none';
+
+      const rbHits = scanSensitiveContent(engDocsState.runbookMd || '');
+      const rbBadge = document.getElementById('runbook-sec-badge');
+      if (rbBadge) {
+        rbBadge.textContent = rbHits.length ? `⚠ 检出敏感内容: ${rbHits.join(', ')}` : '脱敏校验通过 ✓';
+        rbBadge.className = `badge-evidence ${rbHits.length ? 'ev-inferred' : 'ev-confirmed'}`;
+      }
+
+      const listBox = document.getElementById('eng-smoke-list');
+      const sumEl = document.getElementById('eng-test-summary');
+      const tests = engDocsState.smokeTests || [];
+      const passCnt = tests.filter(t => t.passed).length;
+      if (sumEl) sumEl.textContent = `本轮防回归冒烟通过：${passCnt} / ${tests.length} 项`;
+      if (listBox) {
+        listBox.innerHTML = tests.map(t => `
+          <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:11px; padding:9px 12px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; flex:1; min-width:220px;">
+              <input type="checkbox" ${t.passed ? 'checked' : ''} onchange="toggleSmokeTest('${t.id}', this.checked)" style="accent-color:var(--accent-2);" />
+              <span><span class="dep-chip">${t.module}</span> <strong style="font-size:12.5px;">${t.scenario}</strong> <span style="font-size:12px; color:var(--muted);">→ 预期：${t.expected}</span></span>
+            </label>
+            <button class="btn btn-sm" onclick="deleteSmokeTest('${t.id}')">✕</button>
+          </div>
+        `).join('');
+      }
+      const cmdBox = document.getElementById('eng-test-cmds');
+      if (cmdBox) {
+        cmdBox.innerHTML = (engDocsState.testCommands || []).map(c => `<button class="btn btn-sm" onclick="copyText('${c.replace(/'/g, "\\'")}')">📋 ${c}</button>`).join('');
+      }
+    }
+
+    function saveEngDocField(field, val) {
+      if (!engDocsState) return;
+      engDocsState[field] = val;
+      localStorage.setItem(STORAGE_KEYS.ENG_DOCS, JSON.stringify(engDocsState));
+      if (field === 'runbookMd') {
+        const hits = scanSensitiveContent(val);
+        if (hits.length) showToast(`⚠ RUNBOOK 脱敏告警：检出 ${hits.join(', ')}`);
+        renderEngDocsPanel();
+      }
+    }
+
+    function toggleOptionalEngDocs(checked) {
+      if (!engDocsState) return;
+      engDocsState.enableOptionalDocs = checked;
+      localStorage.setItem(STORAGE_KEYS.ENG_DOCS, JSON.stringify(engDocsState));
+      renderEngDocsPanel();
+    }
+
+    function toggleSmokeTest(id, passed) {
+      const t = (engDocsState.smokeTests || []).find(x => x.id === id);
+      if (!t) return;
+      t.passed = passed;
+      localStorage.setItem(STORAGE_KEYS.ENG_DOCS, JSON.stringify(engDocsState));
+      renderEngDocsPanel();
+      updateDocsSidebarBadges();
+    }
+
+    function addSmokeTestCase() {
+      const mod = document.getElementById('tst-new-mod').value.trim() || '核心模块';
+      const sc = document.getElementById('tst-new-scene').value.trim();
+      const exp = document.getElementById('tst-new-exp').value.trim() || '功能正常无报错';
+      if (!sc) { showToast('请输入测试场景'); return; }
+      engDocsState.smokeTests.push({ id: `st-${Date.now()}`, module: mod, scenario: sc, expected: exp, passed: false });
+      localStorage.setItem(STORAGE_KEYS.ENG_DOCS, JSON.stringify(engDocsState));
+      document.getElementById('tst-new-scene').value = '';
+      document.getElementById('tst-new-exp').value = '';
+      renderEngDocsPanel();
+      updateDocsSidebarBadges();
+      showToast('已新增防回归冒烟用例 ✓');
+    }
+
+    function deleteSmokeTest(id) {
+      engDocsState.smokeTests = (engDocsState.smokeTests || []).filter(t => t.id !== id);
+      localStorage.setItem(STORAGE_KEYS.ENG_DOCS, JSON.stringify(engDocsState));
+      renderEngDocsPanel();
+      updateDocsSidebarBadges();
+    }
+
+    function resetSmokeTestsStatus() {
+      (engDocsState.smokeTests || []).forEach(t => { t.passed = false; });
+      localStorage.setItem(STORAGE_KEYS.ENG_DOCS, JSON.stringify(engDocsState));
+      renderEngDocsPanel();
+      updateDocsSidebarBadges();
+      showToast('已重置本轮冒烟勾选状态');
+    }
+
+    const RM_STATUS_CYCLE = ['planned', 'in-progress', 'done', 'blocked'];
+    const RM_STATUS_LABEL = { planned: '计划中', 'in-progress': '进行中', done: '已完成', blocked: '阻塞' };
+
+    function renderRoadmapPanel() {
+      const box = document.getElementById('roadmap-board-container');
+      const doneCnt = roadmapItems.filter(r => r.status === 'done').length;
+      const pct = roadmapItems.length ? Math.round((doneCnt / roadmapItems.length) * 100) : 0;
+      const lbl = document.getElementById('rm-progress-label');
+      if (lbl) lbl.textContent = `总进度：${doneCnt}/${roadmapItems.length} (${pct}%)`;
+      if (!box) return;
+      box.innerHTML = roadmapItems.map(r => `
+        <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:10px 13px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div>
+            <span class="kp-num" style="margin:0 6px 0 0;">${r.phase}</span>
+            <strong style="font-size:13px;">${r.title}</strong>
+            <span class="dep-chip" style="margin-left:6px;">依赖: ${r.dep || '无'}</span>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="status-pill st-${r.status}" onclick="cycleRoadmapStatus('${r.id}')" title="点击切换状态">${RM_STATUS_LABEL[r.status]}</span>
+            <button class="btn btn-sm" onclick="deleteRoadmapTask('${r.id}')">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function cycleRoadmapStatus(id) {
+      const item = roadmapItems.find(r => r.id === id);
+      if (!item) return;
+      item.status = RM_STATUS_CYCLE[(RM_STATUS_CYCLE.indexOf(item.status) + 1) % RM_STATUS_CYCLE.length];
+      localStorage.setItem(STORAGE_KEYS.ROADMAP, JSON.stringify(roadmapItems));
+      renderRoadmapPanel();
+      updateDocsSidebarBadges();
+    }
+
+    function addRoadmapTask() {
+      const phase = document.getElementById('rm-new-phase').value;
+      const title = document.getElementById('rm-new-title').value.trim();
+      const dep = document.getElementById('rm-new-dep').value.trim() || '无';
+      if (!title) { showToast('请输入任务名称'); return; }
+      roadmapItems.push({ id: `rm-${Date.now()}`, phase, title, dep, status: 'planned' });
+      localStorage.setItem(STORAGE_KEYS.ROADMAP, JSON.stringify(roadmapItems));
+      document.getElementById('rm-new-title').value = '';
+      renderRoadmapPanel();
+      updateDocsSidebarBadges();
+    }
+
+    function deleteRoadmapTask(id) {
+      roadmapItems = roadmapItems.filter(r => r.id !== id);
+      localStorage.setItem(STORAGE_KEYS.ROADMAP, JSON.stringify(roadmapItems));
+      renderRoadmapPanel();
+      updateDocsSidebarBadges();
+    }
+
+    function renderIssuesPanel() {
+      const box = document.getElementById('issues-list-container');
+      if (!box) return;
+      box.innerHTML = issueItems.map(iss => `
+        <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:10px 13px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div>
+            <span class="status-pill ${iss.prio === 'P0' ? 'st-blocked' : iss.prio === 'P1' ? 'st-in-progress' : 'st-planned'}" style="margin-right:6px;">${iss.prio}</span>
+            <span class="dep-chip" style="margin-right:6px;">${iss.mod}</span>
+            <strong style="font-size:13px;">${iss.title}</strong>
+            <div style="font-size:12px; color:var(--muted); margin-top:3px;">方案：${iss.plan}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <span class="status-pill ${iss.status === 'resolved' ? 'st-done' : 'st-blocked'}" onclick="toggleIssueStatus('${iss.id}')">${iss.status === 'resolved' ? '已解决 ✓' : '待解决'}</span>
+            <button class="btn btn-sm" onclick="deleteIssueItem('${iss.id}')">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addIssueItem() {
+      const prio = document.getElementById('iss-new-prio').value;
+      const mod = document.getElementById('iss-new-mod').value.trim() || '全局';
+      const title = document.getElementById('iss-new-title').value.trim();
+      const plan = document.getElementById('iss-new-plan').value.trim() || '待分析';
+      if (!title) { showToast('请输入问题描述'); return; }
+      issueItems.unshift({ id: `iss-${Date.now()}`, prio, mod, title, plan, status: 'open' });
+      localStorage.setItem(STORAGE_KEYS.ISSUES, JSON.stringify(issueItems));
+      document.getElementById('iss-new-title').value = '';
+      document.getElementById('iss-new-plan').value = '';
+      renderIssuesPanel();
+    }
+
+    function toggleIssueStatus(id) {
+      const iss = issueItems.find(x => x.id === id);
+      if (!iss) return;
+      iss.status = iss.status === 'resolved' ? 'open' : 'resolved';
+      localStorage.setItem(STORAGE_KEYS.ISSUES, JSON.stringify(issueItems));
+      renderIssuesPanel();
+    }
+
+    function deleteIssueItem(id) {
+      issueItems = issueItems.filter(x => x.id !== id);
+      localStorage.setItem(STORAGE_KEYS.ISSUES, JSON.stringify(issueItems));
+      renderIssuesPanel();
+    }
+
+    /* --- VERSION CENTER: SNAPSHOTS & SAFE ROLLBACK --- */
+    function captureCurrentStateData() {
+      return {
+        mastery: JSON.parse(JSON.stringify(masteryState)),
+        cases: JSON.parse(JSON.stringify(gameCasesDB)),
+        pipeline: JSON.parse(JSON.stringify(pipelineNotes)),
+        assets: JSON.parse(JSON.stringify(assetVault)),
+        roadmap: JSON.parse(JSON.stringify(roadmapItems)),
+        issues: JSON.parse(JSON.stringify(issueItems)),
+        prdChecks: JSON.parse(JSON.stringify(prdChecks)),
+        prototypes: JSON.parse(JSON.stringify(prototypesDB)),
+        engDocs: JSON.parse(JSON.stringify(engDocsState)),
+        agentOps: JSON.parse(JSON.stringify(agentOpsState))
+      };
+    }
+
+    function createProjectSnapshot() {
+      const ver = document.getElementById('snap-ver-input').value.trim() || `${currentProjectVersion}.${projectSnapshots.length}`;
+      const note = document.getElementById('snap-note-input').value.trim() || '手动创建项目状态快照';
+      projectSnapshots.unshift({
+        id: `snap-${Date.now()}`,
+        version: ver,
+        createdAt: new Date().toLocaleString(),
+        note,
+        data: captureCurrentStateData()
+      });
+      currentProjectVersion = ver;
+      localStorage.setItem(STORAGE_KEYS.SNAPSHOTS, JSON.stringify(projectSnapshots));
+      localStorage.setItem(STORAGE_KEYS.CURRENT_VER, currentProjectVersion);
+      document.getElementById('snap-ver-input').value = '';
+      document.getElementById('snap-note-input').value = '';
+      renderVersionCenterPanel();
+      updateDocsSidebarBadges();
+      showToast(`已创建快照 ${ver} ✓`);
+    }
+
+    function rollbackToSnapshot(id) {
+      const target = projectSnapshots.find(s => s.id === id);
+      if (!target) return;
+      // Step 1: Safety auto-backup before rollback
+      projectSnapshots.unshift({
+        id: `snap-bk-${Date.now()}`,
+        version: `${currentProjectVersion}-backup`,
+        createdAt: new Date().toLocaleString(),
+        note: `回退至 ${target.version} 前的自动安全备份`,
+        data: captureCurrentStateData()
+      });
+      // Step 2: Restore target data
+      const d = target.data || {};
+      masteryState = JSON.parse(JSON.stringify(d.mastery || {}));
+      gameCasesDB = JSON.parse(JSON.stringify(d.cases || DEFAULT_GAME_CASES));
+      pipelineNotes = JSON.parse(JSON.stringify(d.pipeline || {}));
+      assetVault = JSON.parse(JSON.stringify(d.assets || []));
+      roadmapItems = JSON.parse(JSON.stringify(d.roadmap || DEFAULT_ROADMAP_ITEMS));
+      issueItems = JSON.parse(JSON.stringify(d.issues || DEFAULT_ISSUE_ITEMS));
+      prdChecks = JSON.parse(JSON.stringify(d.prdChecks || {}));
+      if (d.prototypes) prototypesDB = JSON.parse(JSON.stringify(d.prototypes));
+      if (d.engDocs) engDocsState = JSON.parse(JSON.stringify(d.engDocs));
+      if (d.agentOps) agentOpsState = JSON.parse(JSON.stringify(d.agentOps));
+      currentProjectVersion = target.version;
+
+      localStorage.setItem(STORAGE_KEYS.MASTERY, JSON.stringify(masteryState));
+      localStorage.setItem(STORAGE_KEYS.CASES, JSON.stringify(gameCasesDB));
+      localStorage.setItem(STORAGE_KEYS.PIPELINE, JSON.stringify(pipelineNotes));
+      localStorage.setItem(STORAGE_KEYS.ASSETS, JSON.stringify(assetVault));
+      localStorage.setItem(STORAGE_KEYS.ROADMAP, JSON.stringify(roadmapItems));
+      localStorage.setItem(STORAGE_KEYS.ISSUES, JSON.stringify(issueItems));
+      localStorage.setItem(STORAGE_KEYS.PRD_CHECKS, JSON.stringify(prdChecks));
+      localStorage.setItem(STORAGE_KEYS.PROTOTYPES, JSON.stringify(prototypesDB));
+      localStorage.setItem(STORAGE_KEYS.ENG_DOCS, JSON.stringify(engDocsState));
+      localStorage.setItem(STORAGE_KEYS.AGENT_OPS, JSON.stringify(agentOpsState));
+      localStorage.setItem(STORAGE_KEYS.SNAPSHOTS, JSON.stringify(projectSnapshots));
+      localStorage.setItem(STORAGE_KEYS.CURRENT_VER, currentProjectVersion);
+
+      renderProjectDocsHub();
+      renderGameCasesList();
+      renderTaxonomyView();
+      renderLibraryPane();
+      showToast(`已安全回退至 ${target.version}（原现场已自动备份）✓`);
+    }
+
+    function exportSnapshotJson(id) {
+      const s = projectSnapshots.find(x => x.id === id);
+      if (!s) return;
+      const blob = new Blob([JSON.stringify(s, null, 2)], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `pixel-studio-snapshot-${s.version}.json`;
+      a.click();
+    }
+
+    function renderVersionCenterPanel() {
+      const sBox = document.getElementById('snapshots-list-container');
+      if (sBox) {
+        sBox.innerHTML = projectSnapshots.map(s => {
+          const d = s.data || {};
+          return `
+            <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:11px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div>
+                <span class="kp-num" style="margin:0 6px 0 0;">${s.version}</span>
+                <strong style="font-size:13px;">${s.note}</strong>
+                <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">
+                  ${s.createdAt} · 案例 ${(d.cases || []).length} · 素材 ${(d.assets || []).length} · 路线 ${(d.roadmap || []).length} · Skills ${(d.agentOps?.skills || []).length}
+                </div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-sm" onclick="exportSnapshotJson('${s.id}')">导出 JSON</button>
+                <button class="btn btn-sm btn-primary" onclick="rollbackToSnapshot('${s.id}')">回退至此快照 ↺</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      const hBox = document.getElementById('version-history-container');
+      if (hBox) {
+        hBox.innerHTML = VERSION_HISTORY_ARCHIVE.map(v => `
+          <div class="callout">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <div><strong style="font-size:14px;">${v.ver}</strong> <span class="kp-num" style="margin:0 0 0 6px;">${v.tag}</span></div>
+              <span style="font-size:11.5px; color:var(--muted);">${v.date}</span>
+            </div>
+            <ul class="kp-list">
+              ${v.added.map(x => `<li><strong>[Added]</strong> ${x}</li>`).join('')}
+              ${v.changed.map(x => `<li><strong>[Changed]</strong> ${x}</li>`).join('')}
+              ${v.fixed.map(x => `<li><strong>[Fixed]</strong> ${x}</li>`).join('')}
+            </ul>
+          </div>
+        `).join('');
+      }
+    }
+
+    /* --- 06 AGENT OPS --- */
+    function renderAgentOpsPanel() {
+      if (!agentOpsState) return;
+      const ov = document.getElementById('agent-overview-cards');
+      const rules = agentOpsState.rules || [];
+      const skills = agentOpsState.skills || [];
+      const workflows = agentOpsState.workflows || [];
+      const mcps = agentOpsState.mcps || [];
+      const memories = agentOpsState.memories || [];
+
+      if (ov) {
+        ov.innerHTML = `
+          <div class="card" style="padding:14px 16px; margin-bottom:0;">
+            <div class="pane-eyebrow">AGENT RULES &amp; SKILLS</div>
+            <div style="font-size:19px; font-weight:800; margin-top:4px;">${rules.length} 入口 · ${skills.filter(s => s.enabled).length}/${skills.length} 技能启用</div>
+            <div style="font-size:11.5px; color:var(--muted);">统一维护 AGENTS.md 与 SKILL.md</div>
+          </div>
+          <div class="card" style="padding:14px 16px; margin-bottom:0;">
+            <div class="pane-eyebrow">WORKFLOWS &amp; MCP</div>
+            <div style="font-size:19px; font-weight:800; margin-top:4px;">${workflows.length} 命令 · ${mcps.filter(m => m.enabled).length}/${mcps.length} MCP</div>
+            <div style="font-size:11.5px; color:var(--muted);">仅登记 Env Key 占位，阻断明文密钥</div>
+          </div>
+          <div class="card" style="padding:14px 16px; margin-bottom:0;">
+            <div class="pane-eyebrow">LONG-TERM MEMORY &amp; ADR</div>
+            <div style="font-size:19px; font-weight:800; margin-top:4px;">${memories.length} 条记忆档案</div>
+            <div style="font-size:11.5px; color:var(--muted);">防止新会话 AI Agent 失忆重踩旧坑</div>
+          </div>
+        `;
+      }
+
+      const ruleTabs = document.getElementById('agent-rule-tabs');
+      const ruleWrap = document.getElementById('agent-rule-editor-wrap');
+      if (ruleTabs && ruleWrap && rules.length) {
+        const curRule = rules[activeAgentRuleIdx] || rules[0];
+        ruleTabs.innerHTML = rules.map((r, idx) => `
+          <button class="btn btn-sm ${idx === activeAgentRuleIdx ? 'btn-primary' : ''}" onclick="activeAgentRuleIdx=${idx}; renderAgentOpsPanel();">
+            ${r.filename} <span style="opacity:0.75;">(${r.syncStatus === 'synced' ? '已同步' : '待同步'})</span>
+          </button>
+        `).join('');
+        ruleWrap.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:12px; color:var(--muted);">
+            <span>适用对象：<strong>${curRule.targetAgent}</strong> · 更新于 ${curRule.updatedAt}</span>
+            <button class="btn btn-sm" onclick="markAgentRuleSynced(${activeAgentRuleIdx})">标记已同步 ✓</button>
+          </div>
+          <textarea id="agent-rule-ta" class="form-textarea" rows="6" style="font-family:ui-monospace, monospace; font-size:12px;" oninput="saveAgentRuleContent(${activeAgentRuleIdx}, this.value)"></textarea>
+        `;
+        const ta = document.getElementById('agent-rule-ta');
+        if (ta) ta.value = curRule.content;
+      }
+
+      const skGrid = document.getElementById('agent-skills-grid');
+      if (skGrid) {
+        skGrid.innerHTML = skills.map(sk => `
+          <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:12px 14px; opacity:${sk.enabled ? '1' : '0.62'};">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+              <div><strong style="font-size:13.5px;">${sk.name}</strong> <span class="dep-chip">${sk.version}</span> <span class="dep-chip">${sk.scope}</span></div>
+              <span class="status-pill ${sk.enabled ? 'st-done' : 'st-planned'}" onclick="toggleAgentSkill('${sk.id}')">${sk.enabled ? '已启用' : '已归档'}</span>
+            </div>
+            <div style="font-size:11.5px; color:var(--muted); margin-bottom:5px;">路径：<code>${sk.path}</code></div>
+            <div class="kp-essence" style="padding:7px 10px; font-size:12px; margin-bottom:6px;"><strong>Trigger 触发词</strong>${sk.trigger}</div>
+            <div style="font-size:12px;">${sk.instructions}</div>
+          </div>
+        `).join('');
+      }
+
+      const wfList = document.getElementById('agent-workflows-list');
+      if (wfList) {
+        wfList.innerHTML = workflows.map(w => `
+          <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:10px 13px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div>
+              <span class="kp-num" style="margin:0;">${w.command} ${w.params}</span>
+              <strong style="margin-left:6px; font-size:13px;">${w.summary}</strong>
+              <div style="font-size:12px; color:var(--muted); margin-top:4px;">步骤：${w.steps}</div>
+            </div>
+            <button class="btn btn-sm" onclick="copyText('${w.command} ${w.params}\\n${w.steps}')">复制命令</button>
+          </div>
+        `).join('');
+      }
+
+      const mcpList = document.getElementById('agent-mcp-list');
+      if (mcpList) {
+        mcpList.innerHTML = mcps.map(m => `
+          <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:10px 13px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div>
+              <strong style="font-size:13px;">${m.name}</strong>
+              <span class="badge-evidence ${m.permission === 'read-only' ? 'ev-confirmed' : 'ev-inferred'}" style="margin-left:6px;">${m.permission}</span>
+              <div style="font-size:12px; color:var(--muted); margin-top:3px;">用途：${m.purpose} · 环境变量键名（无明文）：<code>${(m.envKeys || []).join(', ')}</code></div>
+            </div>
+            <span class="status-pill ${m.enabled ? 'st-done' : 'st-planned'}" onclick="toggleAgentMcp('${m.id}')">${m.enabled ? '已接入' : '未启用'}</span>
+          </div>
+        `).join('');
+      }
+
+      const memList = document.getElementById('agent-memory-list');
+      if (memList) {
+        memList.innerHTML = memories.map(mem => `
+          <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:10px 13px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+              <div><span class="badge-evidence ${mem.kind === 'Pitfall' ? 'ev-inferred' : 'ev-web'}">${mem.kind}</span> <strong style="margin-left:5px; font-size:13px;">${mem.title}</strong></div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span style="font-size:11px; color:var(--muted);">${mem.createdAt}</span>
+                <button class="btn btn-sm" onclick="deleteAgentMemory('${mem.id}')">✕</button>
+              </div>
+            </div>
+            <div style="font-size:12px;">${mem.decision}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function saveAgentRuleContent(idx, val) {
+      if (!agentOpsState?.rules?.[idx]) return;
+      const hits = scanSensitiveContent(val);
+      if (hits.length) showToast(`⚠ 规则文件脱敏告警：检出 ${hits.join(', ')}`);
+      agentOpsState.rules[idx].content = val;
+      agentOpsState.rules[idx].updatedAt = new Date().toLocaleDateString();
+      localStorage.setItem(STORAGE_KEYS.AGENT_OPS, JSON.stringify(agentOpsState));
+    }
+
+    function markAgentRuleSynced(idx) {
+      if (!agentOpsState?.rules?.[idx]) return;
+      agentOpsState.rules[idx].syncStatus = 'synced';
+      localStorage.setItem(STORAGE_KEYS.AGENT_OPS, JSON.stringify(agentOpsState));
+      renderAgentOpsPanel();
+      showToast('已标记规则同步完成 ✓');
+    }
+
+    function toggleAgentSkill(id) {
+      const sk = (agentOpsState.skills || []).find(s => s.id === id);
+      if (!sk) return;
+      sk.enabled = !sk.enabled;
+      localStorage.setItem(STORAGE_KEYS.AGENT_OPS, JSON.stringify(agentOpsState));
+      renderAgentOpsPanel();
+      updateDocsSidebarBadges();
+    }
+
+    function addAgentSkill() {
+      const name = document.getElementById('sk-new-name').value.trim();
+      const scope = document.getElementById('sk-new-scope').value.trim() || '通用';
+      const trigger = document.getElementById('sk-new-trigger').value.trim();
+      const inst = document.getElementById('sk-new-inst').value.trim();
+      if (!name || !trigger) { showToast('请填写 Skill 名称与触发条件'); return; }
+      agentOpsState.skills.unshift({ id: `sk-${Date.now()}`, name, path: `.agent/skills/${name}/SKILL.md`, version: 'v1.0', scope, trigger, enabled: true, instructions: inst || '按项目规范执行。' });
+      localStorage.setItem(STORAGE_KEYS.AGENT_OPS, JSON.stringify(agentOpsState));
+      ['sk-new-name', 'sk-new-scope', 'sk-new-trigger', 'sk-new-inst'].forEach(id => { document.getElementById(id).value = ''; });
+      renderAgentOpsPanel();
+      updateDocsSidebarBadges();
+      showToast(`已新增 Skill「${name}」✓`);
+    }
+
+    function toggleAgentMcp(id) {
+      const m = (agentOpsState.mcps || []).find(x => x.id === id);
+      if (!m) return;
+      m.enabled = !m.enabled;
+      localStorage.setItem(STORAGE_KEYS.AGENT_OPS, JSON.stringify(agentOpsState));
+      renderAgentOpsPanel();
+    }
+
+    function addAgentMemory() {
+      const kind = document.getElementById('mem-new-kind').value;
+      const title = document.getElementById('mem-new-title').value.trim();
+      const dec = document.getElementById('mem-new-dec').value.trim();
+      if (!title || !dec) { showToast('请填写记忆标题与防踩坑结论'); return; }
+      agentOpsState.memories.unshift({ id: `mem-${Date.now()}`, kind, title, decision: dec, createdAt: new Date().toLocaleDateString() });
+      localStorage.setItem(STORAGE_KEYS.AGENT_OPS, JSON.stringify(agentOpsState));
+      document.getElementById('mem-new-title').value = '';
+      document.getElementById('mem-new-dec').value = '';
+      renderAgentOpsPanel();
+      showToast('已写入 Agent 长期记忆档案 ✓');
+    }
+
+    function deleteAgentMemory(id) {
+      agentOpsState.memories = (agentOpsState.memories || []).filter(m => m.id !== id);
+      localStorage.setItem(STORAGE_KEYS.AGENT_OPS, JSON.stringify(agentOpsState));
+      renderAgentOpsPanel();
+    }
+
+    /* --- MARKDOWN GENERATORS & 9-WAY EXPORT MATRIX --- */
+    function generatePRDMarkdown() {
+      const checks = PRD_QA_ITEMS.map((t, i) => `- [${prdChecks[i] ? 'x' : ' '}] ${t}`).join('\n');
+      return `# Pixel Studio PRD (${currentProjectVersion})\n\n## 1. 核心目标与定位\n- 双层协同：底层标准化文件供 AI Agent 运用，顶层可视化中枢供开发维护者使用。\n\n## 2. 核心验收进度\n${checks}\n`;
+    }
+
+    function generateDesignMarkdown() {
+      const toks = getLiveDesignTokens().map(t => `  ${t.varName}: ${t.hex}; /* ${t.role} - ${t.usage} */`).join('\n');
+      return `# Pixel Studio Design System (design.md)\n\n## 当前激活主题\n- Theme: \`${currentThemeId}\` | Accent Override: \`${currentAccentId}\`\n\n## CSS Design Tokens\n\`\`\`css\n:root {\n${toks}\n}\n\`\`\`\n\n## 像素保真铁律\n- 所有像素 Canvas 强制 \`image-rendering: pixelated\` 与 \`ctx.imageSmoothingEnabled = false\`。\n`;
+    }
+
+    function generateRoadmapMarkdown() {
+      const rm = roadmapItems.map(r => `- [${r.status === 'done' ? 'x' : ' '}] **${r.phase}** · ${r.title}（依赖：${r.dep} | 状态：${RM_STATUS_LABEL[r.status]}）`).join('\n');
+      const iss = issueItems.map(i => `- [${i.status === 'resolved' ? 'x' : ' '}] [${i.prio}] **${i.mod}** · ${i.title} → ${i.plan}`).join('\n');
+      return `# ROADMAP.md\n\n## 阶段路线\n${rm}\n\n## 问题追踪池\n${iss}\n`;
+    }
+
+    function generateChangelogMarkdown() {
+      return `# CHANGELOG.md\n\n` + VERSION_HISTORY_ARCHIVE.map(v => `## ${v.ver} (${v.date}) — ${v.tag}\n` + v.added.map(a => `- Added: ${a}`).join('\n')).join('\n\n');
+    }
+
+    function generateAgentsMarkdown() {
+      const primary = agentOpsState?.rules?.[0]?.content || '';
+      const skLines = (agentOpsState?.skills || []).filter(s => s.enabled).map(s => `- **${s.name}** (\`${s.path}\`): ${s.trigger}`).join('\n');
+      const memLines = (agentOpsState?.memories || []).map(m => `- **[${m.kind}] ${m.title}**: ${m.decision}`).join('\n');
+      return `${primary}\n\n## 已启用 Skills 索引\n${skLines}\n\n## 长期记忆与避坑档案\n${memLines}\n`;
+    }
+
+    function exportDocFile(kind) {
+      let content = '', filename = '', mime = 'text/markdown;charset=utf-8';
+      if (kind === 'prd') { content = generatePRDMarkdown(); filename = `PRD_${currentProjectVersion}.md`; }
+      else if (kind === 'design') { content = generateDesignMarkdown(); filename = 'design.md'; }
+      else if (kind === 'proto') {
+        const p = prototypesDB[activeProtoIdx] || prototypesDB[0];
+        const hits = scanSensitiveContent(p?.htmlCode || '');
+        if (hits.length) { showToast(`⚠ 导出已拦截：去敏原型含敏感词 (${hits.join(', ')})`); return; }
+        content = p?.htmlCode || ''; filename = 'studio-shell-sanitized.html'; mime = 'text/html;charset=utf-8';
+      }
+      else if (kind === 'arch') { content = engDocsState?.architectureMd || ''; filename = 'ARCHITECTURE.md'; }
+      else if (kind === 'testing') {
+        const lines = (engDocsState?.smokeTests || []).map(t => `- [${t.passed ? 'x' : ' '}] **${t.module}** · ${t.scenario} → 预期：${t.expected}`).join('\n');
+        content = `# TESTING.md\n\n${lines}\n`; filename = 'TESTING.md';
+      }
+      else if (kind === 'runbook') { content = engDocsState?.runbookMd || ''; filename = 'RUNBOOK.md'; }
+      else if (kind === 'roadmap') { content = generateRoadmapMarkdown(); filename = 'ROADMAP.md'; }
+      else if (kind === 'changelog') { content = generateChangelogMarkdown(); filename = 'CHANGELOG.md'; }
+      else if (kind === 'agents') { content = generateAgentsMarkdown(); filename = 'AGENTS.md'; }
+      else {
+        content = [
+          generatePRDMarkdown(), generateDesignMarkdown(),
+          engDocsState?.architectureMd || '', engDocsState?.runbookMd || '',
+          generateRoadmapMarkdown(), generateChangelogMarkdown(), generateAgentsMarkdown()
+        ].join('\n\n---\n\n');
+        filename = `PixelStudio_FULL_MAINTENANCE_DOCS_${currentProjectVersion}.md`;
+      }
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      showToast(`已导出 ${filename} ✓`);
+    }
+
+    /* =========================================================================
+       10. GLOBAL MIND MAP CANVAS (XMIND LEFT-TO-RIGHT TREE)
+    ========================================================================= */
+    function setGlobalViewMode(mode) {
+      globalViewMode = mode;
+      document.getElementById('vsw-page')?.classList.toggle('active', mode === 'page');
+      document.getElementById('vsw-mindmap')?.classList.toggle('active', mode === 'mindmap');
+      const mmView = document.getElementById('view-mindmap');
+      if (mode === 'mindmap') {
+        ['learn', 'pipeline', 'webstyle', 'library', 'prd'].forEach(id => document.getElementById(`view-${id}`)?.classList.remove('active'));
+        mmView?.classList.add('active');
+        renderMindMap();
+        setTimeout(() => mindMapFitScreen(), 30);
+      } else {
+        mmView?.classList.remove('active');
+        document.getElementById(`view-${activeWorkspace}`)?.classList.add('active');
+      }
+    }
+
+    function buildMindMapTree() {
+      const doneRm = roadmapItems.filter(r => r.status === 'done').length;
+      const openIss = issueItems.filter(i => i.status === 'open').length;
+      const passTst = (engDocsState?.smokeTests || []).filter(t => t.passed).length;
+      const totalTst = (engDocsState?.smokeTests || []).length;
+      const enSk = (agentOpsState?.skills || []).filter(s => s.enabled).length;
+
+      return {
+        id: 'root',
+        label: `PIXEL STUDIO ${currentProjectVersion}`,
+        kind: 'root',
+        summary: '全局像素美术学习、风格网页复原与六维项目中枢知识图谱。',
+        children: [
+          {
+            id: 'ws-learn', label: '01 基础学习', workspace: 'learn', kind: 'workspace',
+            summary: '8 大像素核心专题 + 实时 1:1 Canvas 交互实验室。',
+            children: [
+              { id: 'lt-basics', label: '01-1 像素基础与色彩', workspace: 'learn', topic: 'basics', mastered: !!masteryState.basics, summary: '消除锯齿 Manual AA、色阶偏移 Hue Shifting 与 Bayer 抖动实验。' },
+              { id: 'lt-taxonomy', label: '01-2 像素游戏知识', workspace: 'learn', topic: 'taxonomy', mastered: !!masteryState.taxonomy, summary: '与具体游戏解耦的四维技术分类筛选图谱。' },
+              { id: 'lt-scene', label: '01-3 场景与视差层级', workspace: 'learn', topic: 'scene', mastered: !!masteryState.scene, summary: '前景高对比与远景空气雾化实验。' },
+              { id: 'lt-char', label: '01-4 角色设计与构型', workspace: 'learn', topic: 'char', mastered: !!masteryState.char, summary: '纯黑描边与 Selout 染色描边对比。' },
+              { id: 'lt-tile', label: '01-5 瓦片地图无缝拼接', workspace: 'learn', topic: 'tile', mastered: !!masteryState.tile, summary: '交互式 3×3 自动拼接瓦片实验。' },
+              { id: 'lt-anim', label: '01-6 帧动画与骨骼管线', workspace: 'learn', topic: 'anim', mastered: !!masteryState.anim, summary: '4 帧呼吸循环与逐帧单步拆解。' },
+              { id: 'lt-portrait', label: '01-7 头像光照与材质', workspace: 'learn', topic: 'portrait', mastered: !!masteryState.portrait, summary: '金属高光与哑光布料像素布光。' },
+              {
+                id: 'lt-cases', label: `01-8 游戏案例库 (${gameCasesDB.length})`, workspace: 'learn', topic: 'cases', mastered: !!masteryState.cases,
+                summary: '五级证据标注的像素游戏分析案例库，实时同步。',
+                children: gameCasesDB.slice(0, 6).map(g => ({
+                  id: `node-${g.id}`, label: g.title, workspace: 'learn', topic: 'cases', summary: `[${g.tech}] ${g.note}`
+                }))
+              }
+            ]
+          },
+          {
+            id: 'ws-pipeline', label: '02 可视化管线', workspace: 'pipeline', kind: 'workspace',
+            summary: '独立 2D、HD-2D 与像素网页前端三条标准化 SOP 管线。'
+          },
+          {
+            id: 'ws-webstyle', label: '03 风格网页复原', workspace: 'webstyle', kind: 'workspace',
+            summary: '4 套像素风格网页样板与候选素材推送通道。',
+            children: WEB_STYLE_CASES.map(w => ({ id: `node-${w.id}`, label: w.name, workspace: 'webstyle', summary: w.desc }))
+          },
+          {
+            id: 'ws-library', label: `04 素材库 (${assetVault.filter(a => a.status === 'approved').length} 正式)`, workspace: 'library', kind: 'workspace',
+            summary: '严格执行「先候选审核 → 人工同意 → 正式入库」治理规范。'
+          },
+          {
+            id: 'ws-prd', label: `05 项目中枢 (${currentProjectVersion})`, workspace: 'prd', kind: 'workspace',
+            summary: '面向开发维护者的六维控制台（底层文件给 AI Agent 运用，可视化中枢给人类巡检）。',
+            children: [
+              { id: 'doc-prd', label: '01 PRD 需求详规', workspace: 'prd', docTab: 'prd', summary: 'Goals vs Non-Goals、双视图规范与验收自检台。' },
+              { id: 'doc-design', label: '02 设计与去敏原型', workspace: 'prd', docTab: 'design', summary: '动态色卡、活体组件与去数据敏感原型沙箱。' },
+              { id: 'doc-eng', label: `03 工程架构与测试 (${passTst}/${totalTst})`, workspace: 'prd', docTab: 'eng', summary: 'ARCHITECTURE.md、TESTING.md 防回归台与 RUNBOOK.md。' },
+              { id: 'doc-roadmap', label: `04 技术路线 (${doneRm}/${roadmapItems.length} · ${openIss}待解)`, workspace: 'prd', docTab: 'roadmap', summary: 'P1~P5 阶段依赖看板与 P0/P1/P2 问题追踪池。' },
+              { id: 'doc-versions', label: `05 版本中心 (${projectSnapshots.length}快照)`, workspace: 'prd', docTab: 'versions', summary: '全量状态快照创建、版本切换与自动备份安全回退。' },
+              { id: 'doc-agent', label: `06 Agent 资产 (${enSk}技能)`, workspace: 'prd', docTab: 'agent', summary: 'AGENTS.md、Skills 触发词、工作流、MCP 白名单与记忆档案。' }
+            ]
+          }
+        ]
+      };
+    }
+
+    function renderMindMap() {
+      const tree = buildMindMapTree();
+      const nodesLayer = document.getElementById('mm-nodes-layer');
+      const svg = document.getElementById('mm-links-svg');
+      if (!nodesLayer || !svg) return;
+
+      const flatNodes = [];
+      const links = [];
+      let leafY = 0;
+      const X_GAP = 270, Y_GAP = 56;
+
+      function layout(node, depth, parent) {
+        const visibleChildren = (!mmCollapsed.has(node.id) && node.children) ? node.children : [];
+        let y;
+        if (visibleChildren.length === 0) {
+          y = leafY * Y_GAP;
+          leafY++;
+        } else {
+          const ys = visibleChildren.map(c => layout(c, depth + 1, node));
+          y = (ys[0] + ys[ys.length - 1]) / 2;
+        }
+        const x = depth * X_GAP;
+        const placed = { ...node, x, y, depth, hasChildren: !!(node.children && node.children.length) };
+        flatNodes.push(placed);
+        mmNodePositions.set(node.id, placed);
+        if (parent) links.push({ fromId: parent.id, toId: node.id });
+        return y;
+      }
+
+      layout(tree, 0, null);
+
+      const q = mmSearchTerm.trim().toLowerCase();
+      let hitCount = 0;
+      nodesLayer.innerHTML = flatNodes.map(n => {
+        const isHit = q && (n.label.toLowerCase().includes(q) || (n.summary || '').toLowerCase().includes(q));
+        if (isHit) hitCount++;
+        const isCol = mmCollapsed.has(n.id);
+        return `
+          <div class="mm-node ${n.depth === 0 ? 'mm-node-root' : ''} ${mmSelectedId === n.id ? 'selected' : ''} ${isHit ? 'search-hit' : ''}"
+               style="left:${n.x}px; top:${n.y}px;"
+               onclick="selectMindMapNode('${n.id}')"
+               ondblclick="jumpFromMindMapNode('${n.id}')">
+            <div style="font-size:12.5px; line-height:1.35;">
+              ${n.mastered ? '<span class="mm-master-dot" title="已掌握"></span>' : ''}${n.label}
+            </div>
+            ${n.hasChildren ? `<button class="mm-toggle-btn" onclick="event.stopPropagation(); toggleMindMapBranch('${n.id}')">${isCol ? '+' : '−'}</button>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const statEl = document.getElementById('mm-search-stat');
+      if (statEl) statEl.textContent = q ? `命中 ${hitCount} 个节点` : '';
+
+      svg.innerHTML = links.map(lk => {
+        const a = mmNodePositions.get(lk.fromId);
+        const b = mmNodePositions.get(lk.toId);
+        if (!a || !b) return '';
+        const x1 = a.x + 190, y1 = a.y + 19;
+        const x2 = b.x, y2 = b.y + 19;
+        const cx = (x1 + x2) / 2;
+        return `<path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="var(--accent-2)" stroke-opacity="0.4" stroke-width="2" />`;
+      }).join('');
+
+      applyMindMapTransform();
+    }
+
+    function applyMindMapTransform() {
+      const world = document.getElementById('mm-world');
+      if (world) world.style.transform = `translate(${mmTransform.x}px, ${mmTransform.y}px) scale(${mmTransform.scale})`;
+    }
+
+    function toggleMindMapBranch(id) {
+      if (mmCollapsed.has(id)) mmCollapsed.delete(id);
+      else mmCollapsed.add(id);
+      renderMindMap();
+    }
+
+    function mindMapExpandAll(expand) {
+      mmCollapsed.clear();
+      if (!expand) {
+        ['ws-learn', 'ws-webstyle', 'ws-prd'].forEach(id => mmCollapsed.add(id));
+      }
+      renderMindMap();
+      mindMapFitScreen();
+    }
+
+    function mindMapFitScreen() {
+      const stage = document.getElementById('mm-stage');
+      if (!stage || mmNodePositions.size === 0) return;
+      let maxX = 0, maxY = 0;
+      mmNodePositions.forEach(p => { if (p.x + 240 > maxX) maxX = p.x + 240; if (p.y + 60 > maxY) maxY = p.y + 60; });
+      const rect = stage.getBoundingClientRect();
+      const sc = Math.min(1, Math.max(0.45, Math.min((rect.width - 100) / Math.max(1, maxX), (rect.height - 120) / Math.max(1, maxY))));
+      mmTransform = { x: 48, y: 74, scale: sc };
+      applyMindMapTransform();
+    }
+
+    function handleMindMapSearch(val) {
+      mmSearchTerm = val;
+      if (val.trim()) mmCollapsed.clear();
+      renderMindMap();
+    }
+
+    function selectMindMapNode(id) {
+      mmSelectedId = id;
+      renderMindMap();
+      const node = mmNodePositions.get(id);
+      if (!node) return;
+      document.getElementById('mm-dr-kind').textContent = node.workspace ? `工作台 · ${node.workspace.toUpperCase()}` : 'PIXEL STUDIO';
+      document.getElementById('mm-dr-title').textContent = node.label;
+      document.getElementById('mm-dr-summary').textContent = node.summary || '点击下方按钮进入对应页面查看完整交互内容。';
+      const btn = document.getElementById('mm-dr-jump-btn');
+      if (btn) btn.onclick = () => jumpFromMindMapNode(id);
+
+      // Draw live pixel thumbnail
+      const cv = document.getElementById('mm-dr-canvas');
+      if (cv) {
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#121815';
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        for (let i = 0; i < 18; i++) {
+          ctx.fillStyle = i % 3 === 0 ? '#fef08a' : i % 3 === 1 ? '#5b46e8' : '#4ade80';
+          ctx.fillRect(14 + i * 11, 28 + ((i * 19 + id.length * 7) % 64), 8, 8);
+        }
+      }
+      document.getElementById('mm-drawer')?.classList.add('open');
+    }
+
+    function closeMindMapDrawer() {
+      document.getElementById('mm-drawer')?.classList.remove('open');
+    }
+
+    function jumpFromMindMapNode(id) {
+      const node = mmNodePositions.get(id);
+      if (!node) return;
+      closeMindMapDrawer();
+      if (node.workspace) switchWorkspace(node.workspace);
+      else setGlobalViewMode('page');
+      if (node.topic) switchLearnTopic(node.topic);
+      if (node.docTab) switchProjectDocTab(node.docTab);
+    }
+
+    function initMindMapInteractions() {
+      const stage = document.getElementById('mm-stage');
+      if (!stage) return;
+      let dragging = false, sx = 0, sy = 0;
+      stage.addEventListener('mousedown', e => {
+        if (e.target.closest('.mm-node')) return;
+        dragging = true;
+        sx = e.clientX - mmTransform.x;
+        sy = e.clientY - mmTransform.y;
+      });
+      window.addEventListener('mousemove', e => {
+        if (!dragging) return;
+        mmTransform.x = e.clientX - sx;
+        mmTransform.y = e.clientY - sy;
+        applyMindMapTransform();
+      });
+      window.addEventListener('mouseup', () => { dragging = false; });
+      stage.addEventListener('wheel', e => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 1.08 : 0.92;
+        mmTransform.scale = Math.min(1.8, Math.max(0.38, mmTransform.scale * delta));
+        applyMindMapTransform();
+      }, { passive: false });
+    }
+
+    /* =========================================================================
+       11. BOOTSTRAP & GLOBAL KEYBOARD SHORTCUTS
+    ========================================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        masteryState = JSON.parse(localStorage.getItem(STORAGE_KEYS.MASTERY) || '{}') || {};
+      } catch (e) { masteryState = {}; }
+      try {
+        const c = JSON.parse(localStorage.getItem(STORAGE_KEYS.CASES) || 'null');
+        gameCasesDB = Array.isArray(c) && c.length ? c : JSON.parse(JSON.stringify(DEFAULT_GAME_CASES));
+      } catch (e) { gameCasesDB = JSON.parse(JSON.stringify(DEFAULT_GAME_CASES)); }
+      try { pipelineNotes = JSON.parse(localStorage.getItem(STORAGE_KEYS.PIPELINE) || '{}') || {}; } catch (e) { pipelineNotes = {}; }
+      try { assetVault = JSON.parse(localStorage.getItem(STORAGE_KEYS.ASSETS) || '[]') || []; } catch (e) { assetVault = []; }
+      try { prdChecks = JSON.parse(localStorage.getItem(STORAGE_KEYS.PRD_CHECKS) || '{}') || {}; } catch (e) { prdChecks = {}; }
+      try {
+        const rm = JSON.parse(localStorage.getItem(STORAGE_KEYS.ROADMAP) || 'null');
+        roadmapItems = Array.isArray(rm) && rm.length ? rm : JSON.parse(JSON.stringify(DEFAULT_ROADMAP_ITEMS));
+      } catch (e) { roadmapItems = JSON.parse(JSON.stringify(DEFAULT_ROADMAP_ITEMS)); }
+      try {
+        const iss = JSON.parse(localStorage.getItem(STORAGE_KEYS.ISSUES) || 'null');
+        issueItems = Array.isArray(iss) && iss.length ? iss : JSON.parse(JSON.stringify(DEFAULT_ISSUE_ITEMS));
+      } catch (e) { issueItems = JSON.parse(JSON.stringify(DEFAULT_ISSUE_ITEMS)); }
+      try {
+        const pr = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROTOTYPES) || 'null');
+        prototypesDB = Array.isArray(pr) && pr.length ? pr : JSON.parse(JSON.stringify(DEFAULT_PROTOTYPES));
+      } catch (e) { prototypesDB = JSON.parse(JSON.stringify(DEFAULT_PROTOTYPES)); }
+      try {
+        const ed = JSON.parse(localStorage.getItem(STORAGE_KEYS.ENG_DOCS) || 'null');
+        engDocsState = ed && typeof ed === 'object' ? ed : JSON.parse(JSON.stringify(DEFAULT_ENG_DOCS));
+      } catch (e) { engDocsState = JSON.parse(JSON.stringify(DEFAULT_ENG_DOCS)); }
+      try {
+        const ag = JSON.parse(localStorage.getItem(STORAGE_KEYS.AGENT_OPS) || 'null');
+        agentOpsState = ag && typeof ag === 'object' ? ag : JSON.parse(JSON.stringify(DEFAULT_AGENT_OPS));
+      } catch (e) { agentOpsState = JSON.parse(JSON.stringify(DEFAULT_AGENT_OPS)); }
+      try {
+        const sn = JSON.parse(localStorage.getItem(STORAGE_KEYS.SNAPSHOTS) || 'null');
+        projectSnapshots = Array.isArray(sn) ? sn : [];
+      } catch (e) { projectSnapshots = []; }
+
+      currentProjectVersion = localStorage.getItem(STORAGE_KEYS.CURRENT_VER) || 'V3.3';
+      if (projectSnapshots.length === 0) {
+        projectSnapshots.push({
+          id: 'snap-init-v33',
+          version: 'V3.3',
+          createdAt: new Date().toLocaleString(),
+          note: 'V3.3 初始项目基线快照（含六维项目中枢、去敏原型与 Agent Ops）',
+          data: captureCurrentStateData()
+        });
+        localStorage.setItem(STORAGE_KEYS.SNAPSHOTS, JSON.stringify(projectSnapshots));
+      }
+
+      // Restore theme & button accent
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'editorial';
+      const savedAccent = localStorage.getItem(STORAGE_KEYS.ACCENT) || 'default';
+      applyThemeAndAccent(savedTheme, savedAccent, true);
+
+      // Interactive canvas clicks
+      document.getElementById('cv-jaggies')?.addEventListener('click', e => {
+        const cv = e.currentTarget;
+        const rect = cv.getBoundingClientRect();
+        const x = Math.floor(((e.clientX - rect.left) / rect.width) * 16);
+        const y = Math.floor(((e.clientY - rect.top) / rect.height) * 16);
+        if (x >= 0 && x < 16 && y >= 0 && y < 16) {
+          jaggiesGrid[y][x] = jaggiesGrid[y][x] ? 0 : 1;
+          drawJaggiesCanvas();
+        }
+      });
+
+      document.getElementById('cv-tile')?.addEventListener('click', e => {
+        const cv = e.currentTarget;
+        const rect = cv.getBoundingClientRect();
+        const c = Math.floor(((e.clientX - rect.left) / rect.width) * 3);
+        const r = Math.floor(((e.clientY - rect.top) / rect.height) * 3);
+        if (r >= 0 && r < 3 && c >= 0 && c < 3) {
+          tileGrid[r][c] = tileGrid[r][c] ? 0 : 1;
+          drawTileLab();
+        }
+      });
+
+      // Global shortcuts
+      window.addEventListener('keydown', e => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+        if (e.key === '1') switchWorkspace('learn');
+        else if (e.key === '2') switchWorkspace('pipeline');
+        else if (e.key === '3') switchWorkspace('webstyle');
+        else if (e.key === '4') switchWorkspace('library');
+        else if (e.key === '5') switchWorkspace('prd');
+        else if (e.key.toLowerCase() === 'm') setGlobalViewMode(globalViewMode === 'page' ? 'mindmap' : 'page');
+        else if (e.key === 'Escape') { closeMindMapDrawer(); toggleThemePopover(false); }
+      });
+
+      presetJaggies('clean');
+      redrawAllPixelLabs();
+      renderTaxonomyView();
+      renderGameCasesList();
+      renderPipelineWorkspace();
+      renderWebStyleWorkspace();
+      renderLibraryPane();
+      renderProjectDocsHub();
+      initMindMapInteractions();
+      updateTopCounters();
+
+      animTimer = setInterval(() => {
+        if (animPlaying) { animFrame = (animFrame + 1) % 4; drawAnimLab(); }
+      }, 260);
+    });
+  </script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+import { taskPage } from './tasks.js'
 const $ = (selector) => document.querySelector(selector)
 const paths = {
   link: 'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2 M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2',
@@ -40,8 +41,21 @@ let current = [],
   seq = 0,
   detailSeq = 0,
   busy = false,
-  lastJob = '',
-  pending = false
+  tasks = [],
+  requestId = 0,
+  timer
+const pending = new Set()
+const manager = taskPage({
+  api,
+  esc,
+  icon,
+  show,
+  fail,
+  refresh: status,
+  library: () => {
+    if (!seq) load('model')
+  },
+})
 async function api(path, post = false) {
   const response = await fetch(path, post ? { method: 'POST', headers: { 'X-Aplaybox': '1' } } : {})
   const data = await response.json()
@@ -49,6 +63,8 @@ async function api(path, post = false) {
   return data
 }
 function show(message, state = 'info') {
+  clearTimeout(timer)
+  timer = setTimeout(() => (notice.hidden = true), state === 'failed' ? 12000 : 4500)
   notice.hidden = false
   notice.dataset.state = state
   notice.innerHTML =
@@ -61,23 +77,35 @@ function show(message, state = 'info') {
 function fail(e) {
   show(e instanceof TypeError ? '无法连接本机服务，请检查启动窗口' : e.message, 'failed')
 }
-function lock(value) {
-  busy = value
-  document.querySelectorAll('[data-get]').forEach((el) => (el.disabled = value))
-}
-function displayJob(job) {
-  lock(job?.state === 'active' || pending)
-  if (job && JSON.stringify(job) !== lastJob) {
-    lastJob = JSON.stringify(job)
-    show(job.message, job.state)
-  }
+function updateButtons() {
+  document.querySelectorAll('[data-get]').forEach((el) => {
+    const url = el.dataset.url || current[el.dataset.get]?.url
+    const job = tasks.find((t) => t.url === url && ['queued', 'active'].includes(t.state))
+    const disabled = !!job || pending.has(url)
+    const label = job
+      ? job.state === 'queued'
+        ? '排队中'
+        : '进行中'
+      : disabled
+        ? '添加中'
+        : el.dataset.url
+          ? '点赞、收藏、关注并下载'
+          : '下载'
+    if (el.textContent.trim() !== label) el.innerHTML = icon('download', 16) + label
+    el.disabled = disabled
+  })
 }
 async function status() {
+  const id = ++requestId
   try {
     const data = await api('/status')
+    if (id !== requestId) return
     $('#connect').classList.toggle('on', data.connected)
     $('#connect span:last-child').textContent = data.connected ? 'Chrome 已连接' : '连接 Chrome'
-    if (!pending) displayJob(data.job)
+    tasks = data.tasks || []
+    busy = tasks.some((t) => t.state === 'active')
+    manager.update(data)
+    updateButtons()
   } catch (e) {
     fail(e)
   }
@@ -97,21 +125,21 @@ $('#connect').onclick = async () => {
   }
 }
 $('#folder').onclick = () => api('/folder', true).catch(fail)
-async function start(url) {
-  if (busy) return
-  pending = true
-  lock(true)
+async function start(w) {
+  if (pending.has(w.url)) return
+  pending.add(w.url)
+  updateButtons()
   if (modal.open) modal.close()
-  show('正在准备下载', 'active')
   try {
-    const job = await api('/download?url=' + encodeURIComponent(url), true)
-    pending = false
-    lastJob = ''
-    displayJob(job)
+    const query = new URLSearchParams({ url: w.url, name: w.name.slice(0, 90), author: w.author || '' })
+    const job = await api('/download?' + query, true)
+    show((job.state === 'queued' ? '已加入队列 · ' : '开始下载 · ') + w.name)
+    await status()
   } catch (e) {
-    pending = false
-    lock(false)
     fail(e)
+  } finally {
+    pending.delete(w.url)
+    updateButtons()
   }
 }
 function avatar(a) {
@@ -176,7 +204,7 @@ function card(w, i) {
     '</span>' +
     '<button class="get" data-get="' +
     i +
-    '" aria-label="点赞、收藏并下载 ' +
+    '" aria-label="点赞、收藏、关注并下载 ' +
     esc(w.name) +
     '">' +
     icon('download', 16) +
@@ -192,7 +220,7 @@ function empty(msg, retry = false) {
 }
 async function load(next, id = '') {
   const request = ++seq
-  window.scrollTo(0, 0)
+  if (location.hash !== '#tasks') window.scrollTo(0, 0)
   kind = next
   uid = id
   current = []
@@ -237,14 +265,18 @@ async function load(next, id = '') {
     $('#count').textContent = '第 1 页 · ' + current.length + (kind === 'authors' ? ' 位作者' : ' 件作品')
     if (current.length === 0) return empty('这位作者还没有公开的' + (kind === 'model' ? '模型' : '动作'))
     items.innerHTML = current.map(kind === 'authors' ? person : card).join('')
-    lock(busy)
+    updateButtons()
   } catch (e) {
     if (request === seq) empty(e.message, true)
   }
 }
 $('nav').onclick = (e) => {
   const b = e.target.closest('button')
-  if (b) load(b.dataset.kind)
+  if (b) {
+    if (location.hash) history.replaceState(null, '', location.pathname)
+    load(b.dataset.kind)
+    manager.route()
+  }
 }
 $('#creator').onclick = (e) => {
   const b = e.target.closest('button')
@@ -256,7 +288,7 @@ items.onclick = (e) => {
   const d = b.dataset
   if ('retry' in d) load(kind, uid)
   if ('open' in d) details(current[d.open].url)
-  if ('get' in d) start(current[d.get].url)
+  if ('get' in d) start(current[d.get])
   if ('author' in d) {
     const a = current[d.author]
     load(kind === 'authors' ? (a.models ? 'model' : 'motion') : kind, a.uid)
@@ -312,9 +344,10 @@ async function details(input) {
       '">查看原作与规则</a>' +
       '<button class="primary" data-get>' +
       icon('download') +
-      '点赞、收藏并下载</button></div></div>'
-    box.querySelector('button').onclick = () => start(w.url)
-    lock(busy)
+      '点赞、收藏、关注并下载</button></div></div>'
+    box.querySelector('button').dataset.url = w.url
+    box.querySelector('button').onclick = () => start(w)
+    updateButtons()
   } catch (e) {
     if (code === detailSeq) {
       modal.close()
@@ -337,9 +370,9 @@ document.addEventListener(
   },
   true,
 )
-load('model')
+manager.route()
 async function poll() {
   await status()
-  setTimeout(poll, busy ? 800 : 4000)
+  setTimeout(poll, busy || location.hash === '#tasks' ? 900 : 3500)
 }
 poll()

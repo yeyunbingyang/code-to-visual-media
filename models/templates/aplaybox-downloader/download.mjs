@@ -19,12 +19,25 @@ export function safeName(input, limit = 96) {
 
 // 每次点击前重新读取作品组件和作品编号，避免在跳转后操作其他资源或评论。
 export function pageAction(ref, action) {
-  if (action === 'read' && location.href === 'about:blank') return {}
+  if ((action === 'read' || action === 'prepare') && location.href === 'about:blank') return {}
   if (location.origin + location.pathname.replace(/\/$/, '') !== ref.url)
     return { error: '作品页已切换，请重试' }
   const visible = (el) => !!el?.getClientRects().length && getComputedStyle(el).visibility !== 'hidden'
   const text = (el) => el.innerText.trim().replace(/\s+/g, ' ')
   const dialogs = [...document.querySelectorAll('[role=dialog],.el-message-box,.el-message')].filter(visible)
+  // 上次被拒绝的作品页可能仍留着“需关注作者”的提示。仅关闭这一种纯提示。
+  if (action === 'prepare') {
+    const reminder = dialogs.find((el) =>
+      /^不满足下载规则[•·]?需关注作者确认$/.test(text(el).replace(/\s/g, '')),
+    )
+    const ok =
+      reminder && [...reminder.querySelectorAll('button')].find((b) => visible(b) && text(b) === '确认')
+    if (ok && !reminder.querySelector('input,textarea')) {
+      ok.click()
+      return { dismissed: true }
+    }
+    return {}
+  }
   const block = dialogs
     .map(text)
     .find((s) =>
@@ -57,9 +70,21 @@ export function pageAction(ref, action) {
     like: status(state.like_status),
     collect: status(state.collect_status),
   }
+  const relationship = state.follow_ship_status
+  if (![0, 1, 2, '0', '1', '2'].includes(relationship)) return { error: '无法确认作者关注状态，请检查作品页' }
+  info.follow = Number(relationship) === 0 ? 0 : 1
+  info.followDays = Number(state.work_download_rules?.follow_length || 0)
   if (![0, 1].includes(info.like) || ![0, 1].includes(info.collect))
     return { error: '无法确认互动状态，已停止' }
   if (action === 'read') return info
+  if (action === 'follow') {
+    if (info.follow !== 0) return info
+    const button = node.querySelector('.UserInfoFocus button.followBtnDetails')
+    if (!visible(button) || button.disabled || !['立即关注', '关注'].includes(text(button)))
+      return { error: '未找到当前作者的关注按钮，请在作品页核对' }
+    button.click()
+    return info
+  }
   if (action === 'like' || action === 'collect') {
     if (info[action] === 0) {
       const button = bar.querySelector(action === 'like' ? '.like_state' : '.collect_state')
@@ -69,6 +94,7 @@ export function pageAction(ref, action) {
     return info
   }
   if (!info.like || !info.collect) return { error: '原站未确认点赞或收藏，请检查作品页' }
+  if (info.follow === 0) return { error: '原站尚未确认关注作者，请检查作品页' }
   const buttons = (parent) => [...parent.querySelectorAll('button')].filter((b) => visible(b) && !b.disabled)
   if (action === 'download') {
     const label = ref.kind === 'model' ? /^下载模型(?:压缩包)?$/ : /^下载动作(?:压缩包)?$/
@@ -110,7 +136,9 @@ async function waitState(act, key) {
   }
   throw Error(
     key
-      ? '等待原站确认' + (key === 'like' ? '点赞' : '收藏') + '超时，未重复点击，请核对作品页'
+      ? '等待原站确认' +
+          { like: '点赞', collect: '收藏', follow: '关注作者' }[key] +
+          '超时，未重复点击，请核对作品页'
       : '作品未就绪，请检查 Chrome 登录状态和作品地址',
   )
 }
@@ -120,11 +148,15 @@ export async function interact(act, report) {
   for (const [key, label] of [
     ['like', '点赞'],
     ['collect', '收藏'],
+    ['follow', '关注作者'],
   ]) {
     if (data[key] === 1) continue
+    const requiredDays = data.followDays
     report('正在' + label + ' · ' + data.name)
     await act(key)
     data = await waitState(act, key)
+    if (key === 'follow' && requiredDays > 0)
+      throw Error('已关注作者，原站要求关注满 ' + requiredDays + ' 天后再下载')
   }
   return data
 }
@@ -152,7 +184,7 @@ export async function archive(source, folder, suggested) {
   throw Error('同名文件过多，请整理下载目录')
 }
 
-export async function receive(chrome, tab, act, folder, report) {
+export async function receive(chrome, tab, act, folder, report, signal) {
   const { frameTree } = await tab.call('Page.getFrameTree')
   const frameIds = new Set()
   function collect(tree) {
@@ -192,6 +224,7 @@ export async function receive(chrome, tab, act, folder, report) {
     for (let i = 0; !current && i < 100; i++) {
       await sleep(450)
       if (current) break
+      signal?.throwIfAborted()
       const { confirm } = await act('watch')
       if (confirm && !confirmed.has(confirm)) {
         confirmed.add(confirm)
@@ -202,11 +235,18 @@ export async function receive(chrome, tab, act, folder, report) {
     if (!current) throw Error('尚未收到文件，请在原站检查下载条件或提示')
     const until = Date.now() + 30 * 60 * 1000
     while (progress?.state !== 'completed') {
+      if (signal?.aborted) {
+        await chrome.send('Browser.cancelDownload', { guid: current.guid })
+        signal.throwIfAborted()
+      }
       if (!chrome.connected || progress?.state === 'canceled' || Date.now() > until)
         throw Error('下载已中断，请检查 Chrome 下载记录')
       const percent =
         progress?.totalBytes > 0 ? Math.floor((progress.receivedBytes / progress.totalBytes) * 100) + '%' : ''
-      report('下载中 ' + percent + ' · ' + current.suggestedFilename)
+      report('下载中 ' + percent + ' · ' + current.suggestedFilename, {
+        received: progress?.receivedBytes || 0,
+        total: progress?.totalBytes || 0,
+      })
       await sleep(450)
     }
     const source = join(temp, current.guid)
@@ -220,27 +260,31 @@ export async function receive(chrome, tab, act, folder, report) {
   }
 }
 
-export async function download(chrome, input, report) {
+export async function download(chrome, input, report, signal) {
   const ref = parseWork(input)
   report('正在连接当前 Chrome')
   await chrome.connect()
+  signal?.throwIfAborted()
   await mkdir(root, { recursive: true })
   const tab = await chrome.attach(ref.url)
   const act = async (action) => {
+    signal?.throwIfAborted()
     const result = await tab.evaluate(pageAction, ref, action)
     if (result?.error) throw Error(result.error)
     return result || {}
   }
   try {
     report('正在核对作品和登录状态')
+    if ((await act('prepare')).dismissed) await sleep(500)
     const info = await waitState(act)
+    report('已核对作品', info)
     const folder = join(root, ref.kind === 'model' ? '模型' : '动作', safeName(info.author, 45))
     await mkdir(folder, { recursive: true })
     await interact(act, report)
-    report('已点赞、收藏，等待原站下载 · ' + info.name)
-    return await receive(chrome, tab, act, folder, report)
+    report('已点赞、收藏并关注，等待原站下载 · ' + info.name)
+    return await receive(chrome, tab, act, folder, report, signal)
   } catch (e) {
-    await tab.focus().catch(() => {})
+    if (!signal?.aborted) await tab.focus().catch(() => {})
     throw e
   } finally {
     await tab.detach().catch(() => {})

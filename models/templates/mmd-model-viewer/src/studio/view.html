@@ -1,0 +1,43 @@
+<header>
+<strong><i>◩</i> 映场</strong>
+<nav><button id="A" aria-pressed="true">A　动画工作台</button><button id="B">B　虚拟摄影棚</button></nav>
+<span class="grow"></span><a href="?classic" target="_blank">原展厅 ↗</a>
+<button id="open">打开</button><input type="file" hidden id="project" accept=".json">
+<button id="save">保存工程</button><button id="snap">截图</button><button class="primary" id="export">导出 MP4</button>
+</header>
+<main>
+<aside id="tree">
+<h2>场景 <small id="count"></small></h2>
+<select id="catalog" aria-label="角色库"></select><button id="add">＋ 添加角色</button>
+<section id="actors"></section>
+<h2>舞台</h2>
+<select id="stage" aria-label="舞台"><option>金环剧场</option><option>白昼影棚</option><option>黑幕</option><option>绿幕</option></select>
+<button id="import">导入 GLB 舞台</button><input hidden type="file" id="glb" accept=".glb"><small id="asset"></small>
+<h2>工程设置</h2>
+<label>时长（秒）<input id="duration" type="number" min="1" max="120" value="8"></label>
+<label>帧率<select id="fps"><option>24</option><option selected>30</option><option>60</option></select></label>
+<label>输出<select id="size"><option>720p</option><option selected>1080p</option><option>2160p</option></select></label>
+<label>插值<select id="ease"><option>缓入缓出</option><option>线性</option><option>保持</option></select></label>
+</aside>
+<div id="monitor">
+<div id="frame"><div id="guides" hidden></div></div>
+<div id="tools"><button data-angle="0">平视</button><button data-angle="1">地面</button><button data-angle="2">鸟瞰</button><button id="grid">构图线</button></div>
+<output id="status" role="status"></output>
+</div>
+<aside id="props">
+<section id="role">
+<h2>角色属性<button id="remove">移除</button></h2>
+<select id="motion" aria-label="角色动作"></select>
+<label>刚体物理<input type="checkbox" id="physics"></label>
+<div id="transform"></div>
+<select id="morph" aria-label="表情"></select><div id="expression"></div>
+<button data-key="actor">◇　记录角色</button>
+</section>
+<section id="lens"><h2>摄影机</h2><div id="optics"></div><button data-key="camera">◇　记录机位</button></section>
+<section id="lights"><h2>影棚灯光</h2><div id="lamps"></div><button data-key="light">◇　记录灯光</button></section>
+</aside>
+<footer>
+<div id="transport"><button id="start" title="回到起点">|◀</button><button id="play" class="primary">▶ 播放</button><button id="end" title="跳到终点">▶|</button><b id="time"></b><input type="range" min="0" value="0" id="seek" aria-label="播放进度"><button id="undo">撤销</button><button id="redo">重做</button><button id="delete">删除当前帧</button></div>
+<div id="tracks"></div>
+</footer>
+</main><dialog id="progress"><p></p><button id="cancel">取消导出</button></dialog>

@@ -46,7 +46,7 @@ export function validateFilm(p) {
     !media(p.music, /\.(mp3|wav|ogg|m4a|aac|flac)$/) ||
     typeof p.reflection !== 'boolean' ||
     typeof p.portrait !== 'boolean' ||
-    ![720, 1080].includes(p.size) ||
+    ![720, 1080, 2160].includes(p.size) ||
     ![24, 30, 60].includes(p.fps) ||
     !['studio', 'green', 'alpha'].includes(p.background) ||
     !between(p.seconds, 1, 120) ||
@@ -92,7 +92,8 @@ export function outputStore(home) {
   };
   function start(format, total) {
     if (
-      !['mp4', 'png'].includes(format) ||
+      !['mp4', 'png', 'stream'].includes(format) ||
+      (format === 'stream' && total !== 1) ||
       !Number.isInteger(total) ||
       total < 1 ||
       total > 7200 ||
@@ -102,12 +103,63 @@ export function outputStore(home) {
     const id = randomUUID();
     const temp = path.join(home, 'cache', 'render-' + id);
     fs.mkdirSync(temp);
-    pending.set(id, { temp, format, total, count: 0, timer: setTimeout(() => stop(id), 600000).unref() });
+    pending.set(id, {
+      temp,
+      format,
+      total,
+      count: 0,
+      bytes: 0,
+      timer: setTimeout(() => stop(id), 600000).unref(),
+    });
     return { id };
+  }
+  // MP4 封装完成时需要回填 mdat 的长度。仅允许顺序追加或改写已写入的内容。
+  function chunk(id, index, offset, data) {
+    const t = pending.get(id);
+    const end = offset + data.length;
+    if (
+      t?.format !== 'stream' ||
+      t.count !== index ||
+      !Number.isSafeInteger(offset) ||
+      offset < 0 ||
+      offset > t.bytes ||
+      !data.length ||
+      end > 2 ** 31 - 1 ||
+      (offset < t.bytes && (offset < 8 || end > t.bytes)) ||
+      (!index && data.toString('ascii', 4, 8) !== 'ftyp')
+    )
+      throw Error('视频分块或写入位置无效');
+    try {
+      const fd = fs.openSync(path.join(t.temp, 'video.mp4'), index ? 'r+' : 'wx');
+      try {
+        if (fs.writeSync(fd, data, 0, data.length, offset) !== data.length) throw Error('视频分块写入不完整');
+      } finally {
+        fs.closeSync(fd);
+      }
+      t.bytes = Math.max(t.bytes, end);
+      t.timer.refresh();
+      return { count: ++t.count };
+    } catch (e) {
+      stop(id);
+      throw e;
+    }
+  }
+  function finish(id, count, bytes) {
+    const t = pending.get(id);
+    if (t?.format !== 'stream' || !count || t.count !== count || t.bytes !== bytes)
+      throw Error('视频尚未写完');
+    const dest = path.join(home, 'exports', 'MMD-' + id + '.mp4');
+    try {
+      fs.renameSync(path.join(t.temp, 'video.mp4'), dest);
+      return { path: dest };
+    } finally {
+      stop(id);
+    }
   }
   function write(id, index, data) {
     const t = pending.get(id);
-    if (!t || t.count !== index || index >= t.total) throw Error('任务已结束或帧序号错误');
+    if (!t || t.format === 'stream' || t.count !== index || index >= t.total)
+      throw Error('任务已结束或帧序号错误');
     const movie = t.format === 'mp4';
     const file = movie ? 'video.mp4' : 'frame-' + String(index).padStart(6, '0') + '.png';
     if (
@@ -130,5 +182,5 @@ export function outputStore(home) {
       throw err;
     }
   }
-  return { start, write, stop };
+  return { start, write, chunk, finish, stop };
 }

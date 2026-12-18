@@ -41,6 +41,7 @@ export class StudioLighting {
   private loaded?: string;
   private prepared?: { path: string; image: HdrImage };
   private last = '';
+  private appliedCutout?: boolean;
   private tracks = new WeakMap<Record<number, Shot>, CameraAnimation>();
   private applied = new WeakMap<Instance, Actor['finishes']>();
   production = defaults;
@@ -66,6 +67,7 @@ export class StudioLighting {
       this.prepared = undefined;
     }
     this.last = '';
+    this.appliedCutout = undefined;
   }
   sample(time: number, name = shotAt(this.production, time), draft?: Shot) {
     const p = this.production,
@@ -131,6 +133,8 @@ export class StudioLighting {
         : null
     );
     e.setRimLight({ enabled: rim.power > 0, color: rgb(rim.color), intensity: rim.power * 0.36 });
+    if (this.appliedCutout === cutout) return;
+    this.appliedCutout = cutout;
     e.setGroundVisible(!cutout && (state.gridVisible || state.shadowEnabled || p.reflection));
     e.setGroundMirror(!cutout && p.reflection, 0.22);
     Object.assign(e, { studioCutout: cutout });
@@ -147,13 +151,15 @@ export class StudioLighting {
   materials(i: Instance, finishes: Actor['finishes']) {
     const previous = this.applied.get(i);
     if (previous === finishes) return;
-    const engine = this.e as Engine & { setStudioMaterials: (key: string, names: string[]) => void };
-    engine.setStudioMaterials(i.key, Object.keys(finishes ?? {}));
+    const engine = this.e as Engine & { setStudioMaterials: (key: string, names: string[]) => Set<string> };
+    const faces = engine.setStudioMaterials(i.key, Object.keys(finishes ?? {}));
     for (const m of i.material) {
       const finish = finishes?.[m.name];
       if (previous?.[m.name] === finish) continue;
       const scale = finish === 'warm' ? [1, 0.78, 0.58] : finish === 'cool' ? [0.6, 0.82, 1] : [1, 1, 1];
-      const tint = (v: number[]) => scale.map((s, n) => s * v[n]) as Triple;
+      // 人脸使用专用明暗分区，暖色和冷色只轻微调色，以免脸颈断色。
+      const mix = faces.has(m.name) ? 0.2 : 1;
+      const tint = (v: number[]) => scale.map((s, n) => (1 + (s - 1) * mix) * v[n]) as Triple;
       this.e.setMaterialUniforms(i.key, m.name, {
         diffuse: [...tint(m.diffuse), m.diffuse[3]],
         ambient: tint(m.ambient),

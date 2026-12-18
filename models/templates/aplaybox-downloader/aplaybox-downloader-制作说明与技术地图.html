@@ -50,7 +50,7 @@
     <header>
       <div>
         <h1>模之屋模型与动作下载器（<code>aplaybox-downloader</code>）</h1>
-        <p>浏览模之屋模型热榜、动作热榜和作者创作第一页，也可解析单件作品链接。点击下载后由当前 Chrome 补齐点赞、收藏并保存原包。</p>
+        <p>浏览模之屋模型、动作热榜和作者创作第一页，或粘贴作品链接。点击下载后补齐点赞、收藏和关注作者，可在下载任务页查看进度与历史。</p>
         <div class="meta">
           <span class="pill">方向：3D 模型与展厅</span>
           <span class="pill">主用技能：impeccable</span>
@@ -81,12 +81,12 @@
           <div class="stage">
             <div class="stage-tag">03 · 原站操作</div>
             <h3>复用已登录的 Chrome</h3>
-            <ul><li>点击下载后核对原站作品编号</li><li>从作品栏读取状态，点赞和收藏每项最多点击一次，分别等待确认，最长 45 秒</li><li>两项都完成后再点击下载按钮</li></ul>
+            <ul><li>按队列顺序核对点选的作品编号</li><li>点赞、收藏和关注作者每项最多点击一次，分别等待确认，最长 45 秒</li><li>三项完成后再点击下载按钮，关注天数不足时提示用户</li></ul>
           </div>
           <div class="stage">
             <div class="stage-tag">04 · 文件归档</div>
             <h3>按类型和作者保存</h3>
-            <ul><li>核对发起下载的页面及文件完成事件</li><li>保留原包，同名文件加序号</li></ul>
+            <ul><li>核对发起下载的页面及文件完成事件</li><li>保留原包，同名文件加序号</li><li>保存任务记录，可在下载任务页搜索、定位文件或重试失败任务</li></ul>
           </div></div>
 
     <h2>二、相关制作文件清单</h2>
@@ -120,9 +120,14 @@
             <td>连接当前 Chrome、操作原站按钮和核对落盘</td>
           </tr>
           <tr>
+            <td><span class="tag">任务</span></td>
+            <td><code>queue.mjs · tasks.js</code></td>
+            <td>保存队列与历史，管理进度、暂停、置顶、取消和重试</td>
+          </tr>
+          <tr>
             <td><span class="tag">验证</span></td>
-            <td><code>test.mjs</code></td>
-            <td>运行 node --test test.mjs 验证关键逻辑，TEMP 放在 X 盘</td>
+            <td><code>test.mjs · queue.test.mjs</code></td>
+            <td>运行 node --test test.mjs queue.test.mjs 验证下载和队列逻辑，TEMP 放在 X 盘</td>
           </tr></tbody>
       </table>
     </div>
@@ -130,11 +135,11 @@
     <div class="two-col">
       <section class="panel">
         <h2 style="margin-top:0">三、标准制作流程</h2>
-        <ol><li><strong>启动</strong><p>双击 start.bat，在当前 Chrome 访问 http://127.0.0.1:8786/。</p></li><li><strong>授权</strong><p>在 Chrome 登录模之屋，在 chrome://inspect/#remote-debugging 允许远程调试。点击连接 Chrome 并确认授权。</p></li><li><strong>选择</strong><p>打开热榜或作者创作，或粘贴详情页链接并解析。点击封面查看说明与规则。</p></li><li><strong>下载</strong><p>点击下载后等待保存路径出现。遇到原站验证或额外条件请在原站检查。等待期间避免在同一 Chrome 发起其他下载。</p></li></ol>
+        <ol><li><strong>启动</strong><p>双击 start.bat，在当前 Chrome 访问 http://127.0.0.1:8786/。</p></li><li><strong>授权</strong><p>在 Chrome 登录模之屋，在 chrome://inspect/#remote-debugging 允许远程调试。点击连接 Chrome 并确认授权。</p></li><li><strong>选择</strong><p>打开热榜或作者创作，或粘贴详情页链接并解析。点击封面查看说明与规则。</p></li><li><strong>下载</strong><p>点击下载后进入队列，打开下载任务页查看进度。Chrome 断开时先重新连接，再继续队列。遇到额外条件请在原站检查。等待期间避免在同一 Chrome 发起其他下载。</p></li></ol>
       </section>
       <section class="panel">
         <h2 style="margin-top:0">四、验收红线与质检项</h2>
-        <ul class="accept"><li>浏览、解析、刷新不触发下载或互动，不自动翻页。</li><li>重启能复用缓存，账号、互动状态与下载地址不缓存。</li><li>保留原有互动，不自动关注、支付或处理验证码。</li><li>文件非空且写入完成才报告成功，不解压、不覆盖同名包。</li></ul>
+        <ul class="accept"><li>浏览、解析、刷新不触发下载或互动，不自动翻页。</li><li>重启能复用缓存，账号、互动状态与下载地址不缓存。</li><li>只补齐缺少的点赞、收藏和关注，已有互动和互粉保持不变，不自动支付或处理验证码。</li><li>同一作品不重复排队，取消不撤销互动，移除记录不删除文件。</li><li>文件非空且写入完成才报告成功，不解压、不覆盖同名包。</li></ul>
       </section>
     </div>
 

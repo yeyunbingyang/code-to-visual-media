@@ -61,10 +61,65 @@ test('灯光在子帧插值，切镜在目标帧生效，三种帧率使用绝�
     { switches: { 100: '特写' } },
     { lamps: { 0: {} } },
     { hdr: { path: '../../a.hdr' } },
-    { size: 2160 },
+    { size: 1440 },
   ]) {
     assert.throws(() => validateFilm({ ...p, ...patch }));
   }
+});
+test('4K 横竖屏按原时长计帧，编码配置随最高像素率调整，设备拒绝时禁用', async () => {
+  const { videoConfig, supports4K } = await import('../engine/core/production.ts');
+  for (const portrait of [true, false]) {
+    for (const fps of [24, 30, 60]) {
+      const p = { ...film, size: 2160, portrait, fps };
+      assert.deepEqual(dimensions(p), {
+        width: portrait ? 2160 : 3840,
+        height: portrait ? 3840 : 2160,
+        frames: 30 * fps,
+      });
+      validateFilm(p);
+      const { width, height } = dimensions(p);
+      const config = videoConfig(width, height, fps);
+      assert.equal(config.codec, fps === 60 ? 'avc1.640034' : 'avc1.640033');
+      assert.deepEqual([config.width, config.height, config.framerate], [width, height, fps]);
+      assert.ok(config.bitrate >= 30000000);
+      assert.ok(
+        await supports4K(portrait, fps, 8192, async (spec) => spec.width === width && spec.height === height)
+      );
+      assert.equal(await supports4K(portrait, fps, 2048, async () => true), false);
+      assert.equal(await supports4K(portrait, fps, 8192, async () => false), false);
+      assert.equal(
+        await supports4K(portrait, fps, 8192, async () => {
+          throw Error('无设备');
+        }),
+        false
+      );
+    }
+  }
+  assert.equal(videoConfig(1920, 1080, 30).codec, 'avc1.64002a');
+});
+test('视频分块写入只允许顺序追加或回写已有区域，取消后不发布残片', (t) => {
+  const home = folder(t),
+    store = outputStore(home);
+  const { id } = store.start('stream', 1);
+  const head = Buffer.from('0000ftypabcd');
+  assert.throws(() => store.chunk(id, 0, 1, head));
+  assert.throws(() => store.chunk(id, 0, 0, Buffer.from('bad')));
+  store.chunk(id, 0, 0, head);
+  assert.throws(() => store.chunk(id, 0, 12, head));
+  assert.throws(() => store.chunk(id, 1, 13, head));
+  assert.throws(() => store.chunk(id, 1, -1, head));
+  store.chunk(id, 1, 12, Buffer.from('1234'));
+  store.chunk(id, 2, 8, Buffer.from('ABCD'));
+  assert.throws(() => store.finish(id, 2, 16));
+  assert.throws(() => store.finish(id, 3, 17));
+  const { path: dest } = store.finish(id, 3, 16);
+  assert.equal(fs.readFileSync(dest, 'utf8'), '0000ftypABCD1234');
+  const next = store.start('stream', 1);
+  store.chunk(next.id, 0, 0, head);
+  store.stop(next.id);
+  assert.throws(() => store.finish(next.id, 1, 12));
+  assert.equal(fs.readdirSync(path.join(home, 'exports')).length, 1);
+  assert.deepEqual(fs.readdirSync(path.join(home, 'cache')), []);
 });
 test('取消、乱序与写入失败后保留旧成片，丢弃未完成的任务', (t) => {
   const home = folder(t),

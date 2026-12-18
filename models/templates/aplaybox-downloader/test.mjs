@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { parseWork, coverPath } from './catalog.mjs'
 import { safeName, archive, interact, pageAction } from './download.mjs'
 import { createApp } from './server.mjs'
+import { createQueue } from './queue.mjs'
 import { createCache } from './cache.mjs'
 
 async function tempCache(t) {
@@ -95,9 +96,12 @@ test('超过容量时淘汰旧缓存，保留其他文件', async (t) => {
   assert.equal(await cache('catalog', '7', () => null), '7'.repeat(100))
 })
 
-test('状态检查和无效请求不能连接浏览器或触发下载', async () => {
+test('状态检查和无效请求不能连接浏览器或触发下载', async (t) => {
   let connections = 0
-  const service = createApp({ connected: false, connect: () => connections++ })
+  const service = createApp(
+    { connected: false, connect: () => connections++ },
+    createQueue(await tempCache(t), () => assert.fail()),
+  )
   await new Promise((resolve) => service.listen(0, '127.0.0.1', resolve))
   const base = 'http://127.0.0.1:' + service.address().port
   const call = (path, method = 'GET', origin = 'http://127.0.0.1:8786') =>
@@ -116,6 +120,17 @@ test('状态检查和无效请求不能连接浏览器或触发下载', async ()
     assert.equal((await call('/download')).status, 404)
     assert.equal((await call('/download?url=bad', 'POST', 'https://example.org')).status, 403)
     assert.equal((await call('/download?url=bad', 'POST')).status, 400)
+    assert.equal((await call('/tasks?action=pause', 'POST')).body.paused, true)
+    const path = '/download?url=' + encodeURIComponent('https://www.aplaybox.com/details/motion/abc123')
+    const added = await call(path, 'POST')
+    assert.equal(added.status, 202)
+    assert.equal(added.body.state, 'queued')
+    assert.equal((await call(path, 'POST')).body.id, added.body.id)
+    const cancel = '/tasks?action=cancel&id=' + added.body.id
+    assert.equal((await call(cancel, 'POST', 'https://example.org')).status, 403)
+    assert.equal((await call(cancel, 'POST')).body.tasks[0].state, 'canceled')
+    assert.equal((await call('/tasks?action=resume', 'POST')).body.paused, false)
+    assert.equal((await call('/status')).body.tasks.length, 1)
     assert.equal(connections, 0)
   } finally {
     service.close()
@@ -151,7 +166,7 @@ test('只转发公开封面和头像路径', () => {
     assert.equal(coverPath(src), '')
 })
 // 模之屋在互动成功后将对应按钮的类名改为 p_font_color_main。
-function workPage(t, like, collect) {
+function workPage(t, like, collect, follow = 1) {
   const ref = parseWork('https://www.aplaybox.com/details/motion/abcdefgh')
   const state = {
     id: ref.id,
@@ -160,10 +175,25 @@ function workPage(t, like, collect) {
     userName: '作者',
     like_status: like,
     collect_status: collect,
+    follow_ship_status: follow,
   }
   const clicks = []
   const bar = {
-    parentElement: { __vue__: { $data: state } },
+    parentElement: {
+      __vue__: { $data: state },
+      querySelector(selector) {
+        if (selector !== '.UserInfoFocus button.followBtnDetails' || state.follow_ship_status !== 0)
+          return null
+        return {
+          getClientRects: () => [{}],
+          innerText: '立即关注',
+          click() {
+            clicks.push('follow')
+            state.follow_ship_status = 1
+          },
+        }
+      },
+    },
     querySelector(selector) {
       const key = selector === '.like_state' ? 'like' : selector === '.collect_state' ? 'collect' : ''
       if (!key || Number(state[key + '_status']) === 1) return null
@@ -223,7 +253,7 @@ test('成功后未选中样式消失，仍能确认两项互动并在重复下�
   assert.equal(info.like + info.collect, 2)
   assert.deepEqual(clicks, ['like', 'collect'])
 })
-test('原站已点赞并收藏的作品，直接下载且不再触发互动', async (t) => {
+test('原站已点赞收藏且已关注，直接下载且不再触发互动', async (t) => {
   const { act, clicks } = workPage(t, 1, 1)
   await interact(act, () => assert.fail('不应再次提示正在互动'))
   act('download')
@@ -281,10 +311,57 @@ test('原站返回空值或其他未知状态时禁止切换', (t) => {
   }
   assert.deepEqual(clicks, [])
 })
+test('不要求关注的作品也补齐三项，重复执行不会取消', async (t) => {
+  const { act, clicks, state } = workPage(t, 0, 0, 0)
+  state.work_download_rules = { follow_length: -1 }
+  await interact(act, () => {})
+  await interact(act, () => {})
+  act('download')
+  assert.deepEqual(clicks, ['like', 'collect', 'follow', 'download'])
+})
+test('互关作者不会再次关注，未知关注状态不执行', async (t) => {
+  const { act, clicks, state } = workPage(t, 1, 1, 2)
+  await interact(act, () => {})
+  state.follow_ship_status = null
+  assert.match(act('follow').error, /无法确认/)
+  assert.deepEqual(clicks, [])
+})
+test('仅关闭上次遗留的单一关注提示，保留验证码和其他弹窗', (t) => {
+  const { act } = workPage(t, 1, 1, 0)
+  let count = 0
+  const ok = {
+    getClientRects: () => [{}],
+    innerText: '确认',
+    click() {
+      count++
+    },
+  }
+  const reminder = {
+    getClientRects: () => [{}],
+    innerText: '不满足下载规则 • 需关注作者 确认',
+    querySelectorAll: () => [ok],
+    querySelector: () => null,
+  }
+  document.querySelectorAll = () => [reminder]
+  assert.equal(act('prepare').dismissed, true)
+  reminder.innerText = '不满足下载规则 • 需关注作者 • 验证码 确认'
+  act('prepare')
+  assert.equal(count, 1)
+  assert.match(act('read').error, /验证码/)
+})
+test('需关注满指定天数时提示并停止', async (t) => {
+  const { act, clicks, state } = workPage(t, 1, 1, 0)
+  state.work_download_rules = { follow_length: 3 }
+  await assert.rejects(
+    interact(act, () => {}),
+    /关注满 3 天/,
+  )
+  assert.deepEqual(clicks, ['follow'])
+})
 test('四种已有互动组合均只补未完成项', async () => {
   for (const like of [0, 1])
     for (const collect of [0, 1]) {
-      const data = { name: '样品', like, collect }
+      const data = { name: '样品', like, collect, follow: 1 }
       const clicks = []
       await interact(
         async (action) => {

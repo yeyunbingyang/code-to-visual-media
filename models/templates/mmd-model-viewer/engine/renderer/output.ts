@@ -1,5 +1,5 @@
-import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
-import { dimensions, outputTime, shotAt } from '../core/production';
+import { StreamTarget, Muxer } from 'mp4-muxer';
+import { dimensions, outputTime, shotAt, videoConfig } from '../core/production';
 import type { Controller } from '../core/controller';
 import { request } from '../core/controller';
 import { decode, rate } from '../audio/analysis';
@@ -13,17 +13,11 @@ async function encoder(
   height: number,
   fps: number,
   music: AudioBuffer | undefined,
-  signal: AbortSignal
+  signal: AbortSignal,
+  job: string
 ) {
   if (typeof VideoEncoder === 'undefined') throw Error('当前浏览器不支持视频编码，请使用 Chrome');
-  const config: VideoEncoderConfig = {
-    codec: 'avc1.64002a',
-    width,
-    height,
-    framerate: fps,
-    bitrate: height >= 1080 ? 12000000 : 8000000,
-    avc: { format: 'avc' },
-  };
+  const config = videoConfig(width, height, fps);
   if (!(await VideoEncoder.isConfigSupported(config)).supported)
     throw Error('设备不支持此 H.264 规格，请降低画幅或帧率');
   const audioConfig = { codec: 'mp4a.40.2', sampleRate: rate, numberOfChannels: 2, bitrate: 192000 };
@@ -32,15 +26,37 @@ async function encoder(
     (typeof AudioEncoder === 'undefined' || !(await AudioEncoder.isConfigSupported(audioConfig)).supported)
   )
     throw Error('设备不支持 AAC 音频编码');
-  const target = new ArrayBufferTarget();
+  let failure: unknown,
+    count = 0,
+    bytes = 0,
+    pending = Promise.resolve();
+  // 编码器的回调不能等待磁盘。按封装器给出的绝对位置串行写入，并让下一帧等待写入完成。
+  const target = new StreamTarget({
+    chunked: true,
+    chunkSize: 2 * 1024 * 1024,
+    onData(data, offset) {
+      const index = count++;
+      bytes = Math.max(bytes, offset + data.length);
+      pending = pending
+        .then(async () => {
+          if (failure || signal.aborted) return;
+          await request(
+            '/api/output/chunk?id=' + job + '&index=' + index + '&offset=' + offset,
+            new Blob([data.slice()])
+          );
+        })
+        .catch((err) => {
+          failure = err;
+        });
+    },
+  });
   const mux = new Muxer({
     target,
     video: { codec: 'avc', width, height, frameRate: fps },
     audio: music ? { codec: 'aac', numberOfChannels: 2, sampleRate: rate } : undefined,
-    fastStart: 'in-memory',
+    fastStart: false,
     firstTimestampBehavior: 'offset',
   });
-  let failure: unknown;
   const check = () => {
     signal.throwIfAborted();
     if (failure) throw failure;
@@ -116,7 +132,11 @@ async function encoder(
           data.close();
         }
       }
-      while (video.encodeQueueSize > 5 || (audio?.encodeQueueSize ?? 0) > 8) {
+      await pending;
+      while (
+        video.encodeQueueSize > (Math.max(width, height) >= 3840 ? 2 : 5) ||
+        (audio?.encodeQueueSize ?? 0) > 8
+      ) {
         check();
         await new Promise((r) => setTimeout(r, 4));
       }
@@ -125,7 +145,12 @@ async function encoder(
       await Promise.all([video.flush(), audio?.flush()]);
       check();
       mux.finalize();
-      return new Blob([target.buffer], { type: 'video/mp4' });
+      await pending;
+      check();
+      return request<{ path: string }>(
+        '/api/output/finish?id=' + job + '&count=' + count + '&bytes=' + bytes,
+        '{}'
+      );
     },
   };
 }
@@ -143,6 +168,8 @@ export async function exportFilm(
   const count = kind === 'still' ? 1 : frames;
   const stage = c.stage,
     e = stage.engine;
+  if (Math.max(width, height) > (stage.device?.limits.maxTextureDimension2D ?? 0))
+    throw Error('画幅超过当前 GPU 的纹理限制，请降低分辨率');
   c.exporting = true;
   c.playing = false;
   c.refreshTime();
@@ -156,8 +183,16 @@ export async function exportFilm(
     signal.throwIfAborted();
     return request<{ path?: string }>('/api/output/write?id=' + job + '&index=' + index, data);
   };
+  const canvas = document.createElement('canvas');
   try {
-    const canvas = document.createElement('canvas');
+    const task = await request<{ id: string }>(
+      '/api/output/start?format=' +
+        (kind === 'mp4' ? 'stream' : 'png') +
+        '&total=' +
+        (kind === 'mp4' ? 1 : count),
+      '{}'
+    );
+    job = task.id;
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d')!;
@@ -167,16 +202,13 @@ export async function exportFilm(
         height,
         p.fps,
         p.music ? await decode(p.music.path, signal) : undefined,
-        signal
+        signal,
+        job
       );
     signal.throwIfAborted();
-    const task = await request<{ id: string }>(
-      '/api/output/start?format=' + (writer ? 'mp4' : 'png') + '&total=' + (writer ? 1 : count),
-      '{}'
-    );
-    job = task.id;
     e.setGizmoEnabled(false);
     e.setBoneOverlay(null);
+    stage.preview(0, false);
     e.setRenderSize(width, height);
     stage.replay.invalidate();
     let result: { path?: string } = {};
@@ -207,11 +239,12 @@ export async function exportFilm(
         await new Promise((r) => setTimeout(r, 0));
       }
     }
-    if (writer) result = await write(await writer.finish(), 0);
+    if (writer) result = await writer.finish();
     job = '';
     return result.path!;
   } finally {
     writer?.close();
+    canvas.width = canvas.height = 1;
     if (job) await request('/api/output/cancel?id=' + job, '{}').catch(() => {});
     c.cancelOutput = undefined;
     c.exporting = false;
